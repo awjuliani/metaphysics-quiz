@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 FALLBACK = "847a6bd85c3c9ab8eb0acde6d1835fc97a4c7033"
+FROZEN_DATE = "2026-12-13"
 
 
 def git(*args):
@@ -53,7 +54,10 @@ def package():
     for name, sha in baseline["sha256"].items():
         if digest(files[name]) != sha:
             raise SystemExit(f"Frozen data changed: {name}")
-    if files["js/counting.js"] != git("show", f"{FALLBACK}:js/counting.js"):
+    policy = git("show", f"{FALLBACK}:js/counting.js")
+    if not fallback:
+        policy = policy.replace(b"historicalAsOf: null", f"historicalAsOf: '{FROZEN_DATE}'".encode())
+    if files["js/counting.js"] != policy:
         raise SystemExit("Counting policy changed. Review the release and update its manifest first.")
 
     out = Path("release-artifacts") / revision[:12]
@@ -78,7 +82,8 @@ def package():
         "scoring": {"version": "v1", "distance_sha256": baseline["distance_bytes_sha256"],
                     "ties": "All systems at equal distance share rank. Round only for display."},
         "presentation": "pre-refresh joint matches" if fallback else "Emanation",
-        "statistics": {"series": "legacy first matches", "historicalAsOf": None, "submissionsEnabled": False},
+        "statistics": {"series": "legacy first matches", "historicalAsOf": None if fallback else FROZEN_DATE,
+                       "submissionsEnabled": False, "recordedFirstMatches": None if fallback else 980},
         "map": {"source": "data/systems_map.json", "points": 40, "layout": "unchanged v1 coordinates"},
         "models": {"source": "data/batch_results.json", "runs": 160,
                    "original_catalogues": [baseline["archive_revision"], baseline["revision"]],

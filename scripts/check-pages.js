@@ -17,7 +17,7 @@ const pages = {
     'improve.html': '#guide-ontology',
     'contribute.html': 'main a.primary-btn',
     'llm_results.html': '.llm-card',
-    'leaderboard.html': '#loading button',
+    'leaderboard.html': '#rankings .system-chip',
 };
 
 async function check(browser, width) {
@@ -29,6 +29,21 @@ async function check(browser, width) {
         serviceWorkers: 'block',
     });
     page.setDefaultTimeout(5000);
+    // Exercise the shipped cutoff with synthetic counters. CI never contacts Firestore.
+    await page.addInitScript(() => {
+        if (!location.pathname.endsWith('/leaderboard.html')) return;
+        window.firebase = {
+            initializeApp() {},
+            firestore: () => ({
+                collection: name => ({
+                    async get({ source }) {
+                        if (name !== 'system_stats' || source !== 'server') throw new Error('Unexpected read');
+                        return [{ id: 'deism', data: () => ({ name: 'Deism', count: 7 }) }];
+                    },
+                }),
+            }),
+        };
+    });
     const failures = [];
     const links = new Set();
     const ids = new Map();
@@ -69,9 +84,11 @@ async function check(browser, width) {
         }
         if (name === 'map.html') await page.selectOption('#locate', 'Deism');
         if (name === 'leaderboard.html') {
-            assert.match(await page.textContent('#loading'), /unavailable/);
+            assert.equal(await page.textContent('#total-count'), '7');
+            assert.equal(await page.textContent('#archive-date'), '2026-12-13');
+            assert.equal(await page.locator('.system-chip').count(), 40);
             assert.deepEqual(await page.evaluate(() => window.countingPolicy), {
-                historicalAsOf: null,
+                historicalAsOf: '2026-12-13',
                 submissionsEnabled: false,
             });
         }
