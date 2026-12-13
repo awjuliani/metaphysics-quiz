@@ -1,16 +1,10 @@
 import json
 import argparse
 import os
-import numpy as np
-from sklearn.manifold import MDS, TSNE
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.metrics.pairwise import pairwise_distances
-
-from quiz_llm import load_json
-
-# Tetralemma encoding vectors: maps option index to 2D representation
-# Index 0: [1, 0], Index 1: [0, 1], Index 2: [1, 1], Index 3: [0, 0]
-TETRALEMMA_VECTORS = [[1, 0], [0, 1], [1, 1], [0, 0]]
+if __package__:
+    from .scoring import evaluate, load_json
+else:
+    from scoring import evaluate, load_json
 
 
 def main():
@@ -43,60 +37,14 @@ def main():
     # Load data
     script_dir = os.path.dirname(os.path.abspath(__file__))
     data_dir = os.path.join(os.path.dirname(script_dir), "data")
-    try:
-        systems = load_json(os.path.join(data_dir, "systems.json"))
-        dimensions = load_json(os.path.join(data_dir, "dimensions.json"))
-    except FileNotFoundError:
-        print("Error: systems.json or dimensions.json not found.")
-        return
+    systems = load_json(os.path.join(data_dir, "systems.json"))
+    dimensions = load_json(os.path.join(data_dir, "dimensions.json"))
+    matrix = evaluate(args.encoding, dimensions, systems)
 
-    # Extract dimension keys
-    dim_keys = [d["id"] for d in dimensions]
+    import numpy as np
+    from sklearn.manifold import MDS, TSNE
 
-    # Prepare data for encoding
-    data = []
-    system_names = []
-
-    for system in systems:
-        system_names.append(system["name"])
-        row = []
-        for key in dim_keys:
-            # Get the value for this dimension
-            val = system["profile"].get(key, "")
-            row.append(val)
-        data.append(row)
-
-    # Encode the categorical data
-    if args.encoding == "tetralemma":
-        print("Using Tetralemma Encoding...")
-        encoded_data = []
-
-        for system in systems:
-            system_vector = []
-            for dim in dimensions:
-                dim_id = dim["id"]
-                system_val = system["profile"].get(dim_id, "")
-
-                # Find matching option and get its tetralemma vector
-                vector = [0, 0]  # Default if not found
-                for i, option in enumerate(dim["options"]):
-                    if option["value"] == system_val:
-                        vector = TETRALEMMA_VECTORS[i]
-                        break
-
-                system_vector.extend(vector)
-            encoded_data.append(system_vector)
-
-        encoded_data = np.array(encoded_data)
-
-    else:
-        print("Using One-Hot Encoding...")
-        encoder = OneHotEncoder(sparse_output=False)
-        encoded_data = encoder.fit_transform(data)
-
-    # Compute distance matrix (using Euclidean distance on one-hot vectors)
-    distance_matrix = pairwise_distances(encoded_data, metric="euclidean")
-
+    distance_matrix = np.array(matrix)
     if args.algo == "mds":
         print("Running MDS...")
         # n_init=100 runs the algorithm 100 times and picks the best result automatically
@@ -153,11 +101,11 @@ def main():
         )
 
     # Save to file
-    output_path = os.path.join(data_dir, "systems_map.json")
+    output_path = os.path.join(data_dir, "new_systems_map.json")
     with open(output_path, "w") as f:
         json.dump(final_output, f, indent=4)
 
-    print(f"Successfully generated systems_map.json using {args.algo.upper()}")
+    print(f"Successfully generated {output_path} using {args.algo.upper()}")
 
 
 if __name__ == "__main__":

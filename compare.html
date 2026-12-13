@@ -14,10 +14,6 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
     <!-- App Stats Logic -->
     <script src="js/firebase-config.js"></script>
     <script src="js/stats.js"></script>
@@ -413,55 +409,27 @@
 
     <script src="js/theme.js"></script>
     <script src="js/distance-calc.js"></script>
+    <script src="js/data-loader.js"></script>
     <script src="js/utils.js"></script>
     <script>
         // Theme is handled by js/theme.js (auto-initializes on load)
         setupThemeToggle();
 
         let systemsData = [];
-        let dimensionsData = [];
-
-        // Distance calculation constants and functions are now in js/distance-calc.js
-        // TETRALEMMA_VECTORS, MAX_MANHATTAN_DISTANCE, getOptionIndex,
-        // getDimensionDistance, calculateTotalDistance, getDistanceCategory
-
         let stats = {};
         let totalCount = 0;
 
         async function init() {
-            try {
-                const [systemsResponse, dimensionsResponse, statsData] = await Promise.all([
-                    fetch('data/systems.json'),
-                    fetch('data/dimensions.json'),
-                    getSystemStats()
-                ]);
-                systemsData = await systemsResponse.json();
-                dimensionsData = await dimensionsResponse.json();
-                stats = statsData;
-                totalCount = Object.values(stats).reduce((a, b) => a + b, 0);
-
-                populateDropdowns();
-            } catch (error) {
-                console.error('Error loading data:', error);
+            const data = await loadQuizData();
+            systemsData = data.systems;
+            populateDropdowns();
+            const snapshot = await getSystemStats(systemsData);
+            if (snapshot.status === 'ready') {
+                stats = snapshot.counts;
+                totalCount = snapshot.total;
+                compareSystems(); // Read current selections, even if they changed during the request.
             }
         }
-
-        // Note: getPopularityHtml is from js/utils.js but we need a local wrapper
-        // since our stats/totalCount are local variables
-        function getLocalPopularityHtml(systemName) {
-            return getPopularityHtml(systemName, stats, totalCount);
-        }
-
-        // Local wrappers for distance functions that use local dimensionsData
-        function getLocalDimensionDistance(val1, val2, dimensionId) {
-            return getDimensionDistance(val1, val2, dimensionId, dimensionsData);
-        }
-
-        function getLocalTotalDistance(sys1, sys2) {
-            return calculateTotalDistance(sys1, sys2, dimensionsData);
-        }
-
-        // getSimilarityDescription is now in js/utils.js
 
         function populateDropdowns() {
             const select1 = document.getElementById('system1');
@@ -488,7 +456,7 @@
 
         function renderSystemDetails(system, containerId) {
             const container = document.getElementById(containerId);
-            const popHtml = getLocalPopularityHtml(system.name);
+            const popHtml = getPopularityHtml(system.name, stats, totalCount);
 
             container.innerHTML = `
                 <div style="display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem;">
@@ -520,21 +488,11 @@
 
             comparisonView.style.display = 'block';
 
-            // Calculate overall similarity using shared functions
-            const totalDistance = getLocalTotalDistance(sys1, sys2);
-            const similarityPercentage = calculateSimilarityPercentage(totalDistance);
-
-            // Count categories for breakdown
-            let sameCount = 0, relatedCount = 0, oppositeCount = 0;
-            const profileKeys = Object.keys(sys1.profile);
-
-            profileKeys.forEach(key => {
-                const dist = getLocalDimensionDistance(sys1.profile[key], sys2.profile[key], key);
-                const category = getDistanceCategory(dist);
-                if (category === 'same') sameCount++;
-                else if (category === 'related') relatedCount++;
-                else oppositeCount++;
-            });
+            const { percentage, differences } = Scoring.compare(sys1.profile, sys2.profile);
+            const similarityPercentage = Math.round(percentage);
+            const sameCount = differences.filter(d => d.category === 'same').length;
+            const relatedCount = differences.filter(d => d.category === 'related').length;
+            const oppositeCount = differences.filter(d => d.category === 'opposite').length;
 
             // Render similarity banner
             similarityBanner.innerHTML = `
@@ -565,16 +523,10 @@
 
             resultsContainer.innerHTML = '';
 
-            // Get dimension labels for display
-            const dimLabels = {};
-            dimensionsData.forEach(d => { dimLabels[d.id] = d.label; });
-
-            profileKeys.forEach(key => {
-                const val1 = sys1.profile[key];
-                const val2 = sys2.profile[key];
-                const distance = getLocalDimensionDistance(val1, val2, key);
-                const category = getDistanceCategory(distance);
-                const dimLabel = dimLabels[key] || key;
+            differences.forEach(({id, category}) => {
+                const val1 = sys1.profile[id];
+                const val2 = sys2.profile[id];
+                const dimLabel = dimensions.find(d => d.id === id).label;
 
                 const badgeClass = `badge-${category}`;
                 const badgeText = category.charAt(0).toUpperCase() + category.slice(1);
@@ -610,7 +562,7 @@
             });
         }
 
-        init();
+        init().catch(showLoadError);
     </script>
 </body>
 

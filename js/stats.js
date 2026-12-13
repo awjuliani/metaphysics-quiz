@@ -1,90 +1,106 @@
-// Firebase Statistics Module
+// Optional enhancement. No page needs the Firebase SDK to render local content.
+let databasePromise;
 
-let db;
-let isFirebaseInitialized = false;
+function loadFirebaseScript(name) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `https://www.gstatic.com/firebasejs/8.10.1/firebase-${name}.js`;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Firebase is unavailable'));
+        document.head.append(script);
+    });
+}
 
-function initFirebase() {
-    if (isFirebaseInitialized) return true;
-
-    if (!window.firebase || !window.firebase.firestore) {
-        console.error("Firebase libraries not loaded.");
-        return false;
+async function openDatabase() {
+    if (!window.firebaseConfig?.apiKey || window.firebaseConfig.apiKey === 'YOUR_API_KEY_HERE') {
+        throw new Error('Missing stats configuration');
     }
+    if (!window.firebase) await loadFirebaseScript('app');
+    if (!window.firebase.firestore) await loadFirebaseScript('firestore');
+    window.firebase.initializeApp(window.firebaseConfig);
+    return window.firebase.firestore();
+}
 
-    if (!window.firebaseConfig || window.firebaseConfig.apiKey === "YOUR_API_KEY_HERE") {
-        console.warn("Firebase config is missing or using placeholders. Stats will not be tracked.");
-        return false;
+function database() {
+    return databasePromise ??= openDatabase();
+}
+
+// Only trusted catalogue labels reach the UI. Never derive a destination from a document.
+function readCounts(snapshot, catalogue) {
+    const known = new Map(catalogue.map(({name}) => [getSystemSlug(name), name]));
+    const counts = Object.fromEntries(catalogue.map(({name}) => [name, 0]));
+    const seen = new Set();
+    let rejected = false;
+    snapshot.forEach(doc => {
+        const name = known.get(doc.id);
+        if (!name || seen.has(doc.id)) {
+            rejected = true;
+            return;
+        }
+        const data = doc.data();
+        if (data?.name !== name || !Number.isSafeInteger(data.count) || data.count < 0) {
+            rejected = true;
+            return;
+        }
+        seen.add(doc.id);
+        counts[name] = data.count;
+    });
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    if (!Number.isSafeInteger(total) || (rejected && total === 0)) {
+        return { status: 'unavailable' };
     }
+    return { status: total ? 'ready' : 'empty', counts, total };
+}
 
+async function getSystemStats(catalogue) {
+    let timer;
     try {
-        firebase.initializeApp(window.firebaseConfig);
-        db = firebase.firestore();
-        isFirebaseInitialized = true;
-        console.log("Firebase initialized successfully.");
-        return true;
-    } catch (error) {
-        console.error("Error initializing Firebase:", error);
-        return false;
+        const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Stats timed out')), 6000);
+        });
+        // A local cache miss is not evidence of an empty leaderboard.
+        const read = database().then(db => db.collection('system_stats').get({ source: 'server' }));
+        return readCounts(await Promise.race([read, timeout]), catalogue);
+    } catch {
+        return { status: 'unavailable' };
+    } finally {
+        clearTimeout(timer);
     }
 }
 
-/**
- * Increment the match count for a specific metaphysical system.
- * Uses a transaction to safely increment the counter.
- * @param {string} systemName - The name of the system (e.g., "Stoicism")
- */
-async function incrementSystemCount(systemName) {
-    if (!initFirebase()) return;
+function setPopularityControl(button, status) {
+    button.disabled = status !== 'ready';
+    button.title = {
+        loading: 'Loading popularity data…',
+        unavailable: 'Popularity data unavailable',
+        empty: 'No recorded matches yet',
+        ready: button.id === 'sort-popular' ? 'Sort by popularity' : 'Toggle popularity view'
+    }[status];
+    if (status !== 'ready') button.setAttribute('aria-label', button.title);
+    else button.removeAttribute('aria-label');
+}
 
-    // Use a clean ID for the document
-    const docId = systemName.toLowerCase().replace(/\s+/g, '-');
-    const docRef = db.collection('system_stats').doc(docId);
-
+// Retain v1's per-system, per-browser counting policy until the separate cutover.
+async function recordMatch(systemName) {
+    const storageKey = `metaphysics_recorded_${systemName}`;
     try {
-        await db.runTransaction(async (transaction) => {
+        if (localStorage.getItem(storageKey)) return;
+        const db = await database();
+        const docRef = db.collection('system_stats').doc(getSystemSlug(systemName));
+        await db.runTransaction(async transaction => {
             const doc = await transaction.get(docRef);
-
             if (!doc.exists) {
-                // Create if it doesn't exist
-                transaction.set(docRef, { name: systemName, count: 1 });
-            } else {
-                // Increment
-                const newCount = (doc.data().count || 0) + 1;
-                transaction.update(docRef, { count: newCount });
+                transaction.set(docRef, {name: systemName, count: 1});
+                return;
             }
+            const {name, count} = doc.data();
+            if (name !== systemName || !Number.isSafeInteger(count) || count < 0 ||
+                count >= Number.MAX_SAFE_INTEGER) throw new Error('Invalid counter');
+            transaction.update(docRef, {count: count + 1});
         });
-        console.log(`Updated stats for ${systemName}`);
-    } catch (error) {
-        console.error("Error updating stats:", error);
+        localStorage.setItem(storageKey, 'true');
+    } catch {
+        // A failed write or unavailable storage must never block the result.
+        console.warn('Match could not be recorded.');
     }
 }
-
-/**
- * Fetch counts for all systems.
- * @returns {Promise<Object>} Object mapping system names to counts, e.g. { "Stoicism": 10, "Idealism": 5 }
- */
-async function getSystemStats() {
-    if (!initFirebase()) return {};
-
-    try {
-        const snapshot = await db.collection('system_stats').get();
-        const stats = {};
-
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            // Use the stored name for display, or capitalize the ID if name missing
-            const name = data.name || doc.id;
-            stats[name] = data.count || 0;
-        });
-
-        return stats;
-    } catch (error) {
-        console.error("Error fetching stats:", error);
-        return {};
-    }
-}
-
-// Expose functions to global scope
-window.initFirebase = initFirebase;
-window.incrementSystemCount = incrementSystemCount;
-window.getSystemStats = getSystemStats;

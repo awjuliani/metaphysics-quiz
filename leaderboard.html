@@ -14,14 +14,9 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
     <!-- App Stats Logic -->
     <script src="js/firebase-config.js"></script>
     <script src="js/stats.js"></script>
-    <script src="js/data-loader.js"></script>
 
     <style>
         .leaderboard-container {
@@ -322,6 +317,8 @@
     </div>
 
     <script src="js/theme.js"></script>
+    <script src="js/distance-calc.js"></script>
+    <script src="js/data-loader.js"></script>
     <script src="js/utils.js"></script>
     <script>
         // Theme is handled by js/theme.js (auto-initializes on load)
@@ -334,35 +331,24 @@
             const rankingsEl = document.getElementById('rankings');
 
             try {
-                // Load both stats and full systems list
-                const [stats, { systems: allSystems }] = await Promise.all([
-                    getSystemStats(),
-                    loadQuizData()
-                ]);
-
-                // Merge: ensure all systems are represented, defaulting to 0
-                for (const system of allSystems) {
-                    if (!(system.name in stats)) {
-                        stats[system.name] = 0;
-                    }
-                }
-
-                // Hide loading
-                loadingEl.style.display = 'none';
-
-                // Calculate total
-                const totalCount = Object.values(stats).reduce((a, b) => a + b, 0);
-
-                if (totalCount === 0) {
-                    rankingsEl.innerHTML = `
-                        <div class="empty-state">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                            </svg>
-                            <p>No quiz results yet. Be the first to take the quiz!</p>
-                        </div>
-                    `;
+                const { systems } = await loadQuizData();
+                const snapshot = await getSystemStats(systems);
+                if (snapshot.status === 'unavailable') {
+                    loadingEl.textContent = 'Leaderboard unavailable. ';
+                    const retry = document.createElement('button');
+                    retry.className = 'btn primary-btn';
+                    retry.textContent = 'Retry';
+                    retry.onclick = () => location.reload();
+                    loadingEl.append(retry);
                     return;
+                }
+                loadingEl.style.display = 'none';
+                const { counts: stats, total: totalCount } = snapshot;
+                if (snapshot.status === 'empty') {
+                    const message = document.createElement('p');
+                    message.className = 'empty-state';
+                    message.textContent = 'No quiz results yet. Be the first to take the quiz!';
+                    rankingsEl.append(message);
                 }
 
                 // Show total banner
@@ -394,47 +380,42 @@
                 }
 
                 // Find max count for relative bar widths
-                const maxCount = Math.max(...Object.values(stats));
+                const maxCount = Math.max(1, ...Object.values(stats));
 
                 // Render groups
                 let rank = 1;
-                rankingsEl.innerHTML = groups.map(group => {
+                for (const group of groups) {
                     const percentage = ((group.count / totalCount) * 100).toFixed(1);
                     const barWidth = ((group.count / maxCount) * 100).toFixed(1);
                     const isTop3 = rank <= 3;
                     const rankClass = isTop3 ? `top-3 rank-${rank}` : '';
 
-                    const systemsHtml = group.systems
-                        .sort((a, b) => a.localeCompare(b))
-                        .map(name => {
-                            const slug = getSystemSlug(name);
-                            return `<a href="explore.html#${slug}" class="system-chip">${name}</a>`;
-                        })
-                        .join('');
-
-                    const html = `
-                        <div class="rank-group ${rankClass}">
-                            <div class="progress-bg" style="width: ${barWidth}%"></div>
-                            <div class="rank-row">
-                                <div class="rank-number">${rank}</div>
-                                <div class="systems-list">
-                                    ${systemsHtml}
-                                </div>
-                                <div class="rank-stats">
-                                    <span class="match-count">${group.count.toLocaleString()}</span>
-                                    <span class="match-percent">${percentage}%</span>
-                                </div>
+                    const row = document.createElement('div');
+                    row.className = `rank-group ${rankClass}`;
+                    row.innerHTML = `
+                        <div class="progress-bg" style="width: ${barWidth}%"></div>
+                        <div class="rank-row">
+                            <div class="rank-number">${rank}</div>
+                            <div class="systems-list"></div>
+                            <div class="rank-stats">
+                                <span class="match-count">${group.count.toLocaleString()}</span>
+                                <span class="match-percent">${percentage}%</span>
                             </div>
                         </div>
                     `;
-
+                    const list = row.querySelector('.systems-list');
+                    for (const name of group.systems.sort((a, b) => a.localeCompare(b))) {
+                        const link = document.createElement('a');
+                        link.className = 'system-chip';
+                        link.href = 'explore.html#' + getSystemSlug(name);
+                        link.textContent = name;
+                        list.append(link);
+                    }
+                    rankingsEl.append(row);
                     rank += group.systems.length;
-                    return html;
-                }).join('');
-
+                }
             } catch (error) {
-                console.error('Error loading leaderboard:', error);
-                loadingEl.innerHTML = '<p>Error loading leaderboard. Please try again later.</p>';
+                showLoadError(error);
             }
         }
 

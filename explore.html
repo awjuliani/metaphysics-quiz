@@ -14,10 +14,6 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
     <!-- App Stats Logic -->
     <script src="js/firebase-config.js"></script>
     <script src="js/stats.js"></script>
@@ -71,7 +67,7 @@
                         </svg>
                         A-Z
                     </button>
-                    <button id="sort-popular" class="sort-btn" title="Sort by popularity">
+                    <button id="sort-popular" disabled class="sort-btn" title="Sort by popularity">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -100,6 +96,8 @@
     </div>
 
     <script src="js/theme.js"></script>
+    <script src="js/distance-calc.js"></script>
+    <script src="js/data-loader.js"></script>
     <script src="js/utils.js"></script>
     <script>
         // Theme is handled by js/theme.js (auto-initializes on load)
@@ -328,14 +326,9 @@
         // Load Systems
         async function loadSystems() {
             try {
-                const [systemsResponse, stats] = await Promise.all([
-                    fetch('data/systems.json'),
-                    getSystemStats()
-                ]);
-
-                allSystems = await systemsResponse.json();
-                systemStats = stats;
-                totalCount = Object.values(stats).reduce((a, b) => a + b, 0);
+                const popularButton = document.getElementById('sort-popular');
+                setPopularityControl(popularButton, 'loading');
+                allSystems = (await loadQuizData()).systems;
 
                 // Build alphabet navigation
                 buildAlphaNav(allSystems);
@@ -363,9 +356,21 @@
                         }, 100);
                     }
                 }
+
+                const snapshot = await getSystemStats(allSystems);
+                setPopularityControl(popularButton, snapshot.status);
+                if (snapshot.status === 'ready') {
+                    systemStats = snapshot.counts;
+                    totalCount = snapshot.total;
+                    // Preserve focus, scroll target and current order.
+                    for (const system of allSystems) {
+                        const card = document.getElementById(getSystemSlug(system.name));
+                        card.querySelector('.card-header-flex').insertAdjacentHTML(
+                            'beforeend', getPopularityHtml(system.name, systemStats, totalCount));
+                    }
+                }
             } catch (error) {
-                console.error('Error loading systems:', error);
-                document.getElementById('systems-grid').innerHTML = '<p>Error loading systems. Please try again later.</p>';
+                showLoadError(error);
             }
         }
 

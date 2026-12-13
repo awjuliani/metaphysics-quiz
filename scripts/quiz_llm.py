@@ -3,35 +3,17 @@ import sys
 import argparse
 import os
 import random
-import re
-import math
-from openai import OpenAI
-
-# Tetralemma encoding vectors: maps option index to 2D representation
-# Index 0: [1, 0], Index 1: [0, 1], Index 2: [1, 1], Index 3: [0, 0]
-TETRALEMMA_VECTORS = [[1, 0], [0, 1], [1, 1], [0, 0]]
-MAX_MANHATTAN_DISTANCE = 16  # 8 dimensions * 2 max distance per dimension
+if __package__:
+    from .scoring import evaluate, load_json, unique_keys
+else:
+    from scoring import evaluate, load_json, unique_keys
 
 
-def load_json(filename):
-    with open(filename, "r") as f:
-        return json.load(f)
-
-
-def normalize_string(s):
-    if not isinstance(s, str):
-        return str(s)
-    # Remove non-alphanumeric characters and convert to lowercase
-    return re.sub(r'[^a-z0-9]', '', s.lower())
-
-
-def load_key(filename):
-    try:
-        with open(filename, "r") as f:
-            return f.read().strip()
-    except FileNotFoundError:
-        print(f"Error: {filename} not found.")
-        sys.exit(1)
+def load_key():
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not key:
+        sys.exit("Set OPENROUTER_API_KEY before running a live quiz.")
+    return key
 
 
 def get_system_prompt():
@@ -51,6 +33,8 @@ def get_dimension_prompt_part(dim):
 
 
 def get_llm_response(api_key, model, messages, verbose=True):
+    from openai import OpenAI
+
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
@@ -73,64 +57,12 @@ def get_llm_response(api_key, model, messages, verbose=True):
 
 
 def calculate_score(user_answers, systems, dimensions):
-    # Check if we have any valid answers for the dimensions
-    valid_dim_ids = set(d["id"] for d in dimensions)
-    if not any(k in valid_dim_ids for k in user_answers):
-        return []
-
-    # Build dimension ID to options mapping for index lookup
-    dim_options = {}
-    for dim in dimensions:
-        dim_options[dim["id"]] = [opt["value"] for opt in dim["options"]]
-
-    scores = []
-
-    for system in systems:
-        total_manhattan_distance = 0
-
-        for dim in dimensions:
-            dim_id = dim["id"]
-
-            # Get user's selected option index
-            user_index = -1
-            if dim_id in user_answers:
-                selected_value = normalize_string(user_answers[dim_id])
-                norm_options = [normalize_string(o) for o in dim_options[dim_id]]
-                try:
-                    user_index = norm_options.index(selected_value)
-                except ValueError:
-                    pass
-
-            # Get system's option index
-            sys_index = -1
-            sys_val = system["profile"].get(dim_id, "")
-            if sys_val:
-                try:
-                    sys_index = dim_options[dim_id].index(sys_val)
-                except ValueError:
-                    pass
-
-            # Calculate Manhattan distance for this dimension
-            if user_index >= 0 and sys_index >= 0:
-                user_vec = TETRALEMMA_VECTORS[user_index]
-                sys_vec = TETRALEMMA_VECTORS[sys_index]
-                dim_distance = abs(user_vec[0] - sys_vec[0]) + abs(user_vec[1] - sys_vec[1])
-                total_manhattan_distance += dim_distance
-
-        match_percentage = round((1 - total_manhattan_distance / MAX_MANHATTAN_DISTANCE) * 100)
-
-        scores.append({
-            "name": system["name"],
-            "distance": total_manhattan_distance,
-            "percentage": match_percentage
-        })
-
-    # Sort by distance ascending, then alphabetically by name for ties
-    scores.sort(key=lambda x: (x["distance"], x["name"]))
-    return scores
+    return evaluate("score", dimensions, systems, [user_answers])[0]
 
 
 def clean_json_content(content):
+    if not isinstance(content, str):
+        raise ValueError("Missing JSON response")
     # Strip markdown code fences if present
     content = content.strip()
     if content.startswith("```"):
@@ -141,31 +73,19 @@ def clean_json_content(content):
     return content.strip()
 
 
-def clean_answer_values(answers):
-    """
-    Clean answer values that may include labels after a colon.
-    e.g., "Constructivism: Reality is a co-creation..." -> "Constructivism"
-    Now handles single string values instead of arrays.
-    """
-    cleaned = {}
-    for dim_id, value in answers.items():
-        if isinstance(value, str) and ":" in value:
-            # Extract just the value before the colon
-            cleaned[dim_id] = value.split(":")[0].strip()
-        elif isinstance(value, list):
-            # Fallback: if LLM still returns a list, take first element
-            first_val = value[0] if value else ""
-            if isinstance(first_val, str) and ":" in first_val:
-                cleaned[dim_id] = first_val.split(":")[0].strip()
-            else:
-                cleaned[dim_id] = first_val
-        else:
-            cleaned[dim_id] = value
-    return cleaned
+def parse_answers(content, expected):
+    answers = json.loads(clean_json_content(content), object_pairs_hook=unique_keys)
+    if not isinstance(answers, dict) or answers.keys() != {d["id"] for d in expected}:
+        raise ValueError("Expected exactly one answer per requested dimension")
+    for dim in expected:
+        if answers[dim["id"]] not in [option["value"] for option in dim["options"]]:
+            raise ValueError(f"Invalid response for {dim['id']}")
+    return answers
 
 
 def run_quiz(model, api_key, dimensions, systems, verbose=True, sequential=False):
-    # Initialize chat history
+    evaluate("validate", dimensions, systems)
+    dimensions = dimensions.copy()
 
     if verbose:
         print(f"Starting quiz with model: {model}")
@@ -194,16 +114,8 @@ def run_quiz(model, api_key, dimensions, systems, verbose=True, sequential=False
 
             messages.append({"role": "user", "content": user_prompt})
 
-            try:
-                content = get_llm_response(api_key, model, messages, verbose=verbose)
-                cleaned_content = clean_json_content(content)
-                answer = json.loads(cleaned_content)
-                answer = clean_answer_values(answer)
-                all_user_answers.update(answer)
-            except Exception as e:
-                if verbose:
-                    print(f"Error on question {dim['label']}: {e}")
-                continue
+            content = get_llm_response(api_key, model, messages, verbose=verbose)
+            all_user_answers.update(parse_answers(content, [dim]))
 
     else:
         messages = [{"role": "system", "content": get_system_prompt()}]
@@ -225,55 +137,14 @@ def run_quiz(model, api_key, dimensions, systems, verbose=True, sequential=False
         if verbose:
             print(f"Sending batch request with {len(dimensions)} questions...")
 
-        try:
-            content = get_llm_response(api_key, model, messages, verbose=verbose)
-        except Exception as e:
-            if verbose:
-                print(f"Failed to get LLM response: {e}")
-            return []
-
-        try:
-            cleaned_content = clean_json_content(content)
-            all_user_answers = json.loads(cleaned_content)
-            all_user_answers = clean_answer_values(all_user_answers)
-            if verbose:
-                print("Successfully parsed batch response.")
-
-        except (KeyError, json.JSONDecodeError) as e:
-            if verbose:
-                print(f"Error parsing LLM response: {e}")
-                print(f"Raw response: {content}")
-            return []
+        content = get_llm_response(api_key, model, messages, verbose=verbose)
+        all_user_answers = parse_answers(content, dimensions)
 
     if verbose:
-        # Display the LLM's selections
-        print("\n" + "=" * 50)
-        print("FINAL LLM SELECTIONS")
-        print("=" * 50)
+        for key, value in sorted(all_user_answers.items()):
+            print(f"{key}: {value}")
 
-        # Sort dimensions by ID for consistent display
-        sorted_dimensions = sorted(dimensions, key=lambda x: x["id"])
-
-        for dim in sorted_dimensions:
-            dim_id = dim["id"]
-            print(f"\n{dim['label']} (ID: {dim['id']}):")
-            if dim_id in all_user_answers:
-                value = all_user_answers[dim_id]
-                # Find the label for this value
-                label = next(
-                    (
-                        opt["label"]
-                        for opt in dim["options"]
-                        if normalize_string(opt["value"]) == normalize_string(value)
-                    ),
-                    value,
-                )
-                print(f"  Selected: {value}: {label}")
-            else:
-                print("  (no selection provided)")
-
-    scores = calculate_score(all_user_answers, systems, dimensions)
-    return scores
+    return calculate_score(all_user_answers, systems, dimensions)
 
 
 def ask_self_id(model, api_key, systems, verbose=True):
@@ -325,7 +196,7 @@ Here is the list of metaphysical systems:
             print(f"Raw response content: {content}")
 
         cleaned_content = clean_json_content(content)
-        data = json.loads(cleaned_content)
+        data = json.loads(cleaned_content, object_pairs_hook=unique_keys)
 
         stated_commitment = data.get("system_choice")
         explanation = data.get("explanation")
@@ -335,15 +206,10 @@ Here is the list of metaphysical systems:
             if explanation:
                 print(f"Explanation: {explanation}")
 
-        # Validate that the returned system is in our list
-        if stated_commitment in system_names:
-            return stated_commitment, explanation
-        else:
-            if verbose:
-                print(
-                    f"Warning: Stated commitment '{stated_commitment}' is not in the known systems list."
-                )
-            return stated_commitment, explanation
+        if (set(data) != {"system_choice", "explanation"} or
+                stated_commitment not in system_names or not isinstance(explanation, str)):
+            raise ValueError("Invalid direct system response")
+        return stated_commitment, explanation
 
     except Exception as e:
         if verbose:
@@ -368,7 +234,7 @@ def main():
 
     dimensions = load_json(os.path.join(data_dir, "dimensions.json"))
     systems = load_json(os.path.join(data_dir, "systems.json"))
-    api_key = load_key(os.path.join(base_dir, "key.txt"))
+    api_key = load_key()
 
     scores = run_quiz(
         args.model,

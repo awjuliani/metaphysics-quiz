@@ -3,18 +3,6 @@ let popularityMode = false;
 let stats = {};
 let maxCount = 0;
 
-// Load stats data
-async function loadStats() {
-    try {
-        stats = await getSystemStats();
-        maxCount = Math.max(...Object.values(stats), 1);
-    } catch (error) {
-        console.warn("Could not load stats:", error);
-        stats = {};
-        maxCount = 1;
-    }
-}
-
 // Calculate radius based on popularity
 function getPopularityRadius(systemName) {
     const count = stats[systemName] || 0;
@@ -62,11 +50,25 @@ function getGlowStyle(systemName) {
     return `drop-shadow(0 0 ${blur1}px ${color1}) drop-shadow(0 0 ${blur2}px ${color2})`;
 }
 
-// Load the data
-Promise.all([
-    d3.json("data/systems_map.json"),
-    loadStats()
-]).then(([data]) => {
+// Use the catalogue for labels and descriptions, and the map file only for coordinates.
+Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{systems}, points]) => {
+    const byName = new Map(points.map(point => [point.name, point]));
+    const data = systems.map(system => {
+        const point = byName.get(system.name);
+        if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) {
+            throw new Error('Invalid map coordinates');
+        }
+        return { ...system, x: point.x, y: point.y };
+    });
+    const toggle = document.getElementById('view-toggle');
+    setPopularityControl(toggle, 'loading');
+    getSystemStats(systems).then(snapshot => {
+        setPopularityControl(toggle, snapshot.status);
+        if (snapshot.status === 'ready') {
+            stats = snapshot.counts;
+            maxCount = Math.max(...Object.values(stats));
+        }
+    });
     const container = document.getElementById('map-container');
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -271,6 +273,4 @@ Promise.all([
         svg.transition().call(zoom.transform, d3.zoomIdentity);
     });
 
-}).catch(err => {
-    console.error("Error loading data:", err);
-});
+}).catch(showLoadError);

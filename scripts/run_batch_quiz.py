@@ -3,7 +3,12 @@ import json
 import os
 import sys
 from collections import Counter
-import quiz_llm
+if __package__:
+    from . import quiz_llm
+    from .scoring import evaluate, load_json
+else:
+    import quiz_llm
+    from scoring import evaluate, load_json
 
 
 def load_models(filename):
@@ -25,7 +30,7 @@ def main():
     )
     parser.add_argument("--n", type=int, default=20, help="Number of runs per model")
     parser.add_argument(
-        "--output", default="batch_results.json", help="Output JSON file"
+        "--output", default="new_batch_results.json", help="Output JSON file"
     )
     parser.add_argument(
         "--append",
@@ -42,10 +47,18 @@ def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     data_dir = os.path.join(os.path.dirname(base_dir), "data")
 
+    output_path = os.path.realpath(os.path.join(data_dir, args.output))
+    frozen = ("batch_results.json", "systems.json", "dimensions.json", "systems_map.json")
+    if os.path.exists(output_path) and any(
+        os.path.samefile(output_path, os.path.join(data_dir, name)) for name in frozen
+    ):
+        parser.error("Choose a new output file to preserve the published data")
+
     # Load shared resources
-    dimensions = quiz_llm.load_json(os.path.join(data_dir, "dimensions.json"))
-    systems = quiz_llm.load_json(os.path.join(data_dir, "systems.json"))
-    api_key = quiz_llm.load_key(os.path.join(base_dir, "key.txt"))
+    dimensions = load_json(os.path.join(data_dir, "dimensions.json"))
+    systems = load_json(os.path.join(data_dir, "systems.json"))
+    evaluate("validate", dimensions, systems)
+    api_key = quiz_llm.load_key()
 
     if args.model:
         models = [args.model]
@@ -128,43 +141,25 @@ def main():
             except Exception as e:
                 print(f" Error: {e}")
 
-        if successful_runs > 0:
-            # Sort systems by total score
-            sorted_systems = sorted(
-                system_scores.items(), key=lambda x: x[1], reverse=True
-            )
-
-            top_match_name = sorted_systems[0][0]
-            runner_up_name = sorted_systems[1][0] if len(sorted_systems) > 1 else None
-            worst_match_name = sorted_systems[-1][0]
-
-            # Calculate most frequent stated commitment
-            most_common_commitment = None
-            commitment_distribution = {}
-            if stated_commitments:
-                commitment_counts = Counter(stated_commitments)
-                most_common_commitment = commitment_counts.most_common(1)[0][0]
-                commitment_distribution = dict(commitment_counts)
-
-            model_result = {
-                "model": model,
-                "runs": successful_runs,
-                "stated_commitment": most_common_commitment,
-                "stated_commitment_distribution": commitment_distribution,
-                "stated_explanations": stated_explanations,
-                "top_match": top_match_name,
-                "runner_up": runner_up_name,
-                "worst_match": worst_match_name,
-                "match_scores": system_scores,
-                "per_system_runs": per_system_runs,
-                "run_details": run_details,
-            }
-            results.append(model_result)
-        else:
-            print(f"  No successful runs for {model}")
-
-    # Save results
-    output_path = os.path.join(data_dir, args.output)
+        # Preserve direct picks even when every indirect quiz failed.
+        ordered = sorted(system_scores, key=system_scores.get, reverse=True)
+        commitments = Counter(stated_commitments)
+        results.append({
+            "model": model,
+            "runs": successful_runs,
+            "attempts": args.n,
+            "valid_direct_picks": len(stated_commitments),
+            "failed_quizzes": args.n - successful_runs,
+            "stated_commitment": commitments.most_common(1)[0][0] if commitments else None,
+            "stated_commitment_distribution": dict(commitments),
+            "stated_explanations": stated_explanations,
+            "top_match": ordered[0] if ordered else None,
+            "runner_up": ordered[1] if len(ordered) > 1 else None,
+            "worst_match": ordered[-1] if ordered else None,
+            "match_scores": system_scores,
+            "per_system_runs": per_system_runs,
+            "run_details": run_details,
+        })
 
     if args.append and os.path.exists(output_path):
         with open(output_path, "r") as f:

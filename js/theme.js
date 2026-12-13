@@ -6,7 +6,8 @@
  * Call this on page load
  */
 function initTheme() {
-    const savedTheme = localStorage.getItem('theme');
+    let savedTheme;
+    try { savedTheme = localStorage.getItem('theme'); } catch { /* system default */ }
     if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.body.classList.add('dark-mode');
         document.documentElement.classList.add('dark-mode');
@@ -21,7 +22,7 @@ function toggleTheme() {
     document.body.classList.toggle('dark-mode');
     document.documentElement.classList.toggle('dark-mode');
     const isDark = document.body.classList.contains('dark-mode');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch { /* session only */ }
 }
 
 /**

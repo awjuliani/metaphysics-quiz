@@ -14,14 +14,6 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
-    <!-- App Stats Logic -->
-    <script src="js/firebase-config.js"></script>
-    <script src="js/stats.js"></script>
-
     <style>
         /* Dimension card header */
         .dimension-header {
@@ -198,6 +190,8 @@
     </div>
 
     <script src="js/theme.js"></script>
+    <script src="js/distance-calc.js"></script>
+    <script src="js/data-loader.js"></script>
     <script src="js/utils.js"></script>
     <script>
         // Theme is handled by js/theme.js (auto-initializes on load)
@@ -206,13 +200,7 @@
         // Load Dimensions and Systems
         async function loadData() {
             try {
-                const [dimensionsRes, systemsRes] = await Promise.all([
-                    fetch('data/dimensions.json'),
-                    fetch('data/systems.json')
-                ]);
-
-                const dimensions = await dimensionsRes.json();
-                const systems = await systemsRes.json();
+                const { dimensions, systems } = await loadQuizData();
 
                 // Sort systems alphabetically
                 systems.sort((a, b) => a.name.localeCompare(b.name));
@@ -281,8 +269,7 @@
                 }
 
             } catch (error) {
-                console.error('Error loading data:', error);
-                document.getElementById('dimensions-container').innerHTML = '<p>Error loading content. Please try again later.</p>';
+                showLoadError(error);
             }
         }
 

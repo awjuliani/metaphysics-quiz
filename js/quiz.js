@@ -1,6 +1,5 @@
 // Quiz Logic Module
 // Note: Requires data-loader.js to be loaded first (provides dimensions, systems globals)
-// Note: TETRALEMMA_VECTORS and MAX_MANHATTAN_DISTANCE are in js/distance-calc.js
 
 // DOM Elements
 const views = {
@@ -37,31 +36,12 @@ let currentQuestionIndex = 0;
 let userAnswers = {};
 let isExpandedMode = false;
 let userCommitment = null;
-let systemStats = {};
-let totalStatsCount = 0;
+let popularity = { status: 'loading' };
+let displayedMatch;
 
-// Load data using shared data-loader
-initDataLoader(
-    // Success callback
-    () => {
-        if (startBtn && startBtn.tagName === 'BUTTON') {
-            startBtn.disabled = false;
-            startBtn.textContent = "Start the Quiz";
-        }
-
-        // If we are on the quiz page (no intro view, but quiz view exists), start immediately
-        if (!views.intro && views.quiz) {
-            startQuizFlow();
-        }
-    },
-    // Error callback
-    (error) => {
-        if (startBtn && startBtn.tagName === 'BUTTON') {
-            startBtn.textContent = "Error loading data. Please run a local server.";
-            startBtn.disabled = true;
-        }
-    }
-);
+initDataLoader(() => {
+    if (!views.intro && views.quiz) startQuizFlow();
+});
 
 // Event Listeners
 if (startBtn && startBtn.tagName === 'BUTTON') startBtn.addEventListener('click', startQuizFlow);
@@ -278,96 +258,34 @@ let worstMatchData = null;
 let commitmentMatchData = null;
 
 function calculateResult() {
-    let scores = [];
-
-    systems.forEach(system => {
-        let totalManhattanDistance = 0;
-        let breakdown = [];
-
-        dimensions.forEach(dim => {
-            const sysVal = system.profile[dim.id];
-            const sysIndex = dim.options.findIndex(o => o.value === sysVal);
-
-            const userVal = userAnswers[dim.id];
-            const userIndex = dim.options.findIndex(o => o.value === userVal);
-
-            // Calculate Manhattan distance for this dimension
-            let dimManhattanDistance = 0;
-            if (userIndex >= 0 && sysIndex >= 0) {
-                const userDimVector = TETRALEMMA_VECTORS[userIndex];
-                const sysDimVector = TETRALEMMA_VECTORS[sysIndex];
-                dimManhattanDistance =
-                    Math.abs(userDimVector[0] - sysDimVector[0]) +
-                    Math.abs(userDimVector[1] - sysDimVector[1]);
-            }
-
-            totalManhattanDistance += dimManhattanDistance;
-
-            breakdown.push({
-                dim: dim.label,
-                sysVal: sysVal,
-                userVal: userVal,
-                distance: dimManhattanDistance,
-                isSameChoice: userVal === sysVal,
-                optionLabel: getOptionLabel(dim.id, sysVal),
-                userOptionLabel: getOptionLabel(dim.id, userVal)
-            });
-        });
-
-        const matchPercentage = Math.round((1 - totalManhattanDistance / MAX_MANHATTAN_DISTANCE) * 100);
-
-
-
-        scores.push({ system, distance: totalManhattanDistance, matchPercentage, breakdown });
-    });
-
-    // Handle Commitment Calculation
-    commitmentMatchData = null;
-    if (userCommitment !== null) {
-        // userCommitment is an index invalid if systems sorted? 
-        // Wait, earlier I mapped indices from unsorted source. 
-        // Correct way: The dropdown values are indices into the `systems` array.
-        const committedSystem = systems[userCommitment];
-        if (committedSystem) {
-            // We need to find the score object for this system
-            commitmentMatchData = scores.find(s => s.system === committedSystem);
-        }
+    let groups;
+    try {
+        groups = Scoring.rank(userAnswers, systems);
+    } catch (error) {
+        showLoadError(error);
+        return;
     }
 
-    // Sort by distance (ascending), then alphabetically by name for ties
-    scores.sort((a, b) => {
-        if (a.distance !== b.distance) return a.distance - b.distance;
-        return a.system.name.localeCompare(b.system.name);
-    });
-
+    // Preserve v1's alphabetical presentation and single counted winner.
+    const scores = groups.flatMap(group => group.matches);
     topMatchData = scores[0];
-    runnerUpData = scores[1]; // Assumes at least 2 systems
-    worstMatchData = scores[scores.length - 1];
-
-    // Track Popularity (only if new result for this session/system)
-    const systemName = topMatchData.system.name;
-    const storageKey = `metaphysics_recorded_${systemName}`;
-
-    // Local storage check to prevent spamming from the same browser
-    if (!localStorage.getItem(storageKey)) {
-        if (typeof incrementSystemCount === 'function') {
-            incrementSystemCount(systemName);
-            localStorage.setItem(storageKey, 'true');
-        }
-    }
-
+    runnerUpData = scores[1];
+    worstMatchData = scores.at(-1);
+    commitmentMatchData = scores.find(s => s.system === systems[userCommitment]);
     showResult();
+    const result = topMatchData;
+    // Read after the transaction settles, without delaying the local result.
+    recordMatch(result.system.name).then(() => getSystemStats(systems)).then(snapshot => {
+        if (result !== topMatchData) return;
+        popularity = snapshot;
+        updatePopularity();
+    });
 }
 
-async function showResult() {
+function showResult() {
+    popularity = { status: 'loading' };
     switchView('results');
     if (resultToggleContainer) resultToggleContainer.classList.remove('hidden');
-
-    // Load popularity stats
-    if (typeof getSystemStats === 'function') {
-        systemStats = await getSystemStats();
-        totalStatsCount = Object.values(systemStats).reduce((a, b) => a + b, 0);
-    }
 
     // Show/Hide Commitment Button
     if (showCommitmentBtn) {
@@ -390,6 +308,7 @@ function toggleResultView(viewType) {
     else if (viewType === 'commitment') data = commitmentMatchData;
     else data = worstMatchData;
 
+    displayedMatch = data;
     const system = data.system;
 
     // Update Buttons
@@ -424,30 +343,11 @@ function toggleResultView(viewType) {
     const resultWiki = document.getElementById('result-wiki');
 
     if (resultName) resultName.textContent = system.name;
-    if (resultScore) resultScore.textContent = `Match: ${data.matchPercentage}%`;
+    if (resultScore) resultScore.textContent = `Match: ${Math.round(data.percentage)}%`;
     if (resultDescription) resultDescription.textContent = system.description;
     if (resultWiki) resultWiki.href = system.wiki;
 
-    // Add or update popularity display
-    let popularityEl = document.getElementById('result-popularity');
-    if (!popularityEl && resultScore) {
-        popularityEl = document.createElement('div');
-        popularityEl.id = 'result-popularity';
-        popularityEl.className = 'result-popularity';
-        resultScore.parentNode.insertBefore(popularityEl, resultScore.nextSibling);
-    }
-    if (popularityEl && totalStatsCount > 0) {
-        const count = systemStats[system.name] || 0;
-        if (count === 0) {
-            popularityEl.textContent = `You're the first to match with this system!`;
-        } else {
-            const percentage = ((count / totalStatsCount) * 100).toFixed(1);
-            const formattedCount = typeof formatCount === 'function' ? formatCount(count) : count;
-            popularityEl.textContent = `${formattedCount} others (${percentage}%) have gotten this result.`;
-        }
-    } else if (popularityEl) {
-        popularityEl.textContent = '';
-    }
+    updatePopularity();
 
     // Add Primary Source display if it doesn't exist, or update it
     let sourceEl = document.getElementById('result-source');
@@ -474,14 +374,21 @@ function toggleResultView(viewType) {
     const bannerDesc = document.getElementById('banner-description');
 
     if (bannerName) bannerName.textContent = system.name;
-    if (bannerScore) bannerScore.textContent = `${data.matchPercentage}% Match`;
+    if (bannerScore) bannerScore.textContent = `${Math.round(data.percentage)}% Match`;
     if (bannerDesc) bannerDesc.textContent = system.description;
 
     const breakdownList = document.getElementById('result-breakdown');
     if (breakdownList) {
         breakdownList.innerHTML = '';
 
-        data.breakdown.forEach(item => {
+        data.differences.forEach(({id, distance}) => {
+            const sysVal = system.profile[id];
+            const userVal = userAnswers[id];
+            const item = {
+                dim: dimensions.find(d => d.id === id).label,
+                sysVal, userVal, distance, isSameChoice: sysVal === userVal,
+                optionLabel: getOptionLabel(id, sysVal)
+            };
             const li = document.createElement('li');
 
             // Determine styles and text based on distance
@@ -528,6 +435,15 @@ function toggleResultView(viewType) {
     }
 }
 
+function updatePopularity() {
+    const el = document.getElementById('result-popularity');
+    el.textContent = '';
+    if (popularity.status !== 'ready') return;
+    const count = popularity.counts[displayedMatch.system.name];
+    const percentage = (100 * count / popularity.total).toFixed(1);
+    el.textContent = `${formatCount(count)} recorded matches (${percentage}%)`;
+}
+
 function getOptionLabel(dimensionId, value) {
     const dim = dimensions.find(d => d.id === dimensionId);
     if (!dim) return '';
@@ -554,7 +470,7 @@ function getShareUrl() {
 function getShareText() {
     if (!topMatchData) return "I just discovered my metaphysical worldview!";
     const systemName = topMatchData.system.name;
-    const matchPercent = topMatchData.matchPercentage;
+    const matchPercent = Math.round(topMatchData.percentage);
     return `I just took the Metaphysics Quiz and found out my worldview is ${systemName} (${matchPercent}% match). What's yours?`;
 }
 

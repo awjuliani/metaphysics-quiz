@@ -1,206 +1,118 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // Theme is handled by js/theme.js (auto-initializes on load)
+document.addEventListener('DOMContentLoaded', async () => {
     setupThemeToggle();
-
-    // Tooltip Logic
     const tooltip = document.getElementById('tooltip');
-    let systemDescriptions = {};
 
-    function showTooltip(event, systemName) {
-        const description = systemDescriptions[systemName];
-        if (description) {
-            tooltip.innerHTML = `
-                <h3>${systemName}</h3>
-                <p>${description}</p>
-            `;
-            tooltip.style.opacity = '1';
-            moveTooltip(event);
-        }
-    }
-
-    function hideTooltip() {
-        tooltip.style.opacity = '0';
+    function element(tag, className, text) {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
     }
 
     function moveTooltip(event) {
-        const x = event.pageX + 15;
-        const y = event.pageY + 15;
-
-        // Boundary checks
-        const tooltipRect = tooltip.getBoundingClientRect();
-        const maxX = window.innerWidth - tooltipRect.width - 20;
-
-        tooltip.style.left = Math.min(x, maxX) + 'px';
-        tooltip.style.top = y + 'px';
+        const maxX = window.innerWidth - tooltip.offsetWidth - 20;
+        tooltip.style.left = Math.min(event.pageX + 15, maxX) + 'px';
+        tooltip.style.top = (event.pageY + 15) + 'px';
     }
 
-    // Helper function to calculate standard deviation
-    function calculateStdDev(values) {
-        if (values.length <= 1) return 0;
-        const mean = values.reduce((a, b) => a + b, 0) / values.length;
-        const squaredDiffs = values.map(v => Math.pow(v - mean, 2));
-        const avgSquaredDiff = squaredDiffs.reduce((a, b) => a + b, 0) / values.length;
-        return Math.sqrt(avgSquaredDiff);
+    function systemLink(system, className, suffix) {
+        const link = element('a', className + ' system-link', system.name + suffix);
+        link.href = 'explore.html#' + getSystemSlug(system.name);
+        link.dataset.system = system.name;
+        link.onmouseenter = event => {
+            tooltip.replaceChildren(element('h3', '', system.name), element('p', '', system.description));
+            tooltip.style.opacity = '1';
+            moveTooltip(event);
+        };
+        link.onmousemove = moveTooltip;
+        link.onmouseleave = () => { tooltip.style.opacity = '0'; };
+        return link;
     }
 
-    // Similarity Calculation Logic is now in js/distance-calc.js
-    // Uses: TETRALEMMA_VECTORS, MAX_MANHATTAN_DISTANCE, getOptionIndex,
-    //       getDimensionDistance, calculateTotalDistance
+    function preference({system, mean, deviation}, index, stated) {
+        const percentage = Math.round(mean);
+        const spread = Math.round(deviation);
+        const suffix = spread ? ` ± ${spread}%` : '';
+        const min = Math.max(0, percentage - spread);
+        const max = Math.min(100, percentage + spread);
+        const row = element('div', 'preference-item ' + (system === stated ? 'top-choice' : 'runner-up'));
+        const bar = element('div', 'pref-bar');
+        bar.style.width = max + '%';
+        bar.style.setProperty('--fade-start', (max ? 100 * min / max : 100) + '%');
+        const marker = element('div', 'pref-bar-mean');
+        marker.style.left = percentage + '%';
+        const chart = element('div', 'pref-bar-container');
+        chart.append(bar, marker, element('span', 'pref-percent', `${percentage}% Avg${suffix}`));
+        row.append(
+            element('span', 'pref-label', index ? `#${index + 1} Match` : 'Top Match'),
+            systemLink(system, 'pref-value', ` (${percentage}%${suffix})`),
+            chart
+        );
+        return row;
+    }
 
-    // Fetch and display LLM data
-    Promise.all([
-        fetch('data/batch_results.json').then(res => res.json()),
-        fetch('data/systems.json').then(res => res.json()),
-        fetch('data/dimensions.json').then(res => res.json())
-    ])
-        .then(([resultsData, systemsData, dimensionsData]) => {
-            // Create lookup map for descriptions
-            systemsData.forEach(sys => {
-                systemDescriptions[sys.name] = sys.description;
-            });
+    function commitment(llm, stated, top) {
+        const card = element('div', 'stated-commitment-card');
+        const icon = element('div', 'sc-icon');
+        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+        const content = element('div', 'sc-content');
+        const count = llm.stated_commitment_distribution?.[stated.name] || 0;
+        const valid = llm.valid_direct_picks ?? llm.runs;
+        const label = count === valid ? 'Unanimity' : count > valid / 2 ? 'Majority' : 'Plurality';
+        content.append(element('span', 'sc-label', 'Stated Commitment'),
+            systemLink(stated, 'sc-value', ` (${label})`));
+        if (top) {
+            const score = Scoring.compare(stated.profile, top.profile);
+            const similarity = element('div', 'sc-similarity');
+            similarity.append(element('span', 'similarity-percent', Math.round(score.percentage) + '%'),
+                ' match with quiz result');
+            content.append(similarity);
+        }
+        const run = llm.run_details?.find(r => r.stated_commitment === stated.name);
+        if (typeof run?.stated_explanation === 'string' && run.stated_explanation) {
+            content.append(element('p', 'sc-explanation', `"${run.stated_explanation}"`));
+        }
+        card.append(icon, content);
+        return card;
+    }
 
-            const container = document.getElementById('llm-container');
+    try {
+        const [results, {systems}] = await Promise.all([fetchData('data/batch_results.json'), loadQuizData()]);
+        const catalogue = new Map(systems.map(system => [system.name, system]));
+        const container = document.getElementById('llm-container');
+        for (const llm of results.sort((a, b) => String(a.model).localeCompare(String(b.model)))) {
+            if (typeof llm.model !== 'string' || !Number.isSafeInteger(llm.runs) || llm.runs < 1) continue;
+            const card = element('div', 'llm-card');
+            const header = element('div', 'llm-header');
+            const title = element('h2', 'llm-name');
+            if (/^[\w-]+\/[\w-][\w.:-]*$/.test(llm.model)) {
+                const link = element('a', 'model-link', llm.model);
+                link.href = 'https://openrouter.ai/' + llm.model;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                title.append(link);
+            } else {
+                title.textContent = llm.model;
+            }
+            header.append(title, element('span', 'run-count', llm.runs + ' runs'));
+            card.append(header);
 
-            // Sort resultsData alphabetically by model name
-            resultsData.sort((a, b) => a.model.localeCompare(b.model));
-
-            resultsData.forEach(llm => {
-                const card = document.createElement('div');
-                card.className = 'llm-card';
-
-                // Calculate all match percentages with standard deviation
-                const matchPercentages = Object.entries(llm.match_scores)
-                    .map(([system, score]) => {
-                        const mean = Math.round(score / llm.runs);
-                        // Calculate actual std dev from per_system_runs if available
-                        let stdDev = 0;
-                        if (llm.per_system_runs && llm.per_system_runs[system]) {
-                            stdDev = Math.round(calculateStdDev(llm.per_system_runs[system]));
-                        }
-                        return {
-                            system,
-                            percentage: mean,
-                            stdDev: stdDev
-                        };
-                    })
-                    .sort((a, b) => b.percentage - a.percentage)
-                    .slice(0, 5);
-
-                // Determine highlight target (stated commitment if in top 5, else null)
-                const top5Systems = matchPercentages.map(m => m.system);
-                let highlightTarget = null;
-                if (llm.stated_commitment && top5Systems.includes(llm.stated_commitment)) {
-                    highlightTarget = llm.stated_commitment;
-                }
-
-                let preferencesHtml = '<div class="preference-section">';
-
-                matchPercentages.forEach((match, index) => {
-                    const isHighlight = match.system === highlightTarget;
-                    const rankClass = isHighlight ? 'top-choice' : 'runner-up';
-                    const label = index === 0 ? 'Top Match' : `#${index + 1} Match`;
-                    const systemSlug = match.system.toLowerCase().replace(/\s+/g, '-');
-
-                    // Calculate the range for std dev display
-                    const minRange = Math.max(0, match.percentage - match.stdDev);
-                    const maxRange = Math.min(100, match.percentage + match.stdDev);
-
-                    // Format std dev display
-                    const stdDevDisplay = match.stdDev > 0 ? ` ± ${match.stdDev}%` : '';
-
-                    // Calculate where the fade should start (as percentage of bar width)
-                    // The bar goes to maxRange, fade starts at minRange
-                    const fadeStartPercent = maxRange > 0 ? (minRange / maxRange) * 100 : 100;
-
-                    // Solid bar to maxRange, with gradient fade starting at minRange
-                    preferencesHtml += `
-                    <div class="preference-item ${rankClass}">
-                        <span class="pref-label">${label}</span>
-                        <a href="explore.html#${systemSlug}" class="pref-value system-link" data-system="${match.system}">${match.system} (${match.percentage}%${stdDevDisplay})</a>
-                        <div class="pref-bar-container">
-                            <div class="pref-bar" style="width: ${maxRange}%; --fade-start: ${fadeStartPercent}%"></div>
-                            <div class="pref-bar-mean" style="left: ${match.percentage}%"></div>
-                            <span class="pref-percent">${match.percentage}% Avg${stdDevDisplay}</span>
-                        </div>
-                    </div>
-                `;
-                });
-
-                preferencesHtml += '</div>';
-
-                let statedCommitmentHtml = '';
-                if (llm.stated_commitment) {
-                    const scSlug = llm.stated_commitment.toLowerCase().replace(/\s+/g, '-');
-                    // Find explanation from a run that matches the stated commitment
-                    const matchingRun = llm.run_details?.find(
-                        run => run.stated_commitment === llm.stated_commitment
-                    );
-                    const explanation = matchingRun?.stated_explanation || '';
-
-                    // Calculate similarity to top match
-                    let similarityHtml = '';
-                    if (matchPercentages.length > 0) {
-                        const statedSystem = systemsData.find(s => s.name === llm.stated_commitment);
-                        const topMatchSystem = systemsData.find(s => s.name === matchPercentages[0].system);
-
-                        if (statedSystem && topMatchSystem) {
-                            const totalDistance = calculateTotalDistance(statedSystem, topMatchSystem, dimensionsData);
-                            const similarityPercentage = Math.round((1 - totalDistance / MAX_MANHATTAN_DISTANCE) * 100);
-
-                            similarityHtml = `
-                                <div class="sc-similarity">
-                                    <span class="similarity-percent">${similarityPercentage}%</span> match with quiz result
-                                </div>
-                            `;
-                        }
-                    }
-
-                    statedCommitmentHtml = `
-                <div class="stated-commitment-card">
-                    <div class="sc-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
-                    </div>
-                    <div class="sc-content">
-                        <span class="sc-label">Stated Commitment</span>
-                        <a href="explore.html#${scSlug}" class="sc-value system-link" data-system="${llm.stated_commitment}">${llm.stated_commitment} (${(() => {
-                            const count = llm.stated_commitment_distribution[llm.stated_commitment] || 0;
-                            if (count === llm.runs) return 'Unanimity';
-                            if (count > llm.runs / 2) return 'Majority';
-                            return 'Plurality';
-                        })()})</a>
-                        ${similarityHtml}
-                        ${explanation ? `<p class="sc-explanation">"${explanation}"</p>` : ''}
-                    </div>
-                </div>
-                `;
-                }
-
-                card.innerHTML = `
-                <div class="llm-header">
-                    <h2 class="llm-name">
-                        <a href="https://openrouter.ai/${llm.model}" target="_blank" rel="noopener noreferrer" class="model-link">${llm.model}</a>
-                    </h2>
-                    <span class="run-count">${llm.runs} runs</span>
-                </div>
-                ${statedCommitmentHtml}
-                ${preferencesHtml}
-            `;
-
-                container.appendChild(card);
-            });
-
-            // Add event listeners for tooltips
-            document.querySelectorAll('.system-link').forEach(link => {
-                link.addEventListener('mouseenter', (e) => showTooltip(e, e.target.dataset.system));
-                link.addEventListener('mouseleave', hideTooltip);
-                link.addEventListener('mousemove', moveTooltip);
-            });
-        })
-        .catch(error => {
-            console.error('Error loading data:', error);
-            const container = document.getElementById('llm-container');
-            container.innerHTML = '<p class="error-message">Failed to load data. Please try again later.</p>';
-        });
+            const matches = [];
+            for (const [name, values] of Object.entries(llm.per_system_runs)) {
+                const system = catalogue.get(name);
+                if (!system) continue;
+                const {mean, deviation} = Scoring.summarize(values, llm.runs);
+                matches.push({ system, mean, deviation });
+            }
+            matches.sort((a, b) => b.mean - a.mean);
+            const stated = catalogue.get(llm.stated_commitment);
+            if (stated) card.append(commitment(llm, stated, matches[0]?.system));
+            const list = element('div', 'preference-section');
+            matches.slice(0, 5).forEach((m, i) => list.append(preference(m, i, stated)));
+            card.append(list);
+            container.append(card);
+        }
+    } catch (error) {
+        showLoadError(error);
+    }
 });
