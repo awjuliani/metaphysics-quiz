@@ -50,7 +50,10 @@ async function check(browser, width) {
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
-        const name = url.slice(base.length) || 'index.html';
+        const name = url.slice(base.length).split('?')[0] || 'index.html';
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.1.0') {
+            failures.push('Unversioned release asset: ' + url);
+        }
         const file = path.resolve(dist, name);
         if (
             !url.startsWith(base) ||
@@ -66,6 +69,7 @@ async function check(browser, width) {
     for (const [name, selector] of Object.entries(pages)) {
         await page.goto(name === 'index.html' ? base : base + name);
         await page.waitForSelector(selector, { state: 'attached' });
+        await page.waitForSelector('header .brand');
         if (name === 'quiz.html') {
             await page.click('#skip-commitment-btn');
             for (const answer of Object.values(fixture.answers)) {

@@ -14,7 +14,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 async function mockPolicy(page, historicalAsOf, submissionsEnabled = false) {
-    await page.route('**/js/counting.js', route => route.fulfill({
+    await page.route(url => url.pathname === '/js/counting.js', route => route.fulfill({
         contentType: 'application/javascript',
         body: `window.countingPolicy = ${JSON.stringify({ historicalAsOf, submissionsEnabled })};`
     }));
@@ -569,6 +569,26 @@ test('phone navigation, theme, map controls and deep links', async ({ page }) =>
         if (name === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(32);
         if (name === 'explore') await expect(page.locator('.system-card')).toHaveCount(40);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(320);
+    }
+});
+
+test('missing CSS cannot cause a high-DPI canvas resize loop', async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, deviceScaleFactor: 2 });
+    try {
+        await page.route('**/*', route => {
+            const url = new URL(route.request().url());
+            if (url.origin !== baseURL || url.pathname.endsWith('.css')) return route.abort();
+            return route.continue();
+        });
+        await page.goto('/');
+        await expect(page.locator('header .brand')).toBeVisible();
+        const size = await page.locator('#emanation').evaluate(async canvas => {
+            for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+            return [canvas.width, canvas.height];
+        });
+        expect(size).toEqual([300, 150]);
+    } finally {
+        await page.close();
     }
 });
 

@@ -249,6 +249,9 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
 }
 const skyCanvas = document.getElementById('emanation');
 if (skyCanvas) {
+    // Without the stylesheet, the bitmap must never set its own observed
+    // layout size. Otherwise each high-DPI redraw can double both dimensions.
+    skyCanvas.style.contain = 'size';
     function renderSky() {
         drawEmanation(
             skyCanvas,
