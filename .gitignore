@@ -1,3 +1,11 @@
 scripts/key.txt
 __pycache__
 venv/
+
+node_modules/
+dist/
+test-results/
+playwright-report/
+data/new_systems_map.json
+data/new_batch_results.json
+.venv/
