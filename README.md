@@ -11,7 +11,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
 -   **LLM Preferences**: See how major AI models (like GPT-4, Claude 3, Gemini) answer the quiz and align with different metaphysical systems.
--   **Community Contribution**: A dedicated "Improve the Taxonomy" page where you can help refine the system classifications.
+-   **Community Contribution**: The [Contribute page](contribute.html) explains how to suggest classification changes or report problems.
 -   **Explore Page**: Browse all systems with detailed breakdowns, including primary source recommendations and Wikipedia links.
 -   **Compare Page**: Select any two systems to see a side-by-side comparison of their dimensional values.
 -   **Map Visualization**: View a 2D projection of the metaphysical landscape to see how systems cluster together.
@@ -39,6 +39,10 @@ Open [the local preview](http://127.0.0.1:8765/). The preview serves only the pu
 
 Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
+## Prepare a release
+
+See the [Phase 1A release record](docs/review-2026/release-a.md) for the tested candidate and fallback, GitHub Pages settings, historical counts and rollback. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+
 ## Verify compatibility
 
 Use a Git checkout containing commits `c9988c5` and `f2dba48` for archive replay. Install Python 3.9+ and Node.js 20+. Set `PYTHON` to select a particular Python executable if needed. The unit tests use only the standard libraries.
@@ -61,12 +65,12 @@ Only the leaderboard loads Firebase. The historical series counts recorded first
 
 [Counting settings](js/counting.js) are independent.
 
-- `historicalAsOf` defaults to `null`. This leaves the leaderboard unavailable and prevents database reads. After the [cutover and reconciliation](docs/review-2026/phase-1.md#leaderboard-transition-and-recovery), set it to the verified snapshot date in UTC (`YYYY-MM-DD`) and rebuild. A dated build reads the frozen `system_stats` collection from the server. Only a valid empty or all-zero snapshot displays zero.
+- `historicalAsOf` is set to the verified UTC cutoff of 2026-12-13. The production leaderboard reads the frozen `system_stats` collection. Setting it to `null` disables reads and shows the unavailable state. Follow the [reconciliation procedure](docs/review-2026/phase-1.md#leaderboard-transition-and-recovery) before changing the cutoff.
 - `submissionsEnabled` defaults to `false`. No submission service ships with this version. A future opt-in interface can supply `window.offerJointSubmission(ids)` to receive all closest system IDs once on completion when enabled. Changing the breakdown never triggers it. A separate service and counting policy are tracked in item 18.
 
-The proposed [Firestore rules](firestore.rules) allow public reads of historical counts and deny client writes. Testing or building this branch leaves production unchanged. Older clients may still be able to write until the live rules change.
+The deployed [Firestore rules](firestore.rules) allow public reads of historical counts and deny client writes, including those from older versions. Building the site or publishing Pages does not modify the rules.
 
-### Test the proposed rules
+### Test the Firestore rules
 
 Use Java 21 and the Firestore emulator JAR pinned by [CI](.github/workflows/test.yml). With `java` on PATH, run the following in a shell with `curl` and `shasum`. The download is only needed once. To use another Java executable, set `JAVA` to its path.
 

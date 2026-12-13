@@ -2,7 +2,7 @@
 
 [Execution plan](execution.md) · [Evidence and rationale](README.md) · [Frozen examples and checksums](v1-baseline.json)
 
-**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 are implemented locally. The [root README](../../README.md) describes how to run the checks. The production rules change and verified snapshot are still pending. No production deployment has been performed.
+**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 are implemented. See the [release record](release-a.md) for the verified historical archive, release builds and recovery instructions.
 
 Each numbered row is a work item. The first release covers 01–10. The rest can ship independently after their prerequisites. The checks below describe completion criteria.
 
@@ -52,7 +52,7 @@ In addition, assert 35,610 sole winners and 29,926 tied profiles. These are coun
 
 ### Leaderboard transition and recovery
 
-**Local release settings.** Only the leaderboard shows historical first matches. [Counting settings](../../js/counting.js) leave the snapshot date unset and new contributions disabled. The rules have been tested with synthetic data in a local emulator. The browser tests use mocked snapshots. The live rules, hosting configuration and counters have not been inspected.
+**Release settings.** The [counting policy](../../js/counting.js) dates the read-only archive to 2026-12-13 UTC and disables submissions. Only the leaderboard reads historical counts. The steps below describe the transition for reference.
 
 1. Before rollout, identify the deployed site revision, database, actual rules and owner. Save a recoverable private export and record a timestamp. Compare expected IDs and totals against the reviewed snapshot. Resolve anomalies before publishing totals. Never include credentials or raw database exports in the public site.
 2. Ship safe rendering and failure handling first. Prepare the read-only client and test the proposed rules locally. For cutover, stop writes to the old collection, take a final consistent snapshot and reconcile any difference since the export. Preserve original counts. Verify old clients cannot change them. Only then set `historicalAsOf` to the verified UTC date, rebuild, and check the displayed date and totals against the export. If verification is unavailable, leave production unchanged and use local fixtures.
@@ -86,4 +86,4 @@ Start 19 with 01. Complete 20 before any new model calls. Run the relevant parts
 
 ## Next implementation step
 
-Review Release A on desktop and phones before cutover. Confirm the sharing defaults, verify historical counts and rehearse recovery before any deployment. The next local feature is item 11, permanent links and search. Keep the v1 distance checks and the group selection tests intact.
+Follow the [Release A verification and cutover record](release-a.md). Local candidate and fallback checks are complete. Confirm Pages settings, physical-device behavior and the historical counts transition before publication. The next local feature is item 11, permanent links and search. Keep the v1 distance checks and the group selection tests intact.
