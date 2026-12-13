@@ -2,9 +2,15 @@
 
 [Execution plan](execution.md) · [Evidence and rationale](README.md) · [Frozen examples and checksums](v1-baseline.json)
 
-**Status · 13 December 2026.** Items 01–07 and the test infrastructure from 19 are implemented locally. The [root README](../../README.md) describes how to run the checks. The production rules change and verified snapshot are still pending. No production deployment has been performed.
+**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 are implemented locally. The [root README](../../README.md) describes how to run the checks. The production rules change and verified snapshot are still pending. No production deployment has been performed.
 
 Each numbered row is a work item. The first release covers 01–10. The rest can ship independently after their prerequisites. The checks below describe completion criteria.
+
+### Design and interaction
+
+All ten pages use the Emanation design with shared navigation, an orbit mark, serif headings and light and dark themes. The homepage and share card use the same [cosmic drawing](../../js/emanation.js). The quiz uses native radio groups, stable answer order per attempt and a separate [sharing module](../../js/share.js). The [method page](../../improve.html#scoring) includes the distance table, a worked example and an interactive guide to ontology. [Contribute](../../contribute.html) has its own page. The map retains the original coordinates, with responsive labels, an alphabetical picker, pan and zoom. The exact-neighbor analysis from item 15 remains open.
+
+Use the shared controls in [style.css](../../css/style.css) for static and dynamically generated actions. Use `primary-btn forward` for a main action that advances or navigates, `primary-btn` for a command such as Copy result, and `outline` for a secondary command. Use `action-link` for a standalone navigation link and add `back` for reverse navigation. Group related links in `action-links` to get the same mobile rows as the homepage. Keep arrows out of the label text so CSS can move them independently.
 
 ## What must stay the same
 
@@ -80,4 +86,4 @@ Start 19 with 01. Complete 20 before any new model calls. Run the relevant parts
 
 ## Next implementation step
 
-Start item 08 with keyboard and answer-preservation tests for both quiz modes. Keep the v1 distance checks and the group selection tests intact. Item 09 can build on the current closest-group sharing default. Production cutover remains a separate decision.
+Review Release A on desktop and phones before cutover. Confirm the sharing defaults, verify historical counts and rehearse recovery before any deployment. The next local feature is item 11, permanent links and search. Keep the v1 distance checks and the group selection tests intact.

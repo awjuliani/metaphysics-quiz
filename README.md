@@ -19,6 +19,14 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **Dark Mode**: Toggle between light and dark themes for comfortable viewing.
 -   **Responsive Design**: Works seamlessly on desktop and mobile devices.
 
+## Using the quiz
+
+Choose concise or expanded wording. A commitment is optional and only affects the extra comparison on the results page. Each attempt shuffles the four choices once per question. Switching modes and going back preserve both the order and the answer. Use Tab to reach the answers, arrow keys to change the selection and Enter on Next to advance. Reloading starts a fresh attempt.
+
+Results group all ties at each distance. Open an alignment row to read the system’s position and your choice. [How it works](improve.html) introduces the four positions, all eight dimensions and the catalogue profiles. Its [worked example](improve.html#scoring) lets you change one answer and see how similarity changes without affecting the catalogue or starting a quiz.
+
+Shares default to the closest group. Two-way ties name both systems and larger ties show a count. Check the option above the card to feature one system, including an optional commitment. Changing the selected system or group resets sharing to the closest group. The copied result includes a link to the quiz home without answers, query parameters or a saved profile. Image generation happens in the browser. Facebook shares the link only.
+
 ## Run locally
 
 Use Node.js 20+ and npm from the project root.
@@ -27,7 +35,7 @@ Use Node.js 20+ and npm from the project root.
 npm run dev
 ```
 
-Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map normally loads D3 from a CDN.
+Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
 Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
@@ -41,7 +49,7 @@ npm ci --ignore-scripts
 npm run test:e2e
 ```
 
-The browser tests use installed Google Chrome on macOS. On Linux or Windows install the pinned browser with `npx playwright install chromium` after `npm ci`. Leave port 8765 free. Playwright starts its own preview, supplies D3 locally and blocks or mocks external services. The tests require no model SDK, API key or live database. [CI](.github/workflows/test.yml) also checks a fresh build and regenerates the historical CSV.
+The browser tests use installed Google Chrome on macOS. On Linux or Windows install the pinned browser with `npx playwright install chromium` after `npm ci`. Leave port 8765 free. Playwright starts its own preview and blocks or mocks external services. The tests require no model SDK, API key or live database. [CI](.github/workflows/test.yml) also checks a fresh build and regenerates the historical CSV.
 
 The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data files and every profile-to-system distance. The tests enumerate all 65,536 complete answers against 40 systems and replay the 160 model responses on their original catalogues. Do not update expected hashes automatically when a test fails. See the [implementation backlog](docs/review-2026/phase-1.md) for the compatibility policy and the [review](docs/review-2026/README.md) for the reconstruction method.
 
@@ -81,7 +89,8 @@ metaphysics-quiz/
 ├── compare.html                  # Compare two systems
 ├── dimensions.html               # Explore quiz dimensions
 ├── map.html                      # 2D visualization of systems
-├── improve.html                  # Contribution page
+├── improve.html                  # Interactive guide to the taxonomy and scoring
+├── contribute.html               # Classification suggestions and issue reporting
 ├── leaderboard.html              # Historical first matches
 ├── llm_results.html              # AI model preferences
 ├── css/                          # Stylesheets
@@ -117,8 +126,8 @@ For live model collection, install `python -m pip install -r scripts/requirement
 -   **HTML5**: Semantic structure.
 -   **CSS3**: Custom styling with CSS variables for theming.
 -   **Vanilla JavaScript (ES6+)**: Logic for the quiz, scoring, and UI updates.
--   **Google Fonts**: Typography (Outfit and Playfair Display).
--   **D3.js** renders the interactive map.
+-   Local system fonts, an SVG orbit mark and a canvas illustration shared by the homepage and downloadable cards.
+-   Native buttons and pointer events render and navigate the map using the published coordinates.
 
 ## Contributing
 
