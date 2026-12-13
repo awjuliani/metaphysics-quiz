@@ -16,60 +16,73 @@ test.beforeEach(async ({ page, baseURL }) => {
     page.on('close', () => expect(errors).toEqual([]));
 });
 
-async function mockStats(page, mode, rows = []) {
+async function mockPolicy(page, historicalAsOf, submissionsEnabled = false) {
+    await page.route('**/js/counting.js', route => route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.countingPolicy = ${JSON.stringify({ historicalAsOf, submissionsEnabled })};`
+    }));
+}
+
+async function mockStats(page, mode, rows = [], date = '2025-10-15') {
+    await mockPolicy(page, date);
     await page.addInitScript(({mode, rows}) => {
         window.firebaseConfig = { apiKey: 'test-only' };
-        window.writes = [];
+        window.reads = [];
         const snapshot = { forEach: fn => rows.forEach(([id, name, count]) =>
             fn({ id, data: () => ({ name, count }) })) };
         const db = {
-            collection: () => ({
-                get: async () => {
+            collection: collection => ({
+                get: async ({source}) => {
+                    window.reads.push({collection, source});
                     if (mode === 'failed') throw new Error('offline');
                     if (mode === 'waiting') await new Promise(resolve => { window.releaseStats = resolve; });
                     return snapshot;
-                },
-                doc: id => id
-            }),
-            runTransaction: async fn => {
-                if (mode === 'failed') throw new Error('write failed');
-                await fn({ get: async () => ({exists: false}), set: id => window.writes.push(id) });
-            }
+                }
+            })
         };
         window.firebase = { initializeApp() {}, firestore: () => db };
     }, {mode, rows});
 }
 
-async function finishQuiz(page, fixture) {
+async function finishQuiz(page, fixture, commitment) {
     await page.goto('/quiz.html');
-    await page.locator('#skip-commitment-btn').click();
+    if (commitment) {
+        await page.locator('#commitment-select').selectOption({label: commitment});
+        await page.locator('#confirm-commitment-btn').click();
+    } else {
+        await page.locator('#skip-commitment-btn').click();
+    }
     for (const dim of dimensions) {
         await page.locator(`[data-value="${fixture.answers[dim.id]}"]`).click();
         await page.locator('#next-btn').click();
     }
 }
 
-test('results appear before stats, and late stats follow the selected view', async ({page}) => {
-    await mockStats(page, 'waiting', [['deism','Deism',3], ['subjective-idealism','Subjective Idealism',7]]);
-    await finishQuiz(page, fixtures.find(f => f.case === 'two_way'));
-    await expect(page.locator('#result-score')).toHaveText('Match: 94%');
-    const first = await page.locator('#result-name').innerText();
-    await page.locator('#show-runner-up-btn').click();
-    const second = await page.locator('#result-name').innerText();
-    expect([first, second].sort()).toEqual(['Deism', 'Subjective Idealism']);
-    await page.evaluate(() => window.releaseStats());
-    await expect(page.locator('#result-name')).toHaveText(second);
-    await expect(page.locator('#result-popularity')).toContainText(second === 'Deism' ? '30.0%' : '70.0%');
-    expect(await page.evaluate(() => window.writes.length)).toBe(1);
-});
+const twoWay = fixtures.find(f => f.case === 'two_way');
 
-test('failed writes leave no success flag or false zero', async ({page}) => {
-    await mockStats(page, 'failed');
-    await finishQuiz(page, fixtures[0]);
-    await expect(page.locator('#result-score')).toHaveText('Match: 100%');
-    await expect(page.locator('#result-popularity')).toBeEmpty();
-    expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('metaphysics_recorded_')))).toEqual([]);
-});
+for (const enabled of [false, true]) {
+    test(`submission switch ${enabled} is independent of the read-only archive`, async ({page}) => {
+        if (enabled) await mockPolicy(page, null, true);
+        await page.addInitScript(() => {
+            window.offers = [];
+            window.offerJointSubmission = ids => window.offers.push(ids);
+        });
+        await finishQuiz(page, twoWay, 'Classical Theism');
+        await page.locator('#show-worst-btn').click();
+        expect(await page.evaluate(() => window.offers)).toEqual(enabled ? [['deism','subjective-idealism']] : []);
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('metaphysics_recorded_')))).toEqual([]);
+    });
+}
+
+for (const date of [null, '2025-02-30']) {
+    test(`no archive read with unverified cutoff ${date}`, async ({page}) => {
+        await mockStats(page, 'ok', [['deism','Deism',4]], date);
+        await page.goto('/leaderboard.html');
+        await expect(page.locator('#loading')).toContainText('unavailable');
+        expect(await page.evaluate(() => window.reads)).toEqual([]);
+        await expect(page.locator('#total-banner')).toBeHidden();
+    });
+}
 
 test('only known names, unique matching IDs and integer counts enter rankings', async ({page}) => {
     await mockStats(page, 'ok', [
@@ -79,6 +92,9 @@ test('only known names, unique matching IDs and integer counts enter rankings', 
     ]);
     await page.goto('/leaderboard.html');
     await expect(page.locator('#total-count')).toHaveText('4');
+    await expect(page.locator('#archive-date')).toHaveText('2025-10-15');
+    await expect(page.locator('.history-note')).toContainText('first system alphabetically');
+    expect(await page.evaluate(() => window.reads)).toEqual([{collection:'system_stats', source:'server'}]);
     await expect(page.locator('.system-chip')).toHaveCount(40);
     await expect(page.locator('.system-chip').first()).toHaveAttribute('href', 'explore.html#deism');
     await expect(page.locator('#rankings')).not.toContainText('unexpected');
@@ -87,7 +103,8 @@ test('only known names, unique matching IDs and integer counts enter rankings', 
 test('a genuine empty snapshot shows all systems with zero matches', async ({page}) => {
     await mockStats(page, 'ok');
     await page.goto('/leaderboard.html');
-    await expect(page.locator('#rankings')).toContainText('No quiz results yet');
+    await expect(page.locator('#rankings')).toContainText('No first matches');
+    await expect(page.locator('.match-percent')).toHaveText('0.0%');
     await expect(page.locator('.system-chip')).toHaveCount(40);
     await expect(page.locator('#total-count')).toHaveText('0');
 });
@@ -102,24 +119,26 @@ for (const mode of ['failed', 'missing', 'malformed']) {
     });
 }
 
-test('slow stats do not block browsing, comparing or the map', async ({page}) => {
-    await mockStats(page, 'waiting', [['deism','Deism',3]]);
-    await page.goto('/explore.html');
+test('only the leaderboard loads the historical counter client', async ({page}) => {
+    const requests = [];
+    page.on('request', request => {
+        if (/stats\.js|firebase|firestore/.test(request.url())) requests.push(request.url());
+    });
+    await finishQuiz(page, twoWay);
+    await expect(page.locator('#result-popularity')).toHaveCount(0);
+    await page.goto('/explore.html#deism');
     await expect(page.locator('.system-card')).toHaveCount(40);
-    await expect(page.locator('#sort-popular')).toBeDisabled();
-    await page.evaluate(() => window.releaseStats());
-    await expect(page.locator('#sort-popular')).toBeEnabled();
+    await expect(page.locator('#sort-popular, .popularity-badge')).toHaveCount(0);
+    await expect(page.locator('#deism h2')).toHaveText('Deism');
     await page.goto('/compare.html');
     await page.locator('#system1').selectOption({ label: 'Deism' });
     await page.locator('#system2').selectOption({ label: 'Classical Theism' });
     await expect(page.locator('.similarity-score')).toHaveText('94% Similar');
-    await page.evaluate(() => window.releaseStats());
-    await expect(page.locator('#detail-card-1 .popularity-badge')).toBeVisible();
+    await expect(page.locator('.popularity-badge')).toHaveCount(0);
     await page.goto('/map.html');
     await expect(page.locator('.system-node')).toHaveCount(40);
-    await expect(page.locator('#view-toggle')).toBeDisabled();
-    await page.evaluate(() => window.releaseStats());
-    await expect(page.locator('#view-toggle')).toBeEnabled();
+    await expect(page.locator('#view-toggle')).toHaveCount(0);
+    expect(requests).toEqual([]);
 });
 
 test('retry recovers from invalid catalogue data', async ({page}) => {
@@ -158,15 +177,16 @@ test('blocked Firebase SDK cannot block the core flows, even with storage denied
         window.firebaseConfig = {apiKey: 'test-only'};
         Object.defineProperty(window, 'localStorage', {get() { throw new Error('storage unavailable'); }});
     });
+    await mockPolicy(page, '2025-10-15');
+    await page.goto('/leaderboard.html');
+    await expect(page.locator('#loading')).toContainText('unavailable');
     await page.setViewportSize({width: 390, height: 844});
     await finishQuiz(page, fixtures[0]);
     await expect(page.locator('#result-score')).toHaveText('Match: 100%');
     await page.goto('/explore.html');
     await expect(page.locator('.system-card')).toHaveCount(40);
-    await expect(page.locator('#sort-popular')).toHaveAttribute('title', /unavailable/);
     await page.goto('/map.html');
     await expect(page.locator('.system-node')).toHaveCount(40);
-    await expect(page.locator('#view-toggle')).toHaveAttribute('title', /unavailable/);
     await page.goto('/compare.html');
     await page.locator('#system1').selectOption({ label: 'Deism' });
     await page.locator('#system2').selectOption({ label: 'Classical Theism' });

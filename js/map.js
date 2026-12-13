@@ -1,55 +1,3 @@
-// Map visualization with optional popularity view
-let popularityMode = false;
-let stats = {};
-let maxCount = 0;
-
-// Calculate radius based on popularity
-function getPopularityRadius(systemName) {
-    const count = stats[systemName] || 0;
-    const minRadius = 8;
-    const maxRadius = 28;
-
-    if (maxCount === 0) return minRadius;
-
-    // Use square root scale for better visual distribution
-    const scale = Math.sqrt(count / maxCount);
-    return minRadius + (maxRadius - minRadius) * scale;
-}
-
-// Calculate glow intensity based on popularity (0 to 1)
-function getGlowIntensity(systemName) {
-    const count = stats[systemName] || 0;
-    if (count === 0 || maxCount === 0) return 0;
-
-    // Use square root scale for smoother distribution
-    const intensity = Math.sqrt(count / maxCount);
-
-    // Only show glow for systems above a threshold (top ~60% of popularity)
-    const threshold = 0.3;
-    if (intensity < threshold) return 0;
-
-    // Normalize to 0-1 range above threshold
-    return (intensity - threshold) / (1 - threshold);
-}
-
-// Generate glow filter style based on intensity
-function getGlowStyle(systemName) {
-    const intensity = getGlowIntensity(systemName);
-    if (intensity === 0) return 'none';
-
-    // Scale blur and opacity based on intensity
-    const blur1 = 4 + intensity * 8;   // 4-12px
-    const blur2 = 8 + intensity * 16;  // 8-24px
-    const opacity1 = 0.4 + intensity * 0.4;  // 0.4-0.8
-    const opacity2 = 0.2 + intensity * 0.3;  // 0.2-0.5
-
-    // Use primary color (indigo) for glow
-    const color1 = `rgba(99, 102, 241, ${opacity1})`;
-    const color2 = `rgba(99, 102, 241, ${opacity2})`;
-
-    return `drop-shadow(0 0 ${blur1}px ${color1}) drop-shadow(0 0 ${blur2}px ${color2})`;
-}
-
 // Use the catalogue for labels and descriptions, and the map file only for coordinates.
 Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{systems}, points]) => {
     const byName = new Map(points.map(point => [point.name, point]));
@@ -59,15 +7,6 @@ Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{system
             throw new Error('Invalid map coordinates');
         }
         return { ...system, x: point.x, y: point.y };
-    });
-    const toggle = document.getElementById('view-toggle');
-    setPopularityControl(toggle, 'loading');
-    getSystemStats(systems).then(snapshot => {
-        setPopularityControl(toggle, snapshot.status);
-        if (snapshot.status === 'ready') {
-            stats = snapshot.counts;
-            maxCount = Math.max(...Object.values(stats));
-        }
     });
     const container = document.getElementById('map-container');
     const width = container.clientWidth;
@@ -126,37 +65,20 @@ Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{system
         .attr("transform", d => `translate(${xScale(d.x)},${yScale(d.y)})`);
 
     // Circles
-    const circles = nodes.append("circle")
+    nodes.append("circle")
         .attr("r", 12)
         .attr("class", "system-node")
         .attr("fill", nodeColor)
         .attr("stroke", "#fff")
         .attr("stroke-width", 1.5)
         .on("mouseover", function (event, d) {
-            const baseRadius = popularityMode ? getPopularityRadius(d.name) : 12;
-            d3.select(this).attr("r", baseRadius + 4);
+            d3.select(this).attr("r", 16);
 
             // Build tooltip content
-            let tooltipHtml = `
+            const tooltipHtml = `
                 <h3>${d.name}</h3>
                 <p style="margin-top:0.5rem; font-size: 0.85rem;">${d.description}</p>
             `;
-
-            // Add popularity badge if in popularity mode and has matches
-            if (popularityMode) {
-                const count = stats[d.name] || 0;
-                tooltipHtml += `
-                    <div class="popularity-badge">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                        ${count.toLocaleString()} match${count !== 1 ? 'es' : ''}
-                    </div>
-                `;
-            }
 
             tooltip.style("opacity", 1).html(tooltipHtml);
 
@@ -181,13 +103,12 @@ Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{system
             tooltip.style("left", left + "px")
                 .style("top", top + "px");
         })
-        .on("mouseout", function (event, d) {
-            const baseRadius = popularityMode ? getPopularityRadius(d.name) : 12;
-            d3.select(this).attr("r", baseRadius);
+        .on("mouseout", function () {
+            d3.select(this).attr("r", 12);
             tooltip.style("opacity", 0);
         })
         .on("click", function (event, d) {
-            const systemId = d.name.toLowerCase().replace(/\s+/g, '-');
+            const systemId = getSystemSlug(d.name);
             window.location.href = `explore.html#${systemId}`;
         });
 
@@ -214,51 +135,6 @@ Promise.all([loadQuizData(), fetchData('data/systems_map.json')]).then(([{system
                 }
             }
         });
-
-    // Toggle popularity view
-    function updatePopularityView() {
-        const toggleBtn = document.getElementById('view-toggle');
-        const toggleLabel = toggleBtn.querySelector('.toggle-label');
-
-        if (popularityMode) {
-            toggleBtn.classList.add('active');
-            toggleLabel.textContent = 'Standard';
-
-            // Animate circles to popularity sizes with glow
-            circles.transition()
-                .duration(500)
-                .attr("r", d => getPopularityRadius(d.name))
-                .style("filter", d => getGlowStyle(d.name));
-
-            // Adjust label positions based on new circle sizes
-            nodes.selectAll("text")
-                .transition()
-                .duration(500)
-                .attr("y", d => getPopularityRadius(d.name) + 16);
-
-        } else {
-            toggleBtn.classList.remove('active');
-            toggleLabel.textContent = 'Popularity';
-
-            // Reset circles to standard size and remove glow
-            circles.transition()
-                .duration(500)
-                .attr("r", 12)
-                .style("filter", "none");
-
-            // Reset label positions
-            nodes.selectAll("text")
-                .transition()
-                .duration(500)
-                .attr("y", 28);
-        }
-    }
-
-    // Toggle button click handler
-    document.getElementById('view-toggle').addEventListener('click', () => {
-        popularityMode = !popularityMode;
-        updatePopularityView();
-    });
 
     // Zoom controls
     document.getElementById('zoom-in').addEventListener('click', () => {

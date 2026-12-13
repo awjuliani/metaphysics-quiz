@@ -310,36 +310,6 @@ body.dark-mode .result-source {
     color: white;
 }
 
-/* Popularity Badge */
-.popularity-badge {
-    background: #e0e7ff;
-    color: var(--primary-color);
-    padding: 0.25rem 0.6rem;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    white-space: nowrap;
-    border: 1px solid var(--primary-color);
-}
-
-body.dark-mode .popularity-badge {
-    background: rgba(99, 102, 241, 0.1);
-    color: var(--primary-color);
-}
-
-.pop-icon {
-    font-size: 0.9rem;
-}
-
-.pop-divider {
-    opacity: 0.4;
-    font-weight: 300;
-    margin: 0 2px;
-}
-
 .text-btn {
     background: transparent;
     color: var(--text-muted);
@@ -1632,13 +1602,6 @@ body.dark-mode .drag-handle {
     color: var(--secondary-color);
     margin-top: 0.5rem;
     font-family: var(--font-main);
-}
-
-.result-popularity {
-    margin-top: 0.5rem;
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    text-align: center;
 }
 
 /* Alphabet Navigation */

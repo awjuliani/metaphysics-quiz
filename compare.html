@@ -14,9 +14,6 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- App Stats Logic -->
-    <script src="js/firebase-config.js"></script>
-    <script src="js/stats.js"></script>
     <style>
         .comparison-controls {
             display: flex;
@@ -416,19 +413,11 @@
         setupThemeToggle();
 
         let systemsData = [];
-        let stats = {};
-        let totalCount = 0;
 
         async function init() {
             const data = await loadQuizData();
             systemsData = data.systems;
             populateDropdowns();
-            const snapshot = await getSystemStats(systemsData);
-            if (snapshot.status === 'ready') {
-                stats = snapshot.counts;
-                totalCount = snapshot.total;
-                compareSystems(); // Read current selections, even if they changed during the request.
-            }
         }
 
         function populateDropdowns() {
@@ -456,13 +445,9 @@
 
         function renderSystemDetails(system, containerId) {
             const container = document.getElementById(containerId);
-            const popHtml = getPopularityHtml(system.name, stats, totalCount);
 
             container.innerHTML = `
-                <div style="display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem;">
-                    <h2 style="margin: 0; margin-right: 0.5rem;">${system.name}</h2>
-                    ${popHtml}
-                </div>
+                <h2 style="margin-bottom: 0.5rem;">${system.name}</h2>
                 <p class="system-description">${system.description}</p>
                 <div class="detail-meta">
                     ${system.primary_source ? `<p>📖 <strong>Primary Source:</strong> <span class="primary-source-text">${system.primary_source}</span></p>` : ''}

@@ -36,8 +36,6 @@ let currentQuestionIndex = 0;
 let userAnswers = {};
 let isExpandedMode = false;
 let userCommitment = null;
-let popularity = { status: 'loading' };
-let displayedMatch;
 
 initDataLoader(() => {
     if (!views.intro && views.quiz) startQuizFlow();
@@ -266,24 +264,23 @@ function calculateResult() {
         return;
     }
 
-    // Preserve v1's alphabetical presentation and single counted winner.
     const scores = groups.flatMap(group => group.matches);
     topMatchData = scores[0];
     runnerUpData = scores[1];
     worstMatchData = scores.at(-1);
     commitmentMatchData = scores.find(s => s.system === systems[userCommitment]);
     showResult();
-    const result = topMatchData;
-    // Read after the transaction settles, without delaying the local result.
-    recordMatch(result.system.name).then(() => getSystemStats(systems)).then(snapshot => {
-        if (result !== topMatchData) return;
-        popularity = snapshot;
-        updatePopularity();
-    });
+
+    const leaders = groups[0].matches;
+    // A future opt-in service can use this hook. It has no connection to the archive.
+    if (window.countingPolicy?.submissionsEnabled === true && typeof window.offerJointSubmission === 'function') {
+        const ids = leaders.map(({system}) => getSystemSlug(system.name));
+        Promise.resolve().then(() => window.offerJointSubmission(ids))
+            .catch(() => console.warn('Submissions unavailable.'));
+    }
 }
 
 function showResult() {
-    popularity = { status: 'loading' };
     switchView('results');
     if (resultToggleContainer) resultToggleContainer.classList.remove('hidden');
 
@@ -308,7 +305,6 @@ function toggleResultView(viewType) {
     else if (viewType === 'commitment') data = commitmentMatchData;
     else data = worstMatchData;
 
-    displayedMatch = data;
     const system = data.system;
 
     // Update Buttons
@@ -346,8 +342,6 @@ function toggleResultView(viewType) {
     if (resultScore) resultScore.textContent = `Match: ${Math.round(data.percentage)}%`;
     if (resultDescription) resultDescription.textContent = system.description;
     if (resultWiki) resultWiki.href = system.wiki;
-
-    updatePopularity();
 
     // Add Primary Source display if it doesn't exist, or update it
     let sourceEl = document.getElementById('result-source');
@@ -433,15 +427,6 @@ function toggleResultView(viewType) {
             breakdownList.appendChild(li);
         });
     }
-}
-
-function updatePopularity() {
-    const el = document.getElementById('result-popularity');
-    el.textContent = '';
-    if (popularity.status !== 'ready') return;
-    const count = popularity.counts[displayedMatch.system.name];
-    const percentage = (100 * count / popularity.total).toFixed(1);
-    el.textContent = `${formatCount(count)} recorded matches (${percentage}%)`;
 }
 
 function getOptionLabel(dimensionId, value) {

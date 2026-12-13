@@ -1,5 +1,4 @@
-// Optional enhancement. No page needs the Firebase SDK to render local content.
-let databasePromise;
+// The leaderboard is the only reader of the historical collection.
 
 function loadFirebaseScript(name) {
     return new Promise((resolve, reject) => {
@@ -19,10 +18,6 @@ async function openDatabase() {
     if (!window.firebase.firestore) await loadFirebaseScript('firestore');
     window.firebase.initializeApp(window.firebaseConfig);
     return window.firebase.firestore();
-}
-
-function database() {
-    return databasePromise ??= openDatabase();
 }
 
 // Only trusted catalogue labels reach the UI. Never derive a destination from a document.
@@ -53,54 +48,23 @@ function readCounts(snapshot, catalogue) {
 }
 
 async function getSystemStats(catalogue) {
+    // Only read after the historical collection has been frozen and verified.
+    const asOf = window.countingPolicy?.historicalAsOf;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !Number.isFinite(Date.parse(asOf)) ||
+        new Date(asOf).toISOString().slice(0, 10) !== asOf) {
+        return { status: 'unavailable' };
+    }
     let timer;
     try {
         const timeout = new Promise((_, reject) => {
             timer = setTimeout(() => reject(new Error('Stats timed out')), 6000);
         });
         // A local cache miss is not evidence of an empty leaderboard.
-        const read = database().then(db => db.collection('system_stats').get({ source: 'server' }));
-        return readCounts(await Promise.race([read, timeout]), catalogue);
+        const read = openDatabase().then(db => db.collection('system_stats').get({ source: 'server' }));
+        return { ...readCounts(await Promise.race([read, timeout]), catalogue), asOf };
     } catch {
         return { status: 'unavailable' };
     } finally {
         clearTimeout(timer);
-    }
-}
-
-function setPopularityControl(button, status) {
-    button.disabled = status !== 'ready';
-    button.title = {
-        loading: 'Loading popularity data…',
-        unavailable: 'Popularity data unavailable',
-        empty: 'No recorded matches yet',
-        ready: button.id === 'sort-popular' ? 'Sort by popularity' : 'Toggle popularity view'
-    }[status];
-    if (status !== 'ready') button.setAttribute('aria-label', button.title);
-    else button.removeAttribute('aria-label');
-}
-
-// Retain v1's per-system, per-browser counting policy until the separate cutover.
-async function recordMatch(systemName) {
-    const storageKey = `metaphysics_recorded_${systemName}`;
-    try {
-        if (localStorage.getItem(storageKey)) return;
-        const db = await database();
-        const docRef = db.collection('system_stats').doc(getSystemSlug(systemName));
-        await db.runTransaction(async transaction => {
-            const doc = await transaction.get(docRef);
-            if (!doc.exists) {
-                transaction.set(docRef, {name: systemName, count: 1});
-                return;
-            }
-            const {name, count} = doc.data();
-            if (name !== systemName || !Number.isSafeInteger(count) || count < 0 ||
-                count >= Number.MAX_SAFE_INTEGER) throw new Error('Invalid counter');
-            transaction.update(docRef, {count: count + 1});
-        });
-        localStorage.setItem(storageKey, 'true');
-    } catch {
-        // A failed write or unavailable storage must never block the result.
-        console.warn('Match could not be recorded.');
     }
 }

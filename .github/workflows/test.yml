@@ -25,3 +25,13 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify historical Firestore access in isolation
+        run: |
+          export FIRESTORE_EMULATOR_JAR="$RUNNER_TEMP/firestore.jar"
+          curl -fsSL --retry 3 https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar -o "$FIRESTORE_EMULATOR_JAR"
+          echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $FIRESTORE_EMULATOR_JAR" | sha256sum -c -
+          npm run test:rules

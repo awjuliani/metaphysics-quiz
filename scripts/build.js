@@ -7,7 +7,7 @@ const files = [
     'index.html', 'compare.html', 'dimensions.html', 'explore.html', 'improve.html',
     'leaderboard.html', 'llm_results.html', 'map.html', 'quiz.html', 'css/style.css',
     'data/batch_results.json', 'data/dimensions.json', 'data/systems.json', 'data/systems_map.json',
-    'js/data-loader.js', 'js/distance-calc.js', 'js/firebase-config.js', 'js/llm_results.js',
+    'js/counting.js', 'js/data-loader.js', 'js/distance-calc.js', 'js/firebase-config.js', 'js/llm_results.js',
     'js/map.js', 'js/quiz.js', 'js/stats.js', 'js/theme.js', 'js/utils.js'
 ];
 

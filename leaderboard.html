@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leaderboard - What's Your Metaphysics?</title>
+    <title>Historical Leaderboard - What's Your Metaphysics?</title>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,11 +14,18 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- App Stats Logic -->
+    <script src="js/counting.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/stats.js"></script>
 
     <style>
+        .history-note {
+            margin: 1rem auto 0;
+            max-width: 55ch;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
         .leaderboard-container {
             max-width: 700px;
             margin: 0 auto;
@@ -291,19 +298,21 @@
                     </svg>
                 </button>
             </div>
-            <p class="subtitle">Most popular metaphysical systems by quiz results.</p>
+            <p class="subtitle">Historical first matches</p>
+            <p class="history-note">The earlier quiz recorded only the first system alphabetically when matches tied.
+                Counts represent recorded matches and may include repeat visitors. New results do not change this archive.</p>
         </header>
 
         <main id="leaderboard-content">
             <div class="leaderboard-container">
-                <div id="loading" class="loading-state">
+                <div id="loading" class="loading-state" role="status">
                     <div class="loading-spinner"></div>
                     <p>Loading leaderboard...</p>
                 </div>
 
                 <div id="total-banner" class="total-banner" style="display: none;">
                     <span id="total-count" class="count"></span>
-                    <span class="label">quiz results recorded</span>
+                    <span class="label">first matches recorded as of <time id="archive-date"></time></span>
                 </div>
 
                 <div id="rankings"></div>
@@ -334,7 +343,7 @@
                 const { systems } = await loadQuizData();
                 const snapshot = await getSystemStats(systems);
                 if (snapshot.status === 'unavailable') {
-                    loadingEl.textContent = 'Leaderboard unavailable. ';
+                    loadingEl.textContent = 'Historical leaderboard unavailable. ';
                     const retry = document.createElement('button');
                     retry.className = 'btn primary-btn';
                     retry.textContent = 'Retry';
@@ -347,11 +356,11 @@
                 if (snapshot.status === 'empty') {
                     const message = document.createElement('p');
                     message.className = 'empty-state';
-                    message.textContent = 'No quiz results yet. Be the first to take the quiz!';
+                    message.textContent = 'No first matches were recorded in this snapshot.';
                     rankingsEl.append(message);
                 }
 
-                // Show total banner
+                document.getElementById('archive-date').textContent = snapshot.asOf;
                 totalCountEl.textContent = totalCount.toLocaleString();
                 totalBannerEl.style.display = 'block';
 
@@ -385,7 +394,7 @@
                 // Render groups
                 let rank = 1;
                 for (const group of groups) {
-                    const percentage = ((group.count / totalCount) * 100).toFixed(1);
+                    const percentage = totalCount ? ((group.count / totalCount) * 100).toFixed(1) : '0.0';
                     const barWidth = ((group.count / maxCount) * 100).toFixed(1);
                     const isTop3 = rank <= 3;
                     const rankClass = isTop3 ? `top-3 rank-${rank}` : '';

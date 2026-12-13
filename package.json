@@ -6,7 +6,8 @@
     "test": "node --test tests/*.test.js && node tests/run-python.js",
     "build": "node scripts/build.js",
     "dev": "node scripts/build.js --serve",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:rules": "node --test tests/firestore.rules.js"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",

@@ -29,7 +29,7 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map normally loads D3 from a CDN.
 
-Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files or allow test completions to affect the public counters. Building does not deploy anything.
+Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 ## Verify compatibility
 
@@ -45,7 +45,31 @@ The browser tests use installed Google Chrome on macOS. On Linux or Windows inst
 
 The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data files and every profile-to-system distance. The tests enumerate all 65,536 complete answers against 40 systems and replay the 160 model responses on their original catalogues. Do not update expected hashes automatically when a test fails. See the [implementation backlog](docs/review-2026/phase-1.md) for the compatibility policy and the [review](docs/review-2026/README.md) for the reconstruction method.
 
-The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz still presents ties alphabetically and records the first match. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
+The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz still shows the first alphabetical match, with submissions disabled. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
+
+## Historical leaderboard and new submissions
+
+Only the leaderboard loads Firebase. The historical series counts recorded first matches under the former alphabetical tie rule. It cannot tell us how many people took the quiz or how many tied. The quiz, Explore, Compare and Map use local data only for their results.
+
+[Counting settings](js/counting.js) are independent.
+
+- `historicalAsOf` defaults to `null`. This leaves the leaderboard unavailable and prevents database reads. After the [cutover and reconciliation](docs/review-2026/phase-1.md#leaderboard-transition-and-recovery), set it to the verified snapshot date in UTC (`YYYY-MM-DD`) and rebuild. A dated build reads the frozen `system_stats` collection from the server. Only a valid empty or all-zero snapshot displays zero.
+- `submissionsEnabled` defaults to `false`. No submission service ships with this version. A future opt-in interface can supply `window.offerJointSubmission(ids)` to receive all closest system IDs once on completion when enabled. Changing the breakdown never triggers it. A separate service and counting policy are tracked in item 18.
+
+The proposed [Firestore rules](firestore.rules) allow public reads of historical counts and deny client writes. Testing or building this branch leaves production unchanged. Older clients may still be able to write until the live rules change.
+
+### Test the proposed rules
+
+Use Java 21 and the Firestore emulator JAR pinned by [CI](.github/workflows/test.yml). With `java` on PATH, run the following in a shell with `curl` and `shasum`. The download is only needed once. To use another Java executable, set `JAVA` to its path.
+
+```sh
+export FIRESTORE_EMULATOR_JAR="$(mktemp -d)/firestore.jar"
+curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar -o "$FIRESTORE_EMULATOR_JAR"
+echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $FIRESTORE_EMULATOR_JAR" | shasum -a 256 -c - &&
+  npm run test:rules
+```
+
+The [test](tests/firestore.rules.js) starts a fresh emulator on loopback with a demo project and synthetic counts. It checks public reads, denied creates, increments and deletes, unchanged totals and denied access to a separate collection. It stops the emulator on completion.
 
 ## Project Structure
 
@@ -58,7 +82,7 @@ metaphysics-quiz/
 ├── dimensions.html               # Explore quiz dimensions
 ├── map.html                      # 2D visualization of systems
 ├── improve.html                  # Contribution page
-├── leaderboard.html              # Recorded matches
+├── leaderboard.html              # Historical first matches
 ├── llm_results.html              # AI model preferences
 ├── css/                          # Stylesheets
 ├── js/                           # Client-side JavaScript
