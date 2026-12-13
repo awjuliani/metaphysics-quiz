@@ -9,7 +9,7 @@ The review explains the evidence. This plan records the order of work, dependenc
 | Phase | Window | Deliverable and exit test |
 |---|---|---|
 | 1A | First two weeks | [Items 01–10](phase-1.md#release-a--correct-results-and-protect-the-existing-site). Show accurate joint results even when stats are unavailable. Pass all frozen distance checks and the keyboard flow. Verify a safe leaderboard transition before changing production. |
-| 1B–C | Q1 | [Items 11–21](phase-1.md#release-b--make-results-useful-beyond-the-quiz). Connect results to comparison, improve the map, make the archive inspectable and create reproducible tools. A read-only historical leaderboard is a valid stopping point. Layout experiments and new counts can ship separately. |
+| 1B–C | Q1 | [Items 11–21](phase-1.md#release-b--make-results-useful-beyond-the-quiz). Start with catalogue links and search, tied comparisons and correction drafts in v1.2.0 (11, 12, 14). Defer answer editing (13). Map, archive and tooling improvements can follow independently. A read-only historical leaderboard is a valid stopping point. |
 | 2 | Q2 | Review contested classifications and pilot revised questions in a separate draft. Produce a decision record for each change and a comparison with v1. Leave the published v1 available. |
 | 3 | Q3 | Publish a reviewed second edition alongside v1 if the evidence supports it. Run a bounded model pilot against a frozen questionnaire. Neither depends on enabling live stats. |
 | 4 | Q4 | Review the model comparison and reader feedback, reproduce the release from a fresh checkout and decide the maintenance cadence. |

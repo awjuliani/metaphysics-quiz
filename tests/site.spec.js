@@ -850,3 +850,172 @@ test('phone actions keep their gutters and respect reduced motion and disabled s
     await next.hover();
     expect(await actionStyle(next)).toEqual(enabled);
 });
+
+test('catalogue search, old bookmarks and copied links work with punctuation and accents', async ({page, baseURL}) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.link = value; } } });
+    });
+    await page.goto('/explore.html?private=1#ash%27arism-occasionalism');
+    const entry = page.locator('#asharism-occasionalism');
+    await expect(entry).toBeInViewport();
+    await expect(entry.locator('h2')).toHaveText("Ash'arism Occasionalism");
+    await entry.getByRole('button', {name:'Copy link'}).click();
+    await expect.poll(() => page.evaluate(() => window.link)).toBe(baseURL + '/explore.html#asharism-occasionalism');
+    const search = page.getByRole('searchbox');
+    for (const [query, name] of [
+        ['ReNe Descartes','Cartesian Dualism'],
+        ['Meditations on First Philosophy','Cartesian Dualism'],
+        ['Al Ghazali','Ash\'arism Occasionalism'],
+        ['Ash’arism','Ash\'arism Occasionalism'],
+        ['Berkeley','Subjective Idealism'],
+        ['Śaṃkhya','Samkhya'],
+    ]) {
+        await search.fill(query);
+        await expect(page.locator('.system-card:visible h2')).toHaveText([name]);
+    }
+    for (const query of ['No Such Philosopher', '哲学', '???']) {
+        await search.fill(query);
+        await expect(page.locator('#search-status')).toContainText('No matches');
+    }
+    await page.locator('#clear-search').click();
+    await expect(search).toBeFocused();
+    await expect(page.locator('.system-card:visible')).toHaveCount(40);
+    await expect(page.locator('#zero-ontology a[href*="hedweb"]')).toHaveText('Read on hedweb.com');
+    await page.goto('/explore.html#%ZZ');
+    await expect(page.locator('.system-card:visible')).toHaveCount(40);
+});
+
+test('comparison survives reload, exposes both statements and handles clipboard failure', async ({page, baseURL}) => {
+    await page.setViewportSize({width:320, height:720});
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await page.goto('/explore.html#deism');
+    await page.locator('#deism').getByRole('link', { name:'Compare', exact:true }).click();
+    await expect(page.locator('#system1')).toHaveValue('deism');
+    await page.locator('#system2').selectOption('subjective-idealism');
+    const rows = page.locator('.comparison-row');
+    await expect(rows).toHaveCount(8);
+    await rows.first().locator('summary').click();
+    await expect(rows.first().locator('.statements')).toBeVisible();
+    await page.locator('#differences-only').check();
+    const link = baseURL + '/compare.html?a=deism&b=subjective-idealism&differences=1';
+    await expect(page).toHaveURL(link);
+    await page.reload();
+    await expect(page.locator('#differences-only')).toBeChecked();
+    await expect(rows).toHaveCount(2);
+    await expect(page.locator('#comparison-distance')).toContainText('Distance 2 of 16');
+    await expect(page.locator('.similarity-score')).toHaveText('88% Similar');
+    for (const [i, id] of ['ontology', 'manifestation'].entries()) {
+        const dim = dimensions.find(d => d.id === id);
+        const statements = ['Deism', 'Subjective Idealism'].map(name => {
+            const system = require('../data/systems.json').find(s => s.name === name);
+            return dim.options.find(o => o.value === system.profile[id]).label;
+        });
+        await expect(rows.nth(i).locator('.statements p')).toHaveText(statements);
+        await expect(rows.nth(i).locator('.statements')).toBeVisible();
+    }
+    await page.locator('#copy-comparison').click();
+    await expect(page.getByLabel('Link to copy')).toHaveValue(link);
+    await page.locator('#system2').selectOption('deism');
+    await expect(page.locator('.empty-state')).toBeVisible();
+    await expect(page.getByLabel('Link to copy')).toBeHidden();
+    await expect(page.locator('.similarity-score')).toHaveText('100% Similar');
+    await page.goto('/compare.html?a=__proto__&b=ash%27arism-occasionalism&private=xyz');
+    await expect(page.locator('#comparison-notice')).toBeVisible();
+    await expect(page.locator('#system1')).toHaveValue('');
+    await expect(page.locator('#system2')).toHaveValue('asharism-occasionalism');
+    await expect(page.locator('#comparison-view')).toBeHidden();
+    await expect(page).toHaveURL(baseURL + '/compare.html?b=asharism-occasionalism');
+});
+
+test('comparison keeps the system, position and statement together across layouts', async ({ page }) => {
+    await page.goto('/compare.html?a=deism&b=subjective-idealism&differences=1');
+    const row = page.locator('.comparison-row').first();
+    const panels = row.locator('.statements section');
+    await expect(row.locator('.dimension-name')).toHaveText('Ontology');
+    await expect(row.locator('.comparison-question')).toContainText(dimensions.find(d => d.id === 'ontology').question);
+    await expect(row.locator('.position-relation')).toHaveText('Adjacent');
+    await expect(panels.locator('.system-label')).toHaveText(['Deism', 'Subjective Idealism']);
+    await expect(panels.locator('h3')).toHaveText(['Dualism', 'Idealism']);
+    const markers = row.locator('.position-diagram circle');
+    // Dualism and Idealism occupy the top and right corners in How it works.
+    await expect(markers.first()).toHaveAttribute('cy', '5');
+    await expect(markers.last()).toHaveAttribute('cx', '35');
+    for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const [a, b] = await panels.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+        if (width === 1280) {
+            expect(a.top).toBe(b.top);
+            expect(a.right).toBeLessThanOrEqual(b.left);
+        } else {
+            expect(a.left).toBe(b.left);
+            expect(a.bottom).toBeLessThanOrEqual(b.top);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await row.locator('summary').press('Enter');
+    await expect(row.locator('.pair-preview strong')).toHaveText(['Dualism', 'Idealism']);
+    await expect(row.locator('.pair-preview')).toBeVisible();
+    await expect(row.locator('.statements')).toBeHidden();
+    await row.locator('summary').press('Space');
+    await expect(row.locator('.statements')).toBeVisible();
+    await expect(row.locator('.pair-preview')).toBeHidden();
+});
+
+test('a tie opens catalogue and comparison in new tabs without losing the selected result', async ({page, baseURL}) => {
+    await finishQuiz(page, twoWay, 'Classical Theism');
+    await page.locator('#result-choices button').last().click();
+    await expect(page.locator('#result-differences')).toContainText('Ontology and Manifestation');
+    await page.locator('#result-breakdown summary').filter({ hasText: 'Ontology' }).click();
+    for (const [source, path, selector] of [
+        ['#result-profile', 'explore.html#subjective-idealism', '#subjective-idealism'],
+        ['#result-compare', 'compare.html?a=subjective-idealism&b=deism&differences=1', '.comparison-row[open]'],
+        ['#result-breakdown details[open] a', 'contribute.html?system=subjective-idealism&dimension=ontology#classification', '#review-issue'],
+    ]) {
+        const popup = page.waitForEvent('popup');
+        await page.locator(source).click();
+        const tab = await popup;
+        await expect(tab).toHaveURL(baseURL + '/' + path);
+        await expect(tab.locator(selector).first()).toBeVisible();
+        await tab.close();
+        await expect(page.locator('#result-name')).toHaveText('Subjective Idealism');
+        await expect(page.locator('#result-score')).toHaveText('94% similarity');
+        await expect(page.locator('#result-breakdown li')).toHaveCount(8);
+    }
+    await page.locator('#show-next-btn').click();
+    const partner = page.locator('#result-partner');
+    await expect(partner.locator('option')).toHaveCount(2);
+    const second = await partner.locator('option').last().getAttribute('value');
+    await partner.selectOption(second);
+    await expect(page.locator('#result-compare')).toHaveAttribute('href', new RegExp('&b=' + second + '&differences=1$'));
+    await page.locator('#show-commitment-btn').click();
+    await expect(page.locator('#compare-system')).toHaveAttribute('href','compare.html?a=classical-theism');
+    await expect(page.locator('#result-compare')).toBeHidden();
+});
+
+test('suggestions prefill only known public classifications and require a separate review', async ({page}) => {
+    await page.goto('/explore.html#deism');
+    await page.locator('#deism').getByText('Suggest a correction').click();
+    await expect(page.locator('#correction-system')).toHaveValue('deism');
+    await expect(page.locator('#review-issue')).toBeHidden();
+    await page.locator('#correction-dimension').selectOption('ontology');
+    await page.reload();
+    await expect(page.locator('#current-position')).toContainText('Deism · Ontology · Dualism');
+    await page.goto('/dimensions.html#manifestation');
+    await page.locator('#manifestation').getByText('Suggest a correction').click();
+    await expect(page.locator('#correction-dimension')).toHaveValue('manifestation');
+    await page.locator('#correction-system').selectOption('subjective-idealism');
+    await expect(page.locator('#current-position')).toContainText('Constructivism');
+    await page.goto('/contribute.html?system=deism&dimension=ontology&answers=PRIVATE&commitment=PRIVATE&body=PRIVATE#classification');
+    const draft = page.locator('#review-issue');
+    await expect(draft).toBeVisible();
+    const url = new URL(await draft.getAttribute('href'));
+    expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
+    expect(url.searchParams.get('body')).toContain('v1.2.0');
+    expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
+    expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
+    expect(url.href).not.toContain('PRIVATE');
+    await expect(draft).toHaveAttribute('rel', /noreferrer/);
+    await page.goto('/contribute.html?system=bogus&dimension=unknown');
+    await expect(draft).toBeHidden();
+    await expect(page.locator('#correction-system')).toHaveValue('');
+});

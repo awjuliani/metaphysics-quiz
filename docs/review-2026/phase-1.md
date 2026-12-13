@@ -2,7 +2,7 @@
 
 [Execution plan](execution.md) · [Evidence and rationale](README.md) · [Frozen examples and checksums](v1-baseline.json)
 
-**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 are implemented. See the [release record](release-a.md) for the verified historical archive, release builds and recovery instructions.
+**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 shipped in Phase 1A. See the [release record](release-a.md) for the historical archive and recovery instructions. [v1.2.0](release-1.2.0.md) covers items 11, 12 and 14. Item 13 is deferred to keep the completed quiz simple.
 
 Each numbered row is a work item. The first release covers 01–10. The rest can ship independently after their prerequisites. The checks below describe completion criteria.
 
@@ -67,7 +67,7 @@ These items build on Release A. They do not require changing any philosophical c
 |---|---|---|
 | 11 | **Add permanent links and search** after 05. Maintain a separate ID and alias index. Support two-system URLs in [Compare](../../compare.html), a differences-only view, and search across names and available author metadata in [Explore](../../explore.html). | Every old hash still opens its entry, including Ash'arism Occasionalism. Two valid URL selections restore the comparison after reload. Invalid IDs have a safe fallback. |
 | 12 | **Connect the results to the catalogue** after 07 and 11. Link each joint winner to Explore, offer side-by-side comparisons, highlight the dimensions separating them and link to existing reading suggestions. Use accurate external-link labels. | From the two-way tie a reader can see that the systems differ on Ontology and Manifestation, inspect both existing statements, and return without losing answers. |
-| 13 | **Allow local exploration** after 07–09. Let visitors review or edit answers and compare a chosen system after the quiz. Keep the original result available. | A one-answer change recomputes every match, can be undone and never records another completion. No follow-up is used to break a mathematical tie. |
+| 13 | **Deferred · Allow local exploration** after 07–09. Let visitors review or edit answers and compare a chosen system after the quiz. Keep the original result available. | A one-answer change recomputes every match, can be undone and never records another completion. No follow-up is used to break a mathematical tie. |
 | 14 | **Improve navigation and contribution paths** after 11. Make Quiz, Systems, Compare, Map, Models, Leaderboard and the method easy to reach. Link a correction request to the current system, dimension and release. | All destinations work from a subdirectory on phone and desktop. Correction links contain only public taxonomy information and open for review before submission. |
 | 15 | **Explain the map** after 05 and 11. Keep the existing coordinates for the first iteration. Add a projection caveat, accessible list, search, keyboard and tap selection, exact nearest neighbors, Compare links and fit-to-view behavior. | For all 40 systems the list equals the full-space nearest set including ties. Animism and Gnosticism can appear adjacent without being described as exact nearest neighbors. The map loads without any statistics request. |
 | 16 | **Evaluate alternative layouts** after 15. Version the input hash, distance matrix, algorithm, seed and scaling. Compare uniform scaling and a direct Manhattan-distance fit with the current layout. Keep experiments separate. | Report nearest-set misses against the 22/40 baseline, comparable fit diagnostics and mobile collisions. Adopt only a reviewed layout. A personal marker requires a tested placement method and a visible approximation label. |
@@ -84,6 +84,12 @@ Start 19 with 01. Complete 20 before any new model calls. Run the relevant parts
 | 20 | **Make batch collection safe to repeat.** Update [quiz_llm.py](../../scripts/quiz_llm.py) and [run_batch_quiz.py](../../scripts/run_batch_quiz.py). Add a dry run, strict validation, per-attempt recording, bounded retries, resumable IDs, cost limits and offline aggregation. | A mocked failure and resume produce one counted result per successful replicate. The command cannot overwrite the old archive by default. The dry run makes no requests. A new protocol or paid study is a separate decision. |
 | 21 | **Consolidate code after tests exist.** Extract shared loading, links, view state and rendering from inline scripts. Keep the static build. Add release checks for broken links, data drift, archive replay, browser flows and accessibility. | Run desktop and phone-width flows with normal, offline-stats and unavailable-storage conditions. Test a keyboard-only path and a missing data file. Compare before/after screenshots and release hashes. Record failures and rollback build before rollout. |
 
-## Next implementation step
+## Reviewing v1.2.0
 
-Follow the [Release A verification and cutover record](release-a.md). Local candidate and fallback checks are complete. Confirm Pages settings, physical-device behavior and the historical counts transition before publication. The next local feature is item 11, permanent links and search. Keep the v1 distance checks and the group selection tests intact.
+Use the [local preview and catalogue links](../../README.md#catalogue-links) to review the following on desktop and phone before release.
+
+1. Search for Berkeley, copy the Subjective Idealism link and open it in a fresh tab. Check that the old `#ash%27arism-occasionalism` bookmark still finds the right entry.
+2. Complete the [two-way fixture](v1-baseline.json). Both systems match the answers at 94%. Compare them to see their positions on Ontology and Manifestation. Reload the comparison, then return to the quiz tab to verify that the selection and answers remain intact.
+3. Expand an alignment row and follow the correction link. Review the current system, dimension, position and site version. No issue submission is needed.
+
+Run `npm test`, `npm run test:e2e`, `npm run build` and `node scripts/check-pages.js` before packaging a committed revision. Keep the v1 taxonomy, scoring, frozen counts and model archive intact.

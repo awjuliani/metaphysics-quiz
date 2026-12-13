@@ -11,9 +11,9 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
 -   **LLM Preferences**: See how major AI models (like GPT-4, Claude 3, Gemini) answer the quiz and align with different metaphysical systems.
--   **Community Contribution**: The [Contribute page](contribute.html) explains how to suggest classification changes or report problems.
--   **Explore Page**: Browse all systems with detailed breakdowns, including primary source recommendations and Wikipedia links.
--   **Compare Page**: Select any two systems to see a side-by-side comparison of their dimensional values.
+-   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
+-   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
+-   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
 -   **Map Visualization**: View a 2D projection of the metaphysical landscape to see how systems cluster together.
 -   **Social Sharing**: Share your results on X (Twitter), BlueSky, Threads, Facebook, Reddit, and LinkedIn with a custom generated image.
 -   **Dark Mode**: Toggle between light and dark themes for comfortable viewing.
@@ -25,7 +25,15 @@ Choose concise or expanded wording. A commitment is optional and only affects th
 
 Results group all ties at each distance. Open an alignment row to read the system’s position and your choice. [How it works](improve.html) introduces the four positions, all eight dimensions and the catalogue profiles. Its [worked example](improve.html#scoring) lets you change one answer and see how similarity changes without affecting the catalogue or starting a quiz.
 
+For ties, select a name to see its breakdown. With three or more tied systems, choose another to compare it with. Catalogue, comparison and correction links open in a new tab so the original tab keeps the completed quiz. A comparison measures the two public systems against one another. Quiz results measure each system against your answers.
+
 Shares default to the closest group. Two-way ties name both systems and larger ties show a count. Check the option above the card to feature one system, including an optional commitment. Changing the selected system or group resets sharing to the closest group. The copied result includes a link to the quiz home without answers, query parameters or a saved profile. Image generation happens in the browser. Facebook shares the link only.
+
+## Catalogue links
+
+- [Deism](explore.html#deism) uses a permanent ID from [the catalogue index](js/catalogue.js). Preserve published IDs and aliases when updating names. Historical counters retain their original keys.
+- [Deism and Subjective Idealism](compare.html?a=deism&b=subjective-idealism&differences=1) opens the two differing dimensions. Omit `differences=1` to show all eight.
+- [Review Deism on Ontology](contribute.html?system=deism&dimension=ontology#classification) previews the public classification. The site sends no answers or commitment to GitHub. The reader decides whether to submit the draft there.
 
 ## Run locally
 
@@ -41,7 +49,7 @@ Run `npm run build` to copy the public site to `dist/` with the existing Firebas
 
 ## Prepare a release
 
-See the [Phase 1A release record](docs/review-2026/release-a.md) for the tested candidate and fallback, GitHub Pages settings, historical counts and rollback. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+See the [v1.2.0 release record](docs/review-2026/release-1.2.0.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
 
 ## Verify compatibility
 

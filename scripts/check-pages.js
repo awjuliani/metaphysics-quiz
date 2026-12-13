@@ -45,13 +45,14 @@ async function check(browser, width) {
         };
     });
     const failures = [];
+    let comparisonUrl, correctionUrl;
     const links = new Set();
     const ids = new Map();
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.1.1') {
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.2.0') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -70,6 +71,13 @@ async function check(browser, width) {
         await page.goto(name === 'index.html' ? base : base + name);
         await page.waitForSelector(selector, { state: 'attached' });
         await page.waitForSelector('header .brand');
+        if (name === 'index.html') {
+            await page.click('#menu');
+            const menu = await page.locator('#menu-links a').evaluateAll(nodes => nodes.map(node => node.href));
+            const expected = Object.keys(pages).filter(file => file !== name).map(file => base + file);
+            assert.deepEqual(menu.sort(), expected.sort());
+            await page.keyboard.press('Escape');
+        }
         if (name === 'quiz.html') {
             await page.click('#skip-commitment-btn');
             for (const answer of Object.values(fixture.answers)) {
@@ -78,6 +86,8 @@ async function check(browser, width) {
             }
             assert.equal(await page.textContent('#result-score'), '94% similarity');
             assert.equal(await page.locator('#result-choices button').count(), 2);
+            comparisonUrl = await page.locator('#result-compare').evaluate(link => link.href);
+            correctionUrl = await page.locator('#result-breakdown a[href*="dimension=ontology"]').evaluate(link => link.href);
             const share = new URL(await page.getAttribute('#share-twitter', 'href'));
             assert.equal(share.searchParams.get('url'), base);
         }
@@ -109,6 +119,15 @@ async function check(browser, width) {
         assert(href.startsWith(base) && ids.has(name), 'Missing page: ' + href);
         if (hash) assert(ids.get(name).has(decodeURIComponent(hash.slice(1))), 'Missing anchor: ' + href);
     }
+    await page.goto(comparisonUrl);
+    await page.waitForSelector('.comparison-row[open]');
+    assert.equal(await page.locator('.comparison-row[open]').count(), 2);
+    assert.equal(await page.isChecked('#differences-only'), true);
+    await page.goto(correctionUrl);
+    await page.waitForSelector('#review-issue[href]');
+    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.2\.0/);
+    await page.goto(base + 'explore.html#ash%27arism-occasionalism');
+    await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);
     await page.close();
     console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, no external requests`);

@@ -1,4 +1,4 @@
-"""Package the reviewed Phase 1A static payload from the current checkout's dist/."""
+"""Package the reviewed static payload from the current checkout's dist/."""
 import argparse
 import hashlib
 import json
@@ -74,7 +74,7 @@ def package():
     if args.expected_sha256 is not None and sha != args.expected_sha256:
         raise SystemExit("Payload does not match the reviewed ZIP digest.")
     manifest = {
-        "release": "Phase 1A fallback" if fallback else "Phase 1A candidate",
+        "release": "Phase 1A fallback" if fallback else "v1.2.0 candidate",
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},
