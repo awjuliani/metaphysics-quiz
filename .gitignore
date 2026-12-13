@@ -5,6 +5,7 @@ venv/
 
 node_modules/
 dist/
+release-artifacts/
 test-results/
 playwright-report/
 data/new_systems_map.json

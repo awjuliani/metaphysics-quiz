@@ -4,6 +4,6 @@ let python = process.env.PYTHON || 'python3';
 if (!process.env.PYTHON && process.platform === 'darwin' && spawnSync(python, ['--version']).error) {
     python = '/usr/bin/python3';
 }
-const result = spawnSync(python, ['-m', 'unittest', 'discover', '-s', 'tests'], {stdio: 'inherit'});
+const result = spawnSync(python, process.argv.slice(2), {stdio: 'inherit'});
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

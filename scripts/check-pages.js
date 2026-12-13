@@ -1,0 +1,106 @@
+// Exercise the built public files under a GitHub Pages project prefix, without a network.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('@playwright/test');
+const base = 'https://pages.invalid/metaphysics-quiz/';
+const dist = path.resolve('dist');
+const { tests } = require('../docs/review-2026/v1-baseline.json');
+const fixture = tests.find((test) => test.case === 'two_way');
+const pages = {
+    'index.html': '#start-btn',
+    'quiz.html': '#skip-commitment-btn',
+    'explore.html': '#deism',
+    'dimensions.html': '#ontology',
+    'compare.html': '#system1 option:nth-child(41)',
+    'map.html': '.system-node',
+    'improve.html': '#guide-ontology',
+    'contribute.html': 'main a.primary-btn',
+    'llm_results.html': '.llm-card',
+    'leaderboard.html': '#loading button',
+};
+
+async function check(browser, width) {
+    const page = await browser.newPage({
+        viewport: { width, height: 850 },
+        hasTouch: width < 600,
+        colorScheme: width < 600 ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
+    });
+    page.setDefaultTimeout(5000);
+    const failures = [];
+    const links = new Set();
+    const ids = new Map();
+    page.on('pageerror', (error) => failures.push(error.message));
+    await page.route('**/*', (route) => {
+        const url = route.request().url();
+        const name = url.slice(base.length) || 'index.html';
+        const file = path.resolve(dist, name);
+        if (
+            !url.startsWith(base) ||
+            route.request().method() !== 'GET' ||
+            !file.startsWith(dist + path.sep) ||
+            !fs.existsSync(file)
+        ) {
+            failures.push('Unexpected request: ' + url);
+            return route.abort();
+        }
+        return route.fulfill({ path: file });
+    });
+    for (const [name, selector] of Object.entries(pages)) {
+        await page.goto(name === 'index.html' ? base : base + name);
+        await page.waitForSelector(selector, { state: 'attached' });
+        if (name === 'quiz.html') {
+            await page.click('#skip-commitment-btn');
+            for (const answer of Object.values(fixture.answers)) {
+                await page.click('[data-value="' + answer + '"]');
+                await page.click('#next-btn');
+            }
+            assert.equal(await page.textContent('#result-score'), '94% similarity');
+            assert.equal(await page.locator('#result-choices button').count(), 2);
+            const share = new URL(await page.getAttribute('#share-twitter', 'href'));
+            assert.equal(share.searchParams.get('url'), base);
+        }
+        if (name === 'compare.html') {
+            await page.selectOption('#system1', { label: 'Deism' });
+            await page.selectOption('#system2', { label: 'Classical Theism' });
+            assert.match(await page.textContent('#comparison-distance'), /15 of 16/);
+        }
+        if (name === 'map.html') await page.selectOption('#locate', 'Deism');
+        if (name === 'leaderboard.html') {
+            assert.match(await page.textContent('#loading'), /unavailable/);
+            assert.deepEqual(await page.evaluate(() => window.countingPolicy), {
+                historicalAsOf: null,
+                submissionsEnabled: false,
+            });
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
+        ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));
+        const urls = await page.locator('a[href]').evaluateAll((nodes) => nodes.map((node) => node.href));
+        for (const url of urls) {
+            if (new URL(url).origin === new URL(base).origin) links.add(url);
+        }
+    }
+    for (const href of links) {
+        const { pathname, hash } = new URL(href);
+        const name = pathname.slice(new URL(base).pathname.length) || 'index.html';
+        assert(href.startsWith(base) && ids.has(name), 'Missing page: ' + href);
+        if (hash) assert(ids.get(name).has(decodeURIComponent(hash.slice(1))), 'Missing anchor: ' + href);
+    }
+    assert.deepEqual(failures, []);
+    await page.close();
+    console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, no external requests`);
+}
+
+(async () => {
+    const browser = await chromium.launch({ channel: process.platform === 'darwin' ? 'chrome' : undefined });
+    try {
+        for (const width of [1280, 390]) await check(browser, width);
+    } finally {
+        await browser.close();
+    }
+})().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});
