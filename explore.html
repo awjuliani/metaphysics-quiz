@@ -1,232 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explore Systems - What's Your Metaphysics?</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-
-
-<body>
-    <div class="app-container">
-        <header>
-            <div class="header-content">
-                <a href="index.html" class="back-home-btn" aria-label="Back to Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                </a>
-                <h1>Metaphysical Systems</h1>
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Systems · Metaphysics Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="explore">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">The catalogue</p>
+                <h1>Metaphysical systems</h1>
+                <p class="deck">
+                    Explore the positions of <span class="system-count">40</span> systems. Select a position to
+                    see what it means and who shares it.
+                </p>
             </div>
-            <p class="subtitle">A catalog of philosophical worldviews.</p>
-        </header>
-
-        <main id="explore-content">
-            <div id="alpha-nav" class="alpha-nav">
-                <!-- Letters will be injected here -->
-            </div>
-
-            <div id="systems-grid" class="systems-grid">
-                <!-- Systems will be injected here -->
-            </div>
+            <nav class="alpha" id="alpha-nav" aria-label="Jump to a letter"></nav>
+            <div id="systems-grid"></div>
         </main>
-
-        <footer>
-            <p>Developed by Arthur Juliani | <a href="https://github.com/awjuliani/metaphysics-quiz"
-                    target="_blank">View Source</a></p>
-        </footer>
-    </div>
-
-    <script src="js/theme.js"></script>
-    <script src="js/distance-calc.js"></script>
-    <script src="js/data-loader.js"></script>
-    <script src="js/utils.js"></script>
-    <script>
-        // Theme is handled by js/theme.js (auto-initializes on load)
-        setupThemeToggle();
-
-        function buildAlphaNav(systems) {
-            const alphaNav = document.getElementById('alpha-nav');
-
-            function renderAlphaNav() {
-                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-                const activeLetters = new Set(
-                    systems.map(s => s.name.charAt(0).toUpperCase())
-                );
-
-                alphaNav.innerHTML = letters.map(letter => {
-                    const isActive = activeLetters.has(letter);
-                    return `<button class="alpha-btn${isActive ? '' : ' disabled'}"
-                        data-letter="${letter}"
-                        ${isActive ? '' : 'disabled'}
-                        title="${isActive ? `Jump to ${letter}` : 'No systems'}">${letter}</button>`;
-                }).join('');
-
-                // Add click handlers
-                alphaNav.querySelectorAll('.alpha-btn:not(.disabled)').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const letter = btn.dataset.letter;
-                        const cards = document.querySelectorAll('.system-card');
-
-                        for (const card of cards) {
-                            const name = card.querySelector('h2').textContent;
-                            if (name.charAt(0).toUpperCase() === letter) {
-                                scrollToCard(card);
-                                break;
-                            }
-                        }
-                    });
-                });
-            }
-
-            function scrollToCard(card) {
-                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                card.style.borderColor = 'var(--primary-color)';
-                card.style.boxShadow = '0 0 0 2px var(--primary-color)';
-                setTimeout(() => {
-                    card.style.borderColor = '';
-                    card.style.boxShadow = '';
-                }, 1500);
-            }
-
-            // Scroll listener to highlight current item
-            function updateActiveOnScroll() {
-                const cards = document.querySelectorAll('.system-card');
-                let currentLetter = null;
-
-                for (let i = 0; i < cards.length; i++) {
-                    const card = cards[i];
-                    const rect = card.getBoundingClientRect();
-                    if (rect.top >= 0 && rect.top < window.innerHeight / 2) {
-                        currentLetter = card.querySelector('h2').textContent.charAt(0).toUpperCase();
-                        break;
-                    }
-                    if (rect.top < window.innerHeight / 2 && rect.bottom > 0) {
-                        currentLetter = card.querySelector('h2').textContent.charAt(0).toUpperCase();
-                    }
-                }
-
-                alphaNav.querySelectorAll('.alpha-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.letter === currentLetter);
-                });
-            }
-
-            // Position nav relative to grid (desktop only)
-            function positionAlphaNav() {
-                if (window.innerWidth <= 900) return;
-
+        <footer></footer>
+        <script src="js/distance-calc.js"></script>
+        <script src="js/data-loader.js"></script>
+        <script src="js/utils.js"></script>
+        <script>
+            initDataLoader(({ systems, dimensions }) => {
+                const nav = document.getElementById('alpha-nav');
                 const grid = document.getElementById('systems-grid');
-                const gridRect = grid.getBoundingClientRect();
-                const navWidth = alphaNav.offsetWidth;
-                const gap = 12;
-
-                const leftPos = gridRect.left - navWidth - gap;
-                alphaNav.style.left = Math.max(8, leftPos) + 'px';
-            }
-
-            window.addEventListener('scroll', updateActiveOnScroll, { passive: true });
-            window.addEventListener('resize', positionAlphaNav);
-
-            renderAlphaNav();
-            positionAlphaNav();
-        }
-
-        // Render systems to the grid
-        function renderSystems(systems) {
-            const grid = document.getElementById('systems-grid');
-            grid.innerHTML = '';
-
-            systems.forEach(system => {
-                const card = document.createElement('div');
-                card.className = 'card system-card';
-                const systemId = getSystemSlug(system.name);
-                card.id = systemId;
-
-                const profileKeys = Object.keys(system.profile);
-                const metaHtml = profileKeys.map(key => `
-                    <div class="meta-item">
-                        <span class="label">${key}</span>
-                        <a href="dimensions.html#${key}" class="value dimension-link">${system.profile[key]}</a>
-                    </div>
-                `).join('');
-
-                card.innerHTML = `
-                    <h2>${system.name}</h2>
-                    <p class="system-description">${system.description}</p>
-                    <div class="system-links">
-                        <a href="${system.wiki}" target="_blank" class="wiki-link">Read on Wikipedia &rarr;</a>
-                        ${system.primary_source ? `<div class="primary-source"><span class="source-label">📖 Recommended:</span> <em class="source-text">${system.primary_source}</em></div>` : ''}
-                    </div>
-                    <div class="system-meta">
-                        ${metaHtml}
-                    </div>
-                `;
-
-                grid.appendChild(card);
-            });
-        }
-
-        // Load Systems
-        async function loadSystems() {
-            try {
-                const { systems } = await loadQuizData();
-                const sorted = [...systems].sort((a, b) => a.name.localeCompare(b.name));
-                renderSystems(sorted);
-                buildAlphaNav(sorted);
-
-                // Check for hash and scroll to it
-                if (window.location.hash) {
-                    const id = window.location.hash.substring(1);
-                    const element = document.getElementById(id);
-                    if (element) {
-                        setTimeout(() => {
-                            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            element.style.borderColor = 'var(--primary-color)';
-                            element.style.boxShadow = '0 0 0 2px var(--primary-color)';
-                            setTimeout(() => {
-                                element.style.borderColor = '';
-                                element.style.boxShadow = '';
-                            }, 2000);
-                        }, 100);
+                let lastLetter;
+                for (const system of [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+                    const article = document.createElement('article');
+                    article.className = 'system-card columns';
+                    article.id = getSystemSlug(system.name);
+                    const letter = system.name[0];
+                    if (lastLetter !== letter) {
+                        const link = document.createElement('a');
+                        link.textContent = letter;
+                        link.href = '#' + article.id;
+                        nav.append(link);
+                        lastLetter = letter;
                     }
+                    const profile = dimensions
+                        .map(
+                            ({ id, label }) => `<div><dt>${label}</dt>
+        <dd><a href="dimensions.html#${id}">${system.profile[id]}</a></dd></div>`
+                        )
+                        .join('');
+                    article.innerHTML = `<div class="prose"><h2>${system.name}</h2>${systemDescription(system)}</div><dl>${profile}</dl>`;
+                    grid.append(article);
                 }
-            } catch (error) {
-                showLoadError(error);
-            }
-        }
-
-        loadSystems();
-    </script>
-</body>
-
+                scrollToEntry();
+            });
+        </script>
+    </body>
 </html>

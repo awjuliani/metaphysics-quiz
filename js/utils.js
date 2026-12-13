@@ -10,16 +10,34 @@ function getSystemSlug(systemName) {
     return systemName.toLowerCase().replace(/\s+/g, '-');
 }
 
-/**
- * Get a description of similarity based on percentage
- * @param {number} percentage - Similarity percentage (0-100)
- * @returns {string} Human-readable description
- */
-function getSimilarityDescription(percentage) {
-    if (percentage >= 90) return "Nearly identical worldviews";
-    if (percentage >= 75) return "Very similar perspectives";
-    if (percentage >= 60) return "More alike than different";
-    if (percentage >= 40) return "Some common ground";
-    if (percentage >= 25) return "Quite different outlooks";
-    return "Fundamentally different views";
+// Keep input and focus synchronous while the new content settles into place.
+function revealChange(element) {
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    element.animate?.(
+        [
+            { opacity: 0.4, transform: 'translateY(5px)' },
+            { opacity: 1, transform: 'none' },
+        ],
+        { duration: 220, easing: 'ease-out' }
+    );
+}
+
+function describeAlignment(differences) {
+    return ['exact', 'adjacent', 'opposite']
+        .map((label, distance) => differences.filter((d) => d.distance === distance).length + ' ' + label)
+        .join(' · ');
+}
+function scrollToEntry() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    try {
+        document.getElementById(decodeURIComponent(id))?.scrollIntoView();
+    } catch {
+        /* Ignore malformed fragments. */
+    }
+}
+function systemDescription(system) {
+    return `<p class="system-description">${system.description}</p>
+        <p class="small source">Recommended reading · <em>${system.primary_source}</em></p>
+        <a class="action-link" href="${system.wiki}" target="_blank" rel="noopener">Read more</a>`;
 }

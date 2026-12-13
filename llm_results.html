@@ -1,75 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM Results - What's Your Metaphysics?</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-    <div class="app-container">
-        <header>
-            <div class="header-content">
-                <a href="index.html" class="back-home-btn" aria-label="Back to Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                </a>
-                <h1>LLM Preferences</h1>
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AI results · Metaphysics Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="llm_results">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">Model archive</p>
+                <h1>AI quiz results</h1>
+                <p class="deck">
+                    Compare each model’s stated commitment with its closest systems across quiz runs. Scores
+                    show mean similarity and the spread across runs (± one standard deviation).
+                </p>
             </div>
-            <p class="subtitle">See which metaphysical systems different AI models prefer.</p>
-        </header>
-
-        <main id="main-content">
-            <div id="llm-container" class="llm-grid">
-                <!-- LLM cards will be inserted here by JS -->
-            </div>
-
-
+            <div id="llm-container"></div>
+            <div id="tooltip" class="tooltip" aria-hidden="true"></div>
         </main>
-
-        <footer>
-            <p>Developed by Arthur Juliani | <a href="https://github.com/awjuliani/metaphysics-quiz"
-                    target="_blank">View Source</a></p>
-        </footer>
-    </div>
-    <div id="tooltip" class="tooltip"></div>
-    <script src="js/utils.js"></script>
-    <script src="js/theme.js"></script>
-    <script src="js/distance-calc.js"></script>
-    <script src="js/data-loader.js"></script>
-    <script src="js/llm_results.js"></script>
-</body>
-
+        <footer></footer>
+        <script src="js/distance-calc.js"></script>
+        <script src="js/data-loader.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/llm_results.js"></script>
+    </body>
 </html>

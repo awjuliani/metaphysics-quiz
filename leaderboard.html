@@ -1,316 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historical Leaderboard - What's Your Metaphysics?</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-
-    <script src="js/counting.js"></script>
-    <script src="js/firebase-config.js"></script>
-    <script src="js/stats.js"></script>
-
-    <style>
-        .history-note {
-            margin: 1rem auto 0;
-            max-width: 55ch;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .leaderboard-container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .total-banner {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 1.5rem 2rem;
-            border-radius: var(--border-radius);
-            text-align: center;
-            margin-bottom: 1.5rem;
-            box-shadow: var(--shadow);
-        }
-
-        .total-banner .count {
-            font-size: 3rem;
-            font-weight: 800;
-            display: block;
-            line-height: 1.1;
-        }
-
-        .total-banner .label {
-            font-size: 1rem;
-            opacity: 0.9;
-            margin-top: 0.25rem;
-        }
-
-        .rank-group {
-            background: var(--card-bg);
-            border-radius: var(--border-radius);
-            padding: 1rem 1.25rem;
-            margin-bottom: 0.75rem;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            transition: transform 0.2s, box-shadow 0.2s;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .rank-group:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        body.dark-mode .rank-group:hover {
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .rank-row {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .rank-number {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.1rem;
-            flex-shrink: 0;
-        }
-
-        .rank-group.top-3 .rank-number {
-            width: 48px;
-            height: 48px;
-            font-size: 1.3rem;
-        }
-
-        .rank-group.rank-1 .rank-number {
-            background: linear-gradient(135deg, #fbbf24, #f59e0b);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-        }
-
-        .rank-group.rank-2 .rank-number {
-            background: linear-gradient(135deg, #94a3b8, #64748b);
-            box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
-        }
-
-        .rank-group.rank-3 .rank-number {
-            background: linear-gradient(135deg, #c2884f, #a16207);
-            box-shadow: 0 4px 12px rgba(161, 98, 7, 0.4);
-        }
-
-        .systems-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            flex: 1;
-            align-items: center;
-        }
-
-        .system-chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.4rem 0.9rem;
-            background: var(--bg-color);
-            border: 1px solid var(--border-color);
-            border-radius: 50px;
-            font-weight: 600;
-            color: var(--text-main);
-            text-decoration: none;
-            transition: all 0.2s;
-            font-size: 0.9rem;
-        }
-
-        .system-chip:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            background: white;
-            transform: translateY(-1px);
-        }
-
-        body.dark-mode .system-chip {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        body.dark-mode .system-chip:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .rank-stats {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            flex-shrink: 0;
-            margin-left: auto;
-        }
-
-        .match-count {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--text-main);
-            white-space: nowrap;
-        }
-
-        .match-percent {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            background: rgba(99, 102, 241, 0.1);
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        body.dark-mode .match-percent {
-            background: rgba(129, 140, 248, 0.15);
-        }
-
-        /* Progress bar background */
-        .progress-bg {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            background: linear-gradient(90deg, rgba(99, 102, 241, 0.08), rgba(236, 72, 153, 0.05));
-            z-index: 0;
-            transition: width 0.5s ease-out;
-        }
-
-        body.dark-mode .progress-bg {
-            background: linear-gradient(90deg, rgba(129, 140, 248, 0.12), rgba(244, 114, 182, 0.08));
-        }
-
-        .rank-group.rank-1 .progress-bg {
-            background: linear-gradient(90deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.05));
-        }
-
-        .rank-group.rank-2 .progress-bg {
-            background: linear-gradient(90deg, rgba(148, 163, 184, 0.15), rgba(100, 116, 139, 0.05));
-        }
-
-        .rank-group.rank-3 .progress-bg {
-            background: linear-gradient(90deg, rgba(194, 136, 79, 0.15), rgba(161, 98, 7, 0.05));
-        }
-
-        .loading-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
-        }
-
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid var(--border-color);
-            border-top-color: var(--primary-color);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
-        }
-
-        .empty-state svg {
-            width: 64px;
-            height: 64px;
-            margin-bottom: 1rem;
-            opacity: 0.5;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 600px) {
-            .rank-row {
-                flex-wrap: wrap;
-            }
-
-            .rank-stats {
-                width: 100%;
-                margin-left: 0;
-                margin-top: 0.5rem;
-                padding-left: calc(40px + 1rem);
-            }
-
-            .rank-group.top-3 .rank-stats {
-                padding-left: calc(48px + 1rem);
-            }
-        }
-    </style>
-
-<body>
-    <div class="app-container">
-        <header>
-            <div class="header-content">
-                <a href="index.html" class="back-home-btn" aria-label="Back to Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                </a>
-                <h1>Leaderboard</h1>
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Historical leaderboard · Metaphysics Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="leaderboard">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">Archive</p>
+                <h1>Historical leaderboard</h1>
+                <p class="deck">
+                    <span class="history-note"
+                        >The earlier quiz recorded only the first system alphabetically when matches tied.
+                        Counts may include repeat visitors. New results do not change this archive.</span
+                    >
+                </p>
             </div>
-            <p class="subtitle">Historical first matches</p>
-            <p class="history-note">The earlier quiz recorded only the first system alphabetically when matches tied.
-                Counts represent recorded matches and may include repeat visitors. New results do not change this archive.</p>
-        </header>
-
-        <main id="leaderboard-content">
             <div class="leaderboard-container">
                 <div id="loading" class="loading-state" role="status">
-                    <div class="loading-spinner"></div>
                     <p>Loading leaderboard...</p>
                 </div>
 
-                <div id="total-banner" class="total-banner" style="display: none;">
+                <div id="total-banner" class="total-banner" style="display: none">
                     <span id="total-count" class="count"></span>
                     <span class="label">first matches recorded as of <time id="archive-date"></time></span>
                 </div>
@@ -318,90 +34,82 @@
                 <div id="rankings"></div>
             </div>
         </main>
+        <footer></footer>
+        <script src="js/distance-calc.js"></script>
+        <script src="js/data-loader.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/counting.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/stats.js"></script>
+        <script>
+            async function loadLeaderboard() {
+                const loadingEl = document.getElementById('loading');
+                const totalBannerEl = document.getElementById('total-banner');
+                const totalCountEl = document.getElementById('total-count');
+                const rankingsEl = document.getElementById('rankings');
 
-        <footer>
-            <p>Developed by Arthur Juliani | <a href="https://github.com/awjuliani/metaphysics-quiz"
-                    target="_blank">View Source</a></p>
-        </footer>
-    </div>
-
-    <script src="js/theme.js"></script>
-    <script src="js/distance-calc.js"></script>
-    <script src="js/data-loader.js"></script>
-    <script src="js/utils.js"></script>
-    <script>
-        // Theme is handled by js/theme.js (auto-initializes on load)
-        setupThemeToggle();
-
-        async function loadLeaderboard() {
-            const loadingEl = document.getElementById('loading');
-            const totalBannerEl = document.getElementById('total-banner');
-            const totalCountEl = document.getElementById('total-count');
-            const rankingsEl = document.getElementById('rankings');
-
-            try {
-                const { systems } = await loadQuizData();
-                const snapshot = await getSystemStats(systems);
-                if (snapshot.status === 'unavailable') {
-                    loadingEl.textContent = 'Historical leaderboard unavailable. ';
-                    const retry = document.createElement('button');
-                    retry.className = 'btn primary-btn';
-                    retry.textContent = 'Retry';
-                    retry.onclick = () => location.reload();
-                    loadingEl.append(retry);
-                    return;
-                }
-                loadingEl.style.display = 'none';
-                const { counts: stats, total: totalCount } = snapshot;
-                if (snapshot.status === 'empty') {
-                    const message = document.createElement('p');
-                    message.className = 'empty-state';
-                    message.textContent = 'No first matches were recorded in this snapshot.';
-                    rankingsEl.append(message);
-                }
-
-                document.getElementById('archive-date').textContent = snapshot.asOf;
-                totalCountEl.textContent = totalCount.toLocaleString();
-                totalBannerEl.style.display = 'block';
-
-                // Sort systems by count descending
-                const sorted = Object.entries(stats)
-                    .sort((a, b) => b[1] - a[1]);
-
-                // Group by count (for ties)
-                const groups = [];
-                let currentCount = null;
-                let currentGroup = null;
-
-                for (const [name, count] of sorted) {
-                    if (count !== currentCount) {
-                        if (currentGroup) {
-                            groups.push(currentGroup);
-                        }
-                        currentCount = count;
-                        currentGroup = { count, systems: [name] };
-                    } else {
-                        currentGroup.systems.push(name);
+                try {
+                    const { systems } = await loadQuizData();
+                    const snapshot = await getSystemStats(systems);
+                    if (snapshot.status === 'unavailable') {
+                        loadingEl.textContent = 'Historical leaderboard unavailable. ';
+                        const retry = document.createElement('button');
+                        retry.className = 'btn primary-btn';
+                        retry.textContent = 'Retry';
+                        retry.onclick = () => location.reload();
+                        loadingEl.append(retry);
+                        return;
                     }
-                }
-                if (currentGroup) {
-                    groups.push(currentGroup);
-                }
+                    loadingEl.style.display = 'none';
+                    const { counts: stats, total: totalCount } = snapshot;
+                    if (snapshot.status === 'empty') {
+                        const message = document.createElement('p');
+                        message.className = 'empty-state';
+                        message.textContent = 'No first matches were recorded in this snapshot.';
+                        rankingsEl.append(message);
+                    }
 
-                // Find max count for relative bar widths
-                const maxCount = Math.max(1, ...Object.values(stats));
+                    document.getElementById('archive-date').textContent = snapshot.asOf;
+                    totalCountEl.textContent = totalCount.toLocaleString();
+                    totalBannerEl.style.display = 'block';
 
-                // Render groups
-                let rank = 1;
-                for (const group of groups) {
-                    const percentage = totalCount ? ((group.count / totalCount) * 100).toFixed(1) : '0.0';
-                    const barWidth = ((group.count / maxCount) * 100).toFixed(1);
-                    const isTop3 = rank <= 3;
-                    const rankClass = isTop3 ? `top-3 rank-${rank}` : '';
+                    // Sort systems by count descending
+                    const sorted = Object.entries(stats).sort((a, b) => b[1] - a[1]);
 
-                    const row = document.createElement('div');
-                    row.className = `rank-group ${rankClass}`;
-                    row.innerHTML = `
+                    // Group by count (for ties)
+                    const groups = [];
+                    let currentCount = null;
+                    let currentGroup = null;
+
+                    for (const [name, count] of sorted) {
+                        if (count !== currentCount) {
+                            if (currentGroup) {
+                                groups.push(currentGroup);
+                            }
+                            currentCount = count;
+                            currentGroup = { count, systems: [name] };
+                        } else {
+                            currentGroup.systems.push(name);
+                        }
+                    }
+                    if (currentGroup) {
+                        groups.push(currentGroup);
+                    }
+
+                    // Find max count for relative bar widths
+                    const maxCount = Math.max(1, ...Object.values(stats));
+
+                    // Render groups
+                    let rank = 1;
+                    for (const group of groups) {
+                        const percentage = totalCount ? ((group.count / totalCount) * 100).toFixed(1) : '0.0';
+                        const barWidth = ((group.count / maxCount) * 100).toFixed(1);
+                        const isTop3 = rank <= 3;
+                        const rankClass = isTop3 ? `top-3 rank-${rank}` : '';
+
+                        const row = document.createElement('div');
+                        row.className = `rank-group ${rankClass}`;
+                        row.innerHTML = `
                         <div class="progress-bg" style="width: ${barWidth}%"></div>
                         <div class="rank-row">
                             <div class="rank-number">${rank}</div>
@@ -412,24 +120,23 @@
                             </div>
                         </div>
                     `;
-                    const list = row.querySelector('.systems-list');
-                    for (const name of group.systems.sort((a, b) => a.localeCompare(b))) {
-                        const link = document.createElement('a');
-                        link.className = 'system-chip';
-                        link.href = 'explore.html#' + getSystemSlug(name);
-                        link.textContent = name;
-                        list.append(link);
+                        const list = row.querySelector('.systems-list');
+                        for (const name of group.systems.sort((a, b) => a.localeCompare(b))) {
+                            const link = document.createElement('a');
+                            link.className = 'system-chip';
+                            link.href = 'explore.html#' + getSystemSlug(name);
+                            link.textContent = name;
+                            list.append(link);
+                        }
+                        rankingsEl.append(row);
+                        rank += group.systems.length;
                     }
-                    rankingsEl.append(row);
-                    rank += group.systems.length;
+                } catch (error) {
+                    showLoadError(error);
                 }
-            } catch (error) {
-                showLoadError(error);
             }
-        }
 
-        loadLeaderboard();
-    </script>
-</body>
-
+            loadLeaderboard();
+        </script>
+    </body>
 </html>

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    setupThemeToggle();
+
     const tooltip = document.getElementById('tooltip');
 
     function element(tag, className, text) {
@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function moveTooltip(event) {
         const maxX = window.innerWidth - tooltip.offsetWidth - 20;
-        tooltip.style.left = Math.min(event.pageX + 15, maxX) + 'px';
-        tooltip.style.top = (event.pageY + 15) + 'px';
+        tooltip.style.left = Math.max(6,Math.min(event.clientX + 15, maxX)) + 'px';
+        tooltip.style.top = Math.max(4,Math.min(event.clientY + 15, window.innerHeight - tooltip.offsetHeight - 8)) + 'px';
     }
 
     function systemLink(system, className, suffix) {
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const marker = element('div', 'pref-bar-mean');
         marker.style.left = percentage + '%';
         const chart = element('div', 'pref-bar-container');
-        chart.append(bar, marker, element('span', 'pref-percent', `${percentage}% Avg${suffix}`));
+        chart.append(bar, marker);
         row.append(
             element('span', 'pref-label', index ? `#${index + 1} Match` : 'Top Match'),
             systemLink(system, 'pref-value', ` (${percentage}%${suffix})`),
@@ -53,8 +53,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function commitment(llm, stated, top) {
         const card = element('div', 'stated-commitment-card');
-        const icon = element('div', 'sc-icon');
-        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
         const content = element('div', 'sc-content');
         const count = llm.stated_commitment_distribution?.[stated.name] || 0;
         const valid = llm.valid_direct_picks ?? llm.runs;
@@ -72,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (typeof run?.stated_explanation === 'string' && run.stated_explanation) {
             content.append(element('p', 'sc-explanation', `"${run.stated_explanation}"`));
         }
-        card.append(icon, content);
+        card.append(content);
         return card;
     }
 

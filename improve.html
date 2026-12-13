@@ -1,148 +1,331 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Improve the Taxonomy - What's Your Metaphysics?</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-    <div class="app-container">
-        <header>
-            <div class="header-content">
-                <a href="index.html" class="back-home-btn" aria-label="Back to Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                </a>
-                <h1><a href="index.html" style="text-decoration: none; color: inherit;">What's Your Metaphysics?</a>
-                </h1>
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>How it works · Metaphysics Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script>
+            // Keep bookmarks to the former contribution section working.
+            function followContributionLink() {
+                if (location.hash === '#contribute') location.replace('contribute.html');
+            }
+            followContributionLink();
+            window.addEventListener('hashchange', followContributionLink);
+        </script>
+        <script src="js/theme.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="improve">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">The method</p>
+                <h1>How it works</h1>
+                <p class="deck">
+                    What is reality made of? Does it have a purpose? Is consciousness fundamental?
+                </p>
             </div>
-            <p class="subtitle">Discover your philosophical worldview in <span class="dimension-count">...</span>
-                dimensions.</p>
-        </header>
-
-        <main id="main-content">
-
-            <div class="card intro-card">
-                <div class="intro-content">
-                    <h2
-                        style="font-family: var(--font-serif); font-size: 2rem; margin-bottom: 1.5rem; color: var(--primary-color);">
-                        Improve the Taxonomy</h2>
-                    <p class="intro-lead">Help us refine the metaphysical systems.</p>
-                    <div class="divider"></div>
-                    <p class="intro-text" style="margin-bottom: 2rem;">
-                        This project is an open-source effort to map the landscape of metaphysical thought. We strive
-                        for accuracy and neutrality, but we know there is always room for improvement.
+            <section class="reading prose">
+                <h2>What is metaphysics?</h2>
+                <p>
+                    Metaphysics is the branch of philosophy that asks what exists and what reality is like at
+                    its most basic level. You might already have strong intuitions about these questions, even
+                    if you’ve never studied philosophy.
+                </p>
+                <p>
+                    The quiz asks <span class="dimension-count">8</span> questions and compares your answers
+                    with <span class="system-count">40</span> philosophical systems. You can try each part of
+                    the method below without starting the quiz.
+                </p>
+            </section>
+            <section class="columns method">
+                <div class="prose">
+                    <h2>One question, four possibilities</h2>
+                    <p>
+                        Imagine a universe with no minds. Could matter exist on its own? Now imagine the
+                        reverse. Could mind exist without matter?
                     </p>
-                    <p class="intro-text" style="margin-bottom: 2rem;">
-                        The core of our taxonomy is the <strong>tetralemma</strong>, a four-cornered logical structure.
-                        For every metaphysical dimension, a position is evaluated as: <em>A</em>, <em>B</em>,
-                        <em>both A and B</em>, or <em>neither A nor B</em>. This structure creates a shared
-                        high-dimensional space where
-                        we can measure the conceptual distance between different worldviews.
+                    <p>
+                        These are questions of <em>ontology</em>, the study of what exists. For the quiz, we ask
+                        whether matter is fundamental and whether mind is fundamental.
                     </p>
-
-                    <!-- Tetralemma Diagram -->
-                    <div style="display: flex; justify-content: center; margin: 2rem 0;">
-                        <svg class="tetralemma-diagram" width="180" height="180" viewBox="0 0 180 180" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <!-- Diamond edges -->
-                            <path d="M90 20 L160 90 L90 160 L20 90 Z" stroke="currentColor" stroke-width="2"
-                                fill="none" />
-                            <!-- Corner circles -->
-                            <circle cx="90" cy="20" r="8" fill="currentColor" /> <!-- Top: Both -->
-                            <circle cx="160" cy="90" r="8" fill="currentColor" /> <!-- Right: B -->
-                            <circle cx="20" cy="90" r="8" fill="currentColor" /> <!-- Bottom: Neither -->
-                            <circle cx="90" cy="160" r="8" fill="currentColor" /> <!-- Left: A -->
-                            <!-- Labels -->
-                            <text x="90" y="8" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor"
-                                font-family="var(--font-main)">Both</text>
-                            <text x="172" y="94" text-anchor="start" font-size="11" font-weight="600"
-                                fill="currentColor" font-family="var(--font-main)">B</text>
-                            <text x="90" y="178" text-anchor="middle" font-size="11" font-weight="600"
-                                fill="currentColor" font-family="var(--font-main)">Neither</text>
-                            <text x="8" y="94" text-anchor="end" font-size="11" font-weight="600" fill="currentColor"
-                                font-family="var(--font-main)">A</text>
+                    <p>
+                        That gives four possible positions. We call this fourfold pattern a <em>tetralemma</em>.
+                        Choose a corner to see what each position means.
+                    </p>
+                </div>
+                <div>
+                    <fieldset class="plain-diamond">
+                        <legend class="sr-only">What is fundamental?</legend>
+                        <svg viewBox="55 25 190 190" aria-hidden="true">
+                            <path
+                                d="M55 120 150 25 245 120 150 215Z"
+                                fill="var(--wash)"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path d="M85 120H215M150 48V192" stroke="var(--edge)" stroke-dasharray="2 5" />
+                            <circle cx="150" cy="120" r="15" fill="var(--paper)" stroke="var(--gold)" />
+                            <path
+                                d="M150 109Q151 119 158 120Q151 121 150 131Q149 121 142 120Q149 119 150 109"
+                                fill="var(--gold)"
+                            />
                         </svg>
+                        <label
+                            ><input type="radio" name="foundation" value="Physicalism" checked /><span
+                                >Matter alone</span
+                            >Physicalism</label
+                        >
+                        <label
+                            ><input type="radio" name="foundation" value="Idealism" /><span>Mind alone</span
+                            >Idealism</label
+                        >
+                        <label
+                            ><input type="radio" name="foundation" value="Dualism" /><span>Both</span
+                            >Dualism</label
+                        >
+                        <label
+                            ><input type="radio" name="foundation" value="Neutral Monism" /><span>Neither</span
+                            >Neutral Monism</label
+                        >
+                    </fieldset>
+                    <p class="center" id="position-explanation" role="status"></p>
+                </div>
+            </section>
+            <section class="reading prose">
+                <h2>Eight dimensions of reality</h2>
+                <p>
+                    Ontology is one <em>dimension</em>, or one aspect of a worldview. The quiz uses the same
+                    four-position pattern to organize seven more questions. Together, these dimensions and their
+                    positions form the taxonomy.
+                </p>
+                <p>Open a dimension to read its four possible answers.</p>
+                <div id="guide-dimensions"></div>
+                <a class="action-link" href="dimensions.html">Explore the dimensions in depth</a>
+            </section>
+            <section class="columns method">
+                <div class="prose">
+                    <h2>From positions to a system</h2>
+                    <p>
+                        Choose one position on each dimension and you have a <em>profile</em>. With four choices
+                        for each of eight questions, there are 4<sup>8</sup> = 65,536 possible profiles.
+                    </p>
+                    <p>
+                        We’ve also given each system in the catalogue a profile. For example, Scientific
+                        Materialism takes a physicalist view of what exists and treats reality as a continuous
+                        flow of events.
+                    </p>
+                    <p>
+                        Each profile is one interpretation of a tradition. People within the same school can
+                        disagree about how to answer these questions.
+                    </p>
+                    <a class="action-link" href="explore.html">Browse all systems</a>
+                </div>
+                <div class="profile">
+                    <label for="guide-system" class="eyebrow">Explore a system’s profile</label>
+                    <select id="guide-system"></select>
+                    <dl id="guide-profile"></dl>
+                    <a id="guide-system-link" class="action-link"></a>
+                    <details>
+                        <summary id="position-count"></summary>
+                        <div id="position-examples" class="position-systems-list"></div>
+                    </details>
+                </div>
+            </section>
+            <section id="scoring">
+                <div class="columns method">
+                    <div class="prose">
+                        <h2>How close are two positions?</h2>
+                        <p>
+                            Return to ontology. Let A mean “matter is fundamental” and B mean “mind is
+                            fundamental.” Write 1 for yes and 0 for no. Each digit is a <em>bit</em>.
+                        </p>
+                        <p>
+                            Physicalism says yes to matter and no to mind (10). Neutral Monism says no to both
+                            (00). Only the first bit changes, so the two positions are one step apart.
+                        </p>
+                        <ul class="steps">
+                            <li><strong>Identical</strong> positions share a corner. Nothing changes.</li>
+                            <li><strong>Adjacent</strong> positions share an edge. One bit changes.</li>
+                            <li><strong>Opposite</strong> positions face each other. Both bits change.</li>
+                        </ul>
                     </div>
-                    <p class="intro-text" style="margin-bottom: 2rem;">
-                        We recognize that projecting highly subtle metaphysical systems onto this simplified grid is a
-                        reductionist exercise. While it provides a useful tool for comparison, it cannot capture every
-                        nuance, and some classifications may feel like approximations.
+                    <figure>
+                        <svg viewBox="0 0 320 292" role="img" aria-labelledby="diamond-title diamond-desc">
+                            <title id="diamond-title">Distance between positions</title>
+                            <desc id="diamond-desc">
+                                A, code 10, faces B, code 01. Both, code 11, faces Neither, code 00. Each edge
+                                changes one bit.
+                            </desc>
+                            <path
+                                d="M62 146L160 48 258 146 160 244Z"
+                                fill="var(--wash)"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                            />
+                            <g fill="currentColor" data-position="Physicalism">
+                                <circle cx="62" cy="146" r="6" />
+                                <text x="27" y="141" text-anchor="middle">
+                                    A
+                                    <tspan x="27" dy="17" class="code">10</tspan>
+                                </text>
+                            </g>
+                            <g fill="currentColor" data-position="Idealism">
+                                <circle cx="258" cy="146" r="6" />
+                                <text x="293" y="141" text-anchor="middle">
+                                    B
+                                    <tspan x="293" dy="17" class="code">01</tspan>
+                                </text>
+                            </g>
+                            <g fill="currentColor" data-position="Dualism">
+                                <circle cx="160" cy="48" r="6" />
+                                <text x="160" y="16" text-anchor="middle">
+                                    Both
+                                    <tspan x="160" dy="17" class="code">11</tspan>
+                                </text>
+                            </g>
+                            <g fill="currentColor" data-position="Neutral Monism">
+                                <circle cx="160" cy="244" r="6" />
+                                <text x="160" y="271" text-anchor="middle">
+                                    Neither
+                                    <tspan x="160" dy="17" class="code">00</tspan>
+                                </text>
+                            </g>
+                        </svg>
+                        <figcaption>
+                            Each edge is one step. Opposite corners are two steps apart.
+                            <span id="diagram-caption"></span>
+                        </figcaption>
+                    </figure>
+                </div>
+                <div class="reading prose">
+                    <h2>How do the steps add up?</h2>
+                    <p>
+                        Each of the eight dimensions contributes up to two steps. The maximum distance is 16.
+                        All dimensions count equally, so every step reduces similarity by 6.25 percentage
+                        points.
                     </p>
-                    <p class="intro-text" style="margin-bottom: 2rem;">
-                        If you see ways to make these mappings more accurate, find issues with any of the entries,
-                        disagree with a classification, or would like to
-                        suggest improvements or new systems, we encourage you to get involved.
+                </div>
+                <div class="reading prose example">
+                    <p class="eyebrow">Worked example</p>
+                    <h3>How can two systems be 94% similar?</h3>
+                    <p>
+                        In this catalogue,
+                        <a href="explore.html#scientific-materialism">Scientific Materialism</a> and
+                        <a href="explore.html#analytic-panpsychism">Analytic Panpsychism</a> agree on seven
+                        dimensions. On ontology, they take adjacent positions, Physicalism (10) and Neutral
+                        Monism (00).
                     </p>
-                    <p class="intro-text" style="margin-bottom: 2rem;">
-                        All contributions will be reviewed and taken into consideration for future updates.
+                    <p>
+                        Seven identical answers plus one adjacent answer give 15 of 16 matching bits. That’s
+                        93.75% similarity, rounded to 94%.
                     </p>
-
-                    <div class="button-group"
-                        style="display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; max-width: 400px; margin-left: auto; margin-right: auto;">
-                        <a href="https://github.com/awjuliani/metaphysics-quiz" target="_blank" class="btn primary-btn"
-                            style="text-decoration: none; text-align: center; margin-top: 0;">
-                            View Repository
-                        </a>
-                        <a href="https://github.com/awjuliani/metaphysics-quiz/issues" target="_blank"
-                            class="btn secondary-btn" style="text-decoration: none; text-align: center; margin-top: 0;">
-                            Submit an Issue
-                        </a>
-                        <a href="https://github.com/awjuliani/metaphysics-quiz/pulls" target="_blank"
-                            class="btn secondary-btn" style="text-decoration: none; text-align: center; margin-top: 0;">
-                            Submit a Pull Request
-                        </a>
+                    <p>
+                        Keep Scientific Materialism fixed and try changing the other profile’s answer to the
+                        ontology question. Each pair of squares represents one dimension, starting with
+                        ontology. A filled square means the bits match.
+                    </p>
+                    <label for="trial-position" class="eyebrow">Ontology of the second profile</label>
+                    <select id="trial-position"></select>
+                    <div id="trial-result" role="status" aria-atomic="true">
+                        <p id="trial-name"></p>
+                        <div class="bits" aria-hidden="true"></div>
+                        <p id="trial-score"></p>
+                        <p id="trial-distance"></p>
+                    </div>
+                    <div class="action-links">
+                        <button id="restore-example" class="outline" disabled>Reset example</button>
+                        <a class="action-link" href="compare.html">Compare systems</a>
                     </div>
                 </div>
-            </div>
+                <details class="reading prose" id="mathematics">
+                    <summary>Explore the mathematics</summary>
+                    <p>
+                        For each dimension, count how many bits differ. Read across a row to compare its
+                        position with any column.
+                    </p>
+                    <table id="distance-table">
+                        <caption>
+                            Distance in steps
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Position</th>
+                                <th scope="col">A<span>10</span></th>
+                                <th scope="col">B<span>01</span></th>
+                                <th scope="col">Both<span>11</span></th>
+                                <th scope="col">Neither<span>00</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">A <span>10</span></th>
+                                <td>0</td>
+                                <td>2</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">B <span>01</span></th>
+                                <td>2</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Both <span>11</span></th>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Neither <span>00</span></th>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Add the eight distances. The percentage of matching bits gives the similarity.</p>
+                    <p><strong>Similarity = (16 − distance) ÷ 16 × 100</strong></p>
+                    <p>
+                        For the original example, (16 − 1) ÷ 16 × 100 = 93.75%. Rankings use exact distances.
+                        Only the displayed percentage is rounded.
+                    </p>
+                </details>
+            </section>
+            <section class="reading prose">
+                <h2>Understanding your results</h2>
+                <p>
+                    The quiz compares your profile with every system in the catalogue. The systems with the
+                    fewest steps are your closest matches. If several tie, they share the same rank.
+                </p>
+                <p>
+                    You can inspect each dimension, explore your next closest and most distant matches, and
+                    compare your answers with a system you chose before the quiz. That optional choice has no
+                    effect on your score.
+                </p>
+                <p>
+                    A high score means your answers agree with many of the positions assigned to a system here.
+                    Only you can decide whether its philosophy fits you.
+                </p>
+            </section>
+            <section class="page-heading invitation">
+                <h2>Discover your own metaphysics</h2>
+                <a class="primary-btn forward" href="quiz.html">Take the quiz</a>
+                <div class="action-links">
+                    <a class="action-link" href="explore.html">Explore systems</a>
+                    <a class="action-link" href="compare.html">Compare two systems</a>
+                </div>
+            </section>
         </main>
-
-        <footer>
-            <p>Developed by Arthur Juliani | <a href="https://github.com/awjuliani/metaphysics-quiz"
-                    target="_blank">View Source</a></p>
-        </footer>
-    </div>
-    <script src="js/theme.js"></script>
-    <script src="js/distance-calc.js"></script>
-    <script src="js/data-loader.js"></script>
-    <script>
-        // Initialize theme toggle and load data for count displays
-        setupThemeToggle();
-        initDataLoader();
-    </script>
-</body>
-
+        <footer></footer>
+        <script src="js/distance-calc.js"></script>
+        <script src="js/data-loader.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/guide.js"></script>
+    </body>
 </html>

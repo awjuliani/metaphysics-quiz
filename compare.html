@@ -1,554 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compare Systems - What's Your Metaphysics?</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-
-    <style>
-        .comparison-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            align-items: center;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-controls {
-                flex-direction: row;
-                justify-content: center;
-                gap: 2rem;
-            }
-        }
-
-        .select-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            width: 100%;
-            max-width: 300px;
-        }
-
-        select {
-            padding: 0.75rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
-        }
-
-        .comparison-results {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem 0.5rem;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-results {
-                gap: 1rem 2rem;
-            }
-        }
-
-        .comparison-column h3 {
-            text-align: center;
-            margin-bottom: 1rem;
-            color: var(--primary-color);
-            font-family: 'Playfair Display', serif;
-        }
-
-        .comparison-item {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.75rem;
-            margin-bottom: 0;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-item {
-                padding: 1rem;
-            }
-        }
-
-        .comparison-label {
-            font-weight: 600;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 0.25rem;
-            display: block;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-label {
-                font-size: 0.9rem;
-                margin-bottom: 0.5rem;
-            }
-        }
-
-        .comparison-value {
-            font-size: 0.9rem;
-            word-break: break-word;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-value {
-                font-size: 1.1rem;
-            }
-        }
-
-        .comparison-headers {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-            position: sticky;
-            top: 0;
-            padding: 0.75rem 0;
-            z-index: 10;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-headers {
-                gap: 2rem;
-                margin-bottom: 1rem;
-            }
-        }
-
-        .comparison-header {
-            text-align: center;
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--primary-color);
-            padding: 0.5rem;
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (min-width: 768px) {
-            .comparison-header {
-                font-size: 1rem;
-                padding: 0.75rem;
-            }
-        }
-
-        .match-same {
-            background-color: rgba(76, 175, 80, 0.1);
-            border: 1px solid var(--success-color, #4caf50);
-            border-left: 4px solid var(--success-color, #4caf50);
-            grid-column: 1 / -1;
-        }
-
-        .match-related {
-            background-color: rgba(251, 191, 36, 0.1);
-            border: 1px solid #f59e0b;
-            border-left: 4px solid #f59e0b;
-        }
-
-        .match-opposite {
-            background-color: rgba(244, 67, 54, 0.1);
-            border: 1px solid var(--error-color, #f44336);
-            border-left: 4px solid var(--error-color, #f44336);
-        }
-
-        .similarity-banner {
-            text-align: center;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-        }
-
-        .similarity-score {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .similarity-label {
-            font-size: 1rem;
-            color: var(--text-muted);
-            margin-bottom: 0.75rem;
-        }
-
-        .similarity-breakdown {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            font-size: 0.9rem;
-        }
-
-        .breakdown-item {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .breakdown-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-
-        .breakdown-dot.same {
-            background-color: #4caf50;
-        }
-
-        .breakdown-dot.related {
-            background-color: #f59e0b;
-        }
-
-        .breakdown-dot.opposite {
-            background-color: #f44336;
-        }
-
-        .dimension-badge {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-left: 0.5rem;
-        }
-
-        .badge-same {
-            background-color: rgba(76, 175, 80, 0.2);
-            color: #2e7d32;
-        }
-
-        .badge-related {
-            background-color: rgba(251, 191, 36, 0.2);
-            color: #b45309;
-        }
-
-        .badge-opposite {
-            background-color: rgba(244, 67, 54, 0.2);
-            color: #c62828;
-        }
-
-        body.dark-mode .badge-same {
-            background-color: rgba(76, 175, 80, 0.3);
-            color: #81c784;
-        }
-
-        body.dark-mode .badge-related {
-            background-color: rgba(251, 191, 36, 0.3);
-            color: #fbbf24;
-        }
-
-        body.dark-mode .badge-opposite {
-            background-color: rgba(244, 67, 54, 0.3);
-            color: #ef5350;
-        }
-
-        .system-details-container {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        @media (min-width: 768px) {
-            .system-details-container {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .system-detail-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 1.5rem;
-        }
-
-        .system-detail-card h2 {
-            margin-top: 0;
-            color: var(--primary-color);
-            font-family: 'Playfair Display', serif;
-        }
-
-        .system-description {
-            margin-bottom: 1rem;
-            line-height: 1.6;
-        }
-
-        .detail-meta {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-top: 1rem;
-            border-top: 1px solid var(--border-color);
-            padding-top: 1rem;
-        }
-
-        .detail-meta a {
-            color: var(--primary-color);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .detail-meta a:hover {
-            text-decoration: underline;
-        }
-
-        .primary-source-text {
-            font-style: italic;
-            color: var(--text-color);
-        }
-    </style>
-</head>
-
-<body>
-    <div class="app-container">
-        <header>
-            <div class="header-content">
-                <a href="index.html" class="back-home-btn" aria-label="Back to Home">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                </a>
-                <h1>Compare Systems</h1>
-                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Compare · Metaphysics Quiz</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="compare">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">Side by side</p>
+                <h1>Compare systems</h1>
+                <p class="deck">Choose two systems to see where they agree and how far apart they are.</p>
             </div>
-            <p class="subtitle">Analyze similarities and differences.</p>
-        </header>
-
-        <main id="compare-content">
-
-            <div class="comparison-controls">
-                <div class="select-group">
-                    <label for="system1">System A</label>
-                    <select id="system1">
-                        <option value="">Select a system...</option>
-                    </select>
-                </div>
-
-                <div class="vs-badge">VS</div>
-
-                <div class="select-group">
-                    <label for="system2">System B</label>
-                    <select id="system2">
-                        <option value="">Select a system...</option>
-                    </select>
-                </div>
+            <div class="columns controls">
+                <label
+                    >System A<select id="system1">
+                        <option value="">Choose a system…</option>
+                    </select></label
+                >
+                <label
+                    >System B<select id="system2">
+                        <option value="">Choose a system…</option>
+                    </select></label
+                >
             </div>
-
-            <div id="comparison-view" style="display: none;">
-                <div id="similarity-banner" class="similarity-banner">
-                    <!-- Similarity score injected here -->
+            <p class="center">
+                <a class="action-link" href="improve.html#scoring" target="_blank" rel="noopener"
+                    >How scoring works</a
+                >
+            </p>
+            <section id="comparison-view" hidden>
+                <div class="result-header" role="status">
+                    <h2 class="similarity-score"></h2>
+                    <p id="similarity-breakdown"></p>
+                    <p id="comparison-distance"></p>
                 </div>
-
-                <div class="system-details-container">
-                    <div id="detail-card-1" class="system-detail-card">
-                        <!-- Details injected here -->
-                    </div>
-                    <div id="detail-card-2" class="system-detail-card">
-                        <!-- Details injected here -->
-                    </div>
-                </div>
-
-                <div id="comparison-headers" class="comparison-headers">
-                    <div id="header-1" class="comparison-header"></div>
-                    <div id="header-2" class="comparison-header"></div>
-                </div>
-
-                <div id="comparison-results" class="comparison-results">
-                    <!-- Comparison items injected here -->
-                </div>
-            </div>
+                <div class="columns" id="comparison-details"></div>
+                <div id="comparison-results"></div>
+            </section>
         </main>
-
-        <footer>
-            <p>Developed by Arthur Juliani | <a href="https://github.com/awjuliani/metaphysics-quiz"
-                    target="_blank">View Source</a></p>
-        </footer>
-    </div>
-
-    <script src="js/theme.js"></script>
-    <script src="js/distance-calc.js"></script>
-    <script src="js/data-loader.js"></script>
-    <script src="js/utils.js"></script>
-    <script>
-        // Theme is handled by js/theme.js (auto-initializes on load)
-        setupThemeToggle();
-
-        let systemsData = [];
-
-        async function init() {
-            const data = await loadQuizData();
-            systemsData = data.systems;
-            populateDropdowns();
-        }
-
-        function populateDropdowns() {
-            const select1 = document.getElementById('system1');
-            const select2 = document.getElementById('system2');
-
-            // Sort systems alphabetically
-            systemsData.sort((a, b) => a.name.localeCompare(b.name));
-
-            systemsData.forEach((system, index) => {
-                const option1 = document.createElement('option');
-                option1.value = index;
-                option1.textContent = system.name;
-                select1.appendChild(option1);
-
-                const option2 = document.createElement('option');
-                option2.value = index;
-                option2.textContent = system.name;
-                select2.appendChild(option2);
-            });
-
-            select1.addEventListener('change', compareSystems);
-            select2.addEventListener('change', compareSystems);
-        }
-
-        function renderSystemDetails(system, containerId) {
-            const container = document.getElementById(containerId);
-
-            container.innerHTML = `
-                <h2 style="margin-bottom: 0.5rem;">${system.name}</h2>
-                <p class="system-description">${system.description}</p>
-                <div class="detail-meta">
-                    ${system.primary_source ? `<p>📖 <strong>Primary Source:</strong> <span class="primary-source-text">${system.primary_source}</span></p>` : ''}
-                    <p>🔗 <a href="${system.wiki}" target="_blank">Read on Wikipedia &rarr;</a></p>
-                </div>
-            `;
-        }
-
-        function compareSystems() {
-            const index1 = document.getElementById('system1').value;
-            const index2 = document.getElementById('system2').value;
-            const comparisonView = document.getElementById('comparison-view');
-            const resultsContainer = document.getElementById('comparison-results');
-            const similarityBanner = document.getElementById('similarity-banner');
-
-            if (index1 === "" || index2 === "") {
-                comparisonView.style.display = 'none';
-                return;
-            }
-
-            const sys1 = systemsData[index1];
-            const sys2 = systemsData[index2];
-
-            comparisonView.style.display = 'block';
-
-            const { percentage, differences } = Scoring.compare(sys1.profile, sys2.profile);
-            const similarityPercentage = Math.round(percentage);
-            const sameCount = differences.filter(d => d.category === 'same').length;
-            const relatedCount = differences.filter(d => d.category === 'related').length;
-            const oppositeCount = differences.filter(d => d.category === 'opposite').length;
-
-            // Render similarity banner
-            similarityBanner.innerHTML = `
-                <div class="similarity-score">${similarityPercentage}% Similar</div>
-                <div class="similarity-label">${getSimilarityDescription(similarityPercentage)}</div>
-                <div class="similarity-breakdown">
-                    <div class="breakdown-item">
-                        <span class="breakdown-dot same"></span>
-                        <span>${sameCount} Same</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-dot related"></span>
-                        <span>${relatedCount} Related</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-dot opposite"></span>
-                        <span>${oppositeCount} Opposite</span>
-                    </div>
-                </div>
-            `;
-
-            renderSystemDetails(sys1, 'detail-card-1');
-            renderSystemDetails(sys2, 'detail-card-2');
-
-            // Update sticky column headers
-            document.getElementById('header-1').textContent = sys1.name;
-            document.getElementById('header-2').textContent = sys2.name;
-
-            resultsContainer.innerHTML = '';
-
-            differences.forEach(({id, category}) => {
-                const val1 = sys1.profile[id];
-                const val2 = sys2.profile[id];
-                const dimLabel = dimensions.find(d => d.id === id).label;
-
-                const badgeClass = `badge-${category}`;
-                const badgeText = category.charAt(0).toUpperCase() + category.slice(1);
-
-                if (category === 'same') {
-                    // Single spanning item for same choices
-                    const item = document.createElement('div');
-                    item.className = 'comparison-item match-same';
-                    item.innerHTML = `
-                        <span class="comparison-label">${dimLabel}<span class="dimension-badge ${badgeClass}">${badgeText}</span></span>
-                        <div class="comparison-value">${val1}</div>
-                    `;
-                    resultsContainer.appendChild(item);
-                } else {
-                    // System 1 Item
-                    const item1 = document.createElement('div');
-                    item1.className = `comparison-item match-${category}`;
-                    item1.innerHTML = `
-                        <span class="comparison-label">${dimLabel}<span class="dimension-badge ${badgeClass}">${badgeText}</span></span>
-                        <div class="comparison-value">${val1}</div>
-                    `;
-                    resultsContainer.appendChild(item1);
-
-                    // System 2 Item
-                    const item2 = document.createElement('div');
-                    item2.className = `comparison-item match-${category}`;
-                    item2.innerHTML = `
-                        <span class="comparison-label">${dimLabel}<span class="dimension-badge ${badgeClass}">${badgeText}</span></span>
-                        <div class="comparison-value">${val2}</div>
-                    `;
-                    resultsContainer.appendChild(item2);
+        <footer></footer>
+        <script src="js/distance-calc.js"></script>
+        <script src="js/data-loader.js"></script>
+        <script src="js/utils.js"></script>
+        <script>
+            initDataLoader(({ systems, dimensions }) => {
+                const catalogue = [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+                const controls = document.querySelectorAll('.controls select');
+                const view = document.getElementById('comparison-view');
+                for (const select of controls) {
+                    catalogue.forEach((s, i) => select.add(new Option(s.name, i)));
+                    select.onchange = compare;
+                }
+                function compare() {
+                    const [a, b] = Array.from(controls, (s) => catalogue[s.value]);
+                    view.hidden = !a || !b;
+                    if (view.hidden) return;
+                    revealChange(view.querySelector('.result-header'));
+                    const { percentage, differences, distance, maximum } = Scoring.compare(
+                        a.profile,
+                        b.profile
+                    );
+                    view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
+                    document.getElementById('similarity-breakdown').textContent =
+                        describeAlignment(differences);
+                    document.getElementById('comparison-distance').textContent =
+                        `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
+                    document.getElementById('comparison-details').innerHTML = [a, b]
+                        .map(
+                            (s) => `<article class="prose"><h2>${s.name}</h2>${systemDescription(s)}</article>`
+                        )
+                        .join('');
+                    document.getElementById('comparison-results').innerHTML =
+                        `<div class="pair pair-title"><strong>${a.name}</strong><strong>${b.name}</strong></div>` +
+                        differences
+                            .map(
+                                ({ id, distance }) => `<div class="pair ${distance ? 'diff' : ''}">
+        <div><a href="dimensions.html#${id}">${dimensions.find((d) => d.id === id).label}</a> · ${['Exact', 'Adjacent', 'Opposite'][distance]}</div>
+        <span>${a.profile[id]}</span><span>${b.profile[id]}</span></div>`
+                            )
+                            .join('');
                 }
             });
-        }
-
-        init().catch(showLoadError);
-    </script>
-</body>
-
+        </script>
+    </body>
 </html>

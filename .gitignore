@@ -1,3 +1,4 @@
+.DS_Store
 scripts/key.txt
 __pycache__
 venv/
