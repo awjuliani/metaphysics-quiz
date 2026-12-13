@@ -8,9 +8,6 @@ test.beforeEach(async ({ page, baseURL }) => {
     await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === baseURL) return route.continue();
-        if (url.href === 'https://d3js.org/d3.v7.min.js') {
-            return route.fulfill({ path: 'node_modules/d3/dist/d3.min.js', contentType: 'text/javascript' });
-        }
         return route.abort();
     });
     page.on('close', () => expect(errors).toEqual([]));
@@ -300,4 +297,496 @@ test('late or never-settling stats cannot replace the unavailable state', async 
     await page.evaluate(() => window.releaseStats());
     await expect(page.locator('#total-banner')).toBeHidden();
     await expect(page.locator('#rankings')).toBeEmpty();
+});
+
+// Drive the native controls without clicks or synthetic changes to their values.
+async function tabTo(page, selector) {
+    for (let i = 0; i < 25; i++) {
+        if (await page.locator(selector).evaluate((el) => el === document.activeElement)) return;
+        await page.keyboard.press('Tab');
+    }
+    throw new Error(`Could not reach ${selector} by keyboard`);
+}
+
+for (const expanded of [false, true]) {
+    for (const committed of [false, true]) {
+        test(`keyboard completion · expanded ${expanded}, commitment ${committed}`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('/quiz.html');
+            await expect(page.locator('#commitment-view')).toBeVisible();
+            if (expanded) {
+                await tabTo(page, '#commitment-mode-expanded');
+                await page.keyboard.press('Enter');
+            }
+            if (committed) {
+                await tabTo(page, '#commitment-select');
+                await page.keyboard.press('d');
+                await expect(page.locator('#commitment-select')).not.toHaveValue('');
+            }
+            await tabTo(page, committed ? '#confirm-commitment-btn' : '#skip-commitment-btn');
+            await page.keyboard.press('Enter');
+            for (const [i, dim] of dimensions.entries()) {
+                await expect(page.locator('#question-text')).toBeFocused();
+                await expect(page.locator('#question-text')).toHaveText(
+                    expanded ? dim.expanded_question : dim.question
+                );
+                await expect(page.getByRole('status').first()).toHaveText(`${i + 1} of 8 · ${dim.label}`);
+                await expect(page.locator('#progress-bar .done')).toHaveCount(i + 1);
+                await expect(page.locator('#next-btn')).toBeDisabled();
+                await page.keyboard.press('Tab');
+                await page.keyboard.press('Space');
+                await page.keyboard.press('ArrowDown');
+                await expect(page.getByRole('radio').nth(1)).toBeChecked();
+                await expect(page.getByRole('radio').nth(1)).toBeFocused();
+                await tabTo(page, '#next-btn');
+                await page.keyboard.press('Enter');
+            }
+            await expect(page.locator('#result-title')).toBeFocused();
+            await expect(page.locator('#show-commitment-btn')).toBeVisible({ visible: committed });
+        });
+    }
+}
+
+test('mode switches, Back and revisiting setup preserve the attempt', async ({ page }) => {
+    await page.addInitScript(() => {
+        Math.random = () => 0;
+    });
+    await page.goto('/quiz.html');
+    await page.locator('#skip-commitment-btn').click();
+    const choices = page.getByRole('radio');
+    const order = () => choices.evaluateAll((nodes) => nodes.map((n) => n.value));
+    const first = await order();
+    const original = dimensions[0].options.map((o) => o.value);
+    expect(first).toEqual([...original.slice(1), original[0]]);
+    await choices.nth(2).check();
+    await page.locator('#mode-expanded').click();
+    await expect(page.locator('#mode-expanded')).toBeFocused();
+    await expect(choices.nth(2)).toHaveAccessibleName(dimensions[0].options[3].expanded_label);
+    await expect(choices.nth(2)).toBeChecked();
+    await page.locator('#next-btn').click();
+    const second = await order();
+    await choices.nth(0).check();
+    await page.locator('#back-btn').click();
+    expect(await order()).toEqual(first);
+    await expect(choices.nth(2)).toBeChecked();
+    await page.locator('#back-btn').click();
+    await page.locator('#commitment-mode-standard').click();
+    await page.locator('#skip-commitment-btn').click();
+    await expect(choices.nth(2)).toBeChecked();
+    await page.locator('#next-btn').click();
+    expect(await order()).toEqual(second);
+    await expect(choices.nth(0)).toBeChecked();
+    expect(await page.evaluate(() => dimensions[0].options.map((o) => o.value))).toEqual(original);
+});
+
+test('share preview, copy, social links and image follow the same explicit choice', async ({
+    page,
+    baseURL,
+}) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+            value: {
+                writeText: async (text) => {
+                    window.copied = text;
+                },
+            },
+        });
+        const draw = CanvasRenderingContext2D.prototype.fillText;
+        window.printed = [];
+        CanvasRenderingContext2D.prototype.fillText = function (...args) {
+            if (this.canvas.id === 'share-banner') window.printed.push(args[0]);
+            return draw.apply(this, args);
+        };
+    });
+    await finishQuiz(page, twoWay, 'Classical Theism');
+    await page.evaluate(() => history.replaceState({}, '', '/quiz.html?private=1#sensitive'));
+    await page.locator('[data-view="next"]').click();
+    await page.locator('#result-choices button').nth(1).click();
+    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
+    await page.evaluate(() => {
+        window.printed = [];
+    });
+    await page.locator('#share-selected').check();
+    const text = await page.locator('#share-text').innerText();
+    expect(text).toContain('Cartesian Dualism');
+    expect(text).toContain('One of 3 tied for next closest');
+    expect(text).toContain('88%');
+    expect(await page.evaluate(() => window.printed.slice(0, 4))).toEqual([
+        'NEXT CLOSEST MATCH',
+        'Cartesian Dualism',
+        '88% similarity',
+        'One of 3 tied for next closest',
+    ]);
+    await page.locator('#share-copy').click();
+    expect(await page.evaluate(() => window.copied)).toBe(`${text} ${baseURL}/`);
+    expect(new URL(await page.locator('#share-bluesky').getAttribute('href')).searchParams.get('text')).toBe(
+        `${text} ${baseURL}/`
+    );
+    const download = page.waitForEvent('download');
+    await page.locator('#share-download').click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('metaphysics-next-cartesian-dualism-3-way-tie-88.png');
+    const png = require('node:fs').readFileSync(await file.path());
+    expect(png.toString('base64')).toBe(
+        await page.locator('#share-banner').evaluate((c) => c.toDataURL().split(',')[1])
+    );
+    await page.locator('#show-commitment-btn').click();
+    await expect(page.locator('#share-selected')).not.toBeChecked();
+    await expect(page.locator('#share-text')).not.toContainText('Classical Theism');
+    await page.locator('#share-selected').check();
+    await expect(page.locator('#share-text')).toContainText('My commitment · Classical Theism');
+    await page.locator('[data-view="furthest"]').click();
+    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
+    await page.locator('#share-selected').check();
+    await expect(page.locator('#share-text')).toContainText('Furthest match · Eleatic Monism');
+});
+
+test('long ties retain context and copy and export failures are recoverable', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: undefined });
+        HTMLCanvasElement.prototype.toDataURL = () => {
+            throw Error('blocked');
+        };
+    });
+    await finishQuiz(
+        page,
+        fixtures.find((f) => f.case === 'sixteen_way')
+    );
+    await page.locator('#result-choices button').last().click();
+    await page.locator('#share-selected').check();
+    await expect(page.locator('#share-text')).toContainText('Yogacara');
+    await expect(page.locator('#share-text')).toContainText('One of 16 tied for closest');
+    await page.locator('#share-download').click();
+    await expect(page.locator('#share-status')).toContainText('Could not download');
+    await page.locator('#share-copy').click();
+    await expect(page.locator('#share-status')).toContainText('copy them manually');
+    await page.locator('[data-view="next"]').click();
+    await expect(page.locator('#share-text')).toContainText('16 systems tied for closest');
+    await expect(page.locator('#share-text')).not.toContainText('Yogacara');
+});
+
+test('missing canvas still permits results and text sharing', async ({ page }) => {
+    await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await finishQuiz(page, fixtures[0]);
+    await expect(page.locator('#share-download')).toBeDisabled();
+    await expect(page.locator('#share-copy')).toBeEnabled();
+    await expect(page.locator('#share-text')).toContainText('Scientific Materialism');
+});
+
+test('both tetralemmas stay square with their controls aligned at each corner', async ({ page }) => {
+    await page.goto('/improve.html');
+    for (const width of [1280, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 850 });
+        for (const size of ['100%', '125%']) {
+            await page.evaluate(fontSize => document.documentElement.style.fontSize = fontSize, size);
+            for (const selector of ['.plain-diamond', '#scoring figure']) {
+                // Measure the SVG path itself, excluding the stroke's pointed joins.
+                const { square, corners } = await page.locator(selector).evaluate(diagram => ({
+                    square: diagram.querySelector('path').getBoundingClientRect().toJSON(),
+                    corners: Array.from(diagram.querySelectorAll('label, g circle'), node => {
+                        const { x, y, width, height } = node.getBoundingClientRect();
+                        return [x + width / 2, y + height / 2];
+                    }),
+                }));
+                expect(square.width).toBeCloseTo(square.height, 1);
+                expect(corners).toHaveLength(4);
+                const { x, y, width: side } = square;
+                const expected = [
+                    [x, y + side / 2], [x + side, y + side / 2],
+                    [x + side / 2, y], [x + side / 2, y + side],
+                ];
+                for (const [i, [cx, cy]] of corners.entries()) {
+                    expect(cx).toBeCloseTo(expected[i][0], 1);
+                    expect(cy).toBeCloseTo(expected[i][1], 1);
+                }
+            }
+        }
+    }
+});
+
+test('diagram, distance matrix, worked example and scoring links agree', async ({ page }) => {
+    await page.goto('/improve.html#scoring');
+    await expect(page.locator('#scoring')).toContainText('15 of 16 matching bits');
+    await expect(page.locator('#scoring')).toContainText('93.75%');
+    const positions = await page.locator('figure g').evaluateAll((nodes) =>
+        nodes.map((n) => {
+            const circle = n.querySelector('circle');
+            return [n.textContent.trim().replace(/\s+/g, ''), circle.cx.baseVal.value, circle.cy.baseVal.value];
+        })
+    );
+    expect(positions).toEqual([
+        ['A10', 62, 146],
+        ['B01', 258, 146],
+        ['Both11', 160, 48],
+        ['Neither00', 160, 244],
+    ]);
+    await page.locator('#mathematics summary').click();
+    const cells = await page.getByRole('cell').allTextContents();
+    expect(cells.map(Number)).toEqual([0, 2, 1, 1, 2, 0, 1, 1, 1, 1, 0, 2, 1, 1, 2, 0]);
+    await page.goto('/compare.html');
+    await page.locator('#system1').selectOption({ label: 'Deism' });
+    await page.locator('#system2').selectOption({ label: 'Classical Theism' });
+    await expect(page.locator('#comparison-distance')).toContainText('15 of 16 matching bits');
+    await expect(page.locator('main a[href="improve.html#scoring"]')).toBeVisible();
+    await finishQuiz(page, twoWay);
+    await expect(page.locator('main a[href="improve.html#scoring"]')).toBeVisible();
+});
+
+test('phone navigation, theme, map controls and deep links', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('#theme-toggle').click();
+    await page.locator('#menu').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#menu')).toBeFocused();
+    await page.locator('#menu').click();
+    await page.locator('#menu-links a[href="map.html"]').click();
+    await expect(page.locator('body')).toHaveClass(/dark-mode/);
+    await page.locator('#locate').selectOption('Deism');
+    await page.locator('#zoom-in').click();
+    await expect(page.locator('.system-node[aria-pressed=true]')).toHaveAccessibleName('Deism');
+    await page.locator('#map-detail a').click();
+    await expect(page.locator('#deism')).toBeInViewport();
+    await page.locator('#deism a[href="dimensions.html#ontology"]').click();
+    await expect(page.locator('#ontology')).toBeInViewport();
+    for (const name of [
+        'index',
+        'explore',
+        'dimensions',
+        'map',
+        'improve',
+        'contribute',
+        'compare',
+        'llm_results',
+        'leaderboard',
+        'quiz',
+    ]) {
+        await page.goto(`/${name}.html`);
+        await expect(page.locator('header .brand')).toBeVisible();
+        if (name === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(32);
+        if (name === 'explore') await expect(page.locator('.system-card')).toHaveCount(40);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(320);
+    }
+});
+
+test('the guide connects ontology, dimensions, system profiles and the quiz', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('header .wide[href="improve.html"]').click();
+    await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
+    const ontology = dimensions.find(d => d.id === 'ontology');
+    await page.locator('.plain-diamond input:checked').focus();
+    for (const option of ontology.options) {
+        await expect(page.locator('.plain-diamond input:checked')).toHaveValue(option.value);
+        await expect(page.locator('#position-explanation')).toHaveText(option.label);
+        await page.keyboard.press('ArrowRight');
+    }
+    for (const dim of dimensions) {
+        const row = page.locator('#guide-' + dim.id);
+        await row.locator('summary').click();
+        await expect(row.locator('dt')).toHaveText(dim.options.map(o => o.value));
+        await expect(row.locator('dd')).toHaveText(dim.options.map(o => o.label));
+        await expect(row.locator('a')).toHaveAttribute('href', 'dimensions.html#' + dim.id);
+        await row.locator('summary').click();
+    }
+    const catalogue = require('../data/systems.json');
+    await expect(page.locator('#guide-system')).toHaveValue('Scientific Materialism');
+    for (const system of catalogue) {
+        await page.locator('#guide-system').selectOption(system.name);
+        await expect(page.locator('#guide-profile dd')).toHaveText(dimensions.map(d => system.profile[d.id]));
+        await expect(page.locator('#position-examples a')).toHaveCount(
+            catalogue.filter(s => s.profile.ontology === system.profile.ontology).length
+        );
+    }
+    await page.locator('#guide-system').selectOption('Analytic Panpsychism');
+    await page.locator('#position-count').click();
+    await page.locator('#position-examples').getByText('Spinozism').click();
+    await expect(page.locator('#spinozism')).toBeInViewport();
+    await page.goBack();
+    await page.locator('main .invitation').getByRole('link', { name: /Take the quiz/ }).click();
+    await expect(page.locator('#setup-title')).toBeVisible();
+    await page.locator('footer').getByText('Contribute').click();
+    await expect(page).toHaveURL(/contribute\.html$/);
+    await page.goto('/improve.html#contribute');
+    await expect(page).toHaveURL(/contribute\.html$/);
+    await expect(page.locator('main a[href$="/issues"]')).toBeVisible();
+});
+
+test('only sunlight cycles, the quiz link brightens it, and reduced motion stops it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const sky = page.locator('.cosmos');
+    await expect(sky.locator('canvas')).toHaveCount(1);
+    const halo = await sky.evaluate((el) => {
+        const animations = el.getAnimations({ subtree: true });
+        const glow = animations.find((a) => a.animationName === 'sunlight');
+        glow.pause();
+        glow.currentTime = 0;
+        const dim = Number(getComputedStyle(el, '::before').opacity);
+        glow.currentTime = glow.effect.getTiming().duration;
+        const bright = Number(getComputedStyle(el, '::before').opacity);
+        return { count: animations.length, dim, bright, repeats: glow.effect.getTiming().iterations === Infinity };
+    });
+    expect(halo.count).toBe(1);
+    expect(halo.repeats).toBe(true);
+    expect(halo.bright).toBeGreaterThan(halo.dim);
+    const emphasis = () => sky.evaluate((el) => Number(getComputedStyle(el, '::after').opacity));
+    expect(await emphasis()).toBe(0);
+    await page.locator('#start-btn').hover();
+    await expect.poll(emphasis).toBeGreaterThan(halo.bright);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('#emanation')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+    await page.locator('#start-btn').click();
+    await page.locator('#skip-commitment-btn').click();
+    await page.locator('.option-card').first().click();
+    await page.locator('#next-btn').click();
+    await expect(page.locator('#question-text')).toBeFocused();
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('a phone reader can try every distance, reset and leave the catalogue intact', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 750 });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto('/improve.html#scoring');
+    await expect(page.locator('#scoring h2').first()).toBeInViewport();
+    const select = page.locator('#trial-position');
+    await expect(select).toHaveValue('Neutral Monism');
+    for (const [position, distance, percentage, missing] of [
+        ['Neutral Monism', 1, '94%', [true, false]],
+        ['Physicalism', 0, '100%', [false, false]],
+        ['Dualism', 1, '94%', [false, true]],
+        ['Idealism', 2, '88%', [true, true]],
+    ]) {
+        await select.selectOption(position);
+        await expect(page.locator('#scoring .selected')).toHaveAttribute('data-position', position);
+        await expect(page.locator('#trial-score')).toHaveText(percentage + ' similarity');
+        await expect(page.locator('#trial-distance')).toContainText(`${16 - distance} of 16 matching bits`);
+        await expect(page.locator('.bits span')).toHaveCount(8);
+        const squares = await page.locator('.bits span').first().evaluate(pair =>
+            ['::before', '::after'].map(side => getComputedStyle(pair, side).outlineStyle === 'dashed')
+        );
+        expect(squares).toEqual(missing);
+        await expect(page.locator('#trial-name')).toContainText(
+            position === 'Neutral Monism' ? 'Catalogue profile' : 'Hypothetical profile'
+        );
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+    await page.locator('#guide-system').selectOption('Analytic Panpsychism');
+    await expect(page.locator('#guide-profile dd').first()).toHaveText('Neutral Monism');
+    await page.locator('#restore-example').click();
+    await expect(select).toBeFocused();
+    await expect(select).toHaveValue('Neutral Monism');
+    await expect(page.locator('#trial-distance')).toContainText('93.75%');
+    await expect(page.locator('#restore-example')).toBeDisabled();
+    await page.locator('#mathematics summary').click();
+    await expect(page.locator('#distance-table')).toBeVisible();
+    await page.locator('.plain-diamond label').last().click();
+    await expect(page.locator('.plain-diamond input:checked')).toHaveValue('Neutral Monism');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+async function actionStyle(locator) {
+    return locator.evaluate(async (el) => {
+        // Include the decorative arrow's own transition without waiting for the ambient sun.
+        await Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
+        const control = getComputedStyle(el);
+        const arrow = getComputedStyle(el, '::after');
+        return {
+            font: control.font,
+            padding: control.padding,
+            gap: control.gap,
+            height: control.minHeight,
+            background: control.backgroundColor,
+            color: control.color,
+            decoration: control.textDecorationLine,
+            entrance: control.animationName,
+            duration: control.animationDuration,
+            transition: control.transition,
+            arrow: arrow.content,
+            shift: arrow.transform,
+            easing: arrow.transition,
+        };
+    });
+}
+
+test('primary and secondary actions share the homepage styling and motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+    const reference = {};
+    for (const path of ['index', 'improve', 'contribute']) {
+        await page.mouse.move(0, 0);
+        await page.goto('/' + path + '.html');
+        const primary = page.locator('a.primary-btn');
+        const secondary = page.locator('.action-links .action-link').last();
+        await expect(primary).toHaveAccessibleName(path === 'contribute' ? 'Submit an issue' : 'Take the quiz');
+        await primary.scrollIntoViewIfNeeded();
+        await expect(primary).toHaveCSS('animation-name', 'arrive');
+        for (const [kind, target] of [
+            ['primary', primary],
+            ['secondary', secondary],
+        ]) {
+            const idle = await actionStyle(target);
+            await target.hover();
+            const hover = await actionStyle(target);
+            expect(idle.shift).toBe('none');
+            expect(hover.shift).not.toBe('none');
+            expect(hover.easing).toContain('transform');
+            if (kind === 'primary') expect(hover.background).not.toBe(idle.background);
+            else expect(hover.decoration).toBe('underline');
+            if (path === 'index') reference[kind] = { idle, hover };
+            else expect({ idle, hover }, path + ' ' + kind).toEqual(reference[kind]);
+        }
+    }
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Tab');
+    for (const [kind, selector] of [
+        ['primary', 'a.primary-btn'],
+        ['secondary', '.action-links .action-link'],
+    ]) {
+        const target = page.locator(selector);
+        await target.focus();
+        await expect(target).toBeFocused();
+        expect(await actionStyle(target)).toEqual(reference[kind].hover);
+    }
+});
+
+test('phone actions keep their gutters and respect reduced motion and disabled states', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    for (const path of ['index', 'improve', 'contribute']) {
+        await page.goto('/' + path + '.html');
+        const bounds = await page.locator('header').boundingBox();
+        const link = page.locator('.action-links .action-link').last();
+        await link.hover();
+        const row = await link.boundingBox();
+        expect(row.x).toBeCloseTo(bounds.x);
+        expect(row.width).toBeCloseTo(bounds.width);
+        expect(row.height).toBeGreaterThanOrEqual(44);
+        expect((await actionStyle(link)).shift).toBe('none');
+        const primary = page.locator('a.primary-btn');
+        await primary.hover();
+        expect(await actionStyle(primary)).toMatchObject({ entrance: 'none', shift: 'none' });
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/quiz.html');
+    const start = page.locator('#skip-commitment-btn');
+    await page.mouse.move(0, 0);
+    const touch = { pointerType: 'touch', isPrimary: true };
+    await start.dispatchEvent('pointerdown', touch);
+    const pressed = await actionStyle(start);
+    expect(pressed.shift).not.toBe('none');
+    await start.dispatchEvent('pointercancel', touch);
+    expect((await actionStyle(start)).shift).toBe('none');
+    await start.hover();
+    const enabled = await actionStyle(start);
+    expect(pressed.shift).toBe(enabled.shift);
+    await start.click();
+    const next = page.locator('#next-btn');
+    await next.hover();
+    expect((await actionStyle(next)).shift).toBe('none');
+    await page.locator('.option-card').first().click();
+    await next.hover();
+    expect(await actionStyle(next)).toEqual(enabled);
 });
