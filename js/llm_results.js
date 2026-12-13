@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function systemLink(system, className, suffix) {
         const link = element('a', className + ' system-link', system.name + suffix);
-        link.href = 'explore.html#' + getSystemSlug(system.name);
+        link.href = Catalogue.profile(system.name);
         link.dataset.system = system.name;
         link.onmouseenter = event => {
             tooltip.replaceChildren(element('h3', '', system.name), element('p', '', system.description));

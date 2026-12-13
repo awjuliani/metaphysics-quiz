@@ -112,7 +112,7 @@ const Scoring = (() => {
         return { mean, deviation: Math.sqrt(variance) };
     }
 
-    return { validateProfile, validateCatalogue, dimensionDistance, similarity, compare, rank, summarize };
+    return { validateProfile, validateCatalogue, code, dimensionDistance, similarity, compare, rank, summarize };
 })();
 
 if (typeof module !== 'undefined') module.exports = Scoring;

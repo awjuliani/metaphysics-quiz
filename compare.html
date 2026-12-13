@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Compare · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.1.1"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.1.1" />
+        <script src="js/theme.js?v=1.2.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.2.0" />
     </head>
     <body class="compare">
         <header></header>
@@ -17,75 +17,46 @@
                 <p class="deck">Choose two systems to see where they agree and how far apart they are.</p>
             </div>
             <div class="columns controls">
-                <label
-                    >System A<select id="system1">
+                <label>
+                    <span class="system-label">System A</span>
+                    <select id="system1">
                         <option value="">Choose a system…</option>
-                    </select></label
-                >
-                <label
-                    >System B<select id="system2">
+                    </select>
+                </label>
+                <label>
+                    <span class="system-label">System B</span>
+                    <select id="system2">
                         <option value="">Choose a system…</option>
-                    </select></label
-                >
+                    </select>
+                </label>
             </div>
-            <p class="center">
-                <a class="action-link" href="improve.html#scoring" target="_blank" rel="noopener"
-                    >How scoring works</a
-                >
-            </p>
+            <p class="small center" id="comparison-notice" role="status" hidden></p>
             <section id="comparison-view" hidden>
-                <div class="result-header" role="status">
-                    <h2 class="similarity-score"></h2>
-                    <p id="similarity-breakdown"></p>
-                    <p id="comparison-distance"></p>
+                <div class="result-header">
+                    <div class="comparison-score" role="status">
+                        <h2 class="similarity-score"></h2>
+                        <div>
+                            <p id="similarity-breakdown"></p>
+                            <p id="comparison-distance"></p>
+                        </div>
+                    </div>
+                    <a class="action-link" href="improve.html#scoring" target="_blank" rel="noopener"
+                        >How scoring works</a
+                    >
                 </div>
-                <div class="columns" id="comparison-details"></div>
+                <div class="actions comparison-tools">
+                    <label><input id="differences-only" type="checkbox" /> Differences only</label>
+                    <button id="copy-comparison" class="text-button">Copy comparison link</button>
+                </div>
                 <div id="comparison-results"></div>
+                <div class="columns" id="comparison-details"></div>
             </section>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.1.1"></script>
-        <script src="js/data-loader.js?v=1.1.1"></script>
-        <script src="js/utils.js?v=1.1.1"></script>
-        <script>
-            initDataLoader(({ systems, dimensions }) => {
-                const catalogue = [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
-                const controls = document.querySelectorAll('.controls select');
-                const view = document.getElementById('comparison-view');
-                for (const select of controls) {
-                    catalogue.forEach((s, i) => select.add(new Option(s.name, i)));
-                    select.onchange = compare;
-                }
-                function compare() {
-                    const [a, b] = Array.from(controls, (s) => catalogue[s.value]);
-                    view.hidden = !a || !b;
-                    if (view.hidden) return;
-                    revealChange(view.querySelector('.result-header'));
-                    const { percentage, differences, distance, maximum } = Scoring.compare(
-                        a.profile,
-                        b.profile
-                    );
-                    view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
-                    document.getElementById('similarity-breakdown').textContent =
-                        describeAlignment(differences);
-                    document.getElementById('comparison-distance').textContent =
-                        `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
-                    document.getElementById('comparison-details').innerHTML = [a, b]
-                        .map(
-                            (s) => `<article class="prose"><h2>${s.name}</h2>${systemDescription(s)}</article>`
-                        )
-                        .join('');
-                    document.getElementById('comparison-results').innerHTML =
-                        `<div class="pair pair-title"><strong>${a.name}</strong><strong>${b.name}</strong></div>` +
-                        differences
-                            .map(
-                                ({ id, distance }) => `<div class="pair ${distance ? 'diff' : ''}">
-        <div><a href="dimensions.html#${id}">${dimensions.find((d) => d.id === id).label}</a> · ${['Exact', 'Adjacent', 'Opposite'][distance]}</div>
-        <span>${a.profile[id]}</span><span>${b.profile[id]}</span></div>`
-                            )
-                            .join('');
-                }
-            });
-        </script>
+        <script src="js/distance-calc.js?v=1.2.0"></script>
+        <script src="js/data-loader.js?v=1.2.0"></script>
+        <script src="js/catalogue.js?v=1.2.0"></script>
+        <script src="js/utils.js?v=1.2.0"></script>
+        <script src="js/compare.js?v=1.2.0"></script>
     </body>
 </html>

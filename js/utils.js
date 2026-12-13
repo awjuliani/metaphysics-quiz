@@ -2,7 +2,7 @@
 // This module provides common utility functions used across multiple pages
 
 /**
- * Generate a URL-safe slug from a system name
+ * Original v1 key for counters and filenames. Use Catalogue.id for public links.
  * @param {string} systemName - The system name
  * @returns {string} URL-safe slug
  */
@@ -39,5 +39,39 @@ function scrollToEntry() {
 function systemDescription(system) {
     return `<p class="system-description">${system.description}</p>
         <p class="small source">Recommended reading · <em>${system.primary_source}</em></p>
-        <a class="action-link" href="${system.wiki}" target="_blank" rel="noopener">Read more</a>`;
+        <a class="action-link" href="${system.wiki}" target="_blank" rel="noopener noreferrer">${Catalogue.referenceLabel(system)}</a>`;
+}
+
+// Provide a selectable link even when clipboard access is blocked.
+function setupCopyLink(button, destination) {
+    const label = button.textContent;
+    const field = document.createElement('input');
+    field.type = 'text';
+    field.readOnly = true;
+    field.hidden = true;
+    field.className = 'copy-field';
+    field.setAttribute('aria-label', 'Link to copy');
+    button.after(field);
+    button.setAttribute('aria-live', 'polite');
+    let timer;
+    function reset() {
+        clearTimeout(timer);
+        button.textContent = label;
+        field.hidden = true;
+    }
+    button.onclick = async () => {
+        reset();
+        const url = new URL(destination(), location.href).href;
+        try {
+            await navigator.clipboard.writeText(url);
+            if (url !== new URL(destination(), location.href).href) return;
+            button.textContent = 'Link copied';
+            timer = setTimeout(reset, 2200);
+        } catch {
+            field.value = url;
+            field.hidden = false;
+            field.select();
+        }
+    };
+    return reset;
 }

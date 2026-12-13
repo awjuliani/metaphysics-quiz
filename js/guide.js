@@ -44,7 +44,7 @@ initDataLoader(({ dimensions, systems }) => {
         profile.innerHTML = dimensions
             .map(({ id, label }) => `<div><dt>${label}</dt><dd>${selected.profile[id]}</dd></div>`)
             .join('');
-        link.href = 'explore.html#' + getSystemSlug(selected.name);
+        link.href = Catalogue.profile(selected.name);
         link.textContent = 'Read about ' + selected.name;
         const position = selected.profile.ontology;
         const matches = catalogue.filter((s) => s.profile.ontology === position);
@@ -53,7 +53,7 @@ initDataLoader(({ dimensions, systems }) => {
         examples.replaceChildren(
             ...matches.map((system) => {
                 const a = document.createElement('a');
-                a.href = 'explore.html#' + getSystemSlug(system.name);
+                a.href = Catalogue.profile(system.name);
                 a.className = 'dim-system-link';
                 a.textContent = system.name;
                 return a;

@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Systems · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.1.1"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.1.1" />
+        <script src="js/theme.js?v=1.2.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.2.0" />
     </head>
     <body class="explore">
         <header></header>
@@ -15,45 +15,29 @@
                 <p class="eyebrow">The catalogue</p>
                 <h1>Metaphysical systems</h1>
                 <p class="deck">
-                    Explore the positions of <span class="system-count">40</span> systems. Select a position to
-                    see what it means and who shares it.
+                    Explore <span class="system-count">40</span> systems. Select a position to see what it means
+                    and who shares it.
                 </p>
+                <div class="catalogue-search" role="search">
+                    <div class="search-field">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7" /><path d="M15 15l6 6" />
+                        </svg>
+                        <input type="search" id="system-search" aria-label="Search by system, author or book"
+                            placeholder="System, author or book" aria-controls="systems-grid" />
+                        <button id="clear-search" hidden>Clear</button>
+                    </div>
+                    <p class="small" id="search-status" role="status"></p>
+                </div>
             </div>
             <nav class="alpha" id="alpha-nav" aria-label="Jump to a letter"></nav>
             <div id="systems-grid"></div>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.1.1"></script>
-        <script src="js/data-loader.js?v=1.1.1"></script>
-        <script src="js/utils.js?v=1.1.1"></script>
-        <script>
-            initDataLoader(({ systems, dimensions }) => {
-                const nav = document.getElementById('alpha-nav');
-                const grid = document.getElementById('systems-grid');
-                let lastLetter;
-                for (const system of [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-                    const article = document.createElement('article');
-                    article.className = 'system-card columns';
-                    article.id = getSystemSlug(system.name);
-                    const letter = system.name[0];
-                    if (lastLetter !== letter) {
-                        const link = document.createElement('a');
-                        link.textContent = letter;
-                        link.href = '#' + article.id;
-                        nav.append(link);
-                        lastLetter = letter;
-                    }
-                    const profile = dimensions
-                        .map(
-                            ({ id, label }) => `<div><dt>${label}</dt>
-        <dd><a href="dimensions.html#${id}">${system.profile[id]}</a></dd></div>`
-                        )
-                        .join('');
-                    article.innerHTML = `<div class="prose"><h2>${system.name}</h2>${systemDescription(system)}</div><dl>${profile}</dl>`;
-                    grid.append(article);
-                }
-                scrollToEntry();
-            });
-        </script>
+        <script src="js/distance-calc.js?v=1.2.0"></script>
+        <script src="js/data-loader.js?v=1.2.0"></script>
+        <script src="js/catalogue.js?v=1.2.0"></script>
+        <script src="js/utils.js?v=1.2.0"></script>
+        <script src="js/explore.js?v=1.2.0"></script>
     </body>
 </html>

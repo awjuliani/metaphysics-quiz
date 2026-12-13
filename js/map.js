@@ -48,7 +48,7 @@ function renderMap(container, data) {
             return;
         }
         const a = document.createElement('a');
-        a.href = 'explore.html#' + getSystemSlug(system.name);
+        a.href = Catalogue.profile(system.name);
         a.className = 'action-link';
         a.textContent = system.name;
         const description = document.createElement('p');

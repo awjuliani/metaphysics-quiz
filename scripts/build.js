@@ -4,6 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 const files = [
+    'js/catalogue.js', 'js/explore.js', 'js/compare.js',
     'index.html', 'compare.html', 'dimensions.html', 'explore.html', 'improve.html', 'contribute.html',
     'leaderboard.html', 'llm_results.html', 'map.html', 'quiz.html', 'css/style.css',
     'data/batch_results.json', 'data/dimensions.json', 'data/systems.json', 'data/systems_map.json',
