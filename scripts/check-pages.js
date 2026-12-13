@@ -51,7 +51,7 @@ async function check(browser, width) {
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.1.0') {
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.1.1') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);

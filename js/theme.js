@@ -58,7 +58,7 @@
             .join('');
         const header = document.querySelector('header');
         header.innerHTML = `<a class="skip" href="#main">Skip to content</a>
-  <a href="index.html" class="brand"><img src="orbit.svg" alt="" width="26" height="26">Metaphysics Quiz</a>
+  <a href="index.html" class="brand"><img src="orbit.svg" alt="" width="26" height="26">What’s Your Metaphysics?</a>
   <a class="wide" href="explore.html">Systems</a><a class="wide" href="improve.html">How it works</a>
   <button id="theme-toggle" class="icon" aria-label="Dark mode">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.9 13A9 9 0 1 1 11 3.1a7.1 7.1 0 0 0 9.9 9.9Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg>

@@ -411,6 +411,8 @@ test('share preview, copy, social links and image follow the same explicit choic
     expect(text).toContain('Cartesian Dualism');
     expect(text).toContain('One of 3 tied for next closest');
     expect(text).toContain('88%');
+    expect(text).toContain('What’s Your Metaphysics?');
+    expect(await page.evaluate(() => window.printed.at(-1))).toContain('What’s Your Metaphysics?');
     expect(await page.evaluate(() => window.printed.slice(0, 4))).toEqual([
         'NEXT CLOSEST MATCH',
         'Cartesian Dualism',
@@ -565,11 +567,49 @@ test('phone navigation, theme, map controls and deep links', async ({ page }) =>
         'quiz',
     ]) {
         await page.goto(`/${name}.html`);
-        await expect(page.locator('header .brand')).toBeVisible();
+        const brand = page.locator('header .brand');
+        await expect(brand).toBeVisible();
+        await expect(brand).toHaveAccessibleName('What’s Your Metaphysics?');
+        await expect(brand).toHaveAttribute('href', 'index.html');
+        await expect(page).toHaveTitle(/What’s Your Metaphysics\?$/);
         if (name === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(32);
         if (name === 'explore') await expect(page.locator('.system-card')).toHaveCount(40);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(320);
     }
+});
+
+test.describe('phone gestures', () => {
+    test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
+
+    test('diagonal scrolling stays vertical and map panning stays local', async ({ page }) => {
+        const client = await page.context().newCDPSession(page);
+        async function swipe(x, y, dx, dy) {
+            const touch = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+            await touch('touchStart', [{ x, y }]);
+            for (let i = 1; i <= 8; i++) {
+                await touch('touchMove', [{ x: x + dx * i / 8, y: y + dy * i / 8 }]);
+            }
+            await touch('touchEnd', []);
+        }
+
+        await page.goto('/explore.html');
+        await expect(page.locator('.system-card')).toHaveCount(40);
+        await expect(page.locator('html')).toHaveCSS('overscroll-behavior-x', 'none');
+        await swipe(275, 540, -120, -280);
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+        expect(await page.evaluate(() => scrollX)).toBe(0);
+
+        await page.goto('/map.html');
+        const map = page.locator('#map-container');
+        const point = page.locator('.system-node').first();
+        await expect(point).toBeAttached();
+        await map.scrollIntoViewIfNeeded();
+        const box = await map.boundingBox();
+        const before = await point.evaluate(node => node.style.left);
+        await swipe(box.x + box.width / 2, box.y + box.height / 2, 70, 10);
+        await expect.poll(() => point.evaluate(node => node.style.left)).not.toBe(before);
+        expect(await page.evaluate(() => scrollX)).toBe(0);
+    });
 });
 
 test('missing CSS cannot cause a high-DPI canvas resize loop', async ({ browser, baseURL }) => {

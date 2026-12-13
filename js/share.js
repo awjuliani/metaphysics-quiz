@@ -44,7 +44,7 @@ function makeShareState(groups, view, selected, includeSelection) {
             count === 2 ? leaders.map((m) => m.system.name).join(' and ') : `${count} systems tied for closest`;
         slug = count + '-way-tie';
     }
-    const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — Metaphysics Quiz`;
+    const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — What’s Your Metaphysics?`;
     const url = new URL('./', location.href).href;
     const filename = `metaphysics-${role}-${slug.replace(/[^a-z0-9-]/g, '') + (includeSelection && tie ? '-' + count + '-way-tie' : '')}-${pct}.png`;
     return { heading, title, note, pct, text, url, filename };
@@ -123,7 +123,7 @@ function drawShareCard({ heading, title, note, pct, url }) {
     ctx.fillText(note, 600, 306);
     ctx.fillStyle = '#39305d';
     ctx.font = '28px Arial,sans-serif';
-    ctx.fillText(`Metaphysics Quiz  ·  ${url.replace(/^https?:\/\//, '').replace(/\/$/, '')}`, 600, 762, 1100);
+    ctx.fillText(`What’s Your Metaphysics?  ·  ${url.replace(/^https?:\/\//, '').replace(/\/$/, '')}`, 600, 762, 1100);
 }
 
 document.getElementById('share-copy').onclick = async () => {
