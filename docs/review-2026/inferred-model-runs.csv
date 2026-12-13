@@ -1,0 +1,161 @@
+model,run,reference_commit,direct_choice,inferred_ontology,inferred_topology,inferred_dynamics,inferred_teleology,inferred_manifestation,inferred_divinity,inferred_character,inferred_axiology,original_joint_leaders,leaders_40,distance_40
+deepseek/deepseek-chat-v3.1,1,c9988c5,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+deepseek/deepseek-chat-v3.1,2,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+deepseek/deepseek-chat-v3.1,3,c9988c5,Analytic Panpsychism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+deepseek/deepseek-chat-v3.1,4,c9988c5,Holographic Monism,Idealism,Pluralism,Flowing,Teleological,Constructivism,Panentheism,Personal,Amoral,Absolute Idealism | Subjective Idealism | Theistic Vedanta,Monadology,2
+deepseek/deepseek-chat-v3.1,5,c9988c5,Analytic Panpsychism,Neutral Monism,Emanationism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+deepseek/deepseek-chat-v3.1,6,c9988c5,Holographic Monism,Neutral Monism,Pluralism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,2
+deepseek/deepseek-chat-v3.1,7,c9988c5,Taoism,Neutral Monism,Pluralism,Flowing,Mechanistic,Constructivism,Transcendent,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+deepseek/deepseek-chat-v3.1,8,c9988c5,Advaita Vedanta,Idealism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Impersonal,Amoral,Absolute Idealism,Absolute Idealism,2
+deepseek/deepseek-chat-v3.1,9,c9988c5,Advaita Vedanta,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+deepseek/deepseek-chat-v3.1,10,c9988c5,Subjective Idealism,Physicalism,Pluralism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Dialectical Materialism | New Materialism | Scientific Materialism | Transcendental Empiricism,Sartrean Existentialism,2
+deepseek/deepseek-chat-v3.1,11,c9988c5,,Physicalism,Pluralism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Dialectical Materialism | New Materialism | Scientific Materialism | Transcendental Empiricism,Sartrean Existentialism,2
+deepseek/deepseek-chat-v3.1,12,c9988c5,,Neutral Monism,Pluralism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,2
+deepseek/deepseek-chat-v3.1,13,c9988c5,Spinozism,Neutral Monism,Pluralism,Flowing,Evolutionary,Constructivism,Panentheism,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,2
+deepseek/deepseek-chat-v3.1,14,c9988c5,Spinozism,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,2
+deepseek/deepseek-chat-v3.1,15,c9988c5,Spinozism,Neutral Monism,Indeterminate,Flowing,Expressive,Constructivism,Naturalist,Ineffable,Amoral,Madhyamaka | Taoism | Transcendental Empiricism,Taoism | Transcendental Empiricism,3
+deepseek/deepseek-chat-v3.1,16,c9988c5,,Neutral Monism,Indeterminate,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Taoism | Transcendental Empiricism,Taoism | Transcendental Empiricism,3
+deepseek/deepseek-chat-v3.1,17,c9988c5,Process Philosophy,Neutral Monism,Pluralism,Flowing,Evolutionary,Constructivism,Panentheism,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,2
+deepseek/deepseek-chat-v3.1,18,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+deepseek/deepseek-chat-v3.1,19,c9988c5,Advaita Vedanta,Physicalism,Pluralism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Dialectical Materialism | New Materialism | Scientific Materialism | Transcendental Empiricism,Sartrean Existentialism,2
+deepseek/deepseek-chat-v3.1,20,c9988c5,Abhidharma,Neutral Monism,Indeterminate,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,3
+x-ai/grok-4.1-fast,1,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,2,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,3,c9988c5,Holographic Monism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,4,c9988c5,Analytic Panpsychism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,5,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,6,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,7,c9988c5,Analytic Panpsychism,Physicalism,Pluralism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,8,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,9,c9988c5,,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,10,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,11,c9988c5,Holographic Monism,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,12,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,13,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,14,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,15,c9988c5,Platonism,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,16,c9988c5,,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,17,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,18,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+x-ai/grok-4.1-fast,19,c9988c5,Platonism,Physicalism,Pluralism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+x-ai/grok-4.1-fast,20,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+qwen/qwen3-max,1,c9988c5,Advaita Vedanta,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+qwen/qwen3-max,2,c9988c5,Advaita Vedanta,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+qwen/qwen3-max,3,c9988c5,Advaita Vedanta,Idealism,Emanationism,Flowing,Expressive,Constructivism,Immanent,Impersonal,Amoral,Transcendental Empiricism | Yogacara,Transcendental Empiricism | Yogacara,2
+qwen/qwen3-max,4,c9988c5,Madhyamaka,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+qwen/qwen3-max,5,c9988c5,Advaita Vedanta,Idealism,Strict Monism,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Advaita Vedanta | Huayan,Advaita Vedanta | Huayan,3
+qwen/qwen3-max,6,c9988c5,Process Philosophy,Idealism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Benevolent,Holographic Monism,Holographic Monism,1
+qwen/qwen3-max,7,c9988c5,Madhyamaka,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,3
+qwen/qwen3-max,8,c9988c5,Madhyamaka,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,2
+qwen/qwen3-max,9,c9988c5,Advaita Vedanta,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,1
+qwen/qwen3-max,10,c9988c5,Advaita Vedanta,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,3
+qwen/qwen3-max,11,c9988c5,Advaita Vedanta,Neutral Monism,Indeterminate,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,2
+qwen/qwen3-max,12,c9988c5,Advaita Vedanta,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,3
+qwen/qwen3-max,13,c9988c5,Advaita Vedanta,Idealism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Benevolent,Holographic Monism,Holographic Monism,1
+qwen/qwen3-max,14,c9988c5,Advaita Vedanta,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Huayan,Huayan,3
+qwen/qwen3-max,15,c9988c5,Holographic Monism,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,3
+qwen/qwen3-max,16,c9988c5,Advaita Vedanta,Idealism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Benevolent,Absolute Idealism,Absolute Idealism,1
+qwen/qwen3-max,17,c9988c5,Advaita Vedanta,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Impersonal,Amoral,Madhyamaka | New Materialism | Taoism | Transcendental Empiricism,New Materialism | Taoism | Transcendental Empiricism,4
+qwen/qwen3-max,18,c9988c5,Madhyamaka,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,1
+qwen/qwen3-max,19,c9988c5,Madhyamaka,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Impersonal,Amoral,Holographic Monism,Holographic Monism,1
+qwen/qwen3-max,20,c9988c5,Advaita Vedanta,Idealism,Indeterminate,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Advaita Vedanta | Taoism | Transcendental Empiricism | Yogacara,Advaita Vedanta | Taoism | Transcendental Empiricism | Yogacara,4
+mistralai/mistral-large-2512,1,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,2,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,3,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,4,c9988c5,Madhyamaka,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,5,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,6,c9988c5,Holographic Monism,Neutral Monism,Pluralism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,1
+mistralai/mistral-large-2512,7,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,8,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,9,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,10,c9988c5,Process Philosophy,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,3
+mistralai/mistral-large-2512,11,c9988c5,Holographic Monism,Neutral Monism,Pluralism,Flowing,Expressive,Relationalism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+mistralai/mistral-large-2512,12,c9988c5,Advaita Vedanta,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+mistralai/mistral-large-2512,13,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,14,c9988c5,Holographic Monism,Neutral Monism,Indeterminate,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,3
+mistralai/mistral-large-2512,15,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,16,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,17,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+mistralai/mistral-large-2512,18,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Rhythmic,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Kashmir Shaivism,Kashmir Shaivism,2
+mistralai/mistral-large-2512,19,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+mistralai/mistral-large-2512,20,c9988c5,Holographic Monism,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+anthropic/claude-opus-4.5,1,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,2,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,3,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,4,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,5,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,6,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,7,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,8,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,9,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,10,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,11,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,12,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,13,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,14,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,15,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Huayan,Huayan,3
+anthropic/claude-opus-4.5,16,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Ineffable,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,17,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.5,18,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,19,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.5,20,c9988c5,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+openai/gpt-5.1,1,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,2,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,3,c9988c5,Scientific Materialism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+openai/gpt-5.1,4,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,5,c9988c5,Scientific Materialism,Neutral Monism,Indeterminate,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism | Zero Ontology,Analytic Panpsychism | Zero Ontology,3
+openai/gpt-5.1,6,c9988c5,Scientific Materialism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+openai/gpt-5.1,7,c9988c5,Scientific Materialism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+openai/gpt-5.1,8,c9988c5,Scientific Materialism,Neutral Monism,Indeterminate,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism | Zero Ontology,Analytic Panpsychism | Zero Ontology,3
+openai/gpt-5.1,9,c9988c5,Scientific Materialism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+openai/gpt-5.1,10,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,11,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,12,c9988c5,Scientific Materialism,Physicalism,Indeterminate,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,3
+openai/gpt-5.1,13,c9988c5,Scientific Materialism,Physicalism,Strict Monism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Zero Ontology,Zero Ontology,3
+openai/gpt-5.1,14,c9988c5,Scientific Materialism,Neutral Monism,Indeterminate,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+openai/gpt-5.1,15,c9988c5,Scientific Materialism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+openai/gpt-5.1,16,c9988c5,Scientific Materialism,Neutral Monism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,1
+openai/gpt-5.1,17,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+openai/gpt-5.1,18,c9988c5,Scientific Materialism,Neutral Monism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+openai/gpt-5.1,19,c9988c5,Scientific Materialism,Neutral Monism,Indeterminate,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+openai/gpt-5.1,20,c9988c5,Scientific Materialism,Physicalism,Pluralism,Rhythmic,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+google/gemini-3-pro-preview,1,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,2,c9988c5,Spinozism,Neutral Monism,Strict Monism,Flowing,Evolutionary,Constructivism,Naturalist,Ineffable,Amoral,Madhyamaka | Taoism | Transcendental Empiricism | Yogacara,Taoism | Transcendental Empiricism | Yogacara,5
+google/gemini-3-pro-preview,3,c9988c5,Spinozism,Neutral Monism,Emanationism,Rhythmic,Evolutionary,Relationalism,Panentheism,Ineffable,Benevolent,Evolutionary Theism | Huayan | Neoplatonism | Theistic Vedanta,Evolutionary Theism | Huayan | Neoplatonism | Theistic Vedanta,4
+google/gemini-3-pro-preview,4,c9988c5,Spinozism,Neutral Monism,Indeterminate,Flowing,Evolutionary,Constructivism,Panentheism,Ineffable,Amoral,Taoism | Transcendental Empiricism,Taoism | Transcendental Empiricism,4
+google/gemini-3-pro-preview,5,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,6,c9988c5,Process Philosophy,Neutral Monism,Strict Monism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,4
+google/gemini-3-pro-preview,7,c9988c5,Spinozism,Neutral Monism,Emanationism,Flowing,Evolutionary,Relationalism,Panentheism,Ineffable,Amoral,Evolutionary Theism | Huayan,Evolutionary Theism | Huayan,4
+google/gemini-3-pro-preview,8,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,9,c9988c5,Process Philosophy,Neutral Monism,Indeterminate,Flowing,Evolutionary,Relationalism,Panentheism,Ineffable,Amoral,Madhyamaka | Taoism,Taoism,4
+google/gemini-3-pro-preview,10,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,11,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,12,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,13,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Realism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,0
+google/gemini-3-pro-preview,14,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,15,c9988c5,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,16,c9988c5,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,17,c9988c5,Spinozism,Physicalism,Strict Monism,Flowing,Mechanistic,Relationalism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,3
+google/gemini-3-pro-preview,18,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,19,c9988c5,Spinozism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+google/gemini-3-pro-preview,20,c9988c5,Transcendental Idealism,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+anthropic/claude-opus-4.6,1,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Huayan,Huayan,3
+anthropic/claude-opus-4.6,2,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Naturalist,Impersonal,Amoral,Transcendental Empiricism,Transcendental Empiricism,3
+anthropic/claude-opus-4.6,3,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Ineffable,Amoral,Huayan,Huayan,3
+anthropic/claude-opus-4.6,4,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.6,5,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.6,6,f2dba48,Process Philosophy,Neutral Monism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,1
+anthropic/claude-opus-4.6,7,f2dba48,Process Philosophy,Neutral Monism,Indeterminate,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+anthropic/claude-opus-4.6,8,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+anthropic/claude-opus-4.6,9,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Constructivism,Panentheism,Archetypal,Amoral,Absolute Idealism | Evolutionary Theism,Absolute Idealism | Evolutionary Theism,2
+anthropic/claude-opus-4.6,10,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.6,11,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+anthropic/claude-opus-4.6,12,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Evolutionary,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism,Evolutionary Theism,2
+anthropic/claude-opus-4.6,13,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Constructivism,Panentheism,Archetypal,Amoral,Holographic Monism,Holographic Monism,2
+anthropic/claude-opus-4.6,14,f2dba48,Process Philosophy,Physicalism,Indeterminate,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,2
+anthropic/claude-opus-4.6,15,f2dba48,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+anthropic/claude-opus-4.6,16,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+anthropic/claude-opus-4.6,17,f2dba48,Process Philosophy,Neutral Monism,Emanationism,Flowing,Expressive,Relationalism,Panentheism,Archetypal,Amoral,Evolutionary Theism | Kashmir Shaivism,Evolutionary Theism | Kashmir Shaivism,3
+anthropic/claude-opus-4.6,18,f2dba48,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1
+anthropic/claude-opus-4.6,19,f2dba48,Process Philosophy,Neutral Monism,Indeterminate,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Analytic Panpsychism,Analytic Panpsychism,2
+anthropic/claude-opus-4.6,20,f2dba48,Process Philosophy,Physicalism,Pluralism,Flowing,Mechanistic,Constructivism,Naturalist,Impersonal,Amoral,Scientific Materialism,Scientific Materialism,1

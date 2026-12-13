@@ -1,0 +1,244 @@
+{
+  "revision": "f2dba4809e819b953c266b18ee45e706fb053058",
+  "archive_revision": "c9988c59068a97eb02d7b71f2f5c8d7746137283",
+  "sha256": {
+    "data/dimensions.json": "4e44aa67c00ea0077993f26526a25fae6634a0308ae9618c609a8225dbb45b69",
+    "data/systems.json": "137c28b96cfb78f80a324adfe8db7bd1a5badb5e02580c3239cab64001aba4c9",
+    "data/batch_results.json": "5357d1ec43b84e55cdd17250c95741e1f3f249584c4186f320a7b14e235815a7",
+    "data/systems_map.json": "fb29926341057b846575f91fd22804ba92ebed1bf2f4d25ad032d67290837576"
+  },
+  "distance_bytes_sha256": "141f8b80a7929e490f0bc92485a4ac9d6bd255d982ad88fb261504045c76cc21",
+  "dimension_order": [
+    "ontology",
+    "topology",
+    "dynamics",
+    "teleology",
+    "manifestation",
+    "divinity",
+    "character",
+    "axiology"
+  ],
+  "option_codes": {
+    "ontology": {
+      "Physicalism": "10",
+      "Idealism": "01",
+      "Dualism": "11",
+      "Neutral Monism": "00"
+    },
+    "topology": {
+      "Strict Monism": "10",
+      "Pluralism": "01",
+      "Emanationism": "11",
+      "Indeterminate": "00"
+    },
+    "dynamics": {
+      "Eternal": "10",
+      "Flowing": "01",
+      "Rhythmic": "11",
+      "Momentary": "00"
+    },
+    "teleology": {
+      "Teleological": "10",
+      "Expressive": "01",
+      "Evolutionary": "11",
+      "Mechanistic": "00"
+    },
+    "manifestation": {
+      "Realism": "10",
+      "Illusionism": "01",
+      "Constructivism": "11",
+      "Relationalism": "00"
+    },
+    "divinity": {
+      "Immanent": "10",
+      "Transcendent": "01",
+      "Panentheism": "11",
+      "Naturalist": "00"
+    },
+    "character": {
+      "Personal": "10",
+      "Impersonal": "01",
+      "Archetypal": "11",
+      "Ineffable": "00"
+    },
+    "axiology": {
+      "Benevolent": "10",
+      "Deficient": "01",
+      "Conflictual": "11",
+      "Amoral": "00"
+    }
+  },
+  "tests": [
+    {
+      "case": "exact",
+      "answers": {
+        "ontology": "Physicalism",
+        "topology": "Pluralism",
+        "dynamics": "Flowing",
+        "teleology": "Mechanistic",
+        "manifestation": "Realism",
+        "divinity": "Naturalist",
+        "character": "Impersonal",
+        "axiology": "Amoral"
+      },
+      "expected_groups": [
+        {
+          "distance": 0,
+          "systems": [
+            "Scientific Materialism"
+          ]
+        },
+        {
+          "distance": 1,
+          "systems": [
+            "Analytic Panpsychism",
+            "Epicureanism"
+          ]
+        },
+        {
+          "distance": 12,
+          "systems": [
+            "Advaita Vedanta",
+            "Pure Land Buddhism"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "two_way",
+      "answers": {
+        "ontology": "Idealism",
+        "topology": "Pluralism",
+        "dynamics": "Eternal",
+        "teleology": "Teleological",
+        "manifestation": "Realism",
+        "divinity": "Transcendent",
+        "character": "Personal",
+        "axiology": "Benevolent"
+      },
+      "expected_groups": [
+        {
+          "distance": 1,
+          "systems": [
+            "Deism",
+            "Subjective Idealism"
+          ]
+        },
+        {
+          "distance": 2,
+          "systems": [
+            "Ash'arism Occasionalism",
+            "Cartesian Dualism",
+            "Classical Theism"
+          ]
+        },
+        {
+          "distance": 12,
+          "systems": [
+            "Eleatic Monism"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "three_way",
+      "answers": {
+        "ontology": "Dualism",
+        "topology": "Emanationism",
+        "dynamics": "Eternal",
+        "teleology": "Mechanistic",
+        "manifestation": "Relationalism",
+        "divinity": "Naturalist",
+        "character": "Ineffable",
+        "axiology": "Amoral"
+      },
+      "expected_groups": [
+        {
+          "distance": 5,
+          "systems": [
+            "Cartesian Dualism",
+            "Madhyamaka",
+            "Zero Ontology"
+          ]
+        },
+        {
+          "distance": 6,
+          "systems": [
+            "Abhidharma",
+            "Advaita Vedanta",
+            "Deism",
+            "Huayan",
+            "Neoplatonism",
+            "Platonism",
+            "Scientific Materialism",
+            "Yogacara"
+          ]
+        },
+        {
+          "distance": 13,
+          "systems": [
+            "Process Philosophy"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "sixteen_way",
+      "answers": {
+        "ontology": "Neutral Monism",
+        "topology": "Emanationism",
+        "dynamics": "Rhythmic",
+        "teleology": "Evolutionary",
+        "manifestation": "Constructivism",
+        "divinity": "Naturalist",
+        "character": "Personal",
+        "axiology": "Deficient"
+      },
+      "expected_groups": [
+        {
+          "distance": 7,
+          "systems": [
+            "Absolute Idealism",
+            "Animism",
+            "Dialectical Materialism",
+            "Evolutionary Theism",
+            "Gnosticism",
+            "Hermeticism",
+            "Kashmir Shaivism",
+            "Lurianic Kabbalah",
+            "Metaphysical Pessimism",
+            "Monadology",
+            "Pure Land Buddhism",
+            "Subjective Idealism",
+            "Taoism",
+            "Theistic Vedanta",
+            "Transcendental Empiricism",
+            "Yogacara"
+          ]
+        },
+        {
+          "distance": 8,
+          "systems": [
+            "Analytic Panpsychism",
+            "Eleatic Monism",
+            "Holographic Monism",
+            "Process Philosophy",
+            "Sartrean Existentialism",
+            "Spinozism",
+            "Stoicism",
+            "Transcendental Idealism",
+            "Zero Ontology",
+            "Zoroastrianism"
+          ]
+        },
+        {
+          "distance": 11,
+          "systems": [
+            "Huayan",
+            "Platonism"
+          ]
+        }
+      ]
+    }
+  ]
+}
