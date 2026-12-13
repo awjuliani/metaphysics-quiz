@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Dimensions · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.1.1"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.1.1" />
+        <script src="js/theme.js?v=1.2.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.2.0" />
     </head>
     <body class="dimensions">
         <header></header>
@@ -23,9 +23,10 @@
             <div id="dimensions-container"></div>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.1.1"></script>
-        <script src="js/data-loader.js?v=1.1.1"></script>
-        <script src="js/utils.js?v=1.1.1"></script>
+        <script src="js/distance-calc.js?v=1.2.0"></script>
+        <script src="js/data-loader.js?v=1.2.0"></script>
+        <script src="js/catalogue.js?v=1.2.0"></script>
+        <script src="js/utils.js?v=1.2.0"></script>
         <script>
             initDataLoader(({ dimensions, systems }) => {
                 systems.sort((a, b) => a.name.localeCompare(b.name));
@@ -45,7 +46,7 @@
                             const matchingSystems = systems.filter((sys) => sys.profile[dim.id] === opt.value);
                             const systemLinks = matchingSystems
                                 .map((sys) => {
-                                    const systemId = getSystemSlug(sys.name);
+                                    const systemId = Catalogue.id(sys.name);
                                     return `<a href="explore.html#${systemId}" class="dim-system-link">${sys.name}</a>`;
                                 })
                                 .join('');
@@ -82,6 +83,12 @@
                         </div>
                     `;
 
+                    const suggest = document.createElement('a');
+                    suggest.href = 'contribute.html?dimension=' + dim.id + '#classification';
+                    suggest.className = 'action-link';
+                    suggest.textContent = 'Suggest a correction';
+                    suggest.setAttribute('aria-label', 'Suggest a correction for ' + dim.label);
+                    card.append(suggest);
                     container.appendChild(card);
                 });
 

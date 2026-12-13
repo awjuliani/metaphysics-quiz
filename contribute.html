@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Contribute · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.1.1"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.1.1" />
+        <script src="js/theme.js?v=1.2.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.2.0" />
     </head>
     <body class="contribute">
         <header></header>
@@ -19,13 +19,24 @@
                     to its sources.
                 </p>
             </div>
-            <section class="prose">
+            <section class="prose" id="classification">
                 <h2>Suggest a different classification</h2>
                 <p>
-                    Start with a <a href="explore.html">system</a> and a
-                    <a href="dimensions.html">dimension</a>. Which position would you change, and why? A short
-                    passage with a reference to the work and section helps others follow your reading.
+                    Choose a system and a dimension to check the current position. A short passage with a
+                    reference to the work and section helps others follow your reading.
                 </p>
+                <div class="correction">
+                    <div class="columns controls">
+                        <label>System<select id="correction-system"><option value="">Choose a system…</option></select></label>
+                        <label>Dimension<select id="correction-dimension"><option value="">Choose a dimension…</option></select></label>
+                    </div>
+                    <div id="correction-preview" hidden>
+                        <p class="small" aria-live="polite" id="current-position"></p>
+                        <p id="current-statement"></p>
+                        <a class="action-link" id="review-issue" target="_blank" rel="noopener noreferrer">Review draft on GitHub</a>
+                        <p class="small">You can edit the draft before submitting. It includes only the public classification and site version.</p>
+                    </div>
+                </div>
                 <p>
                     If the tradition has several schools, tell us which one you mean. For a system missing from
                     the catalogue, suggest a profile across the eight dimensions and a good introductory source.
@@ -34,13 +45,14 @@
             <section class="prose">
                 <h2>Report a problem</h2>
                 <p>
+                    Check the <a href="https://github.com/awjuliani/metaphysics-quiz/issues" rel="noreferrer">existing issues</a> first.
                     For a confusing question, include its wording and what you found ambiguous. For a technical
                     issue, include the page, your browser, and the steps that led to the problem. You can leave
                     out your quiz answers.
                 </p>
             </section>
             <div class="action-links">
-                <a class="primary-btn forward" href="https://github.com/awjuliani/metaphysics-quiz/issues"
+                <a class="primary-btn forward" href="https://github.com/awjuliani/metaphysics-quiz/issues/new" rel="noreferrer"
                     >Submit an issue</a
                 >
                 <a class="action-link" href="https://github.com/awjuliani/metaphysics-quiz/pulls"
@@ -49,5 +61,10 @@
             </div>
         </main>
         <footer></footer>
+        <script src="js/distance-calc.js?v=1.2.0"></script>
+        <script src="js/data-loader.js?v=1.2.0"></script>
+        <script src="js/catalogue.js?v=1.2.0"></script>
+        <script src="js/utils.js?v=1.2.0"></script>
+        <script src="js/contribute.js?v=1.2.0"></script>
     </body>
 </html>

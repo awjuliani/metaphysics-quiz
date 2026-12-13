@@ -209,19 +209,49 @@ function toggleResultView(view) {
             button.setAttribute('aria-pressed', index === 0);
             button.addEventListener('click', () => {
                 for (const choice of choices.children) choice.setAttribute('aria-pressed', choice === button);
-                showBreakdown(match, view);
+                showBreakdown(match, view, matches);
             });
             choices.append(button);
         });
     }
-    showBreakdown(first, view);
+    showBreakdown(first, view, matches);
 }
 
-function showBreakdown(match, view) {
+function showComparison(system, matches) {
+    const others = matches.map(m => m.system).filter(other => other !== system);
+    const partner = document.getElementById('result-partner');
+    const label = document.getElementById('partner-label');
+    label.querySelector('span').textContent = 'Compare ' + system.name + ' with';
+    const summary = document.getElementById('result-differences');
+    const link = document.getElementById('result-compare');
+    label.hidden = others.length < 2;
+    partner.replaceChildren(...others.map(other => new Option(other.name, Catalogue.id(other.name))));
+    function update() {
+        const other = others[partner.selectedIndex];
+        const labels = dimensions.filter(dim => system.profile[dim.id] !== other.profile[dim.id])
+            .map(dim => dim.label);
+        summary.textContent = labels.length
+            ? 'These systems differ on ' + new Intl.ListFormat('en').format(labels) + '.'
+            : 'These systems have identical profiles.';
+        link.href = Catalogue.comparison(system.name, other.name, true);
+        link.textContent = others.length === 1 ? 'Compare tied systems' : 'Compare this pair';
+    }
+    partner.onchange = update;
+    update();
+}
+
+function showBreakdown(match, view, matches) {
     const { system, differences } = match;
     document.getElementById('result-name').textContent = system.name;
     document.getElementById('result-description').textContent = system.description;
-    document.getElementById('result-wiki').href = system.wiki;
+    document.getElementById('result-profile').href = Catalogue.profile(system.name);
+    const compareSystem = document.getElementById('compare-system');
+    compareSystem.hidden = matches.length > 1;
+    compareSystem.href = Catalogue.comparison(system.name);
+    const reference = document.getElementById('result-wiki');
+    reference.href = system.wiki;
+    reference.textContent = Catalogue.referenceLabel(system);
+    if (matches.length > 1) showComparison(system, matches);
     document.querySelector('#result-source em').textContent = system.primary_source;
     document.getElementById('result-alignment').textContent = describeAlignment(differences);
     const list = document.getElementById('result-breakdown');
@@ -233,7 +263,9 @@ function showBreakdown(match, view) {
         const li = document.createElement('li');
         if (distance) li.className = 'diff';
         li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${position}</strong><span>${['Exact', 'Adjacent', 'Opposite'][distance]}</span></summary>
-          <p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p></details>`;
+          <p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p>
+          <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"
+            target="_blank" rel="noopener noreferrer">Suggest a correction to ${system.name}’s classification</a></p></details>`;
         list.append(li);
     }
     updateSharing(resultGroups, view, match);
