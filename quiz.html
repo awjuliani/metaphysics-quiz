@@ -117,22 +117,34 @@
             <!-- Results View Template (Hidden initially) -->
             <div id="results-view" class="view hidden">
                 <div class="card result-card">
-                    <div class="result-toggle-container hidden" id="result-toggle-container">
-                        <button id="show-top-btn" class="toggle-btn active">Top Match</button>
-                        <button id="show-runner-up-btn" class="toggle-btn">Runner-Up</button>
-                        <button id="show-worst-btn" class="toggle-btn">Worst Match</button>
-                        <button id="show-commitment-btn" class="toggle-btn hidden">Your Commitment</button>
+                    <div class="result-toggle-container" id="result-toggle-container" role="group" aria-label="Result view">
+                        <button data-view="closest" class="toggle-btn">Closest</button>
+                        <button data-view="next" id="show-next-btn" class="toggle-btn">Next closest</button>
+                        <button data-view="furthest" class="toggle-btn">Furthest</button>
+                        <button data-view="commitment" id="show-commitment-btn" class="toggle-btn hidden">Your commitment</button>
                     </div>
 
                     <div class="result-header">
-                        <span class="pre-title">Your Metaphysical System is:</span>
-                        <h2 id="result-name"></h2>
-                        <div id="result-score" class="result-score"></div>
+                        <div aria-live="polite" aria-atomic="true">
+                            <h2 id="result-title" tabindex="-1"></h2>
+                            <div id="result-score" class="result-score"></div>
+                            <div id="result-distance"></div>
+                            <p id="result-gap"></p>
+                        </div>
+                        <div id="result-selector" hidden>
+                            <p id="selector-label">Select a system to see its breakdown</p>
+                            <div id="result-choices" role="group" aria-labelledby="selector-label"></div>
+                        </div>
                     </div>
 
-                    <div class="result-body">
-                        <p id="result-description" class="result-description">Description goes here.</p>
-                        <a id="result-wiki" href="#" target="_blank" class="wiki-link">Read more on Wikipedia &rarr;</a>
+                    <div id="result-detail" class="result-body">
+                        <div aria-live="polite" aria-atomic="true">
+                            <h3 id="result-name"></h3>
+                            <p id="result-alignment"></p>
+                        </div>
+                        <p id="result-description" class="result-description"></p>
+                        <div id="result-source" class="result-source">Recommended reading · <em></em></div>
+                        <a id="result-wiki" href="#" target="_blank" class="wiki-link">Read more &rarr;</a>
 
                         <div class="breakdown-section">
                             <h3>Your Dimensional Profile</h3>
@@ -142,7 +154,7 @@
                         </div>
 
                         <div class="share-section">
-                            <h3>Share Your Results</h3>
+                            <h3 id="share-title"></h3>
                             <div class="share-buttons">
                                 <button id="share-twitter" class="share-btn twitter" aria-label="Share on X/Twitter">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -222,15 +234,15 @@
             </div>
 
             <!-- Hidden Share Banner Template -->
-            <div id="share-banner" class="share-banner">
+            <div id="share-banner" class="share-banner" aria-hidden="true">
                 <div class="banner-content">
                     <div class="banner-header">
-                        <span class="banner-subtitle">My Metaphysical Worldview</span>
-                        <h1 id="banner-system-name">System Name</h1>
-                        <div id="banner-match-score" class="banner-score">95% Match</div>
+                        <span class="banner-subtitle">My Metaphysics Quiz Results</span>
+                        <h1 id="banner-system-name"></h1>
+                        <div id="banner-match-score" class="banner-score"></div>
                     </div>
                     <div class="banner-body">
-                        <p id="banner-description">Description goes here.</p>
+                        <p id="banner-description"></p>
                     </div>
                     <div class="banner-footer">
                         <div class="banner-url">awjuliani.github.io/metaphysics-quiz</div>

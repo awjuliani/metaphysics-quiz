@@ -60,6 +60,95 @@ async function finishQuiz(page, fixture, commitment) {
 
 const twoWay = fixtures.find(f => f.case === 'two_way');
 
+test('both 94% matches precede the three next closest at distance 2', async ({page}) => {
+    await finishQuiz(page, twoWay);
+    await expect(page.locator('#show-commitment-btn')).toBeHidden();
+    await expect(page.locator('#result-title')).toHaveText('2 systems tied for closest');
+    await expect(page.locator('#result-toggle-container')).toBeInViewport({ratio: 1});
+    await expect(page.locator('#result-score')).toHaveText('94% similarity');
+    await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 16');
+    await expect(page.locator('#result-gap')).toContainText('next 3 matches are 1 step further away (6.25 percentage points)');
+    await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[0].systems);
+    await expect(page.locator('#result-alignment')).toHaveText('7 exact · 1 adjacent · 0 opposite');
+    const choice = page.getByRole('button', {name: 'Subjective Idealism'});
+    await choice.click();
+    await expect(choice).toBeFocused();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#result-name')).toHaveText('Subjective Idealism');
+    await expect(page.locator('#result-score')).toHaveText('94% similarity');
+    await expect(page.locator('#result-breakdown li')).toHaveCount(8);
+    await page.getByRole('button', {name: 'Next closest'}).click();
+    await expect(page.locator('#result-title')).toHaveText('3 systems tied for next closest');
+    await expect(page.locator('#result-distance')).toHaveText('Distance 2 of 16');
+    await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[1].systems);
+    await expect(page.locator('#result-score')).toHaveText('88% similarity');
+    await expect(page.locator('#banner-system-name')).toHaveText('Deism and Subjective Idealism');
+    expect(await page.evaluate(() => getShareText())).toContain('Deism and Subjective Idealism');
+});
+
+test('a single closest match and tied furthest group have distinct labels', async ({page}) => {
+    await finishQuiz(page, fixtures[0]);
+    await expect(page.locator('#result-title')).toHaveText('Your closest match');
+    await expect(page.locator('#result-selector')).toBeHidden();
+    await expect(page.locator('#result-name')).toHaveText('Scientific Materialism');
+    await expect(page.locator('#result-alignment')).toHaveText('8 exact · 0 adjacent · 0 opposite');
+    await page.getByRole('button', {name: 'Furthest'}).click();
+    await expect(page.locator('#result-title')).toHaveText('2 systems tied for furthest');
+    await expect(page.locator('#result-choices button')).toHaveText(fixtures[0].expected_groups[2].systems);
+    await expect(page.locator('#result-distance')).toHaveText('Distance 12 of 16');
+});
+
+for (const [commitment, relation] of [
+    ['Subjective Idealism', 'one of your 2 equally close matches'],
+    ['Classical Theism', '1 step further away than your closest matches']
+]) {
+    test(`commitment to ${commitment} preserves the joint result`, async ({page}) => {
+        await finishQuiz(page, twoWay, commitment);
+        await page.getByRole('button', {name: 'Your commitment'}).click();
+        await expect(page.locator('#result-title')).toHaveText('Your commitment');
+        await expect(page.locator('#result-name')).toHaveText(commitment);
+        await expect(page.locator('#result-gap')).toContainText(relation);
+        await expect(page.locator('#result-selector')).toBeHidden();
+        await page.getByRole('button', {name:'Closest', exact:true}).click();
+        await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[0].systems);
+    });
+}
+
+test('all 16 ties can be inspected by keyboard at 320px without overflow', async ({page}) => {
+    const fixture = fixtures.find(f => f.case === 'sixteen_way');
+    await page.emulateMedia({colorScheme: 'light'});
+    await page.setViewportSize({width: 320, height: 740});
+    await finishQuiz(page, fixture);
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('body')).toHaveClass(/dark-mode/);
+    await expect(page.locator('#result-title')).toHaveText('16 systems tied for closest');
+    const names = fixture.expected_groups[0].systems;
+    const buttons = page.locator('#result-choices button');
+    await expect(buttons).toHaveText(names);
+    await buttons.first().focus();
+    for (const [index, name] of names.entries()) {
+        if (index) await page.keyboard.press('Tab');
+        await expect(buttons.nth(index)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#result-name')).toHaveText(name);
+        await expect(page.locator('#result-choices [aria-pressed=true]')).toHaveCount(1);
+        await expect(page.locator('#result-breakdown li')).toHaveCount(8);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+    await expect(page.locator('#banner-system-name')).toHaveText('16 systems tied for closest');
+});
+
+test('breakdown counts and sources change within a three-way tie', async ({page}) => {
+    await finishQuiz(page, fixtures.find(f => f.case === 'three_way'));
+    await expect(page.locator('#result-alignment')).toHaveText('3 exact · 5 adjacent · 0 opposite');
+    await page.getByRole('button', {name:'Madhyamaka'}).click();
+    await expect(page.locator('#result-alignment')).toHaveText('5 exact · 1 adjacent · 2 opposite');
+    const system = require('../data/systems.json').find(s => s.name === 'Madhyamaka');
+    await expect(page.locator('#result-description')).toHaveText(system.description);
+    await expect(page.locator('#result-source em')).toHaveText(system.primary_source);
+    await expect(page.locator('#result-wiki')).toHaveAttribute('href', system.wiki);
+});
+
 for (const enabled of [false, true]) {
     test(`submission switch ${enabled} is independent of the read-only archive`, async ({page}) => {
         if (enabled) await mockPolicy(page, null, true);
@@ -68,7 +157,7 @@ for (const enabled of [false, true]) {
             window.offerJointSubmission = ids => window.offers.push(ids);
         });
         await finishQuiz(page, twoWay, 'Classical Theism');
-        await page.locator('#show-worst-btn').click();
+        await page.getByRole('button', {name:'Furthest'}).click();
         expect(await page.evaluate(() => window.offers)).toEqual(enabled ? [['deism','subjective-idealism']] : []);
         expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('metaphysics_recorded_')))).toEqual([]);
     });
@@ -182,7 +271,7 @@ test('blocked Firebase SDK cannot block the core flows, even with storage denied
     await expect(page.locator('#loading')).toContainText('unavailable');
     await page.setViewportSize({width: 390, height: 844});
     await finishQuiz(page, fixtures[0]);
-    await expect(page.locator('#result-score')).toHaveText('Match: 100%');
+    await expect(page.locator('#result-score')).toHaveText('100% similarity');
     await page.goto('/explore.html');
     await expect(page.locator('.system-card')).toHaveCount(40);
     await page.goto('/map.html');

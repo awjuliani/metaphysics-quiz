@@ -13,9 +13,7 @@ const startBtn = document.getElementById('start-btn');
 
 const backBtn = document.getElementById('back-btn');
 const nextBtn = document.getElementById('next-btn');
-const showTopBtn = document.getElementById('show-top-btn');
-const showRunnerUpBtn = document.getElementById('show-runner-up-btn');
-const showWorstBtn = document.getElementById('show-worst-btn');
+const showNextBtn = document.getElementById('show-next-btn');
 const showCommitmentBtn = document.getElementById('show-commitment-btn');
 const skippedCommitmentBtn = document.getElementById('skip-commitment-btn');
 const confirmCommitmentBtn = document.getElementById('confirm-commitment-btn');
@@ -49,10 +47,9 @@ if (confirmCommitmentBtn) confirmCommitmentBtn.addEventListener('click', () => h
 
 if (backBtn) backBtn.addEventListener('click', prevQuestion);
 if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
-if (showTopBtn) showTopBtn.addEventListener('click', () => toggleResultView('top'));
-if (showRunnerUpBtn) showRunnerUpBtn.addEventListener('click', () => toggleResultView('runner-up'));
-if (showWorstBtn) showWorstBtn.addEventListener('click', () => toggleResultView('worst'));
-if (showCommitmentBtn) showCommitmentBtn.addEventListener('click', () => toggleResultView('commitment'));
+for (const button of resultToggleContainer.querySelectorAll('button')) {
+    button.addEventListener('click', () => toggleResultView(button.dataset.view));
+}
 // Theme toggle is now handled by js/theme.js via setupThemeToggle()
 setupThemeToggle();
 
@@ -250,28 +247,29 @@ function selectOption(dimensionId, value) {
     renderQuestion();
 }
 
-let topMatchData = null;
-let runnerUpData = null;
-let worstMatchData = null;
-let commitmentMatchData = null;
+let resultGroups;
+let commitmentMatch;
+let shareResult;
 
 function calculateResult() {
-    let groups;
     try {
-        groups = Scoring.rank(userAnswers, systems);
+        resultGroups = Scoring.rank(userAnswers, systems);
     } catch (error) {
         showLoadError(error);
         return;
     }
+    commitmentMatch = resultGroups.flatMap(group => group.matches)
+        .find(match => match.system === systems[userCommitment]);
+    switchView('results');
+    showCommitmentBtn.classList.toggle('hidden', !commitmentMatch);
+    showNextBtn.classList.toggle('hidden', !resultGroups[1]);
+    toggleResultView('closest');
+    document.getElementById('result-title').focus({ preventScroll: true });
+    views.results.scrollIntoView({ block: 'start' });
 
-    const scores = groups.flatMap(group => group.matches);
-    topMatchData = scores[0];
-    runnerUpData = scores[1];
-    worstMatchData = scores.at(-1);
-    commitmentMatchData = scores.find(s => s.system === systems[userCommitment]);
-    showResult();
+    const leaders = resultGroups[0].matches;
+    prepareShare(leaders);
 
-    const leaders = groups[0].matches;
     // A future opt-in service can use this hook. It has no connection to the archive.
     if (window.countingPolicy?.submissionsEnabled === true && typeof window.offerJointSubmission === 'function') {
         const ids = leaders.map(({system}) => getSystemSlug(system.name));
@@ -280,160 +278,104 @@ function calculateResult() {
     }
 }
 
-function showResult() {
-    switchView('results');
-    if (resultToggleContainer) resultToggleContainer.classList.remove('hidden');
-
-    // Show/Hide Commitment Button
-    if (showCommitmentBtn) {
-        if (commitmentMatchData) {
-            showCommitmentBtn.classList.remove('hidden');
-        } else {
-            showCommitmentBtn.classList.add('hidden');
-        }
-    }
-
-    toggleResultView('top');
+function steps(n) {
+    return `${n} step${n === 1 ? '' : 's'}`;
 }
 
-function toggleResultView(viewType) {
-    if (!views.results) return;
-
-    let data;
-    if (viewType === 'top') data = topMatchData;
-    else if (viewType === 'runner-up') data = runnerUpData;
-    else if (viewType === 'commitment') data = commitmentMatchData;
-    else data = worstMatchData;
-
-    const system = data.system;
-
-    // Update Buttons
-    if (showTopBtn && showRunnerUpBtn && showWorstBtn && showCommitmentBtn) {
-        if (viewType === 'top') {
-            showTopBtn.classList.add('active');
-            showRunnerUpBtn.classList.remove('active');
-            showWorstBtn.classList.remove('active');
-            showCommitmentBtn.classList.remove('active');
-        } else if (viewType === 'runner-up') {
-            showTopBtn.classList.remove('active');
-            showRunnerUpBtn.classList.add('active');
-            showWorstBtn.classList.remove('active');
-            showCommitmentBtn.classList.remove('active');
-        } else if (viewType === 'commitment') {
-            showTopBtn.classList.remove('active');
-            showRunnerUpBtn.classList.remove('active');
-            showWorstBtn.classList.remove('active');
-            showCommitmentBtn.classList.add('active');
-        } else {
-            showTopBtn.classList.remove('active');
-            showRunnerUpBtn.classList.remove('active');
-            showWorstBtn.classList.add('active');
-            showCommitmentBtn.classList.remove('active');
-        }
+function toggleResultView(view) {
+    const [closest, next] = resultGroups;
+    const { matches } = {
+        closest, next, furthest: resultGroups.at(-1),
+        commitment: { matches: [commitmentMatch] }
+    }[view];
+    const first = matches[0];
+    const tied = matches.length > 1;
+    for (const button of resultToggleContainer.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', button.dataset.view === view);
     }
+    const label = { closest: 'closest', next: 'next closest', furthest: 'furthest' }[view];
+    document.getElementById('result-title').textContent = view === 'commitment'
+        ? 'Your commitment'
+        : tied ? `${matches.length} systems tied for ${label}` : `Your ${label} match`;
+    document.getElementById('result-score').textContent = `${Math.round(first.percentage)}% similarity`;
+    document.getElementById('result-distance').textContent = `Distance ${first.distance} of ${first.maximum}`;
 
-    // Update Content
-    const resultName = document.getElementById('result-name');
-    const resultScore = document.getElementById('result-score');
-    const resultDescription = document.getElementById('result-description');
-    const resultWiki = document.getElementById('result-wiki');
-
-    if (resultName) resultName.textContent = system.name;
-    if (resultScore) resultScore.textContent = `Match: ${Math.round(data.percentage)}%`;
-    if (resultDescription) resultDescription.textContent = system.description;
-    if (resultWiki) resultWiki.href = system.wiki;
-
-    // Add Primary Source display if it doesn't exist, or update it
-    let sourceEl = document.getElementById('result-source');
-    if (!sourceEl && resultDescription) {
-        sourceEl = document.createElement('div');
-        sourceEl.id = 'result-source';
-        sourceEl.className = 'result-source';
-        // Insert after description
-        resultDescription.parentNode.insertBefore(sourceEl, resultDescription.nextSibling);
+    let note = '';
+    if (view === 'closest' && next) {
+        const gap = next.distance - closest.distance;
+        const count = next.matches.length;
+        const subject = count === 1 ? 'match is' : `${count} matches are`;
+        note = `The next ${subject} ${steps(gap)} further away (${100 * gap / first.maximum} percentage points).`;
+    } else if (view === 'commitment' && first.distance === closest.distance) {
+        note = closest.matches.length === 1 ? 'This is your closest match.'
+            : `This is one of your ${closest.matches.length} equally close matches.`;
+    } else if (first.distance > closest.distance) {
+        note = `${steps(first.distance - closest.distance)} further away than your closest ${closest.matches.length === 1 ? 'match' : 'matches'}.`;
     }
+    document.getElementById('result-gap').textContent = note;
 
-    if (sourceEl) {
-        if (system.primary_source) {
-            sourceEl.innerHTML = `📖 Recommended Reading: <em>${system.primary_source}</em>`;
-            sourceEl.style.display = 'block';
-        } else {
-            sourceEl.style.display = 'none';
-        }
-    }
-
-    // Populate Share Banner
-    const bannerName = document.getElementById('banner-system-name');
-    const bannerScore = document.getElementById('banner-match-score');
-    const bannerDesc = document.getElementById('banner-description');
-
-    if (bannerName) bannerName.textContent = system.name;
-    if (bannerScore) bannerScore.textContent = `${Math.round(data.percentage)}% Match`;
-    if (bannerDesc) bannerDesc.textContent = system.description;
-
-    const breakdownList = document.getElementById('result-breakdown');
-    if (breakdownList) {
-        breakdownList.innerHTML = '';
-
-        data.differences.forEach(({id, distance}) => {
-            const sysVal = system.profile[id];
-            const userVal = userAnswers[id];
-            const item = {
-                dim: dimensions.find(d => d.id === id).label,
-                sysVal, userVal, distance, isSameChoice: sysVal === userVal,
-                optionLabel: getOptionLabel(id, sysVal)
-            };
-            const li = document.createElement('li');
-
-            // Determine styles and text based on distance
-            let matchClass = 'match-neutral';
-            let badgeHtml = '';
-            let alignmentText = '';
-
-            if (item.isSameChoice) {
-                // Same choice - perfect match on this dimension (distance = 0)
-                matchClass = 'match-most';
-                badgeHtml = '<span class="match-badge success">Same Choice</span>';
-                alignmentText = `<strong>You also chose: ${item.userVal}</strong>`;
-            } else if (item.distance === 2) {
-                // Opposite choices (Manhattan distance = 2)
-                matchClass = 'match-least';
-                badgeHtml = '<span class="match-badge danger">Opposite</span>';
-                alignmentText = `Your choice: <strong>${item.userVal}</strong>`;
-            } else {
-                // Related/adjacent choices (Manhattan distance = 1)
-                matchClass = 'match-neutral';
-                badgeHtml = '<span class="match-badge neutral">Related</span>';
-                alignmentText = `Your choice: <strong>${item.userVal}</strong>`;
-            }
-
-            li.className = matchClass;
-            li.innerHTML = `
-                <div class="dim-name">${item.dim}</div>
-                <div class="comparison-container">
-                    <div class="system-stance">
-                        <span class="label">System View</span>
-                        <div class="value">
-                            ${item.sysVal}
-                            ${badgeHtml}
-                        </div>
-                        <div class="description">"${item.optionLabel}"</div>
-                    </div>
-                    <div class="user-alignment">
-                        ${alignmentText}
-                    </div>
-                </div>
-            `;
-            breakdownList.appendChild(li);
+    const choices = document.getElementById('result-choices');
+    choices.replaceChildren();
+    document.getElementById('result-selector').hidden = !tied;
+    if (tied) {
+        matches.forEach((match, index) => {
+            const button = document.createElement('button');
+            button.textContent = match.system.name;
+            button.setAttribute('aria-controls', 'result-detail');
+            button.setAttribute('aria-pressed', index === 0);
+            button.addEventListener('click', () => {
+                for (const choice of choices.children) choice.setAttribute('aria-pressed', choice === button);
+                showBreakdown(match);
+            });
+            choices.append(button);
         });
     }
+    showBreakdown(first);
 }
 
-function getOptionLabel(dimensionId, value) {
-    const dim = dimensions.find(d => d.id === dimensionId);
-    if (!dim) return '';
-    const option = dim.options.find(o => o.value === value);
-    return option ? option.label : '';
+function showBreakdown(data) {
+    const { system, differences } = data;
+    document.getElementById('result-name').textContent = system.name;
+    document.getElementById('result-description').textContent = system.description;
+    document.getElementById('result-wiki').href = system.wiki;
+    document.querySelector('#result-source em').textContent = system.primary_source;
+    const counts = [0, 0, 0];
+    for (const {distance} of differences) counts[distance]++;
+    document.getElementById('result-alignment').textContent =
+        `${counts[0]} exact · ${counts[1]} adjacent · ${counts[2]} opposite`;
+
+    const styles = [
+        { row: 'match-most', badge: 'success', label: 'Exact' },
+        { row: 'match-neutral', badge: 'neutral', label: 'Adjacent' },
+        { row: 'match-least', badge: 'danger', label: 'Opposite' }
+    ];
+    const list = document.getElementById('result-breakdown');
+    list.replaceChildren();
+    for (const {id, distance} of differences) {
+        const dimension = dimensions.find(d => d.id === id);
+        const value = system.profile[id];
+        const option = dimension.options.find(o => o.value === value);
+        const style = styles[distance];
+        const li = document.createElement('li');
+        li.className = style.row;
+        li.innerHTML = `
+            <div class="dim-name">${dimension.label}</div>
+            <div class="comparison-container">
+                <div class="system-stance">
+                    <span class="label">System View</span>
+                    <div class="value">
+                        ${value}
+                        <span class="match-badge ${style.badge}">${style.label}</span>
+                    </div>
+                    <div class="description">"${option.label}"</div>
+                </div>
+                <div class="user-alignment">
+                    ${distance === 0 ? 'You also chose' : 'You chose'} <strong>${userAnswers[id]}</strong>
+                </div>
+            </div>
+        `;
+        list.append(li);
+    }
 }
 
 // Social Sharing Functionality
@@ -452,11 +394,25 @@ function getShareUrl() {
     return baseUrl;
 }
 
+function prepareShare(leaders) {
+    const names = leaders.map(({system}) => system.name);
+    const percentage = Math.round(leaders[0].percentage);
+    const title = names.length <= 2 ? names.join(' and ') : `${names.length} systems tied for closest`;
+    const description = names.length === 1 ? leaders[0].system.description
+        : 'These systems are equally close to my answers across eight dimensions.';
+    document.getElementById('share-title').textContent = names.length === 1
+        ? 'Share your closest match' : 'Share your closest matches';
+    document.getElementById('banner-system-name').textContent = title;
+    document.getElementById('banner-match-score').textContent = `${percentage}% similarity`;
+    document.getElementById('banner-description').textContent = description;
+    shareResult = {
+        text: `My closest ${names.length === 1 ? 'match' : 'matches'} on the Metaphysics Quiz: ${title} (${percentage}% similarity). What's yours?`,
+        filename: names.length === 1 ? getSystemSlug(names[0]) : `${names.length}-closest-matches`
+    };
+}
+
 function getShareText() {
-    if (!topMatchData) return "I just discovered my metaphysical worldview!";
-    const systemName = topMatchData.system.name;
-    const matchPercent = Math.round(topMatchData.percentage);
-    return `I just took the Metaphysics Quiz and found out my worldview is ${systemName} (${matchPercent}% match). What's yours?`;
+    return shareResult.text;
 }
 
 function shareOnTwitter() {
@@ -544,7 +500,7 @@ function downloadResultImage() {
     }).then(canvas => {
         // Create download link
         const link = document.createElement('a');
-        link.download = `my-metaphysics-${topMatchData.system.name.toLowerCase().replace(/\s+/g, '-')}.png`;
+        link.download = `my-metaphysics-${shareResult.filename}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
 

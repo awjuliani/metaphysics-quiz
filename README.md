@@ -2,13 +2,13 @@
 
 Discover your philosophical worldview in 8 dimensions.
 
-This interactive quiz maps your beliefs across fundamental metaphysical questions—from the nature of reality to the existence of the divine—and matches you with the historical system that best fits your views.
+This interactive quiz maps your beliefs across fundamental metaphysical questions—from the nature of reality to the existence of the divine—and shows which systems are closest to your answers.
 
 ## Features
 
 -   **8 Fundamental Dimensions**: Explore your stance on Ontology, Topology, Dynamics, Teleology, Manifestation, Divinity, Character, and Axiology.
 -   **System Matching**: Compare your profile against 40 major philosophical systems, including Stoicism, Spinozism, Advaita Vedanta, Scientific Materialism, and more.
--   **Detailed Breakdown**: See exactly where you align and diverge with your top match and runner-up.
+-   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
 -   **LLM Preferences**: See how major AI models (like GPT-4, Claude 3, Gemini) answer the quiz and align with different metaphysical systems.
 -   **Community Contribution**: A dedicated "Improve the Taxonomy" page where you can help refine the system classifications.
@@ -45,7 +45,7 @@ The browser tests use installed Google Chrome on macOS. On Linux or Windows inst
 
 The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data files and every profile-to-system distance. The tests enumerate all 65,536 complete answers against 40 systems and replay the 160 model responses on their original catalogues. Do not update expected hashes automatically when a test fails. See the [implementation backlog](docs/review-2026/phase-1.md) for the compatibility policy and the [review](docs/review-2026/README.md) for the reconstruction method.
 
-The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz still shows the first alphabetical match, with submissions disabled. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
+The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz displays whole percentages and groups all systems at each distance. Alphabetical order only determines which breakdown opens first. Gaps use exact scores before rounding. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
 
 ## Historical leaderboard and new submissions
 
