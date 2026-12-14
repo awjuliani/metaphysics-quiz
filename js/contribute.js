@@ -4,7 +4,7 @@ loadQuizData().then(({ systems, dimensions }) => {
     const preview = document.getElementById('correction-preview');
     const review = document.getElementById('review-issue');
     const params = new URLSearchParams(location.search);
-    for (const system of [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    for (const system of Catalogue.alphabetical(systems)) {
         systemSelect.add(new Option(system.name, Catalogue.id(system.name)));
     }
     for (const dim of dimensions) dimensionSelect.add(new Option(dim.label, dim.id));

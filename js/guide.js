@@ -30,7 +30,7 @@ initDataLoader(({ dimensions, systems }) => {
         list.append(item);
     }
 
-    const catalogue = [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    const catalogue = Catalogue.alphabetical(systems);
     const reference = catalogue.find((s) => s.name === 'Scientific Materialism');
     const comparison = catalogue.find((s) => s.name === 'Analytic Panpsychism');
     const picker = document.getElementById('guide-system');

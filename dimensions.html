@@ -29,7 +29,7 @@
         <script src="js/utils.js?v=__SITE_VERSION__"></script>
         <script>
             initDataLoader(({ dimensions, systems }) => {
-                systems.sort((a, b) => a.name.localeCompare(b.name));
+                const catalogue = Catalogue.alphabetical(systems);
                 const container = document.getElementById('dimensions-container');
                 document.getElementById('dimension-nav').innerHTML = dimensions
                     .map((d) => `<a href="#${d.id}">${d.label}</a>`)
@@ -43,12 +43,9 @@
                     const optionsHtml = dim.options
                         .map((opt) => {
                             // Find matching systems for this option
-                            const matchingSystems = systems.filter((sys) => sys.profile[dim.id] === opt.value);
+                            const matchingSystems = catalogue.filter((sys) => sys.profile[dim.id] === opt.value);
                             const systemLinks = matchingSystems
-                                .map((sys) => {
-                                    const systemId = Catalogue.id(sys.name);
-                                    return `<a href="explore.html#${systemId}" class="dim-system-link">${sys.name}</a>`;
-                                })
+                                .map(({ name }) => `<a href="${Catalogue.profile(name)}" class="dim-system-link">${name}</a>`)
                                 .join('');
 
                             return `

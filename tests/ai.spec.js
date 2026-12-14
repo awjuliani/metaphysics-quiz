@@ -381,6 +381,24 @@ test('protocol follows tabs, comparisons, deep links and switching a model with 
     await expect(page.locator('[data-protocol=revised]')).toHaveAttribute('aria-current','true');
 });
 
+test('protocol switches follow the visible comparison and history even with a stale model parameter', async ({page}) => {
+    await page.goto(archive + '?view=compare&protocol=revised&model=gpt-5.1&a=gpt-5.5&b=claude-opus-4.8');
+    const first = page.getByLabel('First model');
+    const second = page.getByLabel('Second model');
+    await first.selectOption({label:'Claude Opus 4.6'});
+    await second.selectOption({label:'GPT-5.1'});
+    await page.click('[data-protocol=original]');
+    await expect(first.locator('option:checked')).toHaveText('Claude Opus 4.6');
+    await expect(second.locator('option:checked')).toHaveText('GPT-5.1');
+
+    await page.goto(archive + '?view=history&family=claude-opus&model=gpt-5.1&track=ontology');
+    await expect(page.locator('[data-protocol=revised]')).toHaveAttribute('aria-current', 'true');
+    await page.getByLabel('Dimension or system').selectOption('divinity');
+    await page.click('[data-protocol=original]');
+    await expect(page.getByLabel('Dimension or system')).toHaveValue('divinity');
+    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus');
+});
+
 test.describe('touch interactions', () => {
     test.use({hasTouch: true, isMobile: true, reducedMotion:'reduce', colorScheme:'dark'});
     test('small screens keep all columns in view and tap toggles the answer breakdown', async ({page}) => {

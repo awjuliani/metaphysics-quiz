@@ -48,6 +48,11 @@ const Catalogue = (() => {
         ['ash’arism-occasionalism', 'asharism-occasionalism'],
     ]);
 
+    // Sorting a display list must never change the source order used by v1.
+    function alphabetical(systems) {
+        return [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    }
+
     function id(name) {
         if (!ids.has(name)) throw new Error('Missing catalogue ID');
         return ids.get(name);
@@ -83,7 +88,7 @@ const Catalogue = (() => {
         return url.hostname === 'en.wikipedia.org' ? 'Read on Wikipedia' : 'Read on ' + url.hostname.replace(/^www\./, '');
     }
 
-    return { id, resolve, profile, mapLink, comparison, searchKey, referenceLabel };
+    return { alphabetical, id, resolve, profile, mapLink, comparison, searchKey, referenceLabel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalogue;

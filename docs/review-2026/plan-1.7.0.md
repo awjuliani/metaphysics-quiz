@@ -70,6 +70,20 @@ Chrome and WebKit at 320, 390 and 1280 pixels matched the ranks, ties, links, co
 
 ## D · Prepare for v2 without changing v1
 
-- Separate AI results URL handling, profile rendering and matrix/history rendering. Extract map gesture handling and label placement where independently testable. Separate the early theme choice from navigation and interaction setup. Keep vanilla JavaScript and the static site.
-- Document where questionnaire, scoring, catalogue, presentation and AI protocol versions are fixed. Preserve the v1 guards at explicit boundaries. A future taxonomy should have its own identity and fixtures. Avoid designing a general-purpose taxonomy framework before the next edition is specified.
-- Finish with a clean-clone rehearsal, a comparison against the [v1 baseline](v1-baseline.json), the previous-release recovery drill and measured release timings. Defer broad formatting churn, framework migrations, new visualizations and content changes.
+The catalogue now provides an alphabetized copy for display. Keep the underlying array in its published order. The quiz uses the permanent system ID for a commitment. AI comparison and history links follow the visible selections when switching protocols. A leftover profile parameter cannot override another tab. The existing page renderers, theme setup and map interactions stay together.
+
+### Where v1 is defined
+
+| Concern | Source and compatibility check |
+|---|---|
+| Questions | [Dimensions](../../data/dimensions.json) contains the eight questions, both wordings and each option value. The [baseline](v1-baseline.json) pins their bytes and order. The short headings in [How it works](../../js/guide.js) are explanatory text. |
+| Catalogue | [Systems](../../data/systems.json) fixes the 40 profiles. [Catalogue](../../js/catalogue.js) maps names to permanent IDs and retains older aliases. Keep old links, the [map projection](../../data/map-v1.3.json) and [historical counts](../../data/first-matches-v1.json) attached to their original systems. |
+| Scoring | [Scoring](../../js/distance-calc.js) assigns the corner codes and calculates distances. The [regression test](../../tests/scoring.test.js) verifies all 2,621,440 distances. [AI report validation](../../js/ai-data.js) also assumes 16 possible steps and 6.25 points per step. |
+| AI studies | The [planner](../../scripts/plan_study.py) records questionnaire, catalogue and scoring versions independently of the [prompt protocol](../../scripts/ai_protocol.py). The [archive importer](../../scripts/ai-archive.js) retains both 34- and 40-system histories. Keep direct picks tied to the menu offered. |
+| Presentation | [Release metadata](../../release.json) versions the website and its assets. The [packager](../../scripts/package-release.py) records the data and scoring versions separately and checks frozen inputs and generated downloads. |
+
+For a new taxonomy, give changed inputs their own identifiers, fixtures and expected results. Keep the v1 replay available. Review any proposed comparisons between editions before combining their results.
+
+## E · Release rehearsal
+
+Run the [release checks](release-automation.md) from a clean checkout of the committed candidate. Compare with the [v1 baseline](v1-baseline.json), rehearse recovery to the previous verified release and record actual release timings.

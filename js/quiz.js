@@ -12,7 +12,7 @@ const options = document.getElementById('options-container');
 const progress = document.getElementById('progress-bar');
 const resultToggleContainer = document.getElementById('result-toggle-container');
 const userAnswers = {};
-let userCommitment = null;
+let commitmentName;
 let expanded = false;
 let index = 0;
 let order;
@@ -28,8 +28,7 @@ function shuffled(items) {
 }
 
 initDataLoader(() => {
-    const sorted = [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
-    for (const s of sorted) commitment.add(new Option(s.name, systems.indexOf(s)));
+    for (const {name} of Catalogue.alphabetical(systems)) commitment.add(new Option(name, Catalogue.id(name)));
     order = dimensions.map((dim) => shuffled(dim.options));
     progress.replaceChildren(...dimensions.map(() => document.createElement('span')));
     switchView('commitment');
@@ -44,7 +43,7 @@ commitment.addEventListener('change', () => {
     confirmChoice.hidden = !skip.hidden;
 });
 function start() {
-    userCommitment = commitment.value === '' ? null : Number(commitment.value);
+    commitmentName = Catalogue.resolve(commitment.value);
     switchView('quiz');
     showQuestion();
 }
@@ -132,7 +131,7 @@ function calculateResult() {
     }
     commitmentMatch = resultGroups
         .flatMap((group) => group.matches)
-        .find((match) => match.system === systems[userCommitment]);
+        .find((match) => match.system.name === commitmentName);
     switchView('results');
     document.getElementById('show-commitment-btn').hidden = !commitmentMatch;
     document.getElementById('show-next-btn').hidden = !resultGroups[1];

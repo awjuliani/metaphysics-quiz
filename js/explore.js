@@ -6,7 +6,7 @@ initDataLoader(({ systems, dimensions }) => {
     const status = document.getElementById('search-status');
     const entries = [];
     let lastLetter;
-    for (const system of [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    for (const system of Catalogue.alphabetical(systems)) {
         const article = document.createElement('article');
         article.className = 'system-card columns';
         article.id = Catalogue.id(system.name);

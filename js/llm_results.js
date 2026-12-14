@@ -14,7 +14,12 @@
     const alternate = all.filter(e => AiData.protocolOf(e.series) !== protocol);
     const families = AiData.families(entries);
     const find = key => entries.find(e => e.id === key) || entries.find(e => e.version === key);
-    const selected = find(params.get('model'));
+    const view = params.get('view');
+    const active = AiData.activeTab(view);
+    const selected = active === 'models' ? find(params.get('model')) : undefined;
+    const requestedFamily = params.get('family');
+    const historyFamily = families.has(requestedFamily) ? requestedFamily :
+        families.has('gpt') ? 'gpt' : families.keys().next().value;
     const byName = id => Catalogue.resolve(id);
     const percent = number => number.toFixed(2) + '%';
     const frequency = (n, total) => total ? Number((100 * n / total).toFixed(1)) + '%' : '—';
@@ -31,32 +36,26 @@
         return 'llm_results.html?' + new URLSearchParams({protocol: dataset, ...options});
     }
 
-    function historyFamily() {
-        if (families.has(params.get('family'))) return params.get('family');
-        return families.has('gpt') ? 'gpt' : families.keys().next().value;
-    }
-
-    function switchLink() {
+    // Use the same selections that render the page and update its URL.
+    // A run number or score-table sort belongs only to its original study.
+    function switchLink({pair, track} = {}) {
         if (!alternate.length) return;
         const next = revised ? 'original' : 'revised';
-        const state = new URLSearchParams(location.search);
-        const options = {};
-        if (active !== 'models') options.view = active;
+        const counterpart = entry => alternate.find(e => e.version === entry.version);
+        const options = active === 'models' ? {} : {view: active};
         if (selected) {
-            const other = alternate.find(e => e.version === selected.version);
+            const other = counterpart(selected);
             if (other) {
                 options.model = other.id;
                 if (view === 'scores') options.view = view;
             }
         } else if (active === 'history') {
-            if (AiData.families(alternate).has(historyFamily())) options.family = historyFamily();
-            if (state.has('track')) options.track = state.get('track');
-        } else if (active === 'compare') {
-            for (const key of ['a', 'b']) {
-                const current = find(state.get(key));
-                const other = alternate.find(e => e.version === current?.version);
-                if (other) options[key] = other.id;
-            }
+            if (AiData.families(alternate).has(historyFamily)) options.family = historyFamily;
+            if (track) options.track = track;
+        } else if (pair) {
+            const [a, b] = pair.map(counterpart);
+            if (a) options.a = a.id;
+            if (b) options.b = b.id;
         }
         document.querySelector('[data-protocol="' + next + '"]').href = url(options, next);
     }
@@ -422,7 +421,7 @@
                 input.nextElementSibling.textContent = pair[i].label;
             });
             history.replaceState(null, '', comparisonUrl(a, b));
-            switchLink();
+            switchLink({pair});
             const open = new Set([...content.querySelectorAll('details[open]')].map(row => row.id));
             content.replaceChildren();
             const row = (label, field) => el('div', 'ai-pair ai-pair-row',
@@ -508,8 +507,7 @@
         const picker = select('Dimension or system', []);
         const choices = [
             ['Dimensions', dimensions.map(dim => [dim.id, dim.label])],
-            ['Systems', [...group[0].common.keys()].map(id => [id, byName(id)])
-                .sort((a, b) => a[1].localeCompare(b[1], 'en'))],
+            ['Systems', Catalogue.alphabetical(systems).map(({name}) => [Catalogue.id(name), name])],
         ];
         for (const [title, options] of choices) {
             const section = el('optgroup');
@@ -545,7 +543,7 @@
                 display();
             }
             history.replaceState(null, '', url(state));
-            switchLink();
+            switchLink(state);
         }
         picker.onchange = update;
         details.ontoggle = update;
@@ -635,9 +633,8 @@
         return section;
     }
 
-    function historyPage() {
+    function historyPage(family) {
         if (!families.size) return index();
-        const family = historyFamily();
         const group = families.get(family);
         const title = el('h2', '', familyName(family));
         const familyControl = el('div', 'ai-family', title);
@@ -685,14 +682,12 @@
             historyDetail(group, family), methodNote(group));
     }
 
-    const view = params.get('view');
-    const active = ['compare', 'families', 'history', 'method'].includes(view) ? view : 'models';
     const switcher = document.querySelector('.ai-protocol');
     switcher.hidden = !alternate.length;
     const current = switcher.querySelector('[data-protocol="' + protocol + '"]');
     current.setAttribute('aria-current', 'true');
     current.removeAttribute('href');
-    switchLink();
+    switchLink({track: params.get('track')});
     for (const tab of document.querySelectorAll('.ai-nav [data-view]')) {
         tab.href = url(tab.dataset.view === 'models' ? {} : {view: tab.dataset.view});
     }
@@ -702,7 +697,7 @@
     if (selected && families.has(selected.model.family)) {
         document.querySelector('[data-view=history]').href = url({view: 'history', family: selected.model.family});
     }
-    if (active === 'models' && selected) {
+    if (selected) {
         const other = comparisonPartner(selected);
         if (other) document.querySelector('[data-view=compare]').href = comparisonUrl(selected, other);
     }
@@ -731,7 +726,7 @@
         }
     } else if (active === 'compare') compare();
     else if (active === 'families') familyOverview();
-    else if (active === 'history') historyPage();
+    else if (active === 'history') historyPage(historyFamily);
     else if (selected && view === 'scores') scoreTable(selected);
     else if (selected) profile(selected);
     else index();

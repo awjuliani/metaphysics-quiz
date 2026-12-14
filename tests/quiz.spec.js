@@ -38,6 +38,15 @@ test('a single closest match and tied furthest group have distinct labels', asyn
     await expect(page.locator('#result-distance')).toHaveText('Distance 12 of 16');
 });
 
+test('commitments use permanent catalogue IDs even if source order changes', async ({page}) => {
+    const systems = require('../data/systems.json');
+    await page.route('**/data/systems.json', route => route.fulfill({json:[...systems].reverse()}));
+    await finishQuiz(page, twoWay, "Ash'arism Occasionalism");
+    await expect(page.locator('#commitment-select')).toHaveValue('asharism-occasionalism');
+    await page.getByRole('button', {name:'Your commitment'}).click();
+    await expect(page.locator('#result-name')).toHaveText("Ash'arism Occasionalism");
+});
+
 for (const [commitment, relation] of [
     ['Subjective Idealism', 'one of your 2 equally close matches'],
     ['Classical Theism', '1 step further away than your closest matches']

@@ -1,5 +1,5 @@
 initDataLoader(({ systems, dimensions }) => {
-    const catalogue = [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    const catalogue = Catalogue.alphabetical(systems);
     const byName = new Map(catalogue.map(system => [system.name, system]));
     const inputs = document.querySelectorAll('.controls select');
     const only = document.getElementById('differences-only');

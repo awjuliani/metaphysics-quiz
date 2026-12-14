@@ -32,8 +32,7 @@ function setupPicker(data, choose) {
     const browse = document.getElementById('browse-map');
     const clear = document.getElementById('clear-search');
     const wide = matchMedia('(min-width: 62rem)');
-    const entries = [...data]
-        .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    const entries = Catalogue.alphabetical(data)
         .map((system) => {
             const row = document.createElement('li');
             const button = document.createElement('button');

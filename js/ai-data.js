@@ -112,14 +112,18 @@ const AiData = (() => {
         return series.condition === 'revised' ? 'revised' : 'original';
     }
 
+    function activeTab(view) {
+        return ['compare', 'families', 'history', 'method'].includes(view) ? view : 'models';
+    }
+
     // Resolve links created before the switch existed. Bare versions historically
     // referred to the archive, and a family link may only exist in one protocol.
     function protocolFor(entries, params) {
         const available = new Set(entries.map(e => protocolOf(e.series)));
         const explicit = params.get('protocol');
         if (available.has(explicit)) return explicit;
-        const view = params.get('view');
-        const keys = view === 'compare' ? ['a', 'b'] : ['model'];
+        const view = activeTab(params.get('view'));
+        const keys = view === 'compare' ? ['a', 'b'] : view === 'models' ? ['model'] : [];
         for (const key of keys) {
             const id = params.get(key);
             const entry = entries.find(e => e.id === id || e.version === id);
@@ -199,7 +203,7 @@ const AiData = (() => {
         return {similarity: scoring.similarity(distance / count), pairs: same ? count / 2 : count};
     }
 
-    return {prepare, families, representatives, labels, value, leaders, profileSimilarity, protocolOf, protocolFor};
+    return {prepare, families, representatives, labels, value, leaders, profileSimilarity, activeTab, protocolOf, protocolFor};
 })();
 
 if (typeof module !== 'undefined') module.exports = AiData;

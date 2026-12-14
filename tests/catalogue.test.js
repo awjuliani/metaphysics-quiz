@@ -3,6 +3,13 @@ const assert = require('node:assert/strict');
 const Catalogue = require('../js/catalogue');
 const systems = require('../data/systems.json');
 
+test('alphabetical lists keep the underlying catalogue in its original order', () => {
+    const source = Object.freeze([...systems].reverse());
+    const sorted = Catalogue.alphabetical(source);
+    assert.deepEqual(sorted.map(s => s.name), systems.map(s => s.name).sort((a, b) => a.localeCompare(b, 'en')));
+    assert.deepEqual(source, [...systems].reverse());
+});
+
 test('every v1 fragment and canonical ID resolves to exactly one system', () => {
     const ids = new Set();
     for (const {name} of systems) {
