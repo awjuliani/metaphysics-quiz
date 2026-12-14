@@ -279,18 +279,23 @@ test('retry recovers from invalid catalogue data', async ({page}) => {
 
 test('model text is literal, with destinations limited to catalogued systems', async ({page}) => {
     const raw = '<b>model text</b>';
-    const data = structuredClone(require('../data/batch_results.json'));
-    data[0].run_details.find(r => r.stated_commitment === data[0].stated_commitment).stated_explanation = raw;
-    data[0].per_system_runs[raw] = Array(20).fill(100);
-    data[1].model = raw;
-    data[1].stated_commitment = raw;
-    await page.route('**/batch_results.json', route => route.fulfill({json:data}));
-    await page.goto('/llm_results.html');
-    await expect(page.locator('.llm-card')).toHaveCount(8);
+    const data = require('../scripts/ai-archive').archiveReport();
+    const target = entry => entry.version === 'claude-opus-4.6';
+    data.models.find(target).model = raw;
+    const run = data.series.find(target).runs[0];
+    run.direct.explanation = raw;
+    await page.route('**/data/ai-v1.json', route => route.fulfill({json:data}));
+    await page.goto('/llm_results.html?model=claude-opus-4.6&run=1');
+    await expect(page.locator('.ai-quote blockquote')).toContainText(raw);
     await expect(page.locator('#llm-container b')).toHaveCount(0);
-    await expect(page.locator('.sc-explanation').filter({hasText:raw})).toHaveCount(1);
-    await expect(page.locator('.model-link')).toHaveCount(7);
-    await expect(page.locator('.system-link').filter({ hasText:raw })).toHaveCount(0);
+    await expect(page.locator('.model-link')).toHaveCount(0);
+    run.direct.system = raw;
+    await page.reload();
+    await expect(page.getByRole('button', {name: 'Retry'})).toBeVisible();
+    await expect(page.locator('.system-link')).toHaveCount(0);
+    await page.unroute('**/data/ai-v1.json');
+    await page.getByRole('button', {name: 'Retry'}).click();
+    await expect(page.locator('.ai-attribution a')).toHaveAttribute('href', 'explore.html#process-philosophy');
 });
 
 test('static entry points load with no Firebase configuration', async ({page}) => {
@@ -621,6 +626,31 @@ test('desktop shortcuts highlight the section while the menu follows the scoring
     await expect(page.locator('footer nav [aria-current]')).toHaveText('Overview');
 });
 
+test('AI quiz results is a page shortcut on wider screens and stays under Research on phones', async ({page}) => {
+    await page.goto('/');
+    const shortcut = page.locator('header .wide[href="llm_results.html"]');
+    for (const width of [1280, 865, 768, 721]) {
+        await page.setViewportSize({width, height:800});
+        await expect(shortcut).toBeVisible();
+        await expect(page.locator('header .wide')).toHaveText(['Systems', 'How it works', 'AI quiz results']);
+        expect(await page.locator('header').evaluate(el => el.getBoundingClientRect().right <= innerWidth &&
+            [...el.querySelectorAll('.brand, .wide')].every(a => a.offsetHeight === 44))).toBe(true);
+    }
+    await shortcut.click();
+    await expect(page.locator('.ai-index-row')).toHaveCount(8);
+    await expect(shortcut).toHaveAttribute('aria-current', 'page');
+    await page.locator('[data-view=history]').click();
+    await expect(shortcut).toHaveAttribute('aria-current', 'page');
+    await page.goto('/leaderboard.html');
+    await expect(page.locator('header .wide[aria-current]')).toHaveCount(0);
+    await page.setViewportSize({width:390, height:800});
+    await expect(shortcut).toBeHidden();
+    await page.locator('#menu').click();
+    await page.locator('#menu-links').getByRole('group', {name:'Research'})
+        .getByRole('link', {name:'AI quiz results'}).click();
+    await expect(page.locator('.ai-index-row')).toHaveCount(8);
+});
+
 test('back to top appears after a screen of scrolling and keeps the footer clear', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 720 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -804,28 +834,44 @@ test('the guide connects ontology, dimensions, system profiles and the quiz', as
     await expect(page.locator('main a[href$="/issues"]')).toBeVisible();
 });
 
-test('only sunlight cycles, the quiz link brightens it, and reduced motion stops it', async ({ page }) => {
+test('the homepage sky fades at both edges and stays still when the quiz link is highlighted', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const sky = page.locator('.cosmos');
-    await expect(sky.locator('canvas')).toHaveCount(1);
-    const halo = await sky.evaluate((el) => {
-        const animations = el.getAnimations({ subtree: true });
-        const glow = animations.find((a) => a.animationName === 'sunlight');
-        glow.pause();
-        glow.currentTime = 0;
-        const dim = Number(getComputedStyle(el, '::before').opacity);
-        glow.currentTime = glow.effect.getTiming().duration;
-        const bright = Number(getComputedStyle(el, '::before').opacity);
-        return { count: animations.length, dim, bright, repeats: glow.effect.getTiming().iterations === Infinity };
-    });
-    expect(halo.count).toBe(1);
-    expect(halo.repeats).toBe(true);
-    expect(halo.bright).toBeGreaterThan(halo.dim);
-    const emphasis = () => sky.evaluate((el) => Number(getComputedStyle(el, '::after').opacity));
-    expect(await emphasis()).toBe(0);
+    const canvas = sky.locator('#emanation');
+    for (const width of [390, 1280, 2160]) {
+        await page.setViewportSize({width, height: 900});
+        await expect.poll(() => canvas.evaluate(el => el.width)).toBe(width);
+        const colors = await canvas.evaluate(el => {
+            const ctx = el.getContext('2d');
+            const row = ctx.getImageData(0, Math.round(el.height * 0.45), el.width, 1).data;
+            const sample = x => [...row.slice(4 * x, 4 * x + 4)];
+            return [sample(0), sample(Math.floor(el.width * 0.5)), sample(el.width - 1)];
+        });
+        const paper = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const rgba = [...paper.match(/\d+/g).map(Number), 255];
+        expect(colors[0]).toEqual(rgba);
+        expect(colors[2]).toEqual(rgba);
+        expect(colors[1]).not.toEqual(rgba);
+        if (width >= 1280) {
+            // Wide screens should still show sky just 3% in from either edge.
+            const contrast = await canvas.evaluate((el, paper) => {
+                const ctx = el.getContext('2d');
+                const x = Math.round(el.width * 0.03);
+                return [x, el.width - 1 - x].map(column => {
+                    const pixels = ctx.getImageData(column, Math.floor(el.height * 0.65), 1, 32).data;
+                    let sum = 0;
+                    for (let i = 1; i < pixels.length; i += 4) sum += Math.abs(pixels[i] - paper[1]);
+                    return sum / 32;
+                });
+            }, rgba);
+            expect(Math.min(...contrast)).toBeGreaterThan(1.5);
+        }
+    }
     await page.locator('#start-btn').hover();
-    await expect.poll(emphasis).toBeGreaterThan(halo.bright);
+    expect(await sky.evaluate(el => el.getAnimations({subtree:true}).length)).toBe(0);
+    expect(await sky.evaluate(el => ['::before', '::after'].map(pseudo =>
+        getComputedStyle(el, pseudo).content))).toEqual(['none', 'none']);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('#emanation')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -835,6 +881,46 @@ test('only sunlight cycles, the quiz link brightens it, and reduced motion stops
     await page.locator('#next-btn').click();
     await expect(page.locator('#question-text')).toBeFocused();
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('both sky fades avoid column-wide colour jumps in light and dark mode', async ({page}) => {
+    await page.setViewportSize({width: 1512, height: 982});
+    for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({colorScheme, reducedMotion:'reduce'});
+        await page.goto('/');
+        const canvas = page.locator('#emanation');
+        await expect.poll(() => canvas.evaluate(el => el.width)).toBe(1512);
+        const jumps = await canvas.evaluate(el => {
+            // Average down the outer sky. This suppresses individual grain specks
+            // while retaining abrupt changes that run the height of the fade.
+            const ctx = el.getContext('2d');
+            const {width, height} = el;
+            const pixels = ctx.getImageData(0, 0, width, height).data;
+            const top = Math.round(height * .17);
+            const bottom = Math.round(height * .77);
+            const paper = pixels.slice(0, 3);
+            let largest = 0;
+            // The fade is symmetric. Pool mirrored columns to average out
+            // the stronger engraving grain where the sky is more visible.
+            for (let channel = 0; channel < 3; channel++) {
+                let previous;
+                for (let x = 0; x <= 185; x++) {
+                    let total = 0;
+                    for (const column of [x, width - 1 - x]) {
+                        for (let y = top; y < bottom; y++) {
+                            const diff = pixels[(y * width + column) * 4 + channel] - paper[channel];
+                            total += Math.max(-18, Math.min(18, diff));
+                        }
+                    }
+                    const mean = total / (2 * (bottom - top));
+                    if (previous !== undefined) largest = Math.max(largest, Math.abs(mean - previous));
+                    previous = mean;
+                }
+            }
+            return largest;
+        });
+        expect(jumps).toBeLessThan(0.5);
+    }
 });
 
 test('a phone reader can try every distance, reset and leave the catalogue intact', async ({ page }) => {
@@ -1160,7 +1246,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v1.4.1');
+    expect(url.searchParams.get('body')).toContain('v1.5.0');
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

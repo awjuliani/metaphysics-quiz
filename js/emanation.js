@@ -1,5 +1,5 @@
 // Use the same deterministic engraving in the responsive hero and the exported card.
-function drawEmanation(canvas, w, h, dark, scale = 2) {
+function drawEmanation(canvas, w, h, dark, scale = 2, { homepage = false } = {}) {
     if (!w || !h) return;
     const c = canvas.getContext('2d');
     canvas.width = Math.round(w * scale);
@@ -57,13 +57,55 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
             .padStart(2, '0');
     c.scale(s, s);
     c.translate(half, 0);
-    const sky = c.createLinearGradient(0, 0, 0, 300);
-    sky.addColorStop(0, page);
-    sky.addColorStop(0.38, dark ? '#24203f' : '#f2eaf7');
-    sky.addColorStop(0.76, dark ? '#42325e' : '#ebdcf1');
-    sky.addColorStop(1, page);
-    c.fillStyle = sky;
-    c.fillRect(-half, 0, W, 300);
+    const stops = [[0, page], [0.38, dark ? '#24203f' : '#f2eaf7'], [0.76, dark ? '#42325e' : '#ebdcf1'], [1, page]];
+    // On wide screens the sky spans the viewport even after the orbits stop growing.
+    const desktop = w > 720;
+    const edge = desktop ? half - 0.5 / s : half * 0.98;
+    function skyWeight(x) {
+        const t = Math.max(0, Math.min(1, (1 - Math.abs(x) / edge) / (desktop ? 0.78 : 0.66)));
+        return desktop ? Math.sin(t * pi / 2) : t * t * (3 - 2 * t);
+    }
+
+    if (homepage) {
+        // Blend into opaque paper before rounding. A translucent 8-bit mask loses
+        // colour precision at low alpha and turns a gentle fade into vertical bands.
+        const { width, height } = canvas;
+        const image = c.createImageData(width, height);
+        const pixels = image.data;
+        const colors = stops.map(([, hex]) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+        const [red, green, blue] = colors[0];
+        const weights = Float32Array.from({ length: width }, (_, x) => skyWeight(((x + 0.5) / width - 0.5) * W));
+        let texture = 91; // Keep star positions independent of sky resolution.
+        let segment = 0;
+        for (let y = 0; y < height; y++) {
+            const v = (y + 0.5) / height;
+            if (v > stops[segment + 1][0]) segment++;
+            const t = (v - stops[segment][0]) / (stops[segment + 1][0] - stops[segment][0]);
+            const [dr, dg, db] = colors[segment].map((value, i) =>
+                value + (colors[segment + 1][i] - value) * t - colors[0][i]);
+            for (let x = 0, i = y * width * 4; x < width; x++, i += 4) {
+                const weight = weights[x];
+                // Split one xorshift32 sample into fading grain and a half-level
+                // dither. It stays still, including across theme changes.
+                texture ^= texture << 13;
+                texture ^= texture >>> 17;
+                texture ^= texture << 5;
+                const grain = ((texture >>> 16) - 32767.5) / 65536;
+                const dither = ((texture & 65535) - 32767.5) / 65536;
+                const noise = grain * 12 * weight + dither;
+                pixels[i] = red + dr * weight + noise;
+                pixels[i + 1] = green + dg * weight + noise;
+                pixels[i + 2] = blue + db * weight + noise;
+                pixels[i + 3] = 255;
+            }
+        }
+        c.putImageData(image, 0, 0);
+    } else {
+        const sky = c.createLinearGradient(0, 0, 0, 300);
+        for (const [stop, color] of stops) sky.addColorStop(stop, color);
+        c.fillStyle = sky;
+        c.fillRect(-half, 0, W, 300);
+    }
     function glow(x, y, r, tint, strength) {
         const grad = c.createRadialGradient(x, y, 0, x, y, r);
         grad.addColorStop(0, alpha(tint, strength));
@@ -71,7 +113,7 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
         grad.addColorStop(1, alpha(tint, 0));
         dot(x, y, r, grad);
     }
-    glow(0, 197, 200, dark ? '#ffb36c' : '#ffeed6', dark ? 0.25 : 0.8);
+    if (!homepage) glow(0, 197, 200, dark ? '#ffb36c' : '#ffeed6', dark ? 0.25 : 0.8);
     function op(x, y, rx, ry, angle, t) {
         const u = rx * Math.cos(t),
             v = ry * Math.sin(t);
@@ -91,7 +133,9 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
         const x = (rand() - 0.5) * W,
             y = 24 + rand() * 195;
         if (Math.abs(x) < R * 0.38) continue;
-        dot(x, y, 0.15 + rand() * 0.79, alpha(ink, 0.15 + rand() * 0.39));
+        const radius = 0.15 + rand() * 0.79;
+        const opacity = (0.15 + rand() * 0.39) * (homepage ? skyWeight(x) : 1);
+        dot(x, y, radius, alpha(ink, opacity));
     }
     for (const [x, y, r] of [
         [-0.88, 79, 5],
@@ -103,7 +147,9 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
         [-0.27, 47, 2.6],
         [0.41, 113, 3.3],
     ]) {
-        if (Math.abs(x * R) < half - 8) spark(x * R, y, r, alpha(x < 0 ? ink : gold, 0.86));
+        if (Math.abs(x * R) >= half - 8) continue;
+        const opacity = 0.86 * (homepage ? skyWeight(x * R) : 1);
+        spark(x * R, y, r, alpha(x < 0 ? ink : gold, opacity));
     }
     function etched(x, y, r, angle = -0.46, copper = false) {
         c.save();
@@ -148,8 +194,10 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
         g.addColorStop(0, '#fffdde');
         g.addColorStop(0.68, '#ffe399');
         g.addColorStop(1, dark ? '#ffbd69' : '#ea9147');
-        glow(x, y, r * 5, '#ffb752', dark ? 0.38 : 0.54);
-        glow(x, y, r * 2.7, '#fffbdc', 0.79);
+        if (!homepage) {
+            glow(x, y, r * 5, '#ffb752', dark ? 0.38 : 0.54);
+            glow(x, y, r * 2.7, '#fffbdc', 0.79);
+        }
         for (let i = 0; i < 96; i++) {
             const a = (i * tau) / 96,
                 ra = r + 5,
@@ -245,7 +293,7 @@ function drawEmanation(canvas, w, h, dark, scale = 2) {
     fade.addColorStop(1, page);
     c.fillStyle = fade;
     c.fillRect(-half, 264, W, 36);
-    grain(12);
+    if (!homepage) grain(12);
 }
 const skyCanvas = document.getElementById('emanation');
 if (skyCanvas) {
@@ -258,7 +306,8 @@ if (skyCanvas) {
             skyCanvas.clientWidth,
             skyCanvas.clientHeight,
             document.documentElement.classList.contains('dark-mode'),
-            Math.min(2, window.devicePixelRatio || 1)
+            Math.min(2, window.devicePixelRatio || 1),
+            { homepage: true }
         );
     }
     new ResizeObserver(renderSky).observe(skyCanvas);

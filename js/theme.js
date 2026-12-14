@@ -39,11 +39,11 @@
             });
             actions.forEach((action) => observer.observe(action));
         }
-        // The two header shortcuts open the first page in their respective groups.
+        // A group shortcut follows its section. A page shortcut follows just its destination.
         const groups = [
             {
                 name: 'Systems',
-                shortcut: true,
+                shortcut: 'group',
                 pages: [
                     ['explore.html', 'Browse systems'],
                     ['map.html', 'Systems map'],
@@ -52,7 +52,7 @@
             },
             {
                 name: 'How it works',
-                shortcut: true,
+                shortcut: 'group',
                 pages: [
                     ['improve.html', 'Overview'],
                     ['dimensions.html', 'Dimensions'],
@@ -61,6 +61,7 @@
             },
             {
                 name: 'Research',
+                shortcut: 'page',
                 pages: [
                     ['llm_results.html', 'AI quiz results'],
                     ['leaderboard.html', 'Historical leaderboard'],
@@ -77,9 +78,12 @@
         const page = location.pathname.split('/').pop();
         const shortcuts = groups
             .filter(group => group.shortcut)
-            .map(({ name, pages }) => {
-                const active = pages.some(([path]) => path === page);
-                return `<a class="wide" href="${pages[0][0]}"${active ? ' aria-current="location"' : ''}>${name}</a>`;
+            .map(({ name, pages, shortcut }) => {
+                const [path, label] = pages[0];
+                const group = shortcut === 'group';
+                const active = group ? pages.some(([href]) => href === page) : page === path;
+                const current = active ? ` aria-current="${group ? 'location' : 'page'}"` : '';
+                return `<a class="wide" href="${path}"${current}>${group ? name : label}</a>`;
             })
             .join('');
         function link([path, label, className]) {
