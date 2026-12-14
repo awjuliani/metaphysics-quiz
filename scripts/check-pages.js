@@ -52,7 +52,7 @@ async function check(browser, width) {
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.4.0') {
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.4.1') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -140,7 +140,7 @@ async function check(browser, width) {
     assert.equal(await page.isChecked('#differences-only'), true);
     await page.goto(correctionUrl);
     await page.waitForSelector('#review-issue[href]');
-    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.4\.0/);
+    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.4\.1/);
     await page.goto(base + 'explore.html#ash%27arism-occasionalism');
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);

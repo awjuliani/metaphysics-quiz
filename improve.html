@@ -13,8 +13,8 @@
             followContributionLink();
             window.addEventListener('hashchange', followContributionLink);
         </script>
-        <script src="js/theme.js?v=1.4.0"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.4.0" />
+        <script src="js/theme.js?v=1.4.1"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.4.1" />
     </head>
     <body class="improve">
         <header></header>
@@ -146,9 +146,9 @@
                             (00). Only the first bit changes, so the two positions are one step apart.
                         </p>
                         <ul class="steps">
-                            <li><strong>Identical</strong> positions share a corner. Nothing changes.</li>
-                            <li><strong>Adjacent</strong> positions share an edge. One bit changes.</li>
-                            <li><strong>Opposite</strong> positions face each other. Both bits change.</li>
+                            <li><span><strong>Exact</strong> matches share a corner. Nothing changes.</span></li>
+                            <li><span><strong>Adjacent</strong> positions share an edge. One bit changes.</span></li>
+                            <li><span><strong>Opposite</strong> positions face each other. Both bits change.</span></li>
                         </ul>
                     </div>
                     <figure>
@@ -230,6 +230,7 @@
                     <select id="trial-position"></select>
                     <div id="trial-result" role="status" aria-atomic="true">
                         <p id="trial-name"></p>
+                        <p id="trial-relation"></p>
                         <div class="bits" aria-hidden="true"></div>
                         <p id="trial-score"></p>
                         <p id="trial-distance"></p>
@@ -323,10 +324,10 @@
             </section>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.4.0"></script>
-        <script src="js/data-loader.js?v=1.4.0"></script>
-        <script src="js/catalogue.js?v=1.4.0"></script>
-        <script src="js/utils.js?v=1.4.0"></script>
-        <script src="js/guide.js?v=1.4.0"></script>
+        <script src="js/distance-calc.js?v=1.4.1"></script>
+        <script src="js/data-loader.js?v=1.4.1"></script>
+        <script src="js/catalogue.js?v=1.4.1"></script>
+        <script src="js/utils.js?v=1.4.1"></script>
+        <script src="js/guide.js?v=1.4.1"></script>
     </body>
 </html>

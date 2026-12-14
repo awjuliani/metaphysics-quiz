@@ -254,7 +254,7 @@ function showBreakdown(match, view, matches) {
     reference.textContent = Catalogue.referenceLabel(system);
     if (matches.length > 1) showComparison(system, matches);
     document.querySelector('#result-source em').textContent = system.primary_source;
-    document.getElementById('result-alignment').textContent = describeAlignment(differences);
+    document.getElementById('result-alignment').innerHTML = alignmentSummary(differences);
     const list = document.getElementById('result-breakdown');
     list.replaceChildren();
     for (const { id, distance } of differences) {
@@ -263,7 +263,8 @@ function showBreakdown(match, view, matches) {
         const statement = dim.options.find((o) => o.value === position).label;
         const li = document.createElement('li');
         if (distance) li.className = 'diff';
-        li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${position}</strong><span>${['Exact', 'Adjacent', 'Opposite'][distance]}</span></summary>
+        li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${position}</strong>
+          ${positionRelation(id, userAnswers[id], position)}</summary>
           <p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p>
           <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"
             target="_blank" rel="noopener noreferrer">Suggest a correction to ${system.name}’s classification</a></p></details>`;

@@ -64,6 +64,9 @@ initDataLoader(({ dimensions, systems }) => {
     picker.addEventListener('change', showSystem);
     showSystem();
 
+    document.querySelectorAll('#scoring .steps li').forEach((item, distance) => {
+        item.insertAdjacentHTML('beforeend', relationExample(distance));
+    });
     const trial = document.getElementById('trial-position');
     const reset = document.getElementById('restore-example');
     const original = comparison.profile.ontology;
@@ -83,6 +86,8 @@ initDataLoader(({ dimensions, systems }) => {
         document.getElementById('trial-name').textContent = unchanged
             ? 'Catalogue profile · ' + comparison.name
             : 'Hypothetical profile · ' + trial.value;
+        document.getElementById('trial-relation').innerHTML =
+            'Ontology · ' + positionRelation('ontology', reference.profile.ontology, trial.value);
         for (const corner of corners) {
             corner.classList.toggle('selected', corner.dataset.position === trial.value);
         }

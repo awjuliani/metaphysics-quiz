@@ -17,22 +17,7 @@ initDataLoader(({ systems, dimensions }) => {
         return Catalogue.comparison(a?.name, b?.name, only.checked);
     }
 
-    // Keep the corner orientation used by the scoring illustration in How it works.
-    function diagram(id, left, right) {
-        const corners = { '10': [5, 20], '11': [20, 5], '01': [35, 20], '00': [20, 35] };
-        const [x, y] = corners[Scoring.code(id, left)];
-        const [u, v] = corners[Scoring.code(id, right)];
-        const shared = left === right;
-        return `<svg class="position-diagram" viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M5 20 20 5 35 20 20 35Z" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
-            <path d="M${x} ${y}L${u} ${v}" stroke="currentColor" stroke-width="2.5"/>
-            <circle cx="${x}" cy="${y}" r="${shared ? 5 : 4.5}" fill="var(--tone)"/>
-            <circle cx="${u}" cy="${v}" r="${shared ? 2.8 : 4.5}" fill="var(--gold)"
-                stroke="var(--paper)" stroke-width="${shared ? 1 : 0}"/>
-        </svg>`;
-    }
-
-    function dimensionRow({ id, distance }, pair) {
+    function dimensionRow({ id }, pair) {
         const dim = dimensions.find(d => d.id === id);
         const positions = pair.map(system => dim.options.find(option => option.value === system.profile[id]));
         const row = document.createElement('details');
@@ -42,10 +27,7 @@ initDataLoader(({ systems, dimensions }) => {
             <summary>
                 <span class="dimension-heading">
                     <span class="dimension-name">${dim.label}</span>
-                    <span class="position-relation">
-                        ${diagram(id, positions[0].value, positions[1].value)}
-                        ${['Exact', 'Adjacent', 'Opposite'][distance]}
-                    </span>
+                    ${positionRelation(id, positions[0].value, positions[1].value)}
                 </span>
                 <span class="pair pair-preview">
                     ${pair.map((system, i) => `<span>
@@ -88,7 +70,7 @@ initDataLoader(({ systems, dimensions }) => {
         if (view.hidden) return;
         const { percentage, differences, distance, maximum } = Scoring.compare(a.profile, b.profile);
         view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
-        document.getElementById('similarity-breakdown').textContent = describeAlignment(differences);
+        document.getElementById('similarity-breakdown').innerHTML = alignmentSummary(differences);
         document.getElementById('comparison-distance').textContent =
             `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
         document.getElementById('comparison-details').innerHTML = [a, b].map(system =>

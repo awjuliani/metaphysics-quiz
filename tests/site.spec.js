@@ -135,11 +135,54 @@ test('all 16 ties can be inspected by keyboard at 320px without overflow', async
     await expect(page.locator('#banner-system-name')).toHaveText('16 systems tied for closest');
 });
 
+async function checkRelationColumn(page, selector, count) {
+    const diagrams = page.locator(selector + ' .position-diagram');
+    await expect(diagrams).toHaveCount(count);
+    for (const width of [1280, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const positions = await diagrams.evaluateAll(nodes => nodes.map(svg => {
+            const rect = svg.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(svg.parentElement);
+            text.setEndBefore(svg);
+            return { right: rect.right, size: rect.width, gap: rect.left - text.getBoundingClientRect().right };
+        }));
+        for (const { right, size, gap } of positions) {
+            expect(size).toBeGreaterThan(0);
+            expect(gap).toBeGreaterThan(0);
+            expect(right).toBeCloseTo(positions[0].right, 1);
+            expect(right).toBeLessThanOrEqual(width);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+}
+
+test('comparison glyphs align to the right of every relationship, including expanded rows', async ({page}) => {
+    await page.goto('/compare.html?a=deism&b=scientific-materialism');
+    await expect(page.locator('#similarity-breakdown .position-diagram')).toHaveCount(3);
+    await expect(page.locator('.comparison-row .position-relation')).toHaveText([
+        'Adjacent', 'Exact', 'Opposite', 'Adjacent', 'Exact', 'Adjacent', 'Opposite', 'Adjacent',
+    ]);
+    await page.locator('.comparison-row summary').first().click();
+    await checkRelationColumn(page, '.comparison-row', 8);
+    await page.locator('#differences-only').check();
+    await checkRelationColumn(page, '.comparison-row', 6);
+});
+
 test('breakdown counts and sources change within a three-way tie', async ({page}) => {
     await finishQuiz(page, fixtures.find(f => f.case === 'three_way'));
     await expect(page.locator('#result-alignment')).toHaveText('3 exact · 5 adjacent · 0 opposite');
+    const ontology = page.locator('#result-breakdown li').first();
+    await expect(ontology.locator('.position-relation')).toHaveText('Exact');
     await page.getByRole('button', {name:'Madhyamaka'}).click();
     await expect(page.locator('#result-alignment')).toHaveText('5 exact · 1 adjacent · 2 opposite');
+    await expect(page.locator('#result-alignment .position-diagram')).toHaveCount(3);
+    await expect(ontology.locator('.position-relation')).toHaveText('Opposite');
+    // The reader chose Dualism (top), while Madhyamaka has Neutral Monism (bottom).
+    await expect(ontology.locator('circle').first()).toHaveAttribute('cy', '5');
+    await expect(ontology.locator('circle').last()).toHaveAttribute('cy', '35');
+    await ontology.locator('summary').click();
+    await checkRelationColumn(page, '#result-breakdown', 8);
     const system = require('../data/systems.json').find(s => s.name === 'Madhyamaka');
     await expect(page.locator('#result-description')).toHaveText(system.description);
     await expect(page.locator('#result-source em')).toHaveText(system.primary_source);
@@ -512,6 +555,8 @@ test('diagram, distance matrix, worked example and scoring links agree', async (
     await page.goto('/improve.html#scoring');
     await expect(page.locator('#scoring')).toContainText('15 of 16 matching bits');
     await expect(page.locator('#scoring')).toContainText('93.75%');
+    await expect(page.locator('.steps strong')).toHaveText(['Exact', 'Adjacent', 'Opposite']);
+    await checkRelationColumn(page, '.steps', 3);
     const positions = await page.locator('figure g').evaluateAll((nodes) =>
         nodes.map((n) => {
             const circle = n.querySelector('circle');
@@ -806,6 +851,10 @@ test('a phone reader can try every distance, reset and leave the catalogue intac
         ['Idealism', 2, '88%', [true, true]],
     ]) {
         await select.selectOption(position);
+        await expect(page.locator('#trial-relation .position-relation')).toHaveText(
+            ['Exact', 'Adjacent', 'Opposite'][distance]
+        );
+        await expect(page.locator('#trial-relation .position-diagram')).toBeVisible();
         await expect(page.locator('#scoring .selected')).toHaveAttribute('data-position', position);
         await expect(page.locator('#trial-score')).toHaveText(percentage + ' similarity');
         await expect(page.locator('#trial-distance')).toContainText(`${16 - distance} of 16 matching bits`);
@@ -1111,7 +1160,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v1.4.0');
+    expect(url.searchParams.get('body')).toContain('v1.4.1');
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

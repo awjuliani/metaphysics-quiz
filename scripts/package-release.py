@@ -76,7 +76,7 @@ def package():
     if args.expected_sha256 is not None and sha != args.expected_sha256:
         raise SystemExit("Payload does not match the reviewed ZIP digest.")
     manifest = {
-        "release": "Phase 1A fallback" if fallback else "v1.4.0 candidate",
+        "release": "Phase 1A fallback" if fallback else "v1.4.1 candidate",
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},

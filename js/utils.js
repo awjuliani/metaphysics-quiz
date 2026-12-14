@@ -22,9 +22,40 @@ function revealChange(element) {
     );
 }
 
-function describeAlignment(differences) {
-    return ['exact', 'adjacent', 'opposite']
-        .map((label, distance) => differences.filter((d) => d.distance === distance).length + ' ' + label)
+// Same orientation as the full-size tetralemma in How it works.
+const positionCorners = { '10': [5, 20], '11': [20, 5], '01': [35, 20], '00': [20, 35] };
+const relationLabels = ['Exact', 'Adjacent', 'Opposite'];
+
+function positionDiagram(first, second) {
+    const [x, y] = positionCorners[first];
+    const [u, v] = positionCorners[second];
+    const shared = first === second;
+    return `<svg class="position-diagram" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M5 20 20 5 35 20 20 35Z" fill="none" stroke="var(--edge)" stroke-width="1.5"/>
+        <path d="M${x} ${y}L${u} ${v}" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="${x}" cy="${y}" r="${shared ? 5 : 4.5}" fill="var(--tone)"/>
+        <circle cx="${u}" cy="${v}" r="${shared ? 2.8 : 4.5}" fill="var(--gold)"
+            stroke="var(--paper)" stroke-width="${shared ? 1 : 0}"/>
+    </svg>`;
+}
+
+function positionRelation(id, first, second) {
+    const distance = Scoring.dimensionDistance(id, first, second);
+    const glyph = positionDiagram(Scoring.code(id, first), Scoring.code(id, second));
+    return `<span class="position-relation">${relationLabels[distance]}${glyph}</span>`;
+}
+
+// Totals and definitions illustrate the three distances from a fixed example corner.
+function relationExample(distance) {
+    return positionDiagram('10', ['10', '00', '01'][distance]);
+}
+
+function alignmentSummary(differences) {
+    return relationLabels
+        .map((label, distance) => {
+            const count = differences.filter(d => d.distance === distance).length;
+            return `<span class="relation-count">${count} ${label.toLowerCase()}${relationExample(distance)}</span>`;
+        })
         .join(' · ');
 }
 function scrollToEntry() {

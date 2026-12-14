@@ -762,7 +762,24 @@ footer [aria-current] {
 #result-alignment {
     margin-top: 0.4rem;
 }
+.alignment-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+}
+.alignment-heading h2 {
+    margin-right: auto;
+}
+.alignment-heading .system-label {
+    font-size: 0.82rem;
+    gap: 0.35rem;
+}
+.alignment-heading .system-label:last-child {
+    --system-color: var(--gold);
+}
 #result-breakdown {
+    container-type: inline-size;
     margin: 0.8rem 0;
     list-style: none;
 }
@@ -774,7 +791,7 @@ footer [aria-current] {
 }
 #result-breakdown summary {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr 7.5rem;
     align-items: center;
     gap: 6px;
     font-size: 0.88rem;
@@ -784,15 +801,34 @@ footer [aria-current] {
 #result-breakdown strong {
     font-weight: 500;
 }
-#result-breakdown summary span:last-child {
+#result-breakdown .position-relation {
+    justify-self: end;
+    gap: 0.4rem;
     color: var(--tone);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
 }
-#result-breakdown summary span:last-child::after {
-    content: ' +';
+#result-breakdown .position-diagram {
+    width: 1.65rem;
 }
-#result-breakdown details[open] summary span:last-child::after {
-    content: ' −';
+#result-breakdown .position-relation::after {
+    content: '+';
+    width: 0.8rem;
+    text-align: center;
+}
+#result-breakdown details[open] .position-relation::after {
+    content: '−';
+}
+@container (max-width: 26rem) {
+    #result-breakdown summary {
+        grid-template-columns: 1fr auto;
+        row-gap: 0;
+    }
+    #result-breakdown strong {
+        grid-column: 1;
+    }
+    #result-breakdown .position-relation {
+        grid-area: 1 / 2 / 3 / 3;
+    }
 }
 #result-breakdown details p {
     font-size: 0.95rem;
@@ -1126,14 +1162,30 @@ dd a {
     letter-spacing: -0.035em;
 }
 .position-relation {
+    flex: none;
     gap: 0.55rem;
     color: var(--muted);
     font: 500 0.9rem/1.4 var(--body);
 }
 .position-diagram {
     width: 2rem;
+    aspect-ratio: 1;
     flex: none;
     color: var(--ink);
+}
+.relation-count {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 0.28em;
+    white-space: nowrap;
+}
+.relation-count .position-diagram {
+    width: 1.35em;
+    color: var(--muted);
+}
+.relation-count circle {
+    fill: currentColor;
 }
 .dimension-heading::after {
     content: '';
@@ -1234,6 +1286,22 @@ dd a {
     padding-left: 1.6rem;
     line-height: 1.7;
 }
+@media (max-width: 58rem) {
+    #comparison-view .result-header,
+    .comparison-score {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.4rem;
+    }
+    #comparison-view .result-header {
+        padding: 1rem 0 0.35rem;
+        gap: 0;
+    }
+    .comparison-score > div {
+        border: 0;
+        padding: 0;
+    }
+}
 .compare main,
 .improve main {
     max-width: 57rem;
@@ -1242,7 +1310,7 @@ dd a {
     align-items: center;
     border-bottom: 1px solid var(--line);
 }
-.method svg {
+.method :where(figure, .plain-diamond) svg {
     display: block;
     width: min(100%, 340px);
     margin: auto;
@@ -1389,14 +1457,15 @@ dd a {
 .profile .action-link {
     margin-top: 0.5rem;
 }
-.steps {
-    padding-left: 1.25rem;
+.steps li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
 }
 .steps li + li {
-    margin-top: 0.5rem;
-}
-.steps li::marker {
-    color: var(--tone);
+    border-top: 1px solid var(--line);
 }
 #scoring > * + * {
     margin-top: 2rem;
@@ -1411,6 +1480,13 @@ dd a {
     font: 0.92rem/1.55 var(--body);
     text-align: center;
     color: var(--muted);
+}
+#trial-relation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
 }
 #trial-score {
     color: var(--tone);
@@ -2174,6 +2250,10 @@ th span {
         font-size: 0.82rem;
         padding-inline: 0.18rem;
     }
+    #result-alignment,
+    #similarity-breakdown {
+        font-size: 0.84rem;
+    }
     .share-layout {
         margin-top: 1rem;
     }
@@ -2194,20 +2274,6 @@ th span {
     .compare .controls,
     #comparison-view {
         margin-top: 1.3rem;
-    }
-    #comparison-view .result-header,
-    .comparison-score {
-        flex-direction: column;
-        text-align: center;
-        gap: 0.4rem;
-    }
-    #comparison-view .result-header {
-        padding: 1rem 0 0.35rem;
-        gap: 0;
-    }
-    .comparison-score > div {
-        border: 0;
-        padding: 0;
     }
     .dimension-heading {
         gap: 0.8rem;
