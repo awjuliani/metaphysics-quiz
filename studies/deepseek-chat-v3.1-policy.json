@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.25,
+  "maxAttempts": 2,
+  "maxTokens": 2048,
+  "routes": {
+    "deepseek-chat-v3.1": {
+      "provider": "deepinfra/fp4",
+      "prompt": 0.25,
+      "completion": 0.95,
+      "request": 0
+    }
+  }
+}

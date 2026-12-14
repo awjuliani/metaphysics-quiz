@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.25,
+  "maxAttempts": 2,
+  "maxTokens": 2048,
+  "routes": {
+    "mistral-large-2512": {
+      "provider": "mistral/zdr",
+      "prompt": 0.5,
+      "completion": 1.5,
+      "request": 0
+    }
+  }
+}

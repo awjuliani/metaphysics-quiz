@@ -17,9 +17,9 @@ import scoring
 
 
 class ReviewTests(unittest.TestCase):
-    def collect(self, mode, experiments):
+    def collect(self, mode, experiments, base="randomized"):
         config = scoring.load_json(ROOT / "studies/randomized.json")
-        config.update(study="test-study", replicates=4, experiments=experiments)
+        config.update(study="test-study", base=base, replicates=4, experiments=experiments)
         config["models"][0]["model"] = "test/fixture"
         plan = plan_study.plan(config)
         policy = scoring.load_json(ROOT / "studies/example-policy.json")
@@ -52,6 +52,19 @@ class ReviewTests(unittest.TestCase):
             assert.equal(get('no-example').validQuizzes, undefined);
             assert.deepEqual(get('blind').scores, get('coded').scores);
             assert.throws(() => prepare(result, choices, []), /Simulation/);
+        """)
+
+    def test_revised_candidate_preserves_a_menu_without_an_example(self):
+        snapshot = self.collect("live", [], "revised")
+        self.evaluate(snapshot, """
+            Object.assign(choices.models[0], {family:'test', label:'New model', releaseOrder: 1});
+            choices.approved = true;
+            for (const q of Object.values(choices.quotes)) q.decision = 'withhold';
+            const candidate = prepare(result, choices, []);
+            const series = JSON.parse(candidate.files['data/ai-v1.json']).series.at(-1);
+            assert.equal(series.protocol, 'revised-1');
+            assert.equal(series.summary.validQuizzes, 4);
+            assert.ok(series.runs.every(r => r.exampleSystem === null));
         """)
 
     def test_mock_new_model_through_private_review_and_candidate(self):

@@ -1,0 +1,14 @@
+{
+  "study": "gemini-3.1-pro-preview-revised-1",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "gemini-3.1-pro-preview",
+      "model": "google/gemini-3.1-pro-preview",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

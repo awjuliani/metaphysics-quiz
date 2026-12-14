@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "study": "gpt-5.1-revised-1",
+    "sha256": "c8dbdff207d5a1fc48aa43d33602caf2324bb2f6e2e508357811441580305ce2"
+  },
+  {
+    "study": "gpt-5.2-revised-1",
+    "sha256": "6493bd16497b0b76b50d8a69023e657269f0409e79467344c355ea15b8ee7e34"
+  },
+  {
+    "study": "gpt-5.4-revised-1",
+    "sha256": "809c67fd9e08900f774c1f6fe9218dbc63eb71d2d161235abb28072ebac4dd4c"
+  },
+  {
+    "study": "gpt-5.5-revised-1",
+    "sha256": "739fff307d3bc60deaa684d2e106c946ed683896456362af349c44591ccae2b4"
+  },
+  {
+    "study": "claude-opus-4.5-revised-1",
+    "sha256": "3a0abc6724c2f9d5ea5280c3741ef70483212097d731907a7ca00fdb12b89ae3"
+  },
+  {
+    "study": "claude-opus-4.6-revised-1",
+    "sha256": "54abbb784559b060aa62f96d89e395d3f7ea8ba42e258db6c9d3a0bbe45cd4e5"
+  },
+  {
+    "study": "claude-opus-4.7-revised-1",
+    "sha256": "ed39686488df332a72a7b9078d770e2644c2ab6c2088390abe45d9de723924f0"
+  },
+  {
+    "study": "claude-opus-4.8-revised-1",
+    "sha256": "282aa04b98932bb2a203644c4ebe5dc901b220f86695cb7fe50103c0705887b5"
+  },
+  {
+    "study": "deepseek-chat-v3.1-revised-1",
+    "sha256": "563b52cc9f55d8a6ae6da5166cf5d4d143d3ab3b831f8b5796c502f255fa2389"
+  },
+  {
+    "study": "gemini-3.1-pro-preview-revised-1",
+    "sha256": "96e92bf148ae0ab89a7ab99b315bf1090ae51e92f0c133d0198bef926a6031bd"
+  },
+  {
+    "study": "grok-4.20-revised-1",
+    "sha256": "894fdc6e1e2f892f302554191201517ecaa7aa7d0b9467bc00b99cea9aadf75d"
+  },
+  {
+    "study": "mistral-large-2512-revised-1",
+    "sha256": "33dc7617208f22710abcd7f6b83a6f27d71fdeaab997a50a132dae065e04ccea"
+  },
+  {
+    "study": "qwen3.7-max-revised-2",
+    "sha256": "f3a8a3b7ddb21ce33ebe664678a94e34f43dacbfea552fd5abb164ff3dc88fb1"
+  }
+]

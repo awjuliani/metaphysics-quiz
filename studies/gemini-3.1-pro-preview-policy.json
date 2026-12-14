@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 1.75,
+  "maxAttempts": 2,
+  "maxTokens": 2048,
+  "routes": {
+    "gemini-3.1-pro-preview": {
+      "provider": "google-ai-studio",
+      "prompt": 2,
+      "completion": 12,
+      "request": 0
+    }
+  }
+}

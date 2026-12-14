@@ -19,7 +19,7 @@ The review checks the original plan and policy, then prints a private directory 
 
 Quiz analysis uses the shared v1 scorer. Inspect all nearest systems, exact distances, mean similarity, first-place ties and answer frequencies. Direct choices have their own denominator. In single-task experimental conditions the omitted task has no statistics. For unfinished work the counts are provisional. See [comparison rules](ai-methodology.md#pilot-and-decision-rule).
 
-A simulation, an unfinished study or a study containing experiments stays private. For publication, collect a separate single-condition study using `reference` or `randomized` and an empty experiments list. A repeat gets a new study ID. Never count a shared control twice.
+A simulation, an unfinished study or a study containing experiments stays private. For publication, collect a separate single-condition study using `revised` (default), `reference` or `randomized` and an empty experiments list. A repeat gets a new study ID. Never count a shared control twice.
 
 ## Review the model entries and quotes
 
@@ -37,6 +37,6 @@ The three variables above are paths to the original study, policy and private de
 
 Preparation writes only under ignored `release-artifacts/ai-candidates/`. Inspect the study file, combined JSON and CSV and their SHA-256 digests. The public study contains normalized responses, reviewed explanations, presentation permutations, example system IDs, model metadata, protocol, configured route and generation limits. It excludes attempt logs, private prompts, costs, policy hashes and withheld quotes. The public CSV excludes free text. The [report contract](ai-report.md) describes the downloads.
 
-For a release that explicitly selects the study, copy only `<study>.json` into `studies/published/` and append the printed study and SHA-256 entry to `manifest.json`. Keep earlier entries in order. Run `npm run ai:report` and compare the regenerated files against the candidate. Update the two expected AI digests in [the packager](../../scripts/package-release.py) only after verifying the combined downloads. Run the tests, build and Pages checks, including the new model, a quote, comparison and family history. Follow the normal Git release process separately. No review command commits, deploys or publishes a study.
+For a release that explicitly selects the study, copy only `<study>.json` into `studies/published/` and append the printed study and SHA-256 entry to `manifest.json`. Keep earlier entries in order. Run `npm run ai:report` and compare the regenerated files against the candidate. Verify that each protocol-specific download contains only its own studies. Update the expected AI digests in [the packager](../../scripts/package-release.py) only after verifying the combined downloads. Run the tests, build and Pages checks, including the new model, a quote, comparison and family history. Follow the normal Git release process separately. No review command commits, deploys or publishes a study.
 
 To withdraw a study from the next build, remove its manifest entry and study file, check the regenerated downloads and review their new digests. Earlier releases and Git history may still contain published text. Keep the private journal and editorial decisions for reproducibility.

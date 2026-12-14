@@ -121,10 +121,10 @@ function archiveReport({models = [], series = []} = {}) {
     return report;
 }
 
-function archiveFiles(report = archiveReport()) {
+function archiveFiles(report = archiveReport(), name = 'ai-v1') {
     return {
-        'data/ai-v1.json': JSON.stringify(report) + '\n',
-        'data/ai-v1.csv': toCsv(report),
+        ['data/' + name + '.json']: JSON.stringify(report) + '\n',
+        ['data/' + name + '.csv']: toCsv(report),
     };
 }
 

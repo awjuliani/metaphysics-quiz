@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 5,
+  "maxAttempts": 2,
+  "maxTokens": 2048,
+  "routes": {
+    "gpt-5.5": {
+      "provider": "openai",
+      "prompt": 5,
+      "completion": 30,
+      "request": 0
+    }
+  }
+}

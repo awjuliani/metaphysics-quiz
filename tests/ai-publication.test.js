@@ -127,7 +127,25 @@ test('local preparation preserves decisions and reproduces both downloads from t
     const out = path.join(parent, fs.readdirSync(parent)[0]);
     const bytes = fs.readFileSync(path.join(out, snapshot.study + '.json'));
     fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify([{study:snapshot.study, sha256:hash(bytes)}]));
-    const files = archiveFiles(publicReport(readBundles(out)));
+    const files = archiveFiles(publicReport([...readBundles(), ...readBundles(out)]));
     for (const [file, text] of Object.entries(files)) assert.equal(fs.readFileSync(path.join(out, file), 'utf8'), text);
     assert.doesNotMatch(bytes.toString(), /WITHHELD|PRIVATE|budgetUsd|policyHash/);
+});
+
+test('protocol downloads partition the combined report and preserve original bytes', () => {
+    const {publicFiles} = require('../scripts/ai-publication');
+    const files = publicFiles();
+    const original = archiveFiles(archive);
+    for (const format of ['csv','json']) {
+        assert.equal(files['data/ai-v1-original.' + format], original['data/ai-v1.' + format]);
+    }
+    const combined = JSON.parse(files['data/ai-v1.json']);
+    const revised = JSON.parse(files['data/ai-v1-revised.json']);
+    assert.equal(revised.archiveVerification, undefined);
+    assert.equal(revised.sources, undefined);
+    assert.deepEqual(revised.series, combined.series.filter(s => s.protocol === 'revised-1'));
+    assert.deepEqual(revised.models.map(m => m.version).sort(), revised.series.map(s => s.version).sort());
+    const rows = files['data/ai-v1-revised.csv'].trimEnd().split('\n').slice(1);
+    assert.equal(rows.length, 260);
+    assert.ok(rows.every(row => row.includes('"revised-1"') && !row.includes('archive-')));
 });

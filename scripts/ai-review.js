@@ -21,7 +21,7 @@ function review(snapshot, registry) {
     if (snapshot.study.toLowerCase() === 'manifest') blockers.push('Reserved publication filename');
     if (snapshot.mode !== 'live') blockers.push('Simulation');
     if (Object.keys(snapshot.experiments).length || Object.keys(snapshot.conditions).length !== 1 ||
-        !['reference', 'randomized'].includes(snapshot.base)) blockers.push('Experimental study');
+        !['reference', 'randomized', 'revised'].includes(snapshot.base)) blockers.push('Experimental study');
     if (snapshot.completed !== snapshot.planned) blockers.push('Unfinished requests');
     const models = snapshot.models.map(({version, model}) => {
         const known = registry.find(m => m.version === version);

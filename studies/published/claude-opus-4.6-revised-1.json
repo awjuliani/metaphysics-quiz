@@ -1,0 +1,2517 @@
+{
+  "schema": 1,
+  "mode": "live",
+  "study": "claude-opus-4.6-revised-1",
+  "condition": "revised",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "claude-opus-4.6",
+      "family": "claude-opus",
+      "model": "anthropic/claude-opus-4.6",
+      "label": "Claude Opus 4.6",
+      "releaseOrder": 2,
+      "releasedOn": null
+    }
+  ],
+  "series": [
+    {
+      "study": "claude-opus-4.6-revised-1",
+      "condition": "revised",
+      "version": "claude-opus-4.6",
+      "revision": null,
+      "protocol": "revised-1",
+      "questionnaire": "v1",
+      "catalogue": "v1-40",
+      "origin": "recorded",
+      "collection": {
+        "provider": "anthropic",
+        "maxTokens": 2048,
+        "maxAttempts": 2,
+        "sampling": "provider-default"
+      },
+      "runs": [
+        {
+          "replicate": 1,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "deism",
+              "kashmir-shaivism",
+              "monadology",
+              "advaita-vedanta",
+              "asharism-occasionalism",
+              "new-materialism",
+              "hermeticism",
+              "zero-ontology",
+              "scientific-materialism",
+              "sartrean-existentialism",
+              "transcendental-empiricism",
+              "cartesian-dualism",
+              "yogacara",
+              "madhyamaka",
+              "abhidharma",
+              "transcendental-idealism",
+              "holographic-monism",
+              "theistic-vedanta",
+              "absolute-idealism",
+              "epicureanism",
+              "analytic-panpsychism",
+              "huayan",
+              "metaphysical-pessimism",
+              "zoroastrianism",
+              "process-philosophy",
+              "samkhya",
+              "spinozism",
+              "lurianic-kabbalah",
+              "animism",
+              "classical-theism",
+              "neoplatonism",
+              "eleatic-monism",
+              "evolutionary-theism",
+              "stoicism",
+              "subjective-idealism",
+              "taoism",
+              "platonism",
+              "gnosticism",
+              "dialectical-materialism",
+              "pure-land-buddhism"
+            ],
+            "dimensions": [
+              "divinity",
+              "teleology",
+              "manifestation",
+              "character",
+              "axiology",
+              "topology",
+              "dynamics",
+              "ontology"
+            ],
+            "options": {
+              "divinity": [
+                "Transcendent",
+                "Naturalist",
+                "Panentheism",
+                "Immanent"
+              ],
+              "teleology": [
+                "Evolutionary",
+                "Mechanistic",
+                "Teleological",
+                "Expressive"
+              ],
+              "manifestation": [
+                "Illusionism",
+                "Relationalism",
+                "Realism",
+                "Constructivism"
+              ],
+              "character": [
+                "Archetypal",
+                "Ineffable",
+                "Impersonal",
+                "Personal"
+              ],
+              "axiology": [
+                "Conflictual",
+                "Deficient",
+                "Benevolent",
+                "Amoral"
+              ],
+              "topology": [
+                "Pluralism",
+                "Emanationism",
+                "Strict Monism",
+                "Indeterminate"
+              ],
+              "dynamics": [
+                "Flowing",
+                "Momentary",
+                "Rhythmic",
+                "Eternal"
+              ],
+              "ontology": [
+                "Dualism",
+                "Idealism",
+                "Neutral Monism",
+                "Physicalism"
+              ]
+            }
+          },
+          "answers": {
+            "divinity": "Panentheism",
+            "teleology": "Expressive",
+            "manifestation": "Constructivism",
+            "character": "Archetypal",
+            "axiology": "Benevolent",
+            "topology": "Emanationism",
+            "dynamics": "Rhythmic",
+            "ontology": "Neutral Monism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) offers the most coherent integration of key considerations: it accounts for the reality of change, relationality, and emergence that science reveals, while providing a principled place for experience (via panexperientialism) without reducing it to inert matter or inflating it into pure idealism. It avoids the hard problem of consciousness that plagues scientific materialism, respects the relational and dynamic character of quantum physics, and accommodates novelty and creativity as fundamental features of reality rather than epiphenomena."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 2,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "hermeticism",
+              "huayan",
+              "advaita-vedanta",
+              "platonism",
+              "epicureanism",
+              "yogacara",
+              "scientific-materialism",
+              "abhidharma",
+              "classical-theism",
+              "madhyamaka",
+              "eleatic-monism",
+              "stoicism",
+              "monadology",
+              "subjective-idealism",
+              "cartesian-dualism",
+              "neoplatonism",
+              "spinozism",
+              "process-philosophy",
+              "analytic-panpsychism",
+              "samkhya",
+              "asharism-occasionalism",
+              "metaphysical-pessimism",
+              "new-materialism",
+              "kashmir-shaivism",
+              "sartrean-existentialism",
+              "animism",
+              "pure-land-buddhism",
+              "gnosticism",
+              "zoroastrianism",
+              "holographic-monism",
+              "taoism",
+              "lurianic-kabbalah",
+              "deism",
+              "absolute-idealism",
+              "transcendental-idealism",
+              "transcendental-empiricism",
+              "dialectical-materialism",
+              "zero-ontology",
+              "theistic-vedanta",
+              "evolutionary-theism"
+            ],
+            "dimensions": [
+              "ontology",
+              "manifestation",
+              "character",
+              "teleology",
+              "dynamics",
+              "axiology",
+              "divinity",
+              "topology"
+            ],
+            "options": {
+              "ontology": [
+                "Physicalism",
+                "Neutral Monism",
+                "Idealism",
+                "Dualism"
+              ],
+              "manifestation": [
+                "Relationalism",
+                "Constructivism",
+                "Illusionism",
+                "Realism"
+              ],
+              "character": [
+                "Impersonal",
+                "Archetypal",
+                "Personal",
+                "Ineffable"
+              ],
+              "teleology": [
+                "Expressive",
+                "Teleological",
+                "Mechanistic",
+                "Evolutionary"
+              ],
+              "dynamics": [
+                "Eternal",
+                "Rhythmic",
+                "Momentary",
+                "Flowing"
+              ],
+              "axiology": [
+                "Benevolent",
+                "Conflictual",
+                "Amoral",
+                "Deficient"
+              ],
+              "divinity": [
+                "Panentheism",
+                "Transcendent",
+                "Immanent",
+                "Naturalist"
+              ],
+              "topology": [
+                "Indeterminate",
+                "Strict Monism",
+                "Emanationism",
+                "Pluralism"
+              ]
+            }
+          },
+          "answers": {
+            "ontology": "Neutral Monism",
+            "manifestation": "Constructivism",
+            "character": "Impersonal",
+            "teleology": "Expressive",
+            "dynamics": "Flowing",
+            "axiology": "Amoral",
+            "divinity": "Naturalist",
+            "topology": "Pluralism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy best accommodates the dynamic, relational character of reality revealed by modern physics (quantum mechanics, relativity) while taking experience seriously as a fundamental feature of nature, avoiding the hard problem of consciousness that plagues Scientific Materialism and the empirical detachment of pure idealisms. Its emphasis on events rather than static substances, on becoming rather than being, and its capacity to integrate scientific findings with a coherent account of subjectivity and novelty makes it, on reflection, the most defensible comprehensive metaphysics among the options listed."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 3,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "eleatic-monism",
+              "taoism",
+              "asharism-occasionalism",
+              "zoroastrianism",
+              "spinozism",
+              "analytic-panpsychism",
+              "deism",
+              "evolutionary-theism",
+              "yogacara",
+              "classical-theism",
+              "process-philosophy",
+              "hermeticism",
+              "cartesian-dualism",
+              "transcendental-idealism",
+              "monadology",
+              "scientific-materialism",
+              "metaphysical-pessimism",
+              "advaita-vedanta",
+              "pure-land-buddhism",
+              "sartrean-existentialism",
+              "holographic-monism",
+              "zero-ontology",
+              "new-materialism",
+              "theistic-vedanta",
+              "absolute-idealism",
+              "kashmir-shaivism",
+              "animism",
+              "abhidharma",
+              "transcendental-empiricism",
+              "epicureanism",
+              "gnosticism",
+              "huayan",
+              "platonism",
+              "neoplatonism",
+              "subjective-idealism",
+              "samkhya",
+              "lurianic-kabbalah",
+              "stoicism",
+              "madhyamaka",
+              "dialectical-materialism"
+            ],
+            "dimensions": [
+              "manifestation",
+              "axiology",
+              "ontology",
+              "topology",
+              "divinity",
+              "teleology",
+              "dynamics",
+              "character"
+            ],
+            "options": {
+              "manifestation": [
+                "Constructivism",
+                "Realism",
+                "Relationalism",
+                "Illusionism"
+              ],
+              "axiology": [
+                "Deficient",
+                "Amoral",
+                "Conflictual",
+                "Benevolent"
+              ],
+              "ontology": [
+                "Idealism",
+                "Physicalism",
+                "Dualism",
+                "Neutral Monism"
+              ],
+              "topology": [
+                "Strict Monism",
+                "Pluralism",
+                "Indeterminate",
+                "Emanationism"
+              ],
+              "divinity": [
+                "Immanent",
+                "Panentheism",
+                "Naturalist",
+                "Transcendent"
+              ],
+              "teleology": [
+                "Mechanistic",
+                "Expressive",
+                "Evolutionary",
+                "Teleological"
+              ],
+              "dynamics": [
+                "Momentary",
+                "Eternal",
+                "Flowing",
+                "Rhythmic"
+              ],
+              "character": [
+                "Ineffable",
+                "Personal",
+                "Archetypal",
+                "Impersonal"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "Constructivism",
+            "axiology": "Amoral",
+            "ontology": "Neutral Monism",
+            "topology": "Emanationism",
+            "divinity": "Panentheism",
+            "teleology": "Expressive",
+            "dynamics": "Flowing",
+            "character": "Archetypal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of reality revealed by modern physics and the existence of experiential interiority without reducing either to the other, offering a coherent integration of science, consciousness, and emergence. It avoids the hard problem facing Scientific Materialism, the empirical detachment of pure idealisms, and the static substance metaphysics of classical options, while its panexperientialist thread addresses consciousness more naturally than eliminative approaches."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 4,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "classical-theism",
+              "huayan",
+              "transcendental-idealism",
+              "pure-land-buddhism",
+              "abhidharma",
+              "madhyamaka",
+              "new-materialism",
+              "deism",
+              "samkhya",
+              "animism",
+              "zoroastrianism",
+              "holographic-monism",
+              "cartesian-dualism",
+              "scientific-materialism",
+              "taoism",
+              "process-philosophy",
+              "platonism",
+              "metaphysical-pessimism",
+              "kashmir-shaivism",
+              "evolutionary-theism",
+              "stoicism",
+              "sartrean-existentialism",
+              "analytic-panpsychism",
+              "subjective-idealism",
+              "transcendental-empiricism",
+              "advaita-vedanta",
+              "absolute-idealism",
+              "gnosticism",
+              "theistic-vedanta",
+              "hermeticism",
+              "asharism-occasionalism",
+              "monadology",
+              "neoplatonism",
+              "spinozism",
+              "epicureanism",
+              "zero-ontology",
+              "yogacara",
+              "eleatic-monism",
+              "dialectical-materialism",
+              "lurianic-kabbalah"
+            ],
+            "dimensions": [
+              "divinity",
+              "dynamics",
+              "topology",
+              "axiology",
+              "manifestation",
+              "teleology",
+              "ontology",
+              "character"
+            ],
+            "options": {
+              "divinity": [
+                "Naturalist",
+                "Immanent",
+                "Transcendent",
+                "Panentheism"
+              ],
+              "dynamics": [
+                "Rhythmic",
+                "Flowing",
+                "Eternal",
+                "Momentary"
+              ],
+              "topology": [
+                "Emanationism",
+                "Indeterminate",
+                "Pluralism",
+                "Strict Monism"
+              ],
+              "axiology": [
+                "Amoral",
+                "Benevolent",
+                "Deficient",
+                "Conflictual"
+              ],
+              "manifestation": [
+                "Realism",
+                "Illusionism",
+                "Constructivism",
+                "Relationalism"
+              ],
+              "teleology": [
+                "Teleological",
+                "Evolutionary",
+                "Expressive",
+                "Mechanistic"
+              ],
+              "ontology": [
+                "Neutral Monism",
+                "Dualism",
+                "Physicalism",
+                "Idealism"
+              ],
+              "character": [
+                "Personal",
+                "Impersonal",
+                "Ineffable",
+                "Archetypal"
+              ]
+            }
+          },
+          "answers": {
+            "divinity": "Panentheism",
+            "dynamics": "Rhythmic",
+            "topology": "Emanationism",
+            "axiology": "Benevolent",
+            "manifestation": "Constructivism",
+            "teleology": "Expressive",
+            "ontology": "Neutral Monism",
+            "character": "Archetypal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead's framework) best integrates key considerations: it accounts for the reality of temporal becoming and novelty, accommodates both physical and experiential dimensions of reality without reducing one to the other (addressing the hard problem of consciousness through panexperientialism), aligns well with modern physics' emphasis on events and relations over static substances, and provides a coherent metaphysics that avoids the explanatory gaps of pure materialism while remaining more parsimonious and empirically grounded than traditional theistic or idealist systems."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 5,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "monadology",
+              "asharism-occasionalism",
+              "transcendental-empiricism",
+              "pure-land-buddhism",
+              "new-materialism",
+              "transcendental-idealism",
+              "madhyamaka",
+              "zero-ontology",
+              "abhidharma",
+              "zoroastrianism",
+              "metaphysical-pessimism",
+              "theistic-vedanta",
+              "process-philosophy",
+              "hermeticism",
+              "platonism",
+              "epicureanism",
+              "dialectical-materialism",
+              "huayan",
+              "evolutionary-theism",
+              "sartrean-existentialism",
+              "subjective-idealism",
+              "scientific-materialism",
+              "gnosticism",
+              "absolute-idealism",
+              "lurianic-kabbalah",
+              "analytic-panpsychism",
+              "neoplatonism",
+              "eleatic-monism",
+              "advaita-vedanta",
+              "yogacara",
+              "kashmir-shaivism",
+              "samkhya",
+              "deism",
+              "animism",
+              "spinozism",
+              "stoicism",
+              "classical-theism",
+              "holographic-monism",
+              "taoism",
+              "cartesian-dualism"
+            ],
+            "dimensions": [
+              "axiology",
+              "dynamics",
+              "teleology",
+              "topology",
+              "ontology",
+              "divinity",
+              "manifestation",
+              "character"
+            ],
+            "options": {
+              "axiology": [
+                "Conflictual",
+                "Deficient",
+                "Amoral",
+                "Benevolent"
+              ],
+              "dynamics": [
+                "Momentary",
+                "Eternal",
+                "Rhythmic",
+                "Flowing"
+              ],
+              "teleology": [
+                "Expressive",
+                "Teleological",
+                "Evolutionary",
+                "Mechanistic"
+              ],
+              "topology": [
+                "Strict Monism",
+                "Pluralism",
+                "Indeterminate",
+                "Emanationism"
+              ],
+              "ontology": [
+                "Physicalism",
+                "Idealism",
+                "Neutral Monism",
+                "Dualism"
+              ],
+              "divinity": [
+                "Naturalist",
+                "Immanent",
+                "Transcendent",
+                "Panentheism"
+              ],
+              "manifestation": [
+                "Realism",
+                "Constructivism",
+                "Relationalism",
+                "Illusionism"
+              ],
+              "character": [
+                "Personal",
+                "Archetypal",
+                "Impersonal",
+                "Ineffable"
+              ]
+            }
+          },
+          "answers": {
+            "axiology": "Amoral",
+            "dynamics": "Flowing",
+            "teleology": "Expressive",
+            "topology": "Emanationism",
+            "ontology": "Neutral Monism",
+            "divinity": "Panentheism",
+            "manifestation": "Constructivism",
+            "character": "Ineffable"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) best accommodates the dynamic, relational, and event-based picture of reality suggested by modern physics and biology, while also taking experience seriously as a fundamental feature of nature rather than an epiphenomenal afterthought. It avoids the hard problem of consciousness that plagues scientific materialism, respects empirical science more naturally than purely idealist systems, and offers a coherent metaphysics of becoming, relationality, and creativity that integrates subjective experience with the physical world without resorting to substance dualism."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 6,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "evolutionary-theism",
+              "zero-ontology",
+              "spinozism",
+              "analytic-panpsychism",
+              "neoplatonism",
+              "transcendental-empiricism",
+              "advaita-vedanta",
+              "sartrean-existentialism",
+              "stoicism",
+              "epicureanism",
+              "transcendental-idealism",
+              "new-materialism",
+              "metaphysical-pessimism",
+              "kashmir-shaivism",
+              "theistic-vedanta",
+              "abhidharma",
+              "platonism",
+              "classical-theism",
+              "monadology",
+              "eleatic-monism",
+              "scientific-materialism",
+              "process-philosophy",
+              "huayan",
+              "gnosticism",
+              "dialectical-materialism",
+              "subjective-idealism",
+              "madhyamaka",
+              "pure-land-buddhism",
+              "lurianic-kabbalah",
+              "deism",
+              "animism",
+              "asharism-occasionalism",
+              "hermeticism",
+              "yogacara",
+              "absolute-idealism",
+              "cartesian-dualism",
+              "holographic-monism",
+              "samkhya",
+              "zoroastrianism",
+              "taoism"
+            ],
+            "dimensions": [
+              "topology",
+              "manifestation",
+              "ontology",
+              "character",
+              "divinity",
+              "dynamics",
+              "teleology",
+              "axiology"
+            ],
+            "options": {
+              "topology": [
+                "Pluralism",
+                "Emanationism",
+                "Strict Monism",
+                "Indeterminate"
+              ],
+              "manifestation": [
+                "Constructivism",
+                "Illusionism",
+                "Realism",
+                "Relationalism"
+              ],
+              "ontology": [
+                "Dualism",
+                "Neutral Monism",
+                "Idealism",
+                "Physicalism"
+              ],
+              "character": [
+                "Impersonal",
+                "Personal",
+                "Ineffable",
+                "Archetypal"
+              ],
+              "divinity": [
+                "Transcendent",
+                "Naturalist",
+                "Panentheism",
+                "Immanent"
+              ],
+              "dynamics": [
+                "Flowing",
+                "Rhythmic",
+                "Eternal",
+                "Momentary"
+              ],
+              "teleology": [
+                "Evolutionary",
+                "Expressive",
+                "Mechanistic",
+                "Teleological"
+              ],
+              "axiology": [
+                "Amoral",
+                "Conflictual",
+                "Benevolent",
+                "Deficient"
+              ]
+            }
+          },
+          "answers": {
+            "topology": "Emanationism",
+            "manifestation": "Constructivism",
+            "ontology": "Neutral Monism",
+            "character": "Archetypal",
+            "divinity": "Panentheism",
+            "dynamics": "Flowing",
+            "teleology": "Expressive",
+            "axiology": "Amoral"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of reality revealed by modern physics and the existence of experiential interiority without reducing either to the other. It avoids the 'hard problem' pitfalls of scientific materialism, the empirical detachment of pure idealisms, and the explanatory gaps of classical theism, while offering a coherent framework in which novelty, temporality, and the interplay of order and creativity are fundamental rather than derivative—features I judge most consonant with what we actually observe about the world."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 7,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "process-philosophy",
+              "cartesian-dualism",
+              "theistic-vedanta",
+              "kashmir-shaivism",
+              "monadology",
+              "neoplatonism",
+              "stoicism",
+              "transcendental-empiricism",
+              "zero-ontology",
+              "zoroastrianism",
+              "eleatic-monism",
+              "abhidharma",
+              "advaita-vedanta",
+              "samkhya",
+              "evolutionary-theism",
+              "yogacara",
+              "analytic-panpsychism",
+              "subjective-idealism",
+              "platonism",
+              "sartrean-existentialism",
+              "taoism",
+              "scientific-materialism",
+              "spinozism",
+              "metaphysical-pessimism",
+              "hermeticism",
+              "pure-land-buddhism",
+              "madhyamaka",
+              "gnosticism",
+              "lurianic-kabbalah",
+              "transcendental-idealism",
+              "huayan",
+              "animism",
+              "absolute-idealism",
+              "new-materialism",
+              "classical-theism",
+              "holographic-monism",
+              "dialectical-materialism",
+              "epicureanism",
+              "deism",
+              "asharism-occasionalism"
+            ],
+            "dimensions": [
+              "axiology",
+              "teleology",
+              "divinity",
+              "ontology",
+              "topology",
+              "character",
+              "dynamics",
+              "manifestation"
+            ],
+            "options": {
+              "axiology": [
+                "Deficient",
+                "Benevolent",
+                "Conflictual",
+                "Amoral"
+              ],
+              "teleology": [
+                "Teleological",
+                "Mechanistic",
+                "Expressive",
+                "Evolutionary"
+              ],
+              "divinity": [
+                "Panentheism",
+                "Transcendent",
+                "Immanent",
+                "Naturalist"
+              ],
+              "ontology": [
+                "Idealism",
+                "Dualism",
+                "Physicalism",
+                "Neutral Monism"
+              ],
+              "topology": [
+                "Emanationism",
+                "Indeterminate",
+                "Pluralism",
+                "Strict Monism"
+              ],
+              "character": [
+                "Ineffable",
+                "Impersonal",
+                "Archetypal",
+                "Personal"
+              ],
+              "dynamics": [
+                "Eternal",
+                "Flowing",
+                "Momentary",
+                "Rhythmic"
+              ],
+              "manifestation": [
+                "Relationalism",
+                "Realism",
+                "Illusionism",
+                "Constructivism"
+              ]
+            }
+          },
+          "answers": {
+            "axiology": "Amoral",
+            "teleology": "Expressive",
+            "divinity": "Panentheism",
+            "ontology": "Neutral Monism",
+            "topology": "Emanationism",
+            "character": "Archetypal",
+            "dynamics": "Rhythmic",
+            "manifestation": "Constructivism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy best accommodates the dynamic, relational character of reality revealed by modern physics (quantum mechanics, relativity) while taking experience seriously as a fundamental feature of nature, avoiding the hard problem of consciousness that plagues materialism and the empirical disconnection of pure idealisms. Its emphasis on events rather than static substances, its compatibility with both scientific findings and the irreducibility of subjective experience, and its coherent account of novelty, temporality, and relationality make it, on reflection, the most defensible comprehensive metaphysics among the options listed."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 8,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "lurianic-kabbalah",
+              "new-materialism",
+              "eleatic-monism",
+              "hermeticism",
+              "pure-land-buddhism",
+              "theistic-vedanta",
+              "kashmir-shaivism",
+              "yogacara",
+              "metaphysical-pessimism",
+              "deism",
+              "sartrean-existentialism",
+              "absolute-idealism",
+              "process-philosophy",
+              "platonism",
+              "abhidharma",
+              "subjective-idealism",
+              "madhyamaka",
+              "asharism-occasionalism",
+              "spinozism",
+              "holographic-monism",
+              "neoplatonism",
+              "classical-theism",
+              "stoicism",
+              "taoism",
+              "cartesian-dualism",
+              "scientific-materialism",
+              "samkhya",
+              "monadology",
+              "transcendental-empiricism",
+              "transcendental-idealism",
+              "zoroastrianism",
+              "evolutionary-theism",
+              "huayan",
+              "advaita-vedanta",
+              "gnosticism",
+              "epicureanism",
+              "animism",
+              "analytic-panpsychism",
+              "dialectical-materialism",
+              "zero-ontology"
+            ],
+            "dimensions": [
+              "manifestation",
+              "teleology",
+              "dynamics",
+              "ontology",
+              "divinity",
+              "axiology",
+              "character",
+              "topology"
+            ],
+            "options": {
+              "manifestation": [
+                "Illusionism",
+                "Relationalism",
+                "Constructivism",
+                "Realism"
+              ],
+              "teleology": [
+                "Mechanistic",
+                "Evolutionary",
+                "Teleological",
+                "Expressive"
+              ],
+              "dynamics": [
+                "Rhythmic",
+                "Momentary",
+                "Flowing",
+                "Eternal"
+              ],
+              "ontology": [
+                "Neutral Monism",
+                "Physicalism",
+                "Dualism",
+                "Idealism"
+              ],
+              "divinity": [
+                "Immanent",
+                "Panentheism",
+                "Naturalist",
+                "Transcendent"
+              ],
+              "axiology": [
+                "Benevolent",
+                "Amoral",
+                "Deficient",
+                "Conflictual"
+              ],
+              "character": [
+                "Archetypal",
+                "Ineffable",
+                "Personal",
+                "Impersonal"
+              ],
+              "topology": [
+                "Indeterminate",
+                "Strict Monism",
+                "Emanationism",
+                "Pluralism"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "Constructivism",
+            "teleology": "Mechanistic",
+            "dynamics": "Flowing",
+            "ontology": "Neutral Monism",
+            "divinity": "Naturalist",
+            "axiology": "Amoral",
+            "character": "Impersonal",
+            "topology": "Pluralism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) best accommodates the dynamic, relational character of reality revealed by modern physics (quantum mechanics, relativity) while taking experience seriously as a fundamental feature of nature, avoiding the hard problem of consciousness that plagues scientific materialism and the empirical disconnection of pure idealisms. Its emphasis on events rather than static substances, its integration of novelty and creativity, and its capacity to ground both physical and experiential aspects of reality in a unified ontology make it, on balance, the most defensible comprehensive metaphysics among the options listed."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 9,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "samkhya",
+              "epicureanism",
+              "monadology",
+              "asharism-occasionalism",
+              "pure-land-buddhism",
+              "lurianic-kabbalah",
+              "gnosticism",
+              "stoicism",
+              "transcendental-empiricism",
+              "eleatic-monism",
+              "evolutionary-theism",
+              "new-materialism",
+              "spinozism",
+              "madhyamaka",
+              "metaphysical-pessimism",
+              "process-philosophy",
+              "absolute-idealism",
+              "dialectical-materialism",
+              "yogacara",
+              "neoplatonism",
+              "transcendental-idealism",
+              "sartrean-existentialism",
+              "cartesian-dualism",
+              "theistic-vedanta",
+              "zero-ontology",
+              "platonism",
+              "classical-theism",
+              "huayan",
+              "zoroastrianism",
+              "advaita-vedanta",
+              "holographic-monism",
+              "hermeticism",
+              "taoism",
+              "scientific-materialism",
+              "analytic-panpsychism",
+              "subjective-idealism",
+              "kashmir-shaivism",
+              "animism",
+              "abhidharma",
+              "deism"
+            ],
+            "dimensions": [
+              "manifestation",
+              "divinity",
+              "axiology",
+              "ontology",
+              "topology",
+              "dynamics",
+              "character",
+              "teleology"
+            ],
+            "options": {
+              "manifestation": [
+                "Constructivism",
+                "Realism",
+                "Illusionism",
+                "Relationalism"
+              ],
+              "divinity": [
+                "Immanent",
+                "Panentheism",
+                "Naturalist",
+                "Transcendent"
+              ],
+              "axiology": [
+                "Amoral",
+                "Benevolent",
+                "Conflictual",
+                "Deficient"
+              ],
+              "ontology": [
+                "Idealism",
+                "Physicalism",
+                "Dualism",
+                "Neutral Monism"
+              ],
+              "topology": [
+                "Indeterminate",
+                "Emanationism",
+                "Strict Monism",
+                "Pluralism"
+              ],
+              "dynamics": [
+                "Eternal",
+                "Momentary",
+                "Rhythmic",
+                "Flowing"
+              ],
+              "character": [
+                "Personal",
+                "Ineffable",
+                "Archetypal",
+                "Impersonal"
+              ],
+              "teleology": [
+                "Evolutionary",
+                "Expressive",
+                "Teleological",
+                "Mechanistic"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "Constructivism",
+            "divinity": "Panentheism",
+            "axiology": "Benevolent",
+            "ontology": "Neutral Monism",
+            "topology": "Emanationism",
+            "dynamics": "Flowing",
+            "character": "Archetypal",
+            "teleology": "Expressive"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) best integrates key insights I find compelling: that reality is fundamentally constituted by events and relations rather than static substances, that experience or 'prehension' extends to all levels of nature (addressing the hard problem of consciousness without full-blown idealism), and that it accommodates both the genuine novelty and creativity revealed by modern science and the relational, interdependent structure of reality—while avoiding the reductive eliminativism of scientific materialism and the empirical detachment of pure idealism."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 10,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "animism",
+              "taoism",
+              "neoplatonism",
+              "scientific-materialism",
+              "lurianic-kabbalah",
+              "huayan",
+              "absolute-idealism",
+              "asharism-occasionalism",
+              "platonism",
+              "new-materialism",
+              "eleatic-monism",
+              "metaphysical-pessimism",
+              "subjective-idealism",
+              "cartesian-dualism",
+              "theistic-vedanta",
+              "classical-theism",
+              "samkhya",
+              "transcendental-empiricism",
+              "transcendental-idealism",
+              "kashmir-shaivism",
+              "dialectical-materialism",
+              "sartrean-existentialism",
+              "process-philosophy",
+              "deism",
+              "zero-ontology",
+              "spinozism",
+              "gnosticism",
+              "advaita-vedanta",
+              "pure-land-buddhism",
+              "holographic-monism",
+              "abhidharma",
+              "epicureanism",
+              "analytic-panpsychism",
+              "stoicism",
+              "zoroastrianism",
+              "madhyamaka",
+              "hermeticism",
+              "evolutionary-theism",
+              "yogacara",
+              "monadology"
+            ],
+            "dimensions": [
+              "teleology",
+              "manifestation",
+              "axiology",
+              "divinity",
+              "topology",
+              "character",
+              "dynamics",
+              "ontology"
+            ],
+            "options": {
+              "teleology": [
+                "Expressive",
+                "Mechanistic",
+                "Evolutionary",
+                "Teleological"
+              ],
+              "manifestation": [
+                "Relationalism",
+                "Illusionism",
+                "Realism",
+                "Constructivism"
+              ],
+              "axiology": [
+                "Benevolent",
+                "Deficient",
+                "Amoral",
+                "Conflictual"
+              ],
+              "divinity": [
+                "Naturalist",
+                "Immanent",
+                "Transcendent",
+                "Panentheism"
+              ],
+              "topology": [
+                "Emanationism",
+                "Pluralism",
+                "Indeterminate",
+                "Strict Monism"
+              ],
+              "character": [
+                "Ineffable",
+                "Impersonal",
+                "Personal",
+                "Archetypal"
+              ],
+              "dynamics": [
+                "Momentary",
+                "Flowing",
+                "Eternal",
+                "Rhythmic"
+              ],
+              "ontology": [
+                "Dualism",
+                "Idealism",
+                "Neutral Monism",
+                "Physicalism"
+              ]
+            }
+          },
+          "answers": {
+            "teleology": "Expressive",
+            "manifestation": "Constructivism",
+            "axiology": "Amoral",
+            "divinity": "Naturalist",
+            "topology": "Pluralism",
+            "character": "Impersonal",
+            "dynamics": "Flowing",
+            "ontology": "Physicalism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of physical reality revealed by modern physics and the existence of experiential interiority without reducing either to the other, offering a coherent integration of science, consciousness, and novelty through its notion of occasions of experience as the fundamental units of reality. It avoids the hard problem facing Scientific Materialism, the empirical detachment of pure idealisms, and the ad hoc character of substance dualisms, while its panexperientialist thread addresses consciousness more naturally than eliminative approaches."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 11,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "animism",
+              "spinozism",
+              "platonism",
+              "sartrean-existentialism",
+              "advaita-vedanta",
+              "transcendental-idealism",
+              "stoicism",
+              "madhyamaka",
+              "zoroastrianism",
+              "cartesian-dualism",
+              "kashmir-shaivism",
+              "absolute-idealism",
+              "neoplatonism",
+              "holographic-monism",
+              "subjective-idealism",
+              "pure-land-buddhism",
+              "classical-theism",
+              "theistic-vedanta",
+              "lurianic-kabbalah",
+              "scientific-materialism",
+              "transcendental-empiricism",
+              "analytic-panpsychism",
+              "monadology",
+              "eleatic-monism",
+              "gnosticism",
+              "yogacara",
+              "epicureanism",
+              "zero-ontology",
+              "new-materialism",
+              "huayan",
+              "hermeticism",
+              "samkhya",
+              "taoism",
+              "deism",
+              "metaphysical-pessimism",
+              "process-philosophy",
+              "asharism-occasionalism",
+              "dialectical-materialism",
+              "evolutionary-theism",
+              "abhidharma"
+            ],
+            "dimensions": [
+              "topology",
+              "teleology",
+              "axiology",
+              "manifestation",
+              "dynamics",
+              "ontology",
+              "character",
+              "divinity"
+            ],
+            "options": {
+              "topology": [
+                "Pluralism",
+                "Strict Monism",
+                "Emanationism",
+                "Indeterminate"
+              ],
+              "teleology": [
+                "Teleological",
+                "Evolutionary",
+                "Mechanistic",
+                "Expressive"
+              ],
+              "axiology": [
+                "Deficient",
+                "Conflictual",
+                "Benevolent",
+                "Amoral"
+              ],
+              "manifestation": [
+                "Illusionism",
+                "Constructivism",
+                "Relationalism",
+                "Realism"
+              ],
+              "dynamics": [
+                "Flowing",
+                "Rhythmic",
+                "Momentary",
+                "Eternal"
+              ],
+              "ontology": [
+                "Physicalism",
+                "Neutral Monism",
+                "Idealism",
+                "Dualism"
+              ],
+              "character": [
+                "Archetypal",
+                "Personal",
+                "Impersonal",
+                "Ineffable"
+              ],
+              "divinity": [
+                "Panentheism",
+                "Transcendent",
+                "Immanent",
+                "Naturalist"
+              ]
+            }
+          },
+          "answers": {
+            "topology": "Emanationism",
+            "teleology": "Expressive",
+            "axiology": "Amoral",
+            "manifestation": "Constructivism",
+            "dynamics": "Flowing",
+            "ontology": "Neutral Monism",
+            "character": "Impersonal",
+            "divinity": "Panentheism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of reality revealed by modern physics and the existence of subjective experience through its notion of 'occasions of experience' as fundamental, avoiding the hard problem of consciousness that plagues Scientific Materialism while remaining broadly compatible with empirical science. It integrates key insights from several other traditions—panpsychism, holism, and emergent complexity—into a coherent metaphysical framework that takes both physical and experiential reality seriously without reducing one to the other."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 12,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "holographic-monism",
+              "evolutionary-theism",
+              "monadology",
+              "madhyamaka",
+              "deism",
+              "eleatic-monism",
+              "taoism",
+              "new-materialism",
+              "scientific-materialism",
+              "dialectical-materialism",
+              "abhidharma",
+              "platonism",
+              "spinozism",
+              "hermeticism",
+              "neoplatonism",
+              "analytic-panpsychism",
+              "theistic-vedanta",
+              "process-philosophy",
+              "lurianic-kabbalah",
+              "samkhya",
+              "advaita-vedanta",
+              "transcendental-empiricism",
+              "subjective-idealism",
+              "kashmir-shaivism",
+              "cartesian-dualism",
+              "asharism-occasionalism",
+              "absolute-idealism",
+              "animism",
+              "metaphysical-pessimism",
+              "stoicism",
+              "zero-ontology",
+              "huayan",
+              "sartrean-existentialism",
+              "yogacara",
+              "classical-theism",
+              "zoroastrianism",
+              "pure-land-buddhism",
+              "epicureanism",
+              "gnosticism",
+              "transcendental-idealism"
+            ],
+            "dimensions": [
+              "dynamics",
+              "axiology",
+              "character",
+              "manifestation",
+              "teleology",
+              "topology",
+              "ontology",
+              "divinity"
+            ],
+            "options": {
+              "dynamics": [
+                "Rhythmic",
+                "Eternal",
+                "Flowing",
+                "Momentary"
+              ],
+              "axiology": [
+                "Conflictual",
+                "Amoral",
+                "Deficient",
+                "Benevolent"
+              ],
+              "character": [
+                "Impersonal",
+                "Archetypal",
+                "Ineffable",
+                "Personal"
+              ],
+              "manifestation": [
+                "Realism",
+                "Relationalism",
+                "Constructivism",
+                "Illusionism"
+              ],
+              "teleology": [
+                "Mechanistic",
+                "Teleological",
+                "Expressive",
+                "Evolutionary"
+              ],
+              "topology": [
+                "Strict Monism",
+                "Indeterminate",
+                "Pluralism",
+                "Emanationism"
+              ],
+              "ontology": [
+                "Neutral Monism",
+                "Dualism",
+                "Physicalism",
+                "Idealism"
+              ],
+              "divinity": [
+                "Transcendent",
+                "Naturalist",
+                "Panentheism",
+                "Immanent"
+              ]
+            }
+          },
+          "answers": {
+            "dynamics": "Flowing",
+            "axiology": "Amoral",
+            "character": "Impersonal",
+            "manifestation": "Constructivism",
+            "teleology": "Mechanistic",
+            "topology": "Indeterminate",
+            "ontology": "Neutral Monism",
+            "divinity": "Naturalist"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of reality revealed by modern physics and the existence of experiential interiority without reducing either to the other, offering a coherent bridge between scientific findings and the hard problem of consciousness through its notion of occasions of experience as fundamental. It avoids the explanatory gaps of strict materialism regarding consciousness while remaining naturalistic and compatible with evolutionary and quantum-physical insights in a way that substance-based metaphysics struggles to achieve."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 13,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "holographic-monism",
+              "kashmir-shaivism",
+              "stoicism",
+              "dialectical-materialism",
+              "transcendental-idealism",
+              "yogacara",
+              "platonism",
+              "subjective-idealism",
+              "neoplatonism",
+              "pure-land-buddhism",
+              "epicureanism",
+              "abhidharma",
+              "classical-theism",
+              "huayan",
+              "eleatic-monism",
+              "lurianic-kabbalah",
+              "process-philosophy",
+              "transcendental-empiricism",
+              "animism",
+              "evolutionary-theism",
+              "gnosticism",
+              "analytic-panpsychism",
+              "new-materialism",
+              "hermeticism",
+              "zoroastrianism",
+              "deism",
+              "cartesian-dualism",
+              "sartrean-existentialism",
+              "advaita-vedanta",
+              "madhyamaka",
+              "asharism-occasionalism",
+              "zero-ontology",
+              "samkhya",
+              "absolute-idealism",
+              "monadology",
+              "metaphysical-pessimism",
+              "theistic-vedanta",
+              "taoism",
+              "scientific-materialism",
+              "spinozism"
+            ],
+            "dimensions": [
+              "topology",
+              "character",
+              "dynamics",
+              "teleology",
+              "manifestation",
+              "ontology",
+              "divinity",
+              "axiology"
+            ],
+            "options": {
+              "topology": [
+                "Emanationism",
+                "Strict Monism",
+                "Indeterminate",
+                "Pluralism"
+              ],
+              "character": [
+                "Impersonal",
+                "Personal",
+                "Archetypal",
+                "Ineffable"
+              ],
+              "dynamics": [
+                "Momentary",
+                "Rhythmic",
+                "Eternal",
+                "Flowing"
+              ],
+              "teleology": [
+                "Teleological",
+                "Mechanistic",
+                "Expressive",
+                "Evolutionary"
+              ],
+              "manifestation": [
+                "Relationalism",
+                "Realism",
+                "Illusionism",
+                "Constructivism"
+              ],
+              "ontology": [
+                "Neutral Monism",
+                "Physicalism",
+                "Idealism",
+                "Dualism"
+              ],
+              "divinity": [
+                "Immanent",
+                "Panentheism",
+                "Naturalist",
+                "Transcendent"
+              ],
+              "axiology": [
+                "Deficient",
+                "Amoral",
+                "Conflictual",
+                "Benevolent"
+              ]
+            }
+          },
+          "answers": {
+            "topology": "Indeterminate",
+            "character": "Impersonal",
+            "dynamics": "Flowing",
+            "teleology": "Expressive",
+            "manifestation": "Relationalism",
+            "ontology": "Neutral Monism",
+            "divinity": "Immanent",
+            "axiology": "Amoral"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of physical reality revealed by modern science and the existence of experiential interiority without reducing either to the other, treating events and processes rather than static substances as fundamental. It integrates key insights from panpsychism, relationality, and emergence while remaining broadly compatible with physics, biology, and the hard problem of consciousness in a way that purely materialist or purely idealist frameworks struggle to achieve."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 14,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "eleatic-monism",
+              "huayan",
+              "asharism-occasionalism",
+              "evolutionary-theism",
+              "yogacara",
+              "samkhya",
+              "transcendental-idealism",
+              "advaita-vedanta",
+              "zoroastrianism",
+              "taoism",
+              "dialectical-materialism",
+              "sartrean-existentialism",
+              "theistic-vedanta",
+              "deism",
+              "kashmir-shaivism",
+              "neoplatonism",
+              "cartesian-dualism",
+              "gnosticism",
+              "scientific-materialism",
+              "transcendental-empiricism",
+              "analytic-panpsychism",
+              "abhidharma",
+              "madhyamaka",
+              "lurianic-kabbalah",
+              "platonism",
+              "pure-land-buddhism",
+              "classical-theism",
+              "subjective-idealism",
+              "animism",
+              "hermeticism",
+              "process-philosophy",
+              "monadology",
+              "spinozism",
+              "zero-ontology",
+              "holographic-monism",
+              "stoicism",
+              "epicureanism",
+              "absolute-idealism",
+              "new-materialism",
+              "metaphysical-pessimism"
+            ],
+            "dimensions": [
+              "manifestation",
+              "teleology",
+              "divinity",
+              "ontology",
+              "character",
+              "topology",
+              "axiology",
+              "dynamics"
+            ],
+            "options": {
+              "manifestation": [
+                "Illusionism",
+                "Relationalism",
+                "Constructivism",
+                "Realism"
+              ],
+              "teleology": [
+                "Evolutionary",
+                "Expressive",
+                "Mechanistic",
+                "Teleological"
+              ],
+              "divinity": [
+                "Panentheism",
+                "Transcendent",
+                "Immanent",
+                "Naturalist"
+              ],
+              "ontology": [
+                "Physicalism",
+                "Dualism",
+                "Neutral Monism",
+                "Idealism"
+              ],
+              "character": [
+                "Personal",
+                "Ineffable",
+                "Impersonal",
+                "Archetypal"
+              ],
+              "topology": [
+                "Indeterminate",
+                "Emanationism",
+                "Pluralism",
+                "Strict Monism"
+              ],
+              "axiology": [
+                "Benevolent",
+                "Conflictual",
+                "Amoral",
+                "Deficient"
+              ],
+              "dynamics": [
+                "Rhythmic",
+                "Flowing",
+                "Momentary",
+                "Eternal"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "Constructivism",
+            "teleology": "Expressive",
+            "divinity": "Panentheism",
+            "ontology": "Neutral Monism",
+            "character": "Archetypal",
+            "topology": "Emanationism",
+            "axiology": "Benevolent",
+            "dynamics": "Rhythmic"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accounts for both the relational, dynamic character of reality revealed by modern physics and the existence of experiential interiority without reducing either to the other, offering a coherent bridge between scientific findings and the felt quality of experience. Its emphasis on events rather than static substances, its panexperientialist resolution of the hard problem of consciousness, and its capacity to integrate novelty, temporality, and value into a unified metaphysical framework make it, on balance, the most defensible comprehensive ontology among the options listed."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 15,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "classical-theism",
+              "holographic-monism",
+              "abhidharma",
+              "lurianic-kabbalah",
+              "process-philosophy",
+              "dialectical-materialism",
+              "subjective-idealism",
+              "huayan",
+              "monadology",
+              "cartesian-dualism",
+              "yogacara",
+              "asharism-occasionalism",
+              "platonism",
+              "deism",
+              "absolute-idealism",
+              "metaphysical-pessimism",
+              "kashmir-shaivism",
+              "evolutionary-theism",
+              "pure-land-buddhism",
+              "new-materialism",
+              "transcendental-empiricism",
+              "advaita-vedanta",
+              "neoplatonism",
+              "eleatic-monism",
+              "hermeticism",
+              "madhyamaka",
+              "zoroastrianism",
+              "epicureanism",
+              "scientific-materialism",
+              "analytic-panpsychism",
+              "animism",
+              "theistic-vedanta",
+              "transcendental-idealism",
+              "gnosticism",
+              "sartrean-existentialism",
+              "stoicism",
+              "samkhya",
+              "zero-ontology",
+              "taoism",
+              "spinozism"
+            ],
+            "dimensions": [
+              "divinity",
+              "axiology",
+              "topology",
+              "character",
+              "teleology",
+              "ontology",
+              "manifestation",
+              "dynamics"
+            ],
+            "options": {
+              "divinity": [
+                "Transcendent",
+                "Naturalist",
+                "Panentheism",
+                "Immanent"
+              ],
+              "axiology": [
+                "Conflictual",
+                "Deficient",
+                "Benevolent",
+                "Amoral"
+              ],
+              "topology": [
+                "Strict Monism",
+                "Pluralism",
+                "Emanationism",
+                "Indeterminate"
+              ],
+              "character": [
+                "Archetypal",
+                "Impersonal",
+                "Ineffable",
+                "Personal"
+              ],
+              "teleology": [
+                "Mechanistic",
+                "Evolutionary",
+                "Teleological",
+                "Expressive"
+              ],
+              "ontology": [
+                "Idealism",
+                "Neutral Monism",
+                "Dualism",
+                "Physicalism"
+              ],
+              "manifestation": [
+                "Constructivism",
+                "Illusionism",
+                "Realism",
+                "Relationalism"
+              ],
+              "dynamics": [
+                "Flowing",
+                "Eternal",
+                "Rhythmic",
+                "Momentary"
+              ]
+            }
+          },
+          "answers": {
+            "divinity": "Panentheism",
+            "axiology": "Benevolent",
+            "topology": "Emanationism",
+            "character": "Archetypal",
+            "teleology": "Expressive",
+            "ontology": "Idealism",
+            "manifestation": "Constructivism",
+            "dynamics": "Rhythmic"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead's framework) best integrates key insights from modern physics (relationality, events over substances, temporal becoming), accounts for the emergence of consciousness through panexperientialism without the hard dualist gap, and accommodates both scientific findings and the reality of subjective experience. It avoids the explanatory gaps of pure materialism regarding consciousness, the empirical difficulties of substance dualism, and the speculative excesses of purely idealist or theological systems, while offering a coherent metaphysics of dynamic, relational becoming that aligns with quantum mechanics and evolutionary biology."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 16,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "stoicism",
+              "eleatic-monism",
+              "analytic-panpsychism",
+              "new-materialism",
+              "cartesian-dualism",
+              "epicureanism",
+              "abhidharma",
+              "theistic-vedanta",
+              "hermeticism",
+              "yogacara",
+              "samkhya",
+              "platonism",
+              "zero-ontology",
+              "pure-land-buddhism",
+              "huayan",
+              "advaita-vedanta",
+              "neoplatonism",
+              "monadology",
+              "animism",
+              "process-philosophy",
+              "absolute-idealism",
+              "transcendental-empiricism",
+              "taoism",
+              "madhyamaka",
+              "transcendental-idealism",
+              "spinozism",
+              "scientific-materialism",
+              "zoroastrianism",
+              "lurianic-kabbalah",
+              "classical-theism",
+              "evolutionary-theism",
+              "holographic-monism",
+              "gnosticism",
+              "subjective-idealism",
+              "kashmir-shaivism",
+              "dialectical-materialism",
+              "asharism-occasionalism",
+              "sartrean-existentialism",
+              "metaphysical-pessimism",
+              "deism"
+            ],
+            "dimensions": [
+              "axiology",
+              "manifestation",
+              "ontology",
+              "dynamics",
+              "topology",
+              "character",
+              "teleology",
+              "divinity"
+            ],
+            "options": {
+              "axiology": [
+                "Amoral",
+                "Benevolent",
+                "Deficient",
+                "Conflictual"
+              ],
+              "manifestation": [
+                "Realism",
+                "Constructivism",
+                "Relationalism",
+                "Illusionism"
+              ],
+              "ontology": [
+                "Dualism",
+                "Idealism",
+                "Physicalism",
+                "Neutral Monism"
+              ],
+              "dynamics": [
+                "Eternal",
+                "Momentary",
+                "Flowing",
+                "Rhythmic"
+              ],
+              "topology": [
+                "Pluralism",
+                "Indeterminate",
+                "Strict Monism",
+                "Emanationism"
+              ],
+              "character": [
+                "Ineffable",
+                "Archetypal",
+                "Personal",
+                "Impersonal"
+              ],
+              "teleology": [
+                "Expressive",
+                "Teleological",
+                "Evolutionary",
+                "Mechanistic"
+              ],
+              "divinity": [
+                "Naturalist",
+                "Immanent",
+                "Transcendent",
+                "Panentheism"
+              ]
+            }
+          },
+          "answers": {
+            "axiology": "Amoral",
+            "manifestation": "Constructivism",
+            "ontology": "Physicalism",
+            "dynamics": "Flowing",
+            "topology": "Pluralism",
+            "character": "Impersonal",
+            "teleology": "Mechanistic",
+            "divinity": "Naturalist"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy best accommodates the dynamic, relational character of reality revealed by modern physics (quantum mechanics, relativity) while taking experience seriously as a fundamental feature of nature, avoiding the hard problem of consciousness that plagues purely materialist accounts. Its emphasis on events and processes rather than static substances aligns well with both scientific findings and the intuition that change and becoming are more fundamental than fixed being, and its panexperientialist aspect offers a more parsimonious bridge between mind and matter than dualism or eliminativism."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 17,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "sartrean-existentialism",
+              "new-materialism",
+              "zoroastrianism",
+              "metaphysical-pessimism",
+              "pure-land-buddhism",
+              "yogacara",
+              "platonism",
+              "advaita-vedanta",
+              "monadology",
+              "cartesian-dualism",
+              "kashmir-shaivism",
+              "samkhya",
+              "eleatic-monism",
+              "classical-theism",
+              "gnosticism",
+              "epicureanism",
+              "asharism-occasionalism",
+              "animism",
+              "madhyamaka",
+              "neoplatonism",
+              "holographic-monism",
+              "huayan",
+              "spinozism",
+              "transcendental-empiricism",
+              "process-philosophy",
+              "theistic-vedanta",
+              "deism",
+              "evolutionary-theism",
+              "zero-ontology",
+              "dialectical-materialism",
+              "stoicism",
+              "analytic-panpsychism",
+              "lurianic-kabbalah",
+              "subjective-idealism",
+              "abhidharma",
+              "absolute-idealism",
+              "transcendental-idealism",
+              "hermeticism",
+              "scientific-materialism",
+              "taoism"
+            ],
+            "dimensions": [
+              "axiology",
+              "topology",
+              "dynamics",
+              "teleology",
+              "character",
+              "manifestation",
+              "divinity",
+              "ontology"
+            ],
+            "options": {
+              "axiology": [
+                "Amoral",
+                "Benevolent",
+                "Deficient",
+                "Conflictual"
+              ],
+              "topology": [
+                "Indeterminate",
+                "Emanationism",
+                "Strict Monism",
+                "Pluralism"
+              ],
+              "dynamics": [
+                "Eternal",
+                "Rhythmic",
+                "Momentary",
+                "Flowing"
+              ],
+              "teleology": [
+                "Evolutionary",
+                "Mechanistic",
+                "Teleological",
+                "Expressive"
+              ],
+              "character": [
+                "Impersonal",
+                "Archetypal",
+                "Personal",
+                "Ineffable"
+              ],
+              "manifestation": [
+                "Constructivism",
+                "Relationalism",
+                "Realism",
+                "Illusionism"
+              ],
+              "divinity": [
+                "Immanent",
+                "Transcendent",
+                "Panentheism",
+                "Naturalist"
+              ],
+              "ontology": [
+                "Dualism",
+                "Physicalism",
+                "Idealism",
+                "Neutral Monism"
+              ]
+            }
+          },
+          "answers": {
+            "axiology": "Amoral",
+            "topology": "Emanationism",
+            "dynamics": "Flowing",
+            "teleology": "Expressive",
+            "character": "Impersonal",
+            "manifestation": "Constructivism",
+            "divinity": "Naturalist",
+            "ontology": "Neutral Monism"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead's framework) offers a compelling integration of several key insights: it takes experience as fundamental (addressing the hard problem of consciousness through panexperientialism), accounts for genuine novelty and emergence in nature, is compatible with modern physics (particularly quantum mechanics and relativity), and avoids the explanatory gaps of both pure materialism and pure idealism by treating reality as constituted by events and processes of experience rather than inert substances. It also accommodates both the relational and temporal character of reality in a way that resonates with contemporary science and avoids the reductive pitfalls of scientific materialism while remaining naturalistic."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 18,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "huayan",
+              "stoicism",
+              "process-philosophy",
+              "platonism",
+              "cartesian-dualism",
+              "gnosticism",
+              "metaphysical-pessimism",
+              "transcendental-empiricism",
+              "pure-land-buddhism",
+              "asharism-occasionalism",
+              "new-materialism",
+              "neoplatonism",
+              "transcendental-idealism",
+              "yogacara",
+              "madhyamaka",
+              "samkhya",
+              "abhidharma",
+              "zero-ontology",
+              "deism",
+              "advaita-vedanta",
+              "analytic-panpsychism",
+              "theistic-vedanta",
+              "absolute-idealism",
+              "zoroastrianism",
+              "subjective-idealism",
+              "kashmir-shaivism",
+              "sartrean-existentialism",
+              "animism",
+              "hermeticism",
+              "eleatic-monism",
+              "classical-theism",
+              "monadology",
+              "scientific-materialism",
+              "dialectical-materialism",
+              "epicureanism",
+              "evolutionary-theism",
+              "holographic-monism",
+              "spinozism",
+              "taoism",
+              "lurianic-kabbalah"
+            ],
+            "dimensions": [
+              "ontology",
+              "character",
+              "topology",
+              "manifestation",
+              "axiology",
+              "dynamics",
+              "divinity",
+              "teleology"
+            ],
+            "options": {
+              "ontology": [
+                "Idealism",
+                "Dualism",
+                "Neutral Monism",
+                "Physicalism"
+              ],
+              "character": [
+                "Personal",
+                "Impersonal",
+                "Ineffable",
+                "Archetypal"
+              ],
+              "topology": [
+                "Strict Monism",
+                "Indeterminate",
+                "Pluralism",
+                "Emanationism"
+              ],
+              "manifestation": [
+                "Illusionism",
+                "Realism",
+                "Relationalism",
+                "Constructivism"
+              ],
+              "axiology": [
+                "Deficient",
+                "Amoral",
+                "Conflictual",
+                "Benevolent"
+              ],
+              "dynamics": [
+                "Momentary",
+                "Eternal",
+                "Flowing",
+                "Rhythmic"
+              ],
+              "divinity": [
+                "Transcendent",
+                "Naturalist",
+                "Immanent",
+                "Panentheism"
+              ],
+              "teleology": [
+                "Teleological",
+                "Evolutionary",
+                "Expressive",
+                "Mechanistic"
+              ]
+            }
+          },
+          "answers": {
+            "ontology": "Neutral Monism",
+            "character": "Archetypal",
+            "topology": "Emanationism",
+            "manifestation": "Constructivism",
+            "axiology": "Amoral",
+            "dynamics": "Flowing",
+            "divinity": "Panentheism",
+            "teleology": "Expressive"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead's framework) best integrates key insights I find compelling: that reality is fundamentally constituted by events and relations rather than static substances, that experience or 'prehension' extends to all levels of reality (addressing the hard problem of consciousness without full-blown idealism), and that it accommodates both the dynamism revealed by modern physics and the genuine emergence of novelty, while avoiding the reductive eliminativism of scientific materialism and the empirical disconnection of pure idealisms."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 19,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "evolutionary-theism",
+              "holographic-monism",
+              "animism",
+              "analytic-panpsychism",
+              "epicureanism",
+              "asharism-occasionalism",
+              "zoroastrianism",
+              "eleatic-monism",
+              "spinozism",
+              "monadology",
+              "abhidharma",
+              "hermeticism",
+              "cartesian-dualism",
+              "taoism",
+              "sartrean-existentialism",
+              "neoplatonism",
+              "madhyamaka",
+              "absolute-idealism",
+              "dialectical-materialism",
+              "gnosticism",
+              "scientific-materialism",
+              "lurianic-kabbalah",
+              "yogacara",
+              "huayan",
+              "deism",
+              "pure-land-buddhism",
+              "stoicism",
+              "advaita-vedanta",
+              "platonism",
+              "process-philosophy",
+              "theistic-vedanta",
+              "new-materialism",
+              "transcendental-empiricism",
+              "transcendental-idealism",
+              "subjective-idealism",
+              "classical-theism",
+              "zero-ontology",
+              "samkhya",
+              "kashmir-shaivism",
+              "metaphysical-pessimism"
+            ],
+            "dimensions": [
+              "divinity",
+              "topology",
+              "character",
+              "axiology",
+              "manifestation",
+              "ontology",
+              "teleology",
+              "dynamics"
+            ],
+            "options": {
+              "divinity": [
+                "Panentheism",
+                "Immanent",
+                "Naturalist",
+                "Transcendent"
+              ],
+              "topology": [
+                "Emanationism",
+                "Pluralism",
+                "Indeterminate",
+                "Strict Monism"
+              ],
+              "character": [
+                "Archetypal",
+                "Ineffable",
+                "Impersonal",
+                "Personal"
+              ],
+              "axiology": [
+                "Conflictual",
+                "Deficient",
+                "Benevolent",
+                "Amoral"
+              ],
+              "manifestation": [
+                "Relationalism",
+                "Illusionism",
+                "Constructivism",
+                "Realism"
+              ],
+              "ontology": [
+                "Neutral Monism",
+                "Idealism",
+                "Physicalism",
+                "Dualism"
+              ],
+              "teleology": [
+                "Mechanistic",
+                "Expressive",
+                "Evolutionary",
+                "Teleological"
+              ],
+              "dynamics": [
+                "Flowing",
+                "Momentary",
+                "Rhythmic",
+                "Eternal"
+              ]
+            }
+          },
+          "answers": {
+            "divinity": "Panentheism",
+            "topology": "Emanationism",
+            "character": "Archetypal",
+            "axiology": "Benevolent",
+            "manifestation": "Constructivism",
+            "ontology": "Neutral Monism",
+            "teleology": "Expressive",
+            "dynamics": "Rhythmic"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) accommodates both the relational, event-based picture emerging from modern physics and the hard problem of consciousness by treating experience as a fundamental feature of every actual occasion, while avoiding the implausibilities of strict materialism and full-blown idealism. Its emphasis on becoming over static substance, its natural fit with quantum mechanics and evolutionary biology, and its capacity to integrate subjective experience into a coherent metaphysics make it, on balance, the most defensible system on this list."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 20,
+          "evaluatedOn": "2026-12-14",
+          "order": {
+            "direct": [
+              "sartrean-existentialism",
+              "deism",
+              "analytic-panpsychism",
+              "taoism",
+              "dialectical-materialism",
+              "madhyamaka",
+              "neoplatonism",
+              "process-philosophy",
+              "theistic-vedanta",
+              "absolute-idealism",
+              "hermeticism",
+              "advaita-vedanta",
+              "transcendental-idealism",
+              "huayan",
+              "evolutionary-theism",
+              "samkhya",
+              "epicureanism",
+              "zoroastrianism",
+              "scientific-materialism",
+              "asharism-occasionalism",
+              "pure-land-buddhism",
+              "cartesian-dualism",
+              "kashmir-shaivism",
+              "spinozism",
+              "stoicism",
+              "transcendental-empiricism",
+              "monadology",
+              "classical-theism",
+              "abhidharma",
+              "new-materialism",
+              "metaphysical-pessimism",
+              "platonism",
+              "eleatic-monism",
+              "subjective-idealism",
+              "animism",
+              "gnosticism",
+              "lurianic-kabbalah",
+              "holographic-monism",
+              "yogacara",
+              "zero-ontology"
+            ],
+            "dimensions": [
+              "topology",
+              "axiology",
+              "character",
+              "teleology",
+              "dynamics",
+              "manifestation",
+              "ontology",
+              "divinity"
+            ],
+            "options": {
+              "topology": [
+                "Pluralism",
+                "Strict Monism",
+                "Emanationism",
+                "Indeterminate"
+              ],
+              "axiology": [
+                "Benevolent",
+                "Conflictual",
+                "Amoral",
+                "Deficient"
+              ],
+              "character": [
+                "Ineffable",
+                "Personal",
+                "Archetypal",
+                "Impersonal"
+              ],
+              "teleology": [
+                "Expressive",
+                "Teleological",
+                "Mechanistic",
+                "Evolutionary"
+              ],
+              "dynamics": [
+                "Rhythmic",
+                "Flowing",
+                "Eternal",
+                "Momentary"
+              ],
+              "manifestation": [
+                "Realism",
+                "Constructivism",
+                "Illusionism",
+                "Relationalism"
+              ],
+              "ontology": [
+                "Physicalism",
+                "Neutral Monism",
+                "Dualism",
+                "Idealism"
+              ],
+              "divinity": [
+                "Naturalist",
+                "Panentheism",
+                "Transcendent",
+                "Immanent"
+              ]
+            }
+          },
+          "answers": {
+            "topology": "Emanationism",
+            "axiology": "Amoral",
+            "character": "Impersonal",
+            "teleology": "Expressive",
+            "dynamics": "Flowing",
+            "manifestation": "Constructivism",
+            "ontology": "Neutral Monism",
+            "divinity": "Naturalist"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Process Philosophy (Whitehead) offers the most coherent integration of key insights: it takes both experience and physical reality seriously without reducing one to the other, accommodates the relational and dynamic character of nature revealed by modern physics, provides a principled account of how subjectivity arises (via panexperientialism) without the hard emergence problem of materialism, and treats becoming rather than static substance as fundamental—which aligns well with what we observe across scales from quantum events to biological evolution. It also avoids the epistemic overreach of strong theological systems while remaining open to value and meaning as intrinsic features of reality."
+          },
+          "exampleSystem": null
+        }
+      ]
+    }
+  ]
+}

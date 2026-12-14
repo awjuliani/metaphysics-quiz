@@ -1,0 +1,14 @@
+{
+  "study": "deepseek-chat-v3.1-revised-1",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "deepseek-chat-v3.1",
+      "model": "deepseek/deepseek-chat-v3.1",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

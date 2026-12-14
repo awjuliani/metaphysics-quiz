@@ -1,0 +1,14 @@
+{
+  "study": "claude-opus-4.6-revised-1",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "claude-opus-4.6",
+      "model": "anthropic/claude-opus-4.6",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

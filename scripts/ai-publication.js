@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {archiveReport, archiveFiles, versions: historical} = require('./ai-archive');
 const {id} = require('../js/catalogue');
+const {protocolOf} = require('../js/ai-data');
 const systems = require('../data/systems.json');
 const menu = new Set(systems.map(s => id(s.name)));
 
@@ -50,7 +51,8 @@ function validateSeries(s, bundle) {
         fields(r.order, 'dimensions options direct');
         assert.deepEqual(Object.keys(r.order.options).sort(), [...r.order.dimensions].sort());
         assert.equal(r.replicate, i + 1);
-        assert.ok(menu.has(r.exampleSystem));
+        if (s.condition === 'revised') assert.equal(r.exampleSystem, null);
+        else assert.ok(menu.has(r.exampleSystem));
         if (s.condition === 'reference') assert.equal(r.exampleSystem, 'platonism');
         const quoted = Object.hasOwn(r.direct, 'explanation');
         fields(r.direct, quoted ? 'status system explanation' : 'status system');
@@ -70,7 +72,7 @@ function publicReport(bundles = readBundles()) {
         fields(bundle, 'schema study mode condition models series replicates');
         assert.equal(bundle.schema, 1);
         assert.equal(bundle.mode, 'live', 'Cannot publish a simulation');
-        assert.ok(['reference', 'randomized'].includes(bundle.condition), 'Experimental condition');
+        assert.ok(['reference', 'randomized', 'revised'].includes(bundle.condition), 'Experimental condition');
         assert.ok(validId(bundle.study) && bundle.study !== 'manifest' && !studies.has(bundle.study), 'Duplicate or invalid study ID');
         studies.add(bundle.study);
         assert.ok(Number.isSafeInteger(bundle.replicates) && bundle.replicates > 0);
@@ -110,15 +112,32 @@ function publicReport(bundles = readBundles()) {
     return report;
 }
 
-const publicFiles = () => archiveFiles(publicReport());
+function publicFiles(report = publicReport()) {
+    // Keep the full report at the original URLs for the site and existing clients.
+    const files = archiveFiles(report);
+    for (const protocol of ['revised', 'original']) {
+        const series = report.series.filter(s => protocolOf(s) === protocol);
+        const versions = new Set(series.map(s => s.version));
+        const subset = {...report, series, models: report.models.filter(m => versions.has(m.version))};
+        if (protocol === 'revised') {
+            delete subset.sources;
+            delete subset.archiveVerification;
+        }
+        Object.assign(files, archiveFiles(subset, 'ai-v1-' + protocol));
+    }
+    return files;
+}
 
 if (require.main === module) {
     const report = publicReport();
-    const files = archiveFiles(report);
+    const files = publicFiles(report);
     const out = path.join(__dirname, '../release-artifacts/ai-v1');
     fs.mkdirSync(out, {recursive: true});
     fs.writeFileSync(path.join(out, 'report.json'), files['data/ai-v1.json']);
     fs.writeFileSync(path.join(out, 'runs.csv'), files['data/ai-v1.csv']);
+    for (const [file, bytes] of Object.entries(files)) {
+        if (file.startsWith('data/ai-v1-')) fs.writeFileSync(path.join(out, path.basename(file)), bytes);
+    }
     console.log('Verified archive:', report.archiveVerification);
     console.log('Wrote report.json and runs.csv under', out);
 }

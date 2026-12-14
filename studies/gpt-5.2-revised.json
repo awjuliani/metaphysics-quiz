@@ -1,0 +1,14 @@
+{
+  "study": "gpt-5.2-revised-1",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "gpt-5.2",
+      "model": "openai/gpt-5.2",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

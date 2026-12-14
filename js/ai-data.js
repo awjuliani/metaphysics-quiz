@@ -42,11 +42,10 @@ const AiData = (() => {
         const registry = new Map(report.models.map(model => [model.version, model]));
         const catalogue = new Set(systems.map(system => Catalogue.id(system.name)));
         check(registry.size === report.models.length && report.series.length > 0);
-        const versions = new Set();
-        const repeated = new Set();
-        for (const {version} of report.series) {
-            if (versions.has(version)) repeated.add(version);
-            versions.add(version);
+        const studies = new Map();
+        for (const series of report.series) {
+            if (!studies.has(series.version)) studies.set(series.version, []);
+            studies.get(series.version).push(series);
         }
         const ids = new Set();
         const entries = report.series.map(series => {
@@ -54,7 +53,8 @@ const AiData = (() => {
             const model = registry.get(version);
             check(model && [version, model.family, study, condition].every(validId));
             check(typeof model.label === 'string' && Number.isSafeInteger(model.releaseOrder));
-            const id = repeated.has(version) ? [version, study, condition].join('/') : version;
+            const siblings = studies.get(version);
+            const id = siblings.length > 1 ? [version, study, condition].join('/') : version;
             check(!ids.has(id));
             ids.add(id);
             const {validQuizzes: total, direct, profiles} = summary;
@@ -92,9 +92,10 @@ const AiData = (() => {
                 check(Number.isSafeInteger(run.replicate) && run.replicate > 0);
             }
             const provider = model.model?.split('/')[0];
-            const label = repeated.has(version) ? model.label + ' · ' + study + ' / ' + condition : model.label;
+            const numbered = siblings.filter(s => protocolOf(s) === protocolOf(series)).length > 1;
+            const label = model.label + (numbered ? ' · ' + study + ' / ' + condition : '');
             return {
-                id, label, version, model, provider: Object.hasOwn(providers, provider) ? providers[provider] : provider,
+                id, label, numbered, version, model, provider: Object.hasOwn(providers, provider) ? providers[provider] : provider,
                 series, common, original, total, answers, quotes, directCounts, profiles,
                 valid: direct.valid, size: menu.size,
             };
@@ -105,6 +106,32 @@ const AiData = (() => {
             Number(b.series.origin === 'reconstructed') - Number(a.series.origin === 'reconstructed') ||
             a.id.localeCompare(b.id, 'en'));
         return entries;
+    }
+
+    function protocolOf(series) {
+        return series.condition === 'revised' ? 'revised' : 'original';
+    }
+
+    // Resolve links created before the switch existed. Bare versions historically
+    // referred to the archive, and a family link may only exist in one protocol.
+    function protocolFor(entries, params) {
+        const available = new Set(entries.map(e => protocolOf(e.series)));
+        const explicit = params.get('protocol');
+        if (available.has(explicit)) return explicit;
+        const view = params.get('view');
+        const keys = view === 'compare' ? ['a', 'b'] : ['model'];
+        for (const key of keys) {
+            const id = params.get(key);
+            const entry = entries.find(e => e.id === id || e.version === id);
+            if (entry) return protocolOf(entry.series);
+        }
+        if (view === 'history' && params.has('family')) {
+            const family = params.get('family');
+            const matches = [...available].filter(p =>
+                families(entries.filter(e => protocolOf(e.series) === p)).has(family));
+            if (matches.length === 1) return matches[0];
+        }
+        return available.has('revised') ? 'revised' : 'original';
     }
 
     function value(entry, metric, system) {
@@ -135,5 +162,44 @@ const AiData = (() => {
         return groups;
     }
 
-    return {prepare, families, labels, value, leaders};
+    // Choose one study per family, including families with only one release.
+    // An evaluation of an older release never displaces a newer model.
+    function representatives(entries) {
+        const latest = new Map();
+        const endDate = entry => entry.series.runs.reduce((end, run) =>
+            run.evaluatedOn > end ? run.evaluatedOn : end, '');
+        for (const entry of entries) {
+            const {family, releaseOrder} = entry.model;
+            const prior = latest.get(family);
+            if (!prior || releaseOrder > prior.model.releaseOrder ||
+                (releaseOrder === prior.model.releaseOrder && endDate(entry) > endDate(prior))) {
+                latest.set(family, entry);
+            }
+        }
+        return [...latest.values()];
+    }
+
+    // Distance is additive across dimensions. Expanding the option counts gives
+    // exactly the sum over the Cartesian product, without visiting every run pair.
+    function profileSimilarity(left, right, scoring) {
+        const same = left === right;
+        // On the diagonal the self-pairs add zero distance. Remove them from
+        // the denominator, and count each unordered pair just once for display.
+        const count = left.total * (right.total - Number(same));
+        if (!count) return null;
+        let distance = 0;
+        for (const [i, axis] of left.answers.entries()) {
+            const other = right.answers[i];
+            for (const a of axis.values) {
+                for (const b of axis.values) {
+                    distance += axis.counts[a] * other.counts[b] * scoring.dimensionDistance(axis.dim.id, a, b);
+                }
+            }
+        }
+        return {similarity: scoring.similarity(distance / count), pairs: same ? count / 2 : count};
+    }
+
+    return {prepare, families, representatives, labels, value, leaders, profileSimilarity, protocolOf, protocolFor};
 })();
+
+if (typeof module !== 'undefined') module.exports = AiData;
