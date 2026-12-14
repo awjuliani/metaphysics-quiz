@@ -1,7 +1,7 @@
 const { test, expect } = require('./browser');
 const Scoring = require('../js/distance-calc');
 const Catalogue = require('../js/catalogue');
-const systems = Catalogue.edition(require('../data/systems.json'), require('../data/editorial-v1.9.json'));
+const catalogue = Catalogue.edition(require('../scripts/catalogue-v1.9').catalogue(), require('../data/editorial-v1.9.json'));
 
 // Inspect settled geometry synchronously after selection.
 test.beforeEach(async ({page}) => {
@@ -91,12 +91,12 @@ for (const width of [320, 390, 1280]) {
             });
             return { points, views };
         });
-        for (const [i, system] of systems.entries()) {
+        for (const [i, system] of catalogue.entries()) {
             const [x, y] = points[i];
             const distances = points.map(([u, v], j) => (i === j ? Infinity : Math.hypot(x - u, y - v)));
             const min = Math.min(...distances);
             expect(min).toBeGreaterThanOrEqual(24);
-            const other = systems
+            const other = catalogue
                 .filter((s) => s !== system)
                 .map((s) => ({ s, ...Scoring.compare(system.profile, s.profile) }));
             const d = Math.min(...other.map((o) => o.distance));
@@ -104,7 +104,7 @@ for (const width of [320, 390, 1280]) {
                 .filter((o) => o.distance === d)
                 .map((o) => o.s.name)
                 .sort((a, b) => a.localeCompare(b, 'en'));
-            expect(names).toContain(systems[distances.indexOf(min)].name);
+            expect(names).toContain(catalogue[distances.indexOf(min)].name);
             expect(views[i], system.name).toEqual({
                 name: system.name,
                 score:
@@ -118,8 +118,8 @@ for (const width of [320, 390, 1280]) {
                 links: names.map((name) => Catalogue.comparison(system.name, name)),
                 highlighted: [...names].sort(),
                 directions: names.map((name) => {
-                    const neighbor = systems.find((s) => s.name === name);
-                    const mutual = !systems.some(
+                    const neighbor = catalogue.find((s) => s.name === name);
+                    const mutual = !catalogue.some(
                         (s) => s !== neighbor && Scoring.compare(neighbor.profile, s.profile).distance < d,
                     );
                     return [name, mutual];
@@ -143,7 +143,7 @@ test('map search, keyboard, deep link, neighbor navigation and reset', {tag:'@sm
     await expect(page.locator('#map-index button:visible')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(baseURL + '/map.html?system=asharism-occasionalism');
-    await page.locator('#map-detail li button').click();
+    await page.locator('#map-detail li button').filter({hasText:'Deism'}).click();
     await expect(page.locator('#map-detail h2')).toHaveText('Deism');
     await page.locator('#copy-map').click();
     await expect(page.locator('.copy-field')).toHaveValue(baseURL + '/map.html?system=deism');
@@ -169,18 +169,18 @@ test.describe('map touch', () => {
         await page.goto('/map.html');
         await page.locator('.system-node[aria-label="Animism"]').tap();
         await expect(page.locator('#map-detail h2')).toHaveText('Animism');
-        await expect(page.locator('#map-detail li')).toHaveCount(3);
+        await expect(page.locator('#map-detail li')).toHaveCount(5);
         await page.locator('#browse-map').tap();
         await expect(page.locator('#map-index li:visible')).toHaveCount(40);
         await page.locator('#map-index').getByRole('button', { name: 'Deism', exact: true }).tap();
         await page.getByRole('link', { name: 'Compare Deism and Classical Theism' }).tap();
-        await expect(page.locator('.similarity-score')).toHaveText('94% Similar');
+        await expect(page.locator('.similarity-score')).toHaveText('88% Similar');
     });
 });
 
 test('an incomplete layout shows a retry and the catalogue links restore the map', async ({ page }) => {
     await page.goto('/explore.html#gnosticism');
-    await page.route('**/data/map-v1.3.json', (route) => route.fulfill({ json: { points: {} } }), {
+    await page.route('**/data/map-v1.9.json', (route) => route.fulfill({ json: { points: {} } }), {
         times: 1,
     });
     await page.locator('#gnosticism').getByRole('link', { name: 'View on map' }).click();
@@ -196,15 +196,15 @@ test('the list explains one-way matches, mutual matches and mixed ties', async (
     await expect(summary).toHaveText('Epicureanism has a closer match just 1 step away.');
     await page.locator('#map-detail li button').click();
     await expect(page.locator('#map-detail li button')).toHaveText([
-        'New Materialism',
         'Scientific Materialism',
     ]);
     await expect(page.locator('#map-score')).toHaveText('94% similar · 1 step apart');
+    await page.locator('#map-detail li button').click();
     await expect(summary).toHaveText('All these matches are mutual.');
-    await page.goto('/map.html?system=subjective-idealism');
+    await page.goto('/map.html?system=huayan');
     await expect(page.locator('#map-detail li small')).toHaveText([
-        'Has a closer match 1 step away',
-        'Mutual closest match',
+        'Has a closer match 3 steps away',
+        'Has a closer match 2 steps away',
         'Mutual closest match',
     ]);
     await expect(summary).toBeEmpty();
@@ -230,7 +230,15 @@ test('clicking empty space resets the selection and framing, dragging preserves 
     await page.mouse.up();
     expect(await position()).not.toEqual(framed);
     await expect(page).toHaveURL(baseURL + '/map.html?system=stoicism');
-    await chart.click({ position: { x: 18, y: 20 } });
+    // Locate empty space after panning. The projection can put a label at the old coordinates.
+    const empty = await chart.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        for (let y = 20; y < box.height; y += 20) for (let x = 20; x < box.width; x += 20) {
+            if (document.elementFromPoint(box.left + x, box.top + y) === el) return {x,y};
+        }
+        throw Error('No blank space on map');
+    });
+    await chart.click({position:empty});
     await expect(page).toHaveURL(baseURL + '/map.html');
     expect(await position()).toEqual(initial);
     await expect(page.locator('#map-detail')).toBeHidden();
@@ -380,7 +388,7 @@ test('hover and selection reveal arrows and retain the surrounding network', asy
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto('/map.html');
     const chart = page.locator('#map-container');
-    const point = chart.locator('[aria-label="Subjective Idealism"]');
+    const point = chart.locator('[aria-label="Huayan"]');
     const arrows = chart.locator('.map-edge path:visible');
     await expect(point).toBeVisible();
     await expect(arrows).toHaveCount(0);
@@ -388,7 +396,7 @@ test('hover and selection reveal arrows and retain the surrounding network', asy
     await point.hover();
     for (const selected of [false, true]) {
         if (selected) await point.click();
-        await expect(chart.locator('.anchor')).toHaveText('Subjective Idealism');
+        await expect(chart.locator('.anchor')).toHaveText('Huayan');
         await expect(arrows).toHaveCount(3);
         await expect(chart.locator('.map-edge:not(.highlighted)')).toHaveCount(52);
         const background = await chart.evaluate((el) => {
@@ -415,7 +423,7 @@ test('hover and selection reveal arrows and retain the surrounding network', asy
     await page.keyboard.press('Shift+Tab'); // Zoom in
     await page.keyboard.press('Shift+Tab'); // Zoom out is disabled at overview scale.
     await expect(chart.locator('.system-node').first()).toBeFocused();
-    await expect(arrows).toHaveCount(1);
+    await expect(arrows).toHaveCount(3);
     await page.keyboard.press('Tab');
     await expect(arrows).toHaveCount(0);
 });

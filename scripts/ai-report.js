@@ -173,6 +173,29 @@ function buildReport({models, series}, earlySystems) {
     return {schema: 1, scoring: 'v1', commonCatalogue: common, models: versions, series: results};
 }
 
+// Derive a new comparison from verified runs without changing their source
+// menus, direct choices, quotations, or any earlier scores.
+function rescore(report, systems, catalogue) {
+    requireValue(report.commonCatalogue === common, 'Expected a v1 comparison');
+    Scoring.validateCatalogue(dimensions, systems);
+    requireValue(systems.length === current.length && systems.every((s,i) => s.name === current[i].name),
+        'Catalogue identity changed');
+    const series = report.series.map(s => {
+        const runs = s.runs.map(run => ({
+            ...run, original: original(run),
+            ...(s.catalogue === common ? {} : {previous: run.common}),
+            common: run.answers === null ? null : score(run.answers, systems),
+        }));
+        const summary = {
+            ...s.summary, original: original(s.summary),
+            ...(s.catalogue === common ? {} : {previous: s.summary.common}),
+            common: summarizeScores(runs.map(r => r.common).filter(Boolean), systems),
+        };
+        return {...s, runs, summary};
+    });
+    return {...report, commonCatalogue: catalogue, rescoredFrom: common, series};
+}
+
 // One entry per version, with repeated studies and conditions kept distinct.
 function history(report, family) {
     return report.models.filter(m => m.family === family).map(model => ({
@@ -223,4 +246,4 @@ function analyzeCondition(runs) {
     };
 }
 
-module.exports = {buildReport, history, original, toCsv, analyzeCondition};
+module.exports = {buildReport, history, original, toCsv, analyzeCondition, rescore};

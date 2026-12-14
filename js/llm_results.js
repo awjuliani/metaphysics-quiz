@@ -5,7 +5,7 @@
     const params = new URLSearchParams(location.search);
     const {labels, leaders, value} = AiData;
     const [report, {dimensions, systems}] = await Promise.all([
-        fetchData('data/ai-v1.json' + new URL(document.currentScript.src).search), loadQuizData(),
+        fetchData('data/ai-v1.9.json' + new URL(document.currentScript.src).search), loadQuizData(),
     ]);
     const all = AiData.prepare(report, dimensions, systems);
     const protocol = AiData.protocolFor(all, params);
@@ -331,9 +331,12 @@
         const table = el('table', 'ai-scores');
         const headings = table.createTHead().insertRow();
         const body = table.createTBody();
-        const mode = select('Scoring catalogue', [['common', 'Common · 40 systems'],
-            ['original', 'Original · ' + entry.size + ' systems']], params.get('catalogue') || 'common');
-        mode.hidden = entry.size === entry.common.size;
+        const choices = [['common', 'v1.9 · 40 systems']];
+        if (entry.previous) choices.push(['previous', 'v1.8 · 40 systems']);
+        if (entry.original !== entry.common) choices.push(['original', entry.size === 34
+            ? 'Original · 34 systems' : 'v1.8 · 40 systems']);
+        const mode = select('Scoring catalogue', choices, params.get('catalogue') || 'common');
+        mode.hidden = choices.length === 1;
         const order = ['name', 'mean', 'first', 'direct'];
         let column = Math.max(0, order.indexOf(params.get('sort') || 'mean'));
         let ascending = column === 0;
@@ -351,7 +354,8 @@
             headings.append(heading);
         });
         function refresh() {
-            const scores = mode.value === 'original' ? entry.original : entry.common;
+            const scores = mode.value === 'original' ? entry.original :
+                mode.value === 'previous' ? entry.previous : entry.common;
             status.textContent = scores.size + ' systems · ' + entry.total + ' quiz runs · ' +
                 entry.valid + ' valid picks from ' + entry.size + ' systems';
             Array.from(headings.cells).forEach((cell, i) => {
@@ -717,7 +721,7 @@
         document.getElementById('original-comparison').hidden = revised;
         document.getElementById('download-heading').textContent = 'Download the ' + protocol + ' results';
         for (const link of document.querySelectorAll('#ai-method a[download]')) {
-            link.href = 'data/ai-v1-' + protocol + '.' + link.dataset.format;
+            link.href = 'data/ai-v1.9-' + protocol + '.' + link.dataset.format;
         }
         const recorded = entries.filter(e => e.series.origin === 'recorded');
         if (recorded.length) {

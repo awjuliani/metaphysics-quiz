@@ -4,7 +4,9 @@ const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const {archiveReport, archiveFiles, versions: historical} = require('./ai-archive');
-const {id} = require('../js/catalogue');
+const {id, current} = require('../js/catalogue');
+const {catalogue} = require('./catalogue-v1.9');
+const {rescore} = require('./ai-report');
 const {protocolOf} = require('../js/ai-data');
 const systems = require('../data/systems.json');
 const menu = new Set(systems.map(s => id(s.name)));
@@ -112,9 +114,8 @@ function publicReport(bundles = readBundles()) {
     return report;
 }
 
-function publicFiles(report = publicReport()) {
-    // Keep the full report at the original URLs for the site and existing clients.
-    const files = archiveFiles(report);
+function exportsFor(report, prefix) {
+    const files = archiveFiles(report, prefix);
     for (const protocol of ['revised', 'original']) {
         const series = report.series.filter(s => protocolOf(s) === protocol);
         const versions = new Set(series.map(s => s.version));
@@ -123,9 +124,18 @@ function publicFiles(report = publicReport()) {
             delete subset.sources;
             delete subset.archiveVerification;
         }
-        Object.assign(files, archiveFiles(subset, 'ai-v1-' + protocol));
+        Object.assign(files, archiveFiles(subset, prefix + '-' + protocol));
     }
     return files;
+}
+
+function currentReport(report = publicReport()) {
+    return rescore(report, catalogue(), current.catalogue);
+}
+
+function publicFiles(report = publicReport()) {
+    // The six earlier files must remain byte-identical for downloads and cached clients.
+    return {...exportsFor(report, 'ai-v1'), ...exportsFor(currentReport(report), 'ai-v1.9')};
 }
 
 if (require.main === module) {
@@ -136,10 +146,10 @@ if (require.main === module) {
     fs.writeFileSync(path.join(out, 'report.json'), files['data/ai-v1.json']);
     fs.writeFileSync(path.join(out, 'runs.csv'), files['data/ai-v1.csv']);
     for (const [file, bytes] of Object.entries(files)) {
-        if (file.startsWith('data/ai-v1-')) fs.writeFileSync(path.join(out, path.basename(file)), bytes);
+        fs.writeFileSync(path.join(out, path.basename(file)), bytes);
     }
     console.log('Verified archive:', report.archiveVerification);
     console.log('Wrote report.json and runs.csv under', out);
 }
 
-module.exports = {readBundles, publicReport, publicFiles, hash};
+module.exports = {readBundles, publicReport, currentReport, publicFiles, hash};

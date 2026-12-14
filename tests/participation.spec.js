@@ -1,23 +1,23 @@
 const {test, expect, twoWay, fixtures, dimensions, finishQuiz} = require('./browser');
-const {publicLeaderboard, emptyTotals, summarize, units} = require('../scripts/community');
+const {current, publicLeaderboard, emptyTotals, summarize, units} = require('../scripts/community');
 const archive = require('../data/first-matches-v1.json');
 
-const key = 'metaphysics:leaderboard:v1-40';
+const key = 'metaphysics:leaderboard:v1.9-40';
 const toggle = '#participation input';
 const last = '#participation-final input';
 
 // A synthetic two-way tie on top of the archive. In the split test only,
 // use the original counts as a stand-in for a reviewed historical estimate.
 function tiedBoard(split = false) {
-    const totals = emptyTotals();
+    const totals = emptyTotals(current.series);
     totals.total = totals.alphabetical.deism = totals.tied = 1;
-    for (const id of ['deism','subjective-idealism']) {
+    for (const id of ['deism','zoroastrianism']) {
         totals.rows[id].creditUnits = units / 2;
         totals.rows[id].shared = 1;
     }
     const creditUnits = Object.fromEntries(Object.entries(archive.counts).map(([id,n]) => [id,n * units]));
     const policy = split ? {mode:'split', estimate:{id:'test', asOf:archive.asOf, creditUnits}} : undefined;
-    return {...publicLeaderboard(summarize(totals), policy), updatedThrough:'2026-12-14'};
+    return {...publicLeaderboard(summarize(emptyTotals()), policy, summarize(totals)), updatedThrough:'2026-12-14'};
 }
 
 // Supply the preview configuration on the test origin. No external requests.
@@ -83,10 +83,10 @@ test('only finishing sends the complete tied result once, without answers or com
     await expect(page.locator('#contribution-status')).toContainText('was added');
     const standing = page.locator('#community-standing');
     await expect(standing).toHaveText('Tied for #21 of 40 · 17 of 981 results (1.7%)');
-    await page.locator('#result-choices').getByText('Subjective Idealism').click();
-    await expect(standing).toHaveText('#40 of 40 · 3 of 981 results (0.3%)');
+    await page.locator('#result-choices').getByText('Zoroastrianism').click();
+    await expect(standing).toHaveText('Tied for #34 of 40 · 7 of 981 results (0.7%)');
     await page.locator('#share-selected').check();
-    await expect(page.locator('#share-text')).toContainText('Subjective Idealism');
+    await expect(page.locator('#share-text')).toContainText('Zoroastrianism');
     await expect(page.locator('#share-text')).not.toContainText('981');
     await page.getByRole('button',{name:'Your commitment'}).click();
     await expect(page.locator('#community-link')).toHaveAttribute('href','leaderboard.html#classical-theism');
@@ -102,8 +102,8 @@ test('only finishing sends the complete tied result once, without answers or com
     await expect(page.locator('#result-title')).toBeVisible();
     await expect(standing).toBeEmpty();
     expect(reads).toEqual(['/v1/leaderboard']);
-    expect(requests).toEqual([{series:'community-v1', receipt:expect.stringMatching(/^[a-f0-9-]{36}$/),
-        leaders:['deism','subjective-idealism']}]);
+    expect(requests).toEqual([{series:'community-v1-9', receipt:expect.stringMatching(/^[a-f0-9-]{36}$/),
+        leaders:['deism','zoroastrianism']}]);
     expect(await page.evaluate(k => localStorage.getItem(k), key)).toBe('accepted');
 });
 
@@ -134,7 +134,7 @@ test('lost acknowledgement resolves by receipt, without submitting a retake', as
     await expect(page.locator('#contribution-status')).toContainText('was added');
     await expect(page.locator('#community-standing')).toContainText('17 of 981');
     expect(requests).toHaveLength(2);
-    expect(requests[1]).toEqual({series:'community-v1',receipt:requests[0].receipt});
+    expect(requests[1]).toEqual({series:'community-v1-9',receipt:requests[0].receipt});
 });
 
 test('a browser with no persistent storage completes the quiz locally', async ({page,context}) => {
@@ -195,8 +195,9 @@ test('public view applies each historical baseline once and rejects a malformed 
     await expect(page.locator('#archive-date')).toHaveAttribute('datetime','2026-12-14');
     await page.locator('#counting-method summary').click();
     await expect(page.locator('#baseline-note')).toContainText('980 results were recorded through December 13, 2026');
+    await expect(page.locator('#baseline-note')).toContainText('earlier editions 980 · v1.9 1');
     await expect(page.locator('#deism .match-count')).toHaveText('17');
-    await expect(page.locator('#subjective-idealism .match-count')).toHaveText('3');
+    await expect(page.locator('#zoroastrianism .match-count')).toHaveText('7');
     await expect(page.locator('#deism .rank-number')).toHaveText('21');
     await expect(page.locator('#zero-ontology .rank-number')).toHaveText('21');
     await expect(page.locator('.history-note')).toContainText('first alphabetically');
@@ -220,15 +221,15 @@ test('late community data follows the current breakdown and opens the matching r
     await page.setViewportSize({width:390,height:844});
     await finishQuiz(page,twoWay);
     await expect(page.locator('#contribution-status')).toContainText('was added');
-    await page.locator('#result-choices').getByText('Subjective Idealism').click();
+    await page.locator('#result-choices').getByText('Zoroastrianism').click();
     release();
-    await expect(page.locator('#community-standing')).toHaveText('#40 of 40 · 3.5 points · 0.4% estimated share');
+    await expect(page.locator('#community-standing')).toHaveText('#34 of 40 · 7.5 points · 0.8% estimated share');
     const popup = page.waitForEvent('popup');
     await page.locator('#community-link').click();
     const board = await popup;
-    await expect(board.locator('#subjective-idealism[aria-current="location"]')).toBeInViewport();
+    await expect(board.locator('#zoroastrianism[aria-current="location"]')).toBeInViewport();
     await expect(board.locator('#count-heading')).toHaveText('Points');
-    await expect(board.locator('#subjective-idealism .match-count')).toHaveText('3.5');
+    await expect(board.locator('#zoroastrianism .match-count')).toHaveText('7.5');
     await expect(board.locator('#deism .match-count')).toHaveText('16.5');
     await expect(board.locator('.history-note')).toContainText('estimates');
     await expect(board.locator('#total-count')).toHaveText('981');
@@ -252,7 +253,7 @@ test('a failed stats read never reverses acceptance or substitutes archive numbe
     });
     await finishQuiz(page,twoWay);
     await expect.poll(() => calls).toEqual(['POST','GET']);
-    await page.locator('#result-choices').getByText('Subjective Idealism').click();
+    await page.locator('#result-choices').getByText('Zoroastrianism').click();
     await expect(page.locator('#community-standing')).toBeEmpty();
     await expect(page.locator('#community-link')).toBeVisible();
     await expect(page.locator('#contribution-status')).toContainText('was added');
@@ -277,4 +278,25 @@ test('the leaderboard keeps all 40 names, headings and figures aligned on narrow
         });
         expect(layout).toEqual({width,counts:1,shares:1,tracks:1,fits:true});
     }
+});
+
+test('a prior catalogue receipt stays intact while opt-out follows the browser', async ({page,context}) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('metaphysics:leaderboard:v1-40','accepted');
+        localStorage.setItem('metaphysics:leaderboard:off','1');
+    });
+    const sent = [];
+    await preview(context, route => {
+        sent.push(route.request().url());
+        return route.abort();
+    });
+    await page.goto('/quiz.html');
+    await expect(page.locator(toggle)).toBeVisible();
+    await expect(page.locator(toggle)).not.toBeChecked();
+    await answer(page);
+    await page.click('#next-btn');
+    await expect(page.locator('#contribution-status')).toContainText('stays on this device');
+    expect(await page.evaluate(() => localStorage.getItem('metaphysics:leaderboard:v1-40'))).toBe('accepted');
+    expect(await page.evaluate(k => localStorage.getItem(k),key)).toBeNull();
+    expect(sent).toEqual([]);
 });

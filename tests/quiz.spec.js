@@ -1,33 +1,33 @@
-const { test, expect, fixtures, dimensions, finishQuiz, twoWay, checkRelationColumn } = require('./browser');
+const { test, expect, fixtures, longestTie, dimensions, finishQuiz, twoWay, checkRelationColumn } = require('./browser');
 
 const Catalogue = require('../js/catalogue');
 const displayNames = group => group.systems.map(name => Catalogue.resolve(Catalogue.id(name)))
     .sort((a, b) => a.localeCompare(b, 'en'));
 
-test('both 94% matches precede the three next closest at distance 2', {tag:'@smoke'}, async ({page}) => {
+test('both 94% matches precede the three next closest at distance 3', {tag:'@smoke'}, async ({page}) => {
     await finishQuiz(page, twoWay);
     await expect(page.locator('#show-commitment-btn')).toBeHidden();
     await expect(page.locator('#result-title')).toHaveText('2 systems tied for closest');
     await expect(page.locator('#result-toggle-container')).toBeInViewport({ratio: 1});
     await expect(page.locator('#result-score')).toHaveText('94% similarity');
     await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 16');
-    await expect(page.locator('#result-gap')).toContainText('next 3 matches are 1 step further away (6.25 percentage points)');
+    await expect(page.locator('#result-gap')).toContainText('next 3 matches are 2 steps further away (12.5 percentage points)');
     await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[0].systems);
     await expect(page.locator('#result-alignment')).toHaveText('7 exact · 1 adjacent · 0 opposite');
-    const choice = page.getByRole('button', {name: 'Subjective Idealism'});
+    const choice = page.getByRole('button', {name: 'Zoroastrianism'});
     await choice.click();
     await expect(choice).toBeFocused();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#result-name')).toHaveText('Subjective Idealism');
+    await expect(page.locator('#result-name')).toHaveText('Zoroastrianism');
     await expect(page.locator('#result-score')).toHaveText('94% similarity');
     await expect(page.locator('#result-breakdown li')).toHaveCount(8);
     await page.getByRole('button', {name: 'Next closest'}).click();
     await expect(page.locator('#result-title')).toHaveText('3 systems tied for next closest');
-    await expect(page.locator('#result-distance')).toHaveText('Distance 2 of 16');
+    await expect(page.locator('#result-distance')).toHaveText('Distance 3 of 16');
     await expect(page.locator('#result-choices button')).toHaveText(displayNames(twoWay.expected_groups[1]));
-    await expect(page.locator('#result-score')).toHaveText('88% similarity');
-    await expect(page.locator('#banner-system-name')).toHaveText('Deism and Subjective Idealism');
-    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
+    await expect(page.locator('#result-score')).toHaveText('81% similarity');
+    await expect(page.locator('#banner-system-name')).toHaveText('Deism and Zoroastrianism');
+    await expect(page.locator('#share-text')).toContainText('Deism and Zoroastrianism');
 });
 
 test('a single closest match and tied furthest group have distinct labels', async ({page}) => {
@@ -43,8 +43,8 @@ test('a single closest match and tied furthest group have distinct labels', asyn
 });
 
 test('commitments use permanent catalogue IDs even if source order changes', async ({page}) => {
-    const systems = require('../data/systems.json');
-    await page.route('**/data/systems.json', route => route.fulfill({json:[...systems].reverse()}));
+    const systems = require('../scripts/catalogue-v1.9').catalogue();
+    await page.route('**/data/systems-v1.9.json', route => route.fulfill({json:[...systems].reverse()}));
     await finishQuiz(page, twoWay, "Ash’arite Occasionalism");
     await expect(page.locator('#commitment-select')).toHaveValue('asharism-occasionalism');
     await page.getByRole('button', {name:'Your commitment'}).click();
@@ -52,8 +52,8 @@ test('commitments use permanent catalogue IDs even if source order changes', asy
 });
 
 for (const [commitment, relation] of [
-    ['Subjective Idealism', 'one of your 2 equally close matches'],
-    ['Classical Theism', '1 step further away than your closest matches']
+    ['Zoroastrianism', 'one of your 2 equally close matches'],
+    ['Classical Theism', '2 steps further away than your closest matches']
 ]) {
     test(`commitment to ${commitment} preserves the joint result`, async ({page}) => {
         await finishQuiz(page, twoWay, commitment);
@@ -67,14 +67,14 @@ for (const [commitment, relation] of [
     });
 }
 
-test('all 16 ties can be inspected by keyboard at 320px without overflow', async ({page}) => {
-    const fixture = fixtures.find(f => f.case === 'sixteen_way');
+test('all 14 ties can be inspected by keyboard at 320px without overflow', async ({page}) => {
+    const fixture = longestTie;
     await page.emulateMedia({colorScheme: 'light'});
     await page.setViewportSize({width: 320, height: 740});
     await finishQuiz(page, fixture);
     await page.locator('#theme-toggle').click();
     await expect(page.locator('body')).toHaveClass(/dark-mode/);
-    await expect(page.locator('#result-title')).toHaveText('16 systems tied for closest');
+    await expect(page.locator('#result-title')).toHaveText('14 systems tied for closest');
     const names = displayNames(fixture.expected_groups[0]);
     const buttons = page.locator('#result-choices button');
     await expect(buttons).toHaveText(names);
@@ -88,7 +88,7 @@ test('all 16 ties can be inspected by keyboard at 320px without overflow', async
         await expect(page.locator('#result-breakdown li')).toHaveCount(8);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     }
-    await expect(page.locator('#banner-system-name')).toHaveText('16 systems tied for closest');
+    await expect(page.locator('#banner-system-name')).toHaveText('14 systems tied for closest');
 });
 
 test('breakdown counts and sources change within a three-way tie', async ({page}) => {
@@ -112,7 +112,7 @@ test('breakdown counts and sources change within a three-way tie', async ({page}
 });
 
 test('retry recovers from invalid catalogue data', async ({page}) => {
-    await page.route('**/data/systems.json', route => route.fulfill({json: []}), {times: 1});
+    await page.route('**/data/systems-v1.9.json', route => route.fulfill({json: []}), {times: 1});
     await page.goto('/quiz.html');
     await page.getByRole('button', {name:'Retry'}).click();
     await expect(page.locator('#skip-commitment-btn')).toBeVisible();
@@ -221,7 +221,7 @@ test('share preview, copy, social links and image follow the same explicit choic
     await page.evaluate(() => history.replaceState({}, '', '/quiz.html?private=1#sensitive'));
     await page.locator('[data-view="next"]').click();
     await page.locator('#result-choices button').nth(1).click();
-    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
+    await expect(page.locator('#share-text')).toContainText('Deism and Zoroastrianism');
     await page.evaluate(() => {
         window.printed = [];
     });
@@ -229,13 +229,13 @@ test('share preview, copy, social links and image follow the same explicit choic
     const text = await page.locator('#share-text').innerText();
     expect(text).toContain('Cartesian Dualism');
     expect(text).toContain('One of 3 tied for next closest');
-    expect(text).toContain('88%');
+    expect(text).toContain('81%');
     expect(text).toContain('What’s Your Metaphysics?');
     expect(await page.evaluate(() => window.printed.at(-1))).toContain('What’s Your Metaphysics?');
     expect(await page.evaluate(() => window.printed.slice(0, 4))).toEqual([
         'NEXT CLOSEST MATCH',
         'Cartesian Dualism',
-        '88% similarity',
+        '81% similarity',
         'One of 3 tied for next closest',
     ]);
     await page.locator('#share-copy').click();
@@ -246,7 +246,7 @@ test('share preview, copy, social links and image follow the same explicit choic
     const download = page.waitForEvent('download');
     await page.locator('#share-download').click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe('metaphysics-next-cartesian-dualism-3-way-tie-88.png');
+    expect(file.suggestedFilename()).toBe('metaphysics-next-cartesian-dualism-3-way-tie-81.png');
     const png = require('node:fs').readFileSync(await file.path());
     expect(png.toString('base64')).toBe(
         await page.locator('#share-banner').evaluate((c) => c.toDataURL().split(',')[1])
@@ -257,7 +257,7 @@ test('share preview, copy, social links and image follow the same explicit choic
     await page.locator('#share-selected').check();
     await expect(page.locator('#share-text')).toContainText('My commitment · Classical Theism');
     await page.locator('[data-view="furthest"]').click();
-    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
+    await expect(page.locator('#share-text')).toContainText('Deism and Zoroastrianism');
     await page.locator('#share-selected').check();
     await expect(page.locator('#share-text')).toContainText('Furthest match · Eleatic Monism');
 });
@@ -271,18 +271,18 @@ test('long ties retain context and copy and export failures are recoverable', as
     });
     await finishQuiz(
         page,
-        fixtures.find((f) => f.case === 'sixteen_way')
+        longestTie
     );
     await page.locator('#result-choices button').last().click();
     await page.locator('#share-selected').check();
     await expect(page.locator('#share-text')).toContainText('Yogacara');
-    await expect(page.locator('#share-text')).toContainText('One of 16 tied for closest');
+    await expect(page.locator('#share-text')).toContainText('One of 14 tied for closest');
     await page.locator('#share-download').click();
     await expect(page.locator('#share-status')).toContainText('Could not download');
     await page.locator('#share-copy').click();
     await expect(page.locator('#share-status')).toContainText('copy them manually');
     await page.locator('[data-view="next"]').click();
-    await expect(page.locator('#share-text')).toContainText('16 systems tied for closest');
+    await expect(page.locator('#share-text')).toContainText('14 systems tied for closest');
     await expect(page.locator('#share-text')).not.toContainText('Yogacara');
 });
 

@@ -32,7 +32,7 @@ function showLoadError(error) {
 async function loadQuizData() {
     const [dimensionsData, original, edits] = await Promise.all([
         fetchData('data/dimensions.json'),
-        fetchData('data/systems.json'),
+        fetchData('data/systems-v1.9.json'),
         fetchData('data/editorial-v1.9.json')
     ]);
 

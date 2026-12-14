@@ -33,10 +33,12 @@
                 <a href="llm_results.html?view=history" data-view="history">Lineage</a>
                 <a href="llm_results.html?view=method" data-view="method">Method<span>ology</span></a>
             </nav>
+            <p class="small">Quiz matches use the v1.9 catalogue. Each model’s scores also show earlier editions. Direct choices are unchanged.</p>
             <div id="llm-container"><p role="status">Loading results…</p></div>
             <section id="ai-method" hidden>
                 <h2>About these results</h2>
                 <p>We ask each model eight metaphysical questions. In a separate request, we ask it to choose one system by name and explain why.</p>
+                <p>We recalculated matches from the same eight answers after five system profiles changed in v1.9. The questions and distance rule stayed the same. Open a model’s scores to compare catalogues. Direct picks and quotations reflect the names offered at the time.</p>
                 <div id="recorded-method" hidden>
                     <h3 id="recorded-heading">Recorded evaluations</h3>
                     <p id="recorded-size"></p>
@@ -69,14 +71,14 @@
                 <p>The diagonal compares different runs of one version. For 20 quizzes there are 190 distinct pairs within a version and 400 pairs between two versions. A dash means there are too few valid quizzes to compare.</p>
                 <div id="original-comparison" hidden>
                     <h3>Comparing generations</h3>
-                    <p>The first seven archived models had 34 systems to choose from. Claude Opus 4.6 had 40. Some wording and one system profile also changed. To compare quiz answers, we rescored the 160 archived runs against the same 40 systems. This changed the set of nearest matches in 13 earlier runs. The original catalogue is available in each earlier model’s scores.</p>
+                    <p>The first seven archived models had 34 systems to choose from. Claude Opus 4.6 had 40. Some wording and one profile changed between those menus. We reconstructed each earlier answer set and checked its scores against its original catalogue.</p>
                     <p>Direct choices retain their original menus. Exact request dates, settings and prompt order are unknown for the original archive. Differences between versions may reflect the questions or the collection method as well as changes to the models.</p>
                 </div>
                 <h3 id="download-heading">Download the results</h3>
                 <p>Both files cover the selected protocol. The CSV has one row per run. The JSON also includes explanations, distances, ties and summaries.</p>
                 <div class="links">
-                    <a class="outline" data-format="csv" href="data/ai-v1-revised.csv" download>Download CSV</a>
-                    <a class="outline" data-format="json" href="data/ai-v1-revised.json" download>Download JSON</a>
+                    <a class="outline" data-format="csv" href="data/ai-v1.9-revised.csv" download>Download CSV</a>
+                    <a class="outline" data-format="json" href="data/ai-v1.9-revised.json" download>Download JSON</a>
                 </div>
             </section>
         </main>

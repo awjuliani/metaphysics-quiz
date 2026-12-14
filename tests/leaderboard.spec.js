@@ -99,7 +99,7 @@ test('quiz, systems, comparison and map never request the archive or submit resu
     await page.goto('/compare.html');
     await page.locator('#system1').selectOption({ label: 'Deism' });
     await page.locator('#system2').selectOption({ label: 'Classical Theism' });
-    await expect(page.locator('.similarity-score')).toHaveText('94% Similar');
+    await expect(page.locator('.similarity-score')).toHaveText('88% Similar');
     await expect(page.locator('.popularity-badge')).toHaveCount(0);
     await page.goto('/map.html');
     await expect(page.locator('.system-node')).toHaveCount(40);
@@ -124,5 +124,5 @@ test('a missing snapshot cannot block other pages, even with storage denied', as
     await page.goto('/compare.html');
     await page.locator('#system1').selectOption({ label: 'Deism' });
     await page.locator('#system2').selectOption({ label: 'Classical Theism' });
-    await expect(page.locator('.similarity-score')).toHaveText('94% Similar');
+    await expect(page.locator('.similarity-score')).toHaveText('88% Similar');
 });

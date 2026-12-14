@@ -8,12 +8,15 @@ async function communityStats() {
         const response = await fetch(communityApi + '/leaderboard', {credentials:'omit', redirect:'error',
             referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5000)});
         if (!response.ok) throw new Error();
-        const {series, mode, estimateId, total, historicalTotal, historicalAsOf, communityTotal, ranked, updatedThrough} =
+        const {series, mode, estimateId, total, historicalTotal, historicalAsOf, communityTotal, catalogueTotals, ranked, updatedThrough} =
             await response.json();
         const units = 720720;
         if (series !== 'community-v1' || !['alphabetical','split'].includes(mode) ||
             (mode === 'split' && (typeof estimateId !== 'string' || !estimateId.trim())) ||
             historicalTotal !== 980 || historicalAsOf !== '2026-12-13' ||
+            !Number.isSafeInteger(catalogueTotals?.['v1-40']) || catalogueTotals['v1-40'] < 0 ||
+            !Number.isSafeInteger(catalogueTotals[Catalogue.current.catalogue]) || catalogueTotals[Catalogue.current.catalogue] < 0 ||
+            catalogueTotals['v1-40'] + catalogueTotals[Catalogue.current.catalogue] !== communityTotal ||
             !Number.isSafeInteger(communityTotal) || communityTotal < 0 || total !== communityTotal + 980 ||
             !Number.isSafeInteger(total * units) || !/^\d{4}-\d\d-\d\d$/.test(updatedThrough) ||
             updatedThrough < historicalAsOf || !Number.isFinite(Date.parse(updatedThrough)) ||
@@ -26,7 +29,7 @@ async function communityStats() {
                 creditUnits < 0 || (mode === 'alphabetical' && creditUnits % units)) throw new Error();
             return [name, creditUnits / units];
         }));
-        return {status:'ready', mode, counts, total, asOf:updatedThrough};
+        return {status:'ready', mode, counts, total, catalogueTotals, asOf:updatedThrough};
     } catch {
         return {status:'unavailable'};
     }
@@ -34,7 +37,7 @@ async function communityStats() {
 
 function setupParticipation() {
     if (!communityApi) return;
-    const marker = 'metaphysics:leaderboard:v1-40';
+    const marker = 'metaphysics:leaderboard:' + Catalogue.current.catalogue;
     const preference = 'metaphysics:leaderboard:off';
     const settings = document.getElementById('participation');
     const final = document.getElementById('participation-final');
@@ -60,7 +63,7 @@ function setupParticipation() {
         const response = await fetch(communityApi + route, {
             method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
             headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(10000),
-            body:JSON.stringify({series:'community-v1', ...data}),
+            body:JSON.stringify({series:Catalogue.current.series, ...data}),
         });
         const {status} = await response.json();
         if (response.ok && ['accepted','cancelled'].includes(status)) return status;

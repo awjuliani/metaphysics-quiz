@@ -1,5 +1,5 @@
 // Only the projection uses the derived file. Every edge and score comes from v1.
-Promise.all([loadQuizData(), fetchData('data/map-v1.3.json')])
+Promise.all([loadQuizData(), fetchData('data/map-v1.9.json')])
     .then(([{ systems }, { points }]) => {
         const data = systems.map((system) => {
             const id = Catalogue.id(system.name);

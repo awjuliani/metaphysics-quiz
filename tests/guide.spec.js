@@ -55,7 +55,7 @@ test('diagram, distance matrix, worked example and scoring links agree', async (
     await page.goto('/compare.html');
     await page.locator('#system1').selectOption({ label: 'Deism' });
     await page.locator('#system2').selectOption({ label: 'Classical Theism' });
-    await expect(page.locator('#comparison-distance')).toContainText('15 of 16 matching bits');
+    await expect(page.locator('#comparison-distance')).toContainText('14 of 16 matching bits');
     await expect(page.locator('main a[href="improve.html#scoring"]')).toBeVisible();
     await finishQuiz(page, twoWay);
     await expect(page.locator('main a[href="improve.html#scoring"]')).toBeVisible();
@@ -80,7 +80,7 @@ test('the guide connects ontology, dimensions, system profiles and the quiz', as
         await expect(row.locator('a')).toHaveAttribute('href', 'dimensions.html#' + dim.id);
         await row.locator('summary').click();
     }
-    const catalogue = require('../js/catalogue').edition(require('../data/systems.json'), require('../data/editorial-v1.9.json'));
+    const catalogue = require('../js/catalogue').edition(require('../scripts/catalogue-v1.9').catalogue(), require('../data/editorial-v1.9.json'));
     await expect(page.locator('#guide-system')).toHaveValue('Scientific Materialism');
     for (const system of catalogue) {
         await page.locator('#guide-system').selectOption(system.name);

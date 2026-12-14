@@ -37,7 +37,8 @@ const AiData = (() => {
 
     // Each condition is its own observation, even when the model version repeats.
     function prepare(report, dimensions, systems) {
-        check(report.schema === 1 && report.scoring === 'v1' && report.commonCatalogue === 'v1-40');
+        const rescored = report.commonCatalogue === Catalogue.current.catalogue && report.rescoredFrom === 'v1-40';
+        check(report.schema === 1 && report.scoring === 'v1' && (rescored || report.commonCatalogue === 'v1-40'));
         const validId = id => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]*$/.test(id);
         const registry = new Map(report.models.map(model => [model.version, model]));
         const catalogue = new Set(systems.map(system => Catalogue.id(system.name)));
@@ -76,7 +77,8 @@ const AiData = (() => {
             for (const [status, n] of Object.entries(statuses)) check(direct[status] === n);
             for (const [id, n] of directCounts) check(catalogue.has(id) && direct.counts[id] === n);
             const common = scores(summary.common, catalogue, total);
-            const original = menu.size === 34 ? scores(summary.original, menu, total) : common;
+            const original = rescored || menu.size === 34 ? scores(summary.original, menu, total) : common;
+            const previous = rescored && menu.size === 34 ? scores(summary.previous, catalogue, total) : null;
             const answers = dimensions.map(dim => {
                 const counts = summary.answers[dim.id];
                 const values = dim.options.map(o => o.value);
@@ -96,7 +98,7 @@ const AiData = (() => {
             const label = model.label + (numbered ? ' · ' + study + ' / ' + condition : '');
             return {
                 id, label, numbered, version, model, provider: Object.hasOwn(providers, provider) ? providers[provider] : provider,
-                series, common, original, total, answers, quotes, directCounts, profiles,
+                series, common, original, previous, total, answers, quotes, directCounts, profiles,
                 valid: direct.valid, size: menu.size,
             };
         });

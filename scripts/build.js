@@ -11,6 +11,7 @@ const serve = process.argv.includes('--serve');
 const preview = serve && process.argv.includes('--community');
 const api = serve ? (preview ? 'http://127.0.0.1:8787/v1' : null) : communityApi;
 const generated = require('./ai-publication').publicFiles();
+Object.assign(generated, require('./catalogue-v1.9').publicCatalogue());
 const files = [
     ...Object.keys(generated), 'css/ai-results.css',
     'js/catalogue.js', 'js/explore.js', 'js/compare.js', 'js/contribute.js',

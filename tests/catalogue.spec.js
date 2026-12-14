@@ -4,7 +4,7 @@ test('comparison glyphs align to the right of every relationship, including expa
     await page.goto('/compare.html?a=deism&b=scientific-materialism');
     await expect(page.locator('#similarity-breakdown .position-diagram')).toHaveCount(3);
     await expect(page.locator('.comparison-row .position-relation')).toHaveText([
-        'Adjacent', 'Exact', 'Opposite', 'Adjacent', 'Exact', 'Adjacent', 'Opposite', 'Adjacent',
+        'Adjacent', 'Exact', 'Adjacent', 'Adjacent', 'Exact', 'Adjacent', 'Opposite', 'Adjacent',
     ]);
     await page.locator('.comparison-row summary').first().click();
     await checkRelationColumn(page, '.comparison-row', 8);
@@ -84,7 +84,7 @@ test('reviewed copy and readings follow the same permanent IDs across pages', as
     await expect(page.locator('#comparison-details .system-description')).toHaveText([
         edits['holographic-monism'].description, edits.taoism.description,
     ]);
-    const system = require('../data/systems.json').find(s => s.name === 'Holographic Monism');
+    const system = require('../scripts/catalogue-v1.9').catalogue().find(s => s.name === 'Holographic Monism');
     await finishQuiz(page, {answers:system.profile});
     await expect(page.locator('#result-name')).toHaveText('Bohm’s Implicate Order');
     await expect(page.locator('#result-description')).toHaveText(edits['holographic-monism'].description);
@@ -108,13 +108,13 @@ test('comparison survives reload, exposes both statements and handles clipboard 
     await expect(page).toHaveURL(link);
     await page.reload();
     await expect(page.locator('#differences-only')).toBeChecked();
-    await expect(rows).toHaveCount(2);
-    await expect(page.locator('#comparison-distance')).toContainText('Distance 2 of 16');
-    await expect(page.locator('.similarity-score')).toHaveText('88% Similar');
-    for (const [i, id] of ['ontology', 'manifestation'].entries()) {
+    await expect(rows).toHaveCount(3);
+    await expect(page.locator('#comparison-distance')).toContainText('Distance 3 of 16');
+    await expect(page.locator('.similarity-score')).toHaveText('81% Similar');
+    for (const [i, id] of ['ontology', 'dynamics', 'manifestation'].entries()) {
         const dim = dimensions.find(d => d.id === id);
         const statements = ['Deism', 'Subjective Idealism'].map(name => {
-            const system = require('../data/systems.json').find(s => s.name === name);
+            const system = require('../scripts/catalogue-v1.9').catalogue().find(s => s.name === name);
             return dim.options.find(o => o.value === system.profile[id]).label;
         });
         await expect(rows.nth(i).locator('.statements p')).toHaveText(statements);
@@ -171,13 +171,13 @@ test('comparison keeps the system, position and statement together across layout
 test('a tie opens catalogue and comparison in new tabs without losing the selected result', async ({page, baseURL}) => {
     await finishQuiz(page, twoWay, 'Classical Theism');
     await page.locator('#result-choices button').last().click();
-    await expect(page.locator('#result-differences')).toContainText('Ontology and Manifestation');
+    await expect(page.locator('#result-differences')).toContainText('Dynamics and Axiology');
     await page.locator('#result-breakdown summary').filter({ hasText: 'Ontology' }).click();
     for (const [source, path, selector] of [
-        ['#result-profile', 'explore.html#subjective-idealism', '#subjective-idealism'],
-        ['#result-map', 'map.html?system=subjective-idealism', '.anchor[aria-label="Subjective Idealism"]'],
-        ['#result-compare', 'compare.html?a=subjective-idealism&b=deism&differences=1', '.comparison-row[open]'],
-        ['#result-breakdown details[open] a', 'contribute.html?system=subjective-idealism&dimension=ontology#classification', '#review-issue'],
+        ['#result-profile', 'explore.html#zoroastrianism', '#zoroastrianism'],
+        ['#result-map', 'map.html?system=zoroastrianism', '.anchor[aria-label="Zoroastrianism"]'],
+        ['#result-compare', 'compare.html?a=zoroastrianism&b=deism&differences=1', '.comparison-row[open]'],
+        ['#result-breakdown details[open] a', 'contribute.html?system=zoroastrianism&dimension=ontology#classification', '#review-issue'],
     ]) {
         const popup = page.waitForEvent('popup');
         await page.locator(source).click();
@@ -185,7 +185,7 @@ test('a tie opens catalogue and comparison in new tabs without losing the select
         await expect(tab).toHaveURL(baseURL + '/' + path);
         await expect(tab.locator(selector).first()).toBeVisible();
         await tab.close();
-        await expect(page.locator('#result-name')).toHaveText('Subjective Idealism');
+        await expect(page.locator('#result-name')).toHaveText('Zoroastrianism');
         await expect(page.locator('#result-score')).toHaveText('94% similarity');
         await expect(page.locator('#result-breakdown li')).toHaveCount(8);
     }

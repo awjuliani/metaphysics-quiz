@@ -149,3 +149,38 @@ test('protocol downloads partition the combined report and preserve original byt
     assert.equal(rows.length, require('./roster').revised.runs);
     assert.ok(rows.every(row => row.includes('"revised-1"') && !row.includes('archive-')));
 });
+
+test('v1.9 rescores all 540 runs while retaining the v1.8 and as-administered results', () => {
+    const {currentReport} = require('../scripts/ai-publication');
+    const {catalogue} = require('../scripts/catalogue-v1.9');
+    const {rank} = require('../js/distance-calc');
+    const {id} = require('../js/catalogue');
+    const systems = catalogue();
+    const previous = publicReport();
+    const saved = structuredClone(previous);
+    const next = currentReport(previous);
+    assert.deepEqual(previous, saved);
+    assert.equal(next.commonCatalogue,'v1.9-40');
+    let runs = 0;
+    const changed = {revised:0,historical:0};
+    for (const [i,s] of next.series.entries()) {
+        const old = previous.series[i];
+        assert.deepEqual(s.summary.original,old.summary.original || old.summary.common);
+        assert.deepEqual(s.summary.previous || s.summary.original,old.summary.common);
+        assert.deepEqual(s.summary.direct,old.summary.direct);
+        for (const [j,r] of s.runs.entries()) {
+            const before = old.runs[j];
+            assert.deepEqual(r.previous || r.original,before.common);
+            assert.deepEqual(r.original,before.original || before.common);
+            assert.deepEqual(r.direct,before.direct);
+            assert.deepEqual(r.answers,before.answers);
+            const ranked = rank(r.answers,systems);
+            assert.deepEqual(r.common.leaders,ranked[0].matches.map(m=>id(m.system.name)));
+            for (const g of ranked) for (const m of g.matches) assert.equal(r.common.distances[id(m.system.name)],g.distance);
+            if (r.common.leaders.join() !== before.common.leaders.join()) changed[s.condition]++;
+            runs++;
+        }
+    }
+    assert.equal(runs,540);
+    assert.deepEqual(changed,{revised:54,historical:30});
+});

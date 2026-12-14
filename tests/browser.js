@@ -27,7 +27,7 @@ async function finishQuiz(page, fixture, commitment) {
     }
 }
 
-const twoWay = fixtures.find(f => f.case === 'two_way');
+const {twoWay, longestTie} = require('./catalogue-v1.9-fixtures');
 
 async function checkRelationColumn(page, selector, count) {
     const diagrams = page.locator(selector + ' .position-diagram');
@@ -51,4 +51,4 @@ async function checkRelationColumn(page, selector, count) {
     }
 }
 
-module.exports = { test, expect, dimensions, fixtures, twoWay, finishQuiz, checkRelationColumn };
+module.exports = { test, expect, dimensions, fixtures, twoWay, longestTie, finishQuiz, checkRelationColumn };

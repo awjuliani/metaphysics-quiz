@@ -1,6 +1,6 @@
 const {test: base, expect} = require('./browser');
 const {archiveReport} = require('../scripts/ai-archive');
-const {publicReport, publicFiles} = require('../scripts/ai-publication');
+const {publicReport, publicFiles, currentReport} = require('../scripts/ai-publication');
 const {simulation} = require('./ai-fixture');
 const dimensions = require('../data/dimensions.json');
 const archive = '/llm_results.html';
@@ -42,7 +42,7 @@ test('the index preserves ties and direct denominators, with links to every eval
         'Bohm’s Implicate Order', 'Transcendental Empiricism',
     ]);
     await expect(page.locator('.ai-findings dd')).toHaveCount(3);
-    await expect(page.locator('.ai-findings dd').nth(1)).toContainText('7 / 20 runs, including ties');
+    await expect(page.locator('.ai-findings dd').nth(1)).toContainText('8 / 20 runs, including ties');
     await page.locator('[data-view=compare]').click();
     await expect(page.getByLabel('First model')).toHaveValue('qwen3-max');
 });
@@ -132,7 +132,7 @@ test('scores distinguish unavailable choices from zero, and keep the selected ca
     await expect(page.locator('th[aria-sort=descending]')).toHaveText('First');
     await page.goto(profile + '&view=scores');
     await expect(rows).toHaveCount(40);
-    await expect(page.getByLabel('Scoring catalogue')).toBeHidden();
+    await expect(page.getByLabel('Scoring catalogue')).toBeVisible();
 });
 
 test('comparison keeps the two sides distinct and carries open dimensions across selections', async ({page}) => {
@@ -174,7 +174,7 @@ test('history follows release order, keeps ties and scales to five columns on a 
             label: 'Claude Opus 4.' + i, releaseOrder: i - 4});
         data.series.unshift({...data.series.find(s => s.version === opus), version});
     }
-    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.9.json*', r => r.fulfill({json:data}));
     await page.reload();
     await expect(versions).toHaveText(['4.5', '4.6', '4.7', '4.8', '4.9']);
     const matrix = page.locator('.ai-heatmap');
@@ -234,7 +234,7 @@ test('a recorded repeat and an undated third release survive generation, sorting
     const data = archiveReport({models:[third], series:[{...repeat, version, runs}, {...repeat, study:'repeat'}]});
     data.series.reverse();
     data.models.reverse();
-    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.9.json*', r => r.fulfill({json:data}));
     await page.goto(archive + '?protocol=original&view=history&family=claude-opus');
     await expect(page.locator('#archive-size')).toContainText('9 models · 182 quiz runs');
     const heads = page.locator('.ai-history').first().locator('thead a');
@@ -262,7 +262,7 @@ test('a study with only direct responses cannot hide the archive or produce fict
     const [study] = simulation(model, source.series.find(s => s.version === opus)).series;
     study.runs = [{...study.runs[0], answers:null}];
     const data = archiveReport({series:[study]});
-    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.9.json*', r => r.fulfill({json:data}));
     await page.goto(archive);
     await expect(page.locator('.ai-index-row')).toHaveCount(9);
     await page.locator('.ai-index-row').filter({hasText:'simulation'}).click();
@@ -286,7 +286,7 @@ test('score and answer displays round correctly for both catalogues and an inval
     // Exercise the display paths. The data suite checks the arithmetic for every series.
     for (const [version, condition] of [['qwen3-max','historical'], ['claude-opus-4.6','historical'],
         ['claude-opus-4.7','revised'], ['deepseek-v4.1-flash-1214','revised']]) {
-        const series = published.series.find(s => s.version === version && s.condition === condition);
+        const series = currentReport(published).series.find(s => s.version === version && s.condition === condition);
         const {summary} = series;
         await page.goto(archive + '?model=' + profileId(published, series));
         if (series.revision) await expect(page.locator('.ai-record')).toContainText(series.revision);
@@ -296,8 +296,8 @@ test('score and answer displays round correctly for both catalogues and an inval
         expect(answers).toEqual(dimensions.flatMap(dim => dim.options.map(({value}) =>
             [value, Number((100 * summary.answers[dim.id][value] / summary.validQuizzes).toFixed(1)) + '%'])));
         await page.getByRole('link', {name:'View all scores'}).click();
-        for (const mode of summary.original ? ['common', 'original'] : ['common']) {
-            if (mode === 'original') await page.getByLabel('Scoring catalogue').selectOption(mode);
+        for (const mode of summary.previous ? ['common', 'previous', 'original'] : ['common', 'original']) {
+            if (mode !== 'common') await page.getByLabel('Scoring catalogue').selectOption(mode);
             const rows = page.locator('.ai-scores tbody tr');
             const systems = summary[mode].systems;
             await expect(rows).toHaveCount(systems.length);
@@ -326,7 +326,7 @@ test('reviewed studies show dates, protocol, independent counts and only approve
     const latest = reviewed.series.at(-1);
     latest.collection = {provider:'example'};
     latest.runs[0].direct.explanation = '<b>Exact wording</b>';
-    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:reviewed}));
+    await page.route('**/data/ai-v1.9.json*', r => r.fulfill({json:reviewed}));
     for (const width of [1280, 320]) {
         await page.setViewportSize({width, height:800});
         await page.goto(archive + '?model=' + opus + '/reviewed-test/reference');
@@ -356,7 +356,7 @@ test('Method describes and downloads only the selected protocol', async ({page, 
         await expect(links).toHaveCount(2);
         for (const link of await links.all()) {
             const href = await link.getAttribute('href');
-            expect(href).toContain('ai-v1-' + protocol + '.');
+            expect(href).toContain('ai-v1.9-' + protocol + '.');
             const response = await page.request.get('/' + href);
             expect(await response.text()).toBe(files[href]);
         }
@@ -542,7 +542,7 @@ test('model text is literal, with destinations limited to catalogued systems', a
     data.models.find(target).model = raw;
     const run = data.series.find(target).runs[0];
     run.direct.explanation = raw;
-    await page.route('**/data/ai-v1.json*', route => route.fulfill({json:data}));
+    await page.route('**/data/ai-v1.9.json*', route => route.fulfill({json:data}));
     await page.goto('/llm_results.html?model=claude-opus-4.6&run=1');
     await expect(page.locator('.ai-quote blockquote')).toContainText(raw);
     await expect(page.locator('#llm-container b')).toHaveCount(0);
@@ -551,7 +551,7 @@ test('model text is literal, with destinations limited to catalogued systems', a
     await page.reload();
     await expect(page.getByRole('button', {name: 'Retry'})).toBeVisible();
     await expect(page.locator('.system-link')).toHaveCount(0);
-    await page.unroute('**/data/ai-v1.json*');
+    await page.unroute('**/data/ai-v1.9.json*');
     await page.getByRole('button', {name: 'Retry'}).click();
     await expect(page.locator('.ai-attribution a')).toHaveAttribute('href', 'explore.html#process-philosophy');
 });

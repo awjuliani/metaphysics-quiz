@@ -53,7 +53,11 @@ async function renderLeaderboard() {
         note.textContent = mode === 'alphabetical'
             ? 'When closest matches tie, the system that comes first alphabetically gets the point. We use the original names to keep that order consistent.'
             : 'Tied matches split one point equally. Shares for the first 980 results are estimates.';
-        baseline.textContent = 'The first 980 results were recorded through December 13, 2026. Since then, we count the first result shared from each browser for this edition. The same person can use more than one browser.';
+        const recent = board.catalogueTotals[Catalogue.current.catalogue];
+        note.textContent = 'This board combines editions. Earlier results keep their original matches. ' + note.textContent;
+        baseline.textContent = 'The first 980 results were recorded through December 13, 2026. Since then, we count the first result shared from each browser for this edition. The same person can use more than one browser. ' +
+            'The v1.9 catalogue updated five placements. Results by catalogue — earlier editions ' +
+            (total - recent).toLocaleString('en') + ' · v1.9 ' + recent.toLocaleString('en') + '.';
     } else {
         title.textContent = 'Historical leaderboard';
         document.title = 'Historical leaderboard · What’s Your Metaphysics?';
