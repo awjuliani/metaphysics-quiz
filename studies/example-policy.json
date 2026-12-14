@@ -1,7 +1,7 @@
 {
   "budgetUsd": 5,
   "maxAttempts": 3,
-  "maxTokens": 1024,
+  "maxTokens": 8192,
   "routes": {
     "demo-a": {"provider": "example", "prompt": 1, "completion": 2, "request": 0}
   }

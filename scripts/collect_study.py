@@ -109,7 +109,9 @@ def attempt_step(db, key, previous, body, req, systems, policy, send, used, cool
             if number == policy["maxAttempts"]:
                 status = "exhausted"
             else:
-                retry_at = time.time() + max(reply.retry_after, 2 ** (number - 1))
+                # A busy route needs more time to recover than a dropped connection.
+                base = 5 if reply.status == 429 else 1
+                retry_at = time.time() + max(reply.retry_after, base * 2 ** (number - 1))
         log.finish_attempt(db, key, number, status, reply=reply, charged=charged, metadata=metadata,
                            content=content, result=result, retry_at=retry_at)
         if charged is not None and charged > reservation:
@@ -219,14 +221,14 @@ def main():
         parser.error("--json requires --status, --skip-uncertain requires --resume")
     try:
         plan = plan_study.plan(scoring.load_json(args.study))
-        policy = scoring.load_json(args.policy)
-        transport.validate_policy(plan, policy)
+        policy = transport.resolve_policy(plan, scoring.load_json(args.policy))
         if not (args.simulate or args.live):
             if args.status or args.resume:
                 parser.error("Specify the study mode with --simulate or --live")
             reserve = estimate(plan, policy)
             print(f"Offline · {plan['totalRequests']} steps · up to {plan['totalRequests'] * policy['maxAttempts']} "
                   f"attempts · 0 sent")
+            print(f"Requested output limit {policy['maxTokens']:,} tokens per call")
             print(f"Estimated first-pass reserve USD {reserve/transport.NANO:.9f} · budget USD {policy['budgetUsd']}")
             print("Plan", plan["planHash"], "· policy", plan_study.digest(policy))
             return

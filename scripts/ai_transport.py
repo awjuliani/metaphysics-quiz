@@ -14,6 +14,7 @@ else:
 
 NANO = 1_000_000_000
 MAX_RECEIVED = 2 * 1024 * 1024
+DEFAULT_MAX_TOKENS = 8192
 
 
 def money(value):
@@ -25,6 +26,14 @@ def money(value):
     except InvalidOperation:
         pass
     raise ValueError("Invalid USD amount")
+
+
+def resolve_policy(plan, policy):
+    """Freeze the output allowance before estimating, hashing or opening a journal."""
+    if isinstance(policy, dict):
+        policy = {"maxTokens": DEFAULT_MAX_TOKENS, **policy}
+    validate_policy(plan, policy)
+    return policy
 
 
 def validate_policy(plan, policy):

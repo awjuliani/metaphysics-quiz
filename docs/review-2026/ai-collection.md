@@ -38,11 +38,15 @@ After approval, use `npm run ai:collect -- <study-file> --policy <policy-file> -
 |---|---|
 | `budgetUsd` | Positive total local allowance in USD across all models and retries, up to nine decimal places |
 | `maxAttempts` | 1–5 attempts per step including the first one |
-| `maxTokens` | Maximum generated tokens per call, 1–65,536 |
+| `maxTokens` | Requested output limit per call, 1–65,536. Defaults to 8,192. |
 | `prompt`, `completion` | Maximum USD per million input and output tokens |
 | `request` | Maximum flat USD charge per request |
 
+For new studies, start with 8,192 tokens to leave room for reasoning and the final JSON answer. The dry run prints the effective limit. The collector records it in the policy before hashing and stores it with the journal. Use the original explicit limit for earlier studies, including 1,024 for simulations made with the old example policy. Changing a limit requires a separate study ID.
+
 The collector reserves funds before each send. It estimates input tokens using serialized UTF-8 bytes plus 256 and 64 per message, includes the full output allowance, and adds the per-request rate. The preview uses simulated prior turns for conversations. Actual requests use the real validated history. Local accounting rounds charges up to billionths of a dollar.
+
+A length cutoff leaves a response incomplete. A provider can also return valid JSON while reporting more completion tokens than requested. If its charge exceeds the reserve, collection stops for review even when the response was valid. Raising the requested token limit increases the reserve while leaving the study budget and per-token price ceilings in force.
 
 On a reply with [reported usage](https://openrouter.ai/docs/cookbook/administration/usage-accounting), the actual cost replaces the reserve. Unknown charges on failures or interrupted calls retain the full reserve. Stop before a send that would exceed the allowance. A successful reply with no usable charge, or a charge above its reserve, stops further execution for that study. Review the provider's records before planning another study. The local estimate cannot guarantee the final provider invoice. Tokenization, fees and a charge already incurred can differ from the estimate.
 
@@ -50,7 +54,7 @@ On a reply with [reported usage](https://openrouter.ai/docs/cookbook/administrat
 
 - Each attempt is committed before sending and updated after the response. A restart validates the complete plan and policy, skips finished steps and respects persisted retries. New attempts reuse the rendered request. Only validated prior replies from the same conversation are replayed.
 - A `pending` attempt may already have been billed. Check provider activity first. To mark it `uncertain`, retain the reserve and continue without reissuing it, add `--skip-uncertain` to the resume command. The remote service cannot guarantee exactly-once execution after a network interruption.
-- Connection errors and HTTP 408, 429, 500, 502, 503 and 504 receive bounded exponential backoff. Numeric [Retry-After](https://openrouter.ai/docs/api_reference/errors-and-debugging) delays longer than 60 seconds pause for a later resume. Transport retries can incur charges. An exhausted step stays missing. Other HTTP errors halt collection for review. Resume after fixing the account issue within the attempt limit.
+- Connection errors and HTTP 408, 429, 500, 502, 503 and 504 receive bounded exponential backoff. After HTTP 429, retries wait at least 5, 10, 20 and 40 seconds for successive attempts. Numeric [Retry-After](https://openrouter.ai/docs/api_reference/errors-and-debugging) delays longer than 60 seconds pause for a later resume. Transport retries can incur charges. An exhausted step stays missing. Other HTTP errors halt collection for review. Resume after fixing the account issue within the attempt limit.
 - Explicit refusal signals, incomplete generations and invalid responses are terminal outcomes. A plain-text response outside the JSON contract is invalid. Inspect it privately before drawing conclusions. A failed conversation turn blocks dependent turns. An independent quiz or direct choice survives failure of its counterpart.
 - A budget stop or an incompatible plan or policy cannot be bypassed by resuming with different settings. Keep the partial study. Design a new study with a new ID if needed. Never merge a repeat silently.
 

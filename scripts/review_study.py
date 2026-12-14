@@ -17,7 +17,7 @@ else:
 
 
 def read_study(folder, plan, policy, mode):
-    ai_transport.validate_policy(plan, policy)
+    policy = ai_transport.resolve_policy(plan, policy)
     with ai_journal.journal(folder, plan, policy, mode, read=True) as db:
         snapshot = ai_journal.snapshot(db, plan, policy, mode)
         for run in snapshot["runs"]:

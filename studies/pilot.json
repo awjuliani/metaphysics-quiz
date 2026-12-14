@@ -1,5 +1,5 @@
 {
-  "study": "pilot-preview",
+  "study": "pilot-preview-8192",
   "base": "randomized",
   "seed": "v1-matched-orders",
   "models": [

@@ -206,6 +206,13 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(snapshot["statuses"], {"exhausted": 1, "halted": 1, "unstarted": 6})
         self.assertEqual(snapshot["attempts"], 3)
 
+    def test_rate_limits_back_off_before_using_more_attempts(self):
+        limited = transport.Reply(429, {})
+        send = Mock(side_effect=[limited, limited, self.reply(None, self.plan["schedule"][0]["requests"][0])])
+        with self.open() as db, patch("time.time", return_value=100), patch("time.sleep") as wait:
+            collector.execute(db, self.plan, self.policy, send, max_steps=1)
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [5, 10])
+
     def test_retry_after_survives_restart_even_when_attempts_are_exhausted(self):
         self.policy["maxAttempts"] = 1
         send = Mock(return_value=transport.Reply(429, {}, 120))
@@ -229,6 +236,21 @@ class CollectionTests(unittest.TestCase):
             collector.execute(db, self.plan, self.policy, send)
         self.assertEqual(send.call_args_list[0].args[0], sent[0])
         self.assertEqual(self.results()["statuses"], {"valid": 72})
+
+    def test_default_output_limit_is_frozen_and_explicit_limits_survive(self):
+        policy = dict(self.policy)
+        policy.pop("maxTokens")
+        resolved = transport.resolve_policy(self.plan, policy)
+        self.assertEqual(resolved, self.policy)
+        self.assertEqual(resolved["maxTokens"], 8192)
+        self.assertNotIn("maxTokens", policy)
+        model = self.plan["models"][0]
+        old = transport.resolve_policy(self.plan, dict(policy, maxTokens=2048))
+        current = transport.payload(model, [], resolved)
+        prior = transport.payload(model, [], old)
+        self.assertEqual(current["max_tokens"], 8192)
+        self.assertEqual(prior["max_tokens"], 2048)
+        self.assertGreater(transport.reserve(current), transport.reserve(prior))
 
     def test_validation(self):
         for changes in [dict(maxAttempts=0), dict(maxTokens=True), dict(budgetUsd=-1),
