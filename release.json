@@ -1,9 +1,10 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v1",
   "previous": {
-    "version": "1.7.1",
-    "revision": "365b81ae3d94cb1727d00f9685c3a7406d848b38",
-    "sha256": "61004bfda2dbe12b261c15dd929ad5ed5b12feedb18976e6272003142159053f"
+    "version": "1.8.0",
+    "revision": "629b30284dda627d244f150af18a17de5a8a94c7",
+    "sha256": "ed14f129d5f001fbc3a8ef3ade51c870b9d75363387772294cc255987b48eb67",
+    "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v1"
   }
 }

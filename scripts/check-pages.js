@@ -9,7 +9,7 @@ const liveSite = 'https://awjuliani.github.io/metaphysics-quiz/';
 const dist = path.resolve('dist');
 const { publicFiles } = require('./ai-publication');
 const { tests } = require('../docs/review-2026/v1-baseline.json');
-const fixture = tests.find((test) => test.case === 'two_way');
+const previousFixture = tests.find((test) => test.case === 'two_way');
 const pages = {
     'index.html': '#start-btn',
     'quiz.html': '#skip-commitment-btn',
@@ -24,6 +24,9 @@ const pages = {
 };
 
 async function check(browser, width, live = false, version = release.version, hosted = false) {
+    const legacy = version === '1.8.0';
+    const fixture = legacy ? previousFixture : require('../tests/catalogue-v1.9-fixtures').twoWay;
+    const exportBase = legacy ? 'data/ai-v1' : 'data/ai-v1.9';
     const roster = forVersion(version);
     // In the prelaunch check, fulfill every Pages request from dist/ under
     // its eventual origin. Only the public board read reaches the network.
@@ -56,7 +59,7 @@ async function check(browser, width, live = false, version = release.version, ho
             });
         }
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=' + version) {
+        if ((/\.(js|css)$/.test(name) || name === exportBase + '.json') && new URL(url).search !== '?v=' + version) {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -118,16 +121,18 @@ async function check(browser, width, live = false, version = release.version, ho
         if (name === 'compare.html') {
             await page.selectOption('#system1', { label: 'Deism' });
             await page.selectOption('#system2', { label: 'Classical Theism' });
-            assert.match(await page.textContent('#comparison-distance'), /15 of 16/);
+            assert.match(await page.textContent('#comparison-distance'), legacy ? /15 of 16/ : /14 of 16/);
         }
         if (name === 'map.html') {
             await page.fill('#locate', 'Deism');
             await page.press('#locate', 'Enter');
-            assert.equal(await page.locator('#map-detail li').count(), 3);
+            assert.equal(await page.locator('#map-detail li').count(), legacy ? 3 : 4);
         }
         if (name === 'leaderboard.html') {
             if (api) assert.ok(boardResponse?.ok(), 'Community leaderboard unavailable');
-            await checkBoard(page, api ? await boardResponse.json() : null);
+            const board = api ? await boardResponse.json() : null;
+            if (board && !legacy) assert.ok(Number.isSafeInteger(board.catalogueTotals?.['v1.9-40']), 'Service must support v1.9 before Pages rollout');
+            await checkBoard(page, board);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
         ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));
@@ -152,7 +157,7 @@ async function check(browser, width, live = false, version = release.version, ho
     await page.click('[data-view=method]');
     await page.waitForSelector('#ai-method');
     const revised = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
-    assert.deepEqual(revised, [base + 'data/ai-v1-revised.csv', base + 'data/ai-v1-revised.json']);
+    assert.deepEqual(revised, [base + exportBase + '-revised.csv', base + exportBase + '-revised.json']);
     for (const family of Object.keys(roster.histories)) {
         await page.goto(archive + '?view=history&family=' + family);
         await page.waitForSelector('.ai-heatmap td a');
@@ -169,7 +174,7 @@ async function check(browser, width, live = false, version = release.version, ho
     await page.click('[data-view=method]');
     await page.waitForSelector('#ai-method');
     const downloads = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
-    assert.deepEqual(downloads, [base + 'data/ai-v1-original.csv', base + 'data/ai-v1-original.json']);
+    assert.deepEqual(downloads, [base + exportBase + '-original.csv', base + exportBase + '-original.json']);
     await page.goto(comparisonUrl);
     await page.waitForSelector('.comparison-row[open]');
     assert.equal(await page.locator('.comparison-row[open]').count(), 2);

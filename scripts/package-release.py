@@ -11,7 +11,15 @@ FIRST_MATCHES = "data/first-matches-v1.json"
 FIRST_MATCHES_SHA256 = "ade61f633133ec4b4ec5ded3bd8001f50f235771b64239ba6bb004b4064b6ae7"
 FROZEN_DATE = "2026-12-13"
 # Combined and protocol-specific exports from the archive and reviewed studies.
-AI_FILES = {
+GENERATED_FILES = {
+    "data/ai-v1.9-original.csv": "aae0cdc0e531a8495deb852b4c71b5f89404327d5a11aab3bdc9619ccc2d29ad",
+    "data/ai-v1.9-original.json": "20a60795012649d47d90f119225699b5d9c42ea54eff9a5a59c7d946b178c6ed",
+    "data/ai-v1.9-revised.csv": "da302054fe284a43ef68bc2dabf94bdb9905313499c90179353c425f136a0379",
+    "data/ai-v1.9-revised.json": "baa73b1cabedb6019d7cc2042304ac4b907b190d9dbcabc6f60f5adbcce660fd",
+    "data/ai-v1.9.csv": "f1f7022b705e25ca3d31ef88082f88bd9076a7cf1840ff54566860f6620dc597",
+    "data/ai-v1.9.json": "5f4b85a1c32d1ab201fe7aa4e9731ffceb324064869d5bd6d28169d8d7ed90d6",
+    "data/map-v1.9.json": "79b200943a6dee4b2a2db36415571d11aec17509ef0c500085077b39978c37ea",
+    "data/systems-v1.9.json": "a7087f44f0e9accc164ada8b23d80812f5484a44c6f2688e66925e9cbf6b5026",
     "data/ai-v1-original.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
     "data/ai-v1-original.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
     "data/ai-v1-revised.json": "921763f3fff4d417eae06e1caa9ba7ce923dc8bdfe5868c7981ede930546a609",
@@ -50,7 +58,7 @@ def package():
                 ("/" not in name and name.endswith(".html")) or
                 (name.startswith("js/") and name.endswith(".js")) or
                 name in ("css/style.css", "orbit.svg") or name in baseline["sha256"]}
-    expected.update((FIRST_MATCHES, "data/map-v1.3.json", "data/editorial-v1.9.json", "css/ai-results.css", *AI_FILES))
+    expected.update((FIRST_MATCHES, "data/map-v1.3.json", "data/editorial-v1.9.json", "css/ai-results.css", *GENERATED_FILES))
     files = {}
     for path in sorted(dist.rglob("*")):
         if path.is_symlink():
@@ -61,9 +69,9 @@ def package():
         if name not in expected or not path.is_file() or path.stat().st_nlink != 1:
             raise SystemExit(f"Unexpected build output: {path}")
         data = path.read_bytes()
-        if name in AI_FILES:
-            if digest(data) != AI_FILES[name]:
-                raise SystemExit(f"Unexpected AI report digest: {name}")
+        if name in GENERATED_FILES:
+            if digest(data) != GENERATED_FILES[name]:
+                raise SystemExit(f"Unexpected generated data digest: {name}")
         else:
             source = git("show", f"HEAD:{name}")
             if name.endswith(".html") or name == "js/contribute.js":
@@ -102,23 +110,23 @@ def package():
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},
-        "catalogue": {"version": "v1", "systems": 40, "dimensions": 8},
-        "scoring": {"version": "v1", "distance_sha256": baseline["distance_bytes_sha256"],
+        "catalogue": {"version": "v1.9-40", "source": "data/systems-v1.9.json", "systems": 40, "dimensions": 8},
+        "scoring": {"version": "v1", "distance_sha256": "93a54503d7abb05ed7bc6a1c9f80417837e7a54f56565628f84054f2562fde54",
                     "ties": "All systems at equal distance share rank. Round only for display."},
         "presentation": "Emanation",
-        "statistics": {"fallback": FIRST_MATCHES, "series": "community-v1", "historicalAsOf": FROZEN_DATE,
+        "statistics": {"fallback": FIRST_MATCHES, "series": "community-v1-9", "previousSeries": "community-v1", "historicalAsOf": FROZEN_DATE,
                        "api": api, "participation": "default-on, opt-out", "writeControl": "service",
                        "recordedFirstMatches": 980},
-        "map": {"source": "data/map-v1.3.json", "points": 40,
+        "map": {"source": "data/map-v1.9.json", "points": 40,
                 "layout": "neighborhood-stress-v1", "scoring": "v1"},
         "models": {"source": "data/batch_results.json",
                    "original_catalogues": [baseline["archive_revision"], baseline["revision"]]},
         "archive_sha256": sha,
         "file_sha256": {name: digest(data) for name, data in files.items()},
     }
-    report = json.loads(files["data/ai-v1.json"])
+    report = json.loads(files["data/ai-v1.9.json"])
     manifest["models"].update({
-        "report": "data/ai-v1.json", "csv": "data/ai-v1.csv", "schema": report["schema"],
+        "report": "data/ai-v1.9.json", "csv": "data/ai-v1.9.csv", "previousReport": "data/ai-v1.json", "schema": report["schema"],
         "common_catalogue": report["commonCatalogue"], "verification": report["archiveVerification"],
         "versions": [model["version"] for model in report["models"]],
         "runs": sum(len(s["runs"]) for s in report["series"]),

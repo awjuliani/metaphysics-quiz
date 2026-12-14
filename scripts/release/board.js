@@ -2,15 +2,15 @@
 
 const assert = require('node:assert/strict');
 const archive = require('../../data/first-matches-v1.json');
-const {emptyTotals, publicLeaderboard, summarize, units} = require('../community');
+const {current, emptyTotals, publicLeaderboard, summarize, units} = require('../community');
 
 // Only the offline rehearsals serve this fixture. Deliberately change
 // the count so a silent fallback to the historical file cannot pass.
 function rehearsalBoard() {
-    const totals = emptyTotals();
+    const totals = emptyTotals(current.series);
     totals.total = totals.alphabetical.deism = totals.rows.deism.sole = 1;
     totals.rows.deism.creditUnits = units;
-    return {...publicLeaderboard(summarize(totals)), updatedThrough:'2026-12-14'};
+    return {...publicLeaderboard(summarize(emptyTotals()), undefined, summarize(totals)), updatedThrough:'2026-12-14'};
 }
 
 async function checkBoard(page, board) {

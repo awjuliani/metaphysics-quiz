@@ -34,6 +34,7 @@ Shares default to the closest group. Two-way ties name both systems and larger t
 
 - [Deism](explore.html#deism) uses a permanent ID from [the catalogue index](js/catalogue.js). Preserve published IDs and aliases when updating names. Historical counters retain their original keys.
 - The [v1.9 editorial pass](docs/review-2026/catalogue-1.9/editorial.md) applies [public descriptions and readings](data/editorial-v1.9.json) by ID. The catalogue index keeps both sets of titles. The original study menu and scored profiles in `data/systems.json` remain frozen.
+- The [five approved changes](docs/review-2026/catalogue-1.9/placements.md) generate `data/systems-v1.9.json` and `data/map-v1.9.json` during the build. See [v1.9 release notes](docs/review-2026/release-1.9.0.md) for the rescore format, combined leaderboard and rollout order.
 - [Deism and Subjective Idealism](compare.html?a=deism&b=subjective-idealism&differences=1) opens the two differing dimensions. Omit `differences=1` to show all eight.
 - [Deism on the map](map.html?system=deism) opens its three closest neighbors. Use arrow keys and Enter in the list or on the map. Click or tap empty map space or use Reset to return to the overview. A single arrow points toward a closest match. Two arrows indicate a mutual match. Nearby systems and connections remain visible in the background wherever space allows.
 - [Review Deism on Ontology](contribute.html?system=deism&dimension=ontology#classification) previews the public classification. The site sends no answers or commitment to GitHub. The reader decides whether to submit the draft there.
@@ -70,7 +71,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.8.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
+Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.9.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
 
 Follow the [release guide](docs/review-2026/release-automation.md) for explicit deployment, verification, tagging and recovery. [Quiz checks](.github/workflows/test.yml) run on pull requests and master pushes. Only the separate [manual Pages workflow](.github/workflows/release.yml) deploys. The [v1.6.0 record](docs/review-2026/release-1.6.0.md) and [original counts transition](docs/review-2026/release-a.md) document the previous release and read-only database.
 
@@ -91,13 +92,13 @@ Update [reviewed AI totals](tests/roster.js) separately when accepting new model
 
 The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data files and every profile-to-system distance. The tests enumerate all 65,536 complete answers against 40 systems and replay the 160 model responses on their original catalogues. Do not update expected hashes automatically when a test fails. See the [implementation backlog](docs/review-2026/phase-1.md) for the compatibility policy and the [review](docs/review-2026/README.md) for the reconstruction method.
 
-The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz displays whole percentages and groups all systems at each distance. Alphabetical order only determines which breakdown opens first. Gaps use exact scores before rounding. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
+The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz displays whole percentages and groups all systems at each distance. Current titles order the breakdowns. The leaderboard uses the original title order for tie credit. Gaps use exact scores before rounding. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
 
 ## Community and historical leaderboards
 
 [The 1.8A methodology](docs/review-2026/leaderboard-1.8.md) describes the proposed growing leaderboard, voluntary participation and the future operator switch. Run `npm run leaderboard:audit` to reproduce the offline tie analysis, including a replay of the revised AI studies. This command reads public data only and writes nothing. The Pages build uses the reviewed API in [release.json](release.json). Cloud Run controls write availability independently. Both development servers stay isolated from the hosted API.
 
-[The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. These counts cannot establish unique participation or tie rates. New contributions go to a separate database. They never change the archive.
+[The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. The v1.9 board combines that archive with separate v1.8 and v1.9 aggregates without rescoring past submissions. These counts cannot establish unique participation or tie rates. New contributions go to a separate database. They never change the archive.
 
 Only [the leaderboard](leaderboard.html) loads the snapshot. Its [reader](js/stats.js) resolves permanent IDs through the catalogue, checks the file's integrity and displays an unavailable state with Retry if the snapshot fails. The [packager](scripts/package-release.py) pins the same SHA-256. The [migration notes](docs/review-2026/plan-1.7.0.md#historical-leaderboard-verification) record the checks against the frozen archive. Keep private backups outside this repository.
 

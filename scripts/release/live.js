@@ -10,7 +10,8 @@ async function verifyFiles(manifest, version, attempts = 8, get = fetch) {
     const files = manifest.file_sha256;
     const requests = Object.entries(files).map(([file, hash]) =>
         [/\.(css|js)$/.test(file) ? file + '?v=' + version : file, hash]);
-    requests.push(['', files['index.html']], ['data/ai-v1.json?v=' + version, files['data/ai-v1.json']]);
+    const ai = files['data/ai-v1.9.json'] ? 'data/ai-v1.9.json' : 'data/ai-v1.json';
+    requests.push(['', files['index.html']], [ai + '?v=' + version, files[ai]]);
     let pending = [...requests];
     for (let attempt = 1; attempt <= attempts; attempt++) {
         const failures = [];
