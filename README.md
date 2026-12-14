@@ -48,6 +48,10 @@ Open [the local preview](http://127.0.0.1:8765/). The preview serves only the pu
 
 Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
+## Rebuild the AI quiz report offline
+
+Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command checks all 160 runs and writes `report.json` and `runs.csv` to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
+
 ## Prepare a release
 
 See the [v1.4.1 release record](docs/review-2026/release-1.4.1.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.

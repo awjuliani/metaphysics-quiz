@@ -36,12 +36,23 @@ Keep stable IDs distinct from display names. Record a manifest for each publishe
 
 ## AI quiz continuity across v1.5 and v1.6
 
+**1.5A decision.** Prioritize continuity with earlier model evaluations. Preserve the historical prompt style for the reference condition. Document and test changes before combining results. The [offline report and reference protocol](ai-report.md) describe the data contract and what remains unknown.
+
 Design the common run record and scoring tests before building the v1.5 results view. The archive importer and the v1.6 collection tool should both feed one offline scorer and one public report format. A new collection tool alone should never require a new results page.
 
 - **Run record.** Give each study, condition, model and replicate a stable identity. Keep request attempts separate so a retry cannot add a second result. Record the questionnaire, catalogue shown, scoring version, collection protocol, model revision and option order when known. Preserve the eight normalized answers, their origin (recorded or reconstructed), the independent direct pick and its validity. Leave missing historical settings unknown.
 - **Common comparison.** Score all compatible eight-answer profiles against the same frozen 40-system v1 catalogue using the same distance and tie rules. Compare exact scores before rounding. Keep original 34- and 40-system outcomes available alongside explicitly labeled rescores. Never count a rescore as a new run. A direct pick from 34 choices cannot be rescored into a pick from 40.
 - **Collection changes.** Keep one reference protocol for future runs. Record changes to prompts, option ordering, sampling and available choices. If the protocol must change, run a small overlap study on the same model revisions under both conditions before combining results. Until comparability is supported, show the conditions separately. Common scoring makes distances comparable but cannot remove differences in how answers were elicited.
 - **Acceptance test.** During v1.5, pass the same answers through a reconstructed archive fixture and a simulated v1.6 run. Require identical per-system distances, all tied leaders and summary contributions under the common scorer, while preserving distinct provenance. Reconcile all 160 archived runs, 155 valid direct picks, 43 original ties and 13 changed leader sets. In v1.6, run the same tests against the collector's dry-run output before any paid collection.
+
+### Model family history in v1.5.0
+
+Make **History** available from the AI results overview and individual model profiles. Start with Claude Opus 4.5 and 4.6. A reader should be able to follow a single answer or system across all evaluated versions, then select any two versions for the existing side-by-side comparison.
+
+- **1.5A · Data.** Maintain an explicit family ID, version ID, display label and release order in the model catalogue. Keep release date, evaluation date and archive date separate. Use version order when dates are unknown. Preserve repeated evaluations of the same version as separate studies. Carry these identifiers through reports and downloads so the v1.6 collector can add versions without changing the interface.
+- **1.5B · Design.** Show versions in order, with a compact summary of what changed and what stayed consistent. Let readers follow an answer's frequency across versions and inspect all four choices for each dimension. Show counts and valid denominators alongside percentages. Provide a readable phone layout and keyboard access. Link to comparisons from the timeline, and show a single profile when only one version exists.
+- **1.5C · Analysis.** Reuse the common report to track any system's mean similarity and frequency of appearing among the nearest systems, including ties. Keep direct selections separate. Mark breaks in question wording, available systems or collection method at the affected versions. Show observations across those breaks separately, without drawing a continuous trend or attributing differences to the model alone.
+- **1.5D · Verification.** Check the reconstructed Opus results. Panentheism occurs in 20 of 20 runs for 4.5 and 11 of 20 for 4.6. Both versions chose Process Philosophy directly in 20 of 20 requests, from different menus. Use a simulated third version to verify ordering, missing dates, a repeat evaluation and comparison of nonconsecutive versions. Keep simulated records out of the public report.
 
 ## Phase 2 · Editorial and reader pilot
 
@@ -55,7 +66,7 @@ Design the common run record and scoring tests before building the v1.5 results 
 
 **Catalogue and site.** Start with the [four candidate additions](taxonomy.md#first-additions). Add a scoped landing page and sources before scoring each one. Mark which families, named readings and contemporary proposals participate in matching. Test collisions, ambiguous aliases, changed nearest sets, ties and projection quality. Give v1 a permanent address, preserve earlier inbound links and clearly label the active edition on results, comparisons, models and stats. Roll back by restoring the prior default edition while preserving both archives.
 
-**Model study.** The runner and dry run from item 20 can be completed during v1. Freeze the protocol before collecting data. Keep an archival reproduction arm and a new comparison arm distinct. Archive the available historical prompt templates and record unknown settings as unknown. Balance answer positions, keep the direct pick independent and log the exact presentation. If v2 is delayed, pilot on v1 and give that study its own release ID.
+**Model study.** The runner and dry run from item 20 can be completed during v1. Freeze the protocol before collecting data. Keep the historical prompt style and fixed option order in the reference condition. Test any changes such as balanced option positions in a separate condition. Archive the available historical prompt templates and record unknown settings as unknown. Keep the direct pick independent and log the exact presentation. If v2 is delayed, pilot on v1 and give that study its own release ID.
 
 | Pilot specification | Starting proposal |
 |---|---|
