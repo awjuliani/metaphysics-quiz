@@ -5,6 +5,7 @@ const path = require('node:path');
 const { chromium } = require('@playwright/test');
 const base = 'https://pages.invalid/metaphysics-quiz/';
 const dist = path.resolve('dist');
+const { archiveFiles } = require('./ai-archive');
 const { tests } = require('../docs/review-2026/v1-baseline.json');
 const fixture = tests.find((test) => test.case === 'two_way');
 const pages = {
@@ -16,7 +17,7 @@ const pages = {
     'map.html': '.system-node',
     'improve.html': '#guide-ontology',
     'contribute.html': 'main a.primary-btn',
-    'llm_results.html': '.llm-card',
+    'llm_results.html': '.ai-index-row',
     'leaderboard.html': '#rankings .system-chip',
 };
 
@@ -52,7 +53,7 @@ async function check(browser, width) {
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.4.1') {
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.5.0') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -123,7 +124,7 @@ async function check(browser, width) {
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
         ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));
-        const urls = await page.locator('a[href]').evaluateAll((nodes) => nodes.map((node) => node.href));
+        const urls = await page.locator('a[href]:not([download])').evaluateAll((nodes) => nodes.map((node) => node.href));
         for (const url of urls) {
             if (new URL(url).origin === new URL(base).origin) links.add(url);
         }
@@ -134,13 +135,26 @@ async function check(browser, width) {
         assert(href.startsWith(base) && ids.has(name), 'Missing page: ' + href);
         if (hash) assert(ids.get(name).has(decodeURIComponent(hash.slice(1))), 'Missing anchor: ' + href);
     }
+    const archive = base + 'llm_results.html';
+    await page.goto(archive + '?model=claude-opus-4.6');
+    await page.waitForSelector('.ai-quote blockquote');
+    assert.equal(await page.locator('.ai-tile').count(), 8);
+    await page.click('[data-view=compare]');
+    await page.waitForSelector('.ai-selectors');
+    assert.equal(await page.locator('.ai-comparison-axis').count(), 8);
+    await page.click('[data-view=history]');
+    await page.waitForSelector('.ai-history');
+    await page.click('[data-view=method]');
+    await page.waitForSelector('#ai-method');
+    const downloads = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
+    assert.deepEqual(downloads, [base + 'data/ai-v1.csv', base + 'data/ai-v1.json']);
     await page.goto(comparisonUrl);
     await page.waitForSelector('.comparison-row[open]');
     assert.equal(await page.locator('.comparison-row[open]').count(), 2);
     assert.equal(await page.isChecked('#differences-only'), true);
     await page.goto(correctionUrl);
     await page.waitForSelector('#review-issue[href]');
-    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.4\.1/);
+    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.5\.0/);
     await page.goto(base + 'explore.html#ash%27arism-occasionalism');
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);
@@ -149,6 +163,11 @@ async function check(browser, width) {
 }
 
 (async () => {
+    // Check the deployed bytes, including the absence of any simulation or repeat study.
+    for (const [file, expected] of Object.entries(archiveFiles())) {
+        const actual = fs.readFileSync(path.join(dist, file), 'utf8');
+        assert(actual === expected, 'Unexpected archive export: ' + file);
+    }
     const browser = await chromium.launch({ channel: process.platform === 'darwin' ? 'chrome' : undefined });
     try {
         for (const width of [1280, 390]) await check(browser, width);

@@ -9,6 +9,11 @@ from pathlib import Path
 
 FALLBACK = "847a6bd85c3c9ab8eb0acde6d1835fc97a4c7033"
 FROZEN_DATE = "2026-12-13"
+# These two public files are regenerated from the pinned archive at build time.
+AI_FILES = {
+    "data/ai-v1.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
+    "data/ai-v1.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
+}
 
 
 def git(*args):
@@ -38,6 +43,8 @@ def package():
                 name in ("css/style.css", "orbit.svg") or name in baseline["sha256"]}
     if not fallback:
         expected.add("data/map-v1.3.json")
+        expected.add("css/ai-results.css")
+        expected.update(AI_FILES)
     files = {}
     for path in sorted(dist.rglob("*")):
         if path.is_symlink():
@@ -48,7 +55,10 @@ def package():
         if name not in expected or not path.is_file() or path.stat().st_nlink != 1:
             raise SystemExit(f"Unexpected build output: {path}")
         data = path.read_bytes()
-        if data != git("show", f"HEAD:{name}"):
+        if name in AI_FILES:
+            if digest(data) != AI_FILES[name]:
+                raise SystemExit(f"Unexpected AI report digest: {name}")
+        elif data != git("show", f"HEAD:{name}"):
             raise SystemExit(f"Build differs from HEAD: {name}")
         files[name] = data
     if files.keys() != expected:
@@ -76,7 +86,7 @@ def package():
     if args.expected_sha256 is not None and sha != args.expected_sha256:
         raise SystemExit("Payload does not match the reviewed ZIP digest.")
     manifest = {
-        "release": "Phase 1A fallback" if fallback else "v1.4.1 candidate",
+        "release": "Phase 1A fallback" if fallback else "v1.5.0 candidate",
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},
@@ -95,6 +105,13 @@ def package():
         "archive_sha256": sha,
         "file_sha256": {name: digest(data) for name, data in files.items()},
     }
+    if not fallback:
+        report = json.loads(files["data/ai-v1.json"])
+        manifest["models"].update({
+            "report": "data/ai-v1.json", "csv": "data/ai-v1.csv", "schema": report["schema"],
+            "common_catalogue": report["commonCatalogue"], "verification": report["archiveVerification"],
+            "versions": [model["version"] for model in report["models"]],
+        })
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"{archive} ({len(files)} files) SHA-256 {sha}")
 
