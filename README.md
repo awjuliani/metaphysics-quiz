@@ -50,7 +50,7 @@ Run `npm run build` to copy the public site to `dist/` with the existing Firebas
 
 ## Prepare a release
 
-See the [v1.4.0 release record](docs/review-2026/release-1.4.0.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+See the [v1.4.1 release record](docs/review-2026/release-1.4.1.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
 
 ## Verify compatibility
 
