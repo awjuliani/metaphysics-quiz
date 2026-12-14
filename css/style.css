@@ -1053,11 +1053,21 @@ dd a {
 :is(.dim-system-link, .system-chip):is(:hover, :focus-visible, :active) {
     text-decoration: underline;
 }
-.controls label {
-    font-weight: 500;
+.compare .controls > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: minmax(44px, auto) auto;
+    align-items: center;
+    column-gap: 0.5rem;
 }
-.controls select {
-    margin-top: 0.4rem;
+.compare .controls select {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+}
+.compare .controls .action-link {
+    grid-column: 2;
+    grid-row: 1;
 }
 .compare .center {
     margin-top: 1rem;
@@ -1153,7 +1163,7 @@ dd a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .pair > :nth-child(2),
-.compare .controls label:nth-child(2) {
+.compare .controls > div:nth-child(2) {
     --system-color: var(--gold);
 }
 .system-label {

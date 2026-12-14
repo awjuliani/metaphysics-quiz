@@ -30,7 +30,7 @@ initDataLoader(({ systems, dimensions }) => {
                 <dl>${profile}</dl>
                 <div class="catalogue-actions">
                     <a class="action-link" href="${Catalogue.comparison(system.name)}">Compare</a>
-                    <a class="action-link" href="map.html?system=${article.id}">View on map</a>
+                    <a class="action-link" href="${Catalogue.mapLink(system.name)}">View on map</a>
                     <button class="text-button">Copy link</button>
                     <a class="small" href="contribute.html?system=${article.id}#classification">Suggest a correction</a>
                 </div>

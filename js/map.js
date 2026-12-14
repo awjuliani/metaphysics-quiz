@@ -242,7 +242,7 @@ function renderMap(container, data, neighbors) {
     const setPicker = setupPicker(data, choose);
     const resetCopy = setupCopyLink(
         document.getElementById('copy-map'),
-        () => 'map.html?system=' + selected.id,
+        () => Catalogue.mapLink(selected.name),
     );
     const initial = { zoom: 1, x: 0, y: 0 };
     const center = { ...initial };

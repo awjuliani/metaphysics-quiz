@@ -12,23 +12,25 @@
         <header></header>
         <main id="main" tabindex="-1">
             <div class="page-heading">
-                <p class="eyebrow">Side by side</p>
+                <p class="eyebrow">Systems</p>
                 <h1>Compare systems</h1>
                 <p class="deck">Choose two systems to see where they agree and how far apart they are.</p>
             </div>
             <div class="columns controls">
-                <label>
-                    <span class="system-label">System A</span>
+                <div>
+                    <label class="system-label" for="system1">System A</label>
                     <select id="system1">
                         <option value="">Choose a system…</option>
                     </select>
-                </label>
-                <label>
-                    <span class="system-label">System B</span>
+                    <a class="action-link" hidden>View on map</a>
+                </div>
+                <div>
+                    <label class="system-label" for="system2">System B</label>
                     <select id="system2">
                         <option value="">Choose a system…</option>
                     </select>
-                </label>
+                    <a class="action-link" hidden>View on map</a>
+                </div>
             </div>
             <p class="small center" id="comparison-notice" role="status" hidden></p>
             <section id="comparison-view" hidden>

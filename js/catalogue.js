@@ -61,6 +61,10 @@ const Catalogue = (() => {
         return 'explore.html#' + id(name);
     }
 
+    function mapLink(name) {
+        return 'map.html?system=' + id(name);
+    }
+
     function comparison(a, b, differencesOnly = false) {
         const params = new URLSearchParams();
         if (a) params.set('a', id(a));
@@ -79,7 +83,7 @@ const Catalogue = (() => {
         return url.hostname === 'en.wikipedia.org' ? 'Read on Wikipedia' : 'Read on ' + url.hostname.replace(/^www\./, '');
     }
 
-    return { id, resolve, profile, comparison, searchKey, referenceLabel };
+    return { id, resolve, profile, mapLink, comparison, searchKey, referenceLabel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalogue;

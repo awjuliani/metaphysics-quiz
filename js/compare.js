@@ -70,6 +70,17 @@ initDataLoader(({ systems, dimensions }) => {
 
     function render() {
         const [a, b] = selection();
+        [a, b].forEach((system, i) => {
+            const link = inputs[i].parentElement.querySelector('a');
+            link.hidden = !system;
+            if (system) {
+                link.href = Catalogue.mapLink(system.name);
+                link.setAttribute('aria-label', 'View on map · ' + system.name);
+            } else {
+                link.removeAttribute('href');
+                link.removeAttribute('aria-label');
+            }
+        });
         view.hidden = !a || !b;
         resetCopy();
         if (view.hidden) only.checked = false;

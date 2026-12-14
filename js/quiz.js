@@ -245,6 +245,7 @@ function showBreakdown(match, view, matches) {
     document.getElementById('result-name').textContent = system.name;
     document.getElementById('result-description').textContent = system.description;
     document.getElementById('result-profile').href = Catalogue.profile(system.name);
+    document.getElementById('result-map').href = Catalogue.mapLink(system.name);
     const compareSystem = document.getElementById('compare-system');
     compareSystem.hidden = matches.length > 1;
     compareSystem.href = Catalogue.comparison(system.name);
