@@ -1,0 +1,72 @@
+'use strict';
+const {createServer} = require('node:http');
+const {readFileSync} = require('node:fs');
+const {firestore} = require('./firestore');
+const {service, reviewedPolicy} = require('./service');
+const {enumerate} = require('../scripts/community');
+
+function server(api, origin, maxPosts = 60) {
+    if (new URL(origin).origin !== origin) throw new Error('Expected an exact site origin');
+    // A small burst limit per process before database access. The shared daily
+    // limit in the transaction applies across processes and restarts.
+    let minute = -1, posts = 0;
+    return createServer({requestTimeout:10000, headersTimeout:10000}, async (req, res) => {
+        const reply = (code, data) => {
+            res.writeHead(code, {'Content-Type':'application/json', 'Cache-Control':'no-store',
+                'X-Content-Type-Options':'nosniff'});
+            res.end(JSON.stringify(data));
+        };
+        const status = (code, status) => reply(code, {status});
+        const resolve = req.url === '/v1/resolve';
+        const read = req.url === '/v1/leaderboard';
+        if (!read && !resolve && req.url !== '/v1/contributions') return status(404,'unknown');
+        res.setHeader('Vary','Origin');
+        if (req.headers.origin === origin) {
+            res.setHeader('Access-Control-Allow-Origin', origin);
+        } else if (!read || req.headers.origin) return status(403,'forbidden');
+        if (req.method === 'OPTIONS') {
+            res.writeHead(204, {'Access-Control-Allow-Methods':read ? 'GET' : 'POST',
+                'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'});
+            return res.end();
+        }
+        if (req.method !== (read ? 'GET' : 'POST')) return status(405,'method');
+        try {
+            if (read) return reply(200, await api.leaderboard());
+            const current = Math.floor(Date.now()/60000);
+            if (current !== minute) { minute = current; posts = 0; }
+            if (++posts > maxPosts) return status(429,'limited');
+            if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
+                return status(415,'invalid');
+            }
+            const chunks = [];
+            let size = 0;
+            for await (const chunk of req) {
+                size += chunk.length;
+                if (size > 2048) return status(413,'invalid');
+                chunks.push(chunk);
+            }
+            let body;
+            try { body = JSON.parse(Buffer.concat(chunks).toString()); }
+            catch { return status(400,'invalid'); }
+            const outcome = await api.submit(body, resolve);
+            const codes = {accepted:200, cancelled:200, invalid:400, paused:503, limited:429, busy:503};
+            return status(codes[outcome], outcome);
+        } catch {
+            // A timeout can happen after a commit. Clients retain their receipt.
+            return status(503,'unavailable');
+        }
+    });
+}
+
+if (require.main === module) {
+    const env = process.env;
+    const local = !!env.FIRESTORE_EMULATOR_HOST;
+    const origin = local ? 'http://127.0.0.1:8765' : 'https://awjuliani.github.io';
+    const policy = env.LEADERBOARD_ESTIMATE_SHA256 ?
+        reviewedPolicy(readFileSync(env.LEADERBOARD_ESTIMATE_FILE), env.LEADERBOARD_ESTIMATE_SHA256) : undefined;
+    const api = service({store:firestore(), groups:enumerate(), policy,
+        enabled:env.LEADERBOARD_WRITES === 'enabled', dailyLimit:Number(env.LEADERBOARD_DAILY_LIMIT ?? 500)});
+    server(api, origin).listen(Number(env.PORT || 8787), local ? '127.0.0.1' : '0.0.0.0');
+}
+
+module.exports = {server};

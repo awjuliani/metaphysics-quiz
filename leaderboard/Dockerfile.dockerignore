@@ -1,0 +1,15 @@
+**
+!leaderboard/
+!leaderboard/Dockerfile
+!leaderboard/firestore.js
+!leaderboard/http.js
+!leaderboard/service.js
+!scripts/
+!scripts/community.js
+!js/
+!js/catalogue.js
+!js/distance-calc.js
+!data/
+!data/dimensions.json
+!data/systems.json
+!data/first-matches-v1.json
