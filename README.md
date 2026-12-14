@@ -68,7 +68,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-See the [v1.5.0 release record](docs/review-2026/release-1.5.0.md) for verification and publication steps and the [v1.4.1 release record](docs/review-2026/release-1.4.1.md) for the previous build. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+See the [v1.6.0 release record](docs/review-2026/release-1.6.0.md) for verification and publication steps and the [v1.5.0 release record](docs/review-2026/release-1.5.0.md) for the previous build. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
 
 ## Verify compatibility
 
