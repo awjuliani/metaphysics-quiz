@@ -152,6 +152,25 @@ test('a browser with no persistent storage completes the quiz locally', async ({
     expect(requests).toEqual([]);
 });
 
+test('a direct pause or limit leaves the next quiz eligible, an ambiguous pause keeps its receipt', async ({page,context}) => {
+    const paths = [];
+    await preview(context, route => {
+        paths.push(new URL(route.request().url()).pathname);
+        if (paths.length === 2) return route.fulfill({status:429,json:{status:'limited'}});
+        if (paths.length === 3) return route.abort();
+        return route.fulfill({status:503,json:{status:'paused'}});
+    });
+    for (let i = 0; i < 2; i++) {
+        await finishQuiz(page,twoWay);
+        await expect(page.locator('#contribution-status')).toContainText('paused');
+        expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
+    }
+    await finishQuiz(page,twoWay);
+    await expect(page.locator('#contribution-status')).toContainText('confirm');
+    expect(await page.evaluate(k => localStorage.getItem(k), key)).toMatch(/^[a-f0-9-]{36}$/);
+    expect(paths).toEqual(['/v1/contributions','/v1/contributions','/v1/contributions','/v1/resolve']);
+});
+
 test('an outage keeps the receipt pending and never blocks results or the archive', async ({page,context}) => {
     const requests = [];
     await preview(context, route => {

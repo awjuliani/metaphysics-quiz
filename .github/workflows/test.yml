@@ -34,7 +34,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Verify historical Firestore access in isolation
+      - name: Verify Firestore access, community submissions and backup recovery in isolation
         run: |
           export FIRESTORE_EMULATOR_JAR="$RUNNER_TEMP/firestore.jar"
           curl -fsSL --retry 3 https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar -o "$FIRESTORE_EMULATOR_JAR"

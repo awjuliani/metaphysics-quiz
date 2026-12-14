@@ -65,7 +65,13 @@ function setupParticipation() {
         });
         const {status} = await response.json();
         if (response.ok && ['accepted','cancelled'].includes(status)) return status;
-        if (response.status === 400 && status === 'invalid') return 'cancelled';
+        // Only a direct rejection proves that the attempt did not count.
+        // An unsuccessful receipt lookup leaves the original outcome unknown.
+        if (route === '/contributions') {
+            if (response.status === 400 && status === 'invalid') return 'cancelled';
+            if ((response.status === 503 && status === 'paused') ||
+                (response.status === 429 && status === 'limited')) return 'paused';
+        }
         throw new Error('Unconfirmed contribution');
     }
 
@@ -96,6 +102,8 @@ function setupParticipation() {
                 if (result === 'accepted') {
                     show('Your result was added to the leaderboard.');
                     return true;
+                } else if (result === 'paused') {
+                    show('Leaderboard submissions are paused. This result was not added.');
                 } else {
                     show('Your result was not added to the leaderboard.');
                 }

@@ -12,7 +12,12 @@ function firestore(env = process.env) {
         throw new Error('Expected a loopback Firestore emulator or a configured Cloud Run project');
     }
     const host = emulator ? 'http://' + emulator : 'https://firestore.googleapis.com';
-    const root = 'projects/' + project + '/databases/(default)/documents';
+    // Managed backups restore to a new database. Only the operator can select it.
+    const database = env.LEADERBOARD_DATABASE ?? '(default)';
+    if (database !== '(default)' && !/^[a-z][a-z0-9-]{2,61}[a-z0-9]$/.test(database)) {
+        throw new Error('Invalid leaderboard database');
+    }
+    const root = 'projects/' + project + '/databases/' + database + '/documents';
     const url = host + '/v1/' + root;
     let token, refreshAt = 0;
 

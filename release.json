@@ -1,8 +1,8 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "previous": {
-    "version": "1.7.0",
-    "revision": "102273883a3803f06d42100b28923cec05eb9b7d",
-    "sha256": "7ea2479c9fc4402ccb97d519ab7e1632e6510aaf5f6ba749d47334e91a6a87dc"
+    "version": "1.7.1",
+    "revision": "365b81ae3d94cb1727d00f9685c3a7406d848b38",
+    "sha256": "61004bfda2dbe12b261c15dd929ad5ed5b12feedb18976e6272003142159053f"
   }
 }

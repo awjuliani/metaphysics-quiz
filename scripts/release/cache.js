@@ -1,5 +1,5 @@
 // Routing a request in Playwright disables its HTTP cache. Use a real loopback
-// server for upgrade/rollback tests, restricted to the two static payloads.
+// server for the two static payloads and one local read-only fixture.
 const assert = require('node:assert/strict');
 const {forVersion} = require('../../tests/roster');
 const http = require('node:http');
@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {once} = require('node:events');
 const {version, previous} = require('../../release.json');
+const {checkBoard, rehearsalBoard} = require('./board');
 
 async function returningVisitor(page, base, expected) {
     await page.goto(base + 'llm_results.html?view=families');
@@ -24,16 +25,29 @@ async function rehearse(browser) {
     const prefix = '/metaphysics-quiz/';
     const types = {'.css':'text/css', '.js':'text/javascript', '.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml'};
     const errors = [];
-    let root;
+    const board = rehearsalBoard();
+    let root, preview;
     const server = http.createServer((req, res) => {
         const url = req.url.split('?')[0];
+        if (req.method !== 'GET') {
+            errors.push('Unexpected ' + req.method + ' ' + url);
+            return res.writeHead(405).end();
+        }
+        if (preview && url === '/v1/leaderboard') {
+            return res.writeHead(200, {'Content-Type':'application/json','Cache-Control':'no-store'})
+                .end(JSON.stringify(board));
+        }
         const file = path.resolve(root, url.slice(prefix.length));
         const ext = path.extname(file);
         if (!url.startsWith(prefix) || !file.startsWith(root + path.sep) || !types[ext] ||
             !fs.statSync(file, {throwIfNoEntry:false})?.isFile()) return res.writeHead(404).end();
         res.setHeader('Content-Type', types[ext] + '; charset=utf-8');
         res.setHeader('Cache-Control', ext === '.html' ? 'no-store' : 'public, max-age=3600');
-        res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+        if (preview && ext === '.html') {
+            return res.end(fs.readFileSync(file,'utf8').replace('</head>',
+                '<meta name="community-api" content="/v1"></head>'));
+        }
         res.end(fs.readFileSync(file));
     });
     server.listen(0, '127.0.0.1');
@@ -45,9 +59,26 @@ async function rehearse(browser) {
             page.setDefaultTimeout(8000);
             page.on('pageerror', e => errors.push(e.message));
             try {
-                for (const old of [true, false, true, false]) {
+                for (const [step,old] of [true, false, true, false].entries()) {
+                    preview = !old;
                     root = path.resolve(old ? 'release-artifacts/previous/site' : 'dist');
                     await returningVisitor(page, base, old ? previous.version : version);
+                    await page.goto(base + 'leaderboard.html');
+                    await checkBoard(page, preview ? board : null);
+                    await page.goto(base + 'quiz.html');
+                    await page.waitForSelector('#skip-commitment-btn');
+                    const toggle = page.locator('#participation input');
+                    if (old) {
+                        assert.equal(await toggle.count(), 0);
+                    } else {
+                        await toggle.waitFor();
+                        if (step === 1) {
+                            assert.ok(await toggle.isChecked());
+                            await toggle.uncheck();
+                        } else {
+                            assert.equal(await toggle.isChecked(),false,'Opt-out lost across rollback');
+                        }
+                    }
                 }
                 assert.deepEqual(errors, []);
                 console.log(browser.browserType().name(), width, 'cached upgrade, recovery and upgrade passed');

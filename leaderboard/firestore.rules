@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Dedicated community database. Only the service identity uses IAM.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

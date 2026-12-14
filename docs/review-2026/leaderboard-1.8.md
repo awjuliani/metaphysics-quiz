@@ -1,4 +1,4 @@
-# Community leaderboard · 1.8A–C
+# Community leaderboard · 1.8A–D
 
 14 December 2026 · [Reference calculation](../../scripts/community.js) · [Offline audit](../../scripts/audit-leaderboard.js) · [Tests](../../tests/community.test.js)
 
@@ -124,4 +124,4 @@ The offline calculator assumes the input has already passed admission and dedupl
 
 - **1.8B** — Local HTTP service, Firestore transactions, browser controls and receipt handling are implemented. The original collection stays closed to writes.
 - **1.8C** — The [leaderboard](../../leaderboard.html) and [result breakdowns](../../quiz.html) are ready for local review. [Browser tests](../../tests/participation.spec.js) cover both views, opt-out, reminders, concurrent tabs, lost acknowledgments, unavailable data, switching systems and narrow screens.
-- **1.8D** — Review hosting and budget, logging, backups and the submission shutdown switch. Rehearse both public modes and recovery with isolated data, then obtain a separate launch decision. No historical estimate is required to launch.
+- **1.8D** — The [local recovery and upgrade rehearsals](../../leaderboard/README.md#local-release-rehearsal) exercise both public modes, independent write shutdown, export, restore, deduplication and rollback to v1.7.1. Hosting and costs are deferred. Before public launch, review the selected platform’s budget, logs and backups, rehearse recovery there and obtain a separate launch decision. No historical estimate is required to launch.

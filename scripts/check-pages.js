@@ -1,6 +1,7 @@
 // Same user journeys for the offline build and read-only live acceptance checks.
 const assert = require('node:assert/strict');
 const {forVersion} = require('../tests/roster');
+const {checkBoard} = require('./release/board');
 const fs = require('node:fs');
 const path = require('node:path');
 const release = require('../release.json');
@@ -40,14 +41,6 @@ async function check(browser, width, live = false, version = release.version) {
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
-        // Only a live rollback to v1.6.0 still uses the original read-only service.
-        if (live && version === '1.6.0' && page.url() === base + 'leaderboard.html') {
-            const {origin, pathname} = new URL(url);
-            const sdk = origin === 'https://www.gstatic.com' && pathname.startsWith('/firebasejs/') &&
-                route.request().method() === 'GET';
-            const read = origin === 'https://firestore.googleapis.com' && pathname.endsWith('/Listen/channel');
-            if (sdk || read) return route.continue();
-        }
         const name = url.slice(base.length).split('?')[0] || 'index.html';
         if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=' + version) {
             failures.push('Unversioned release asset: ' + url);
@@ -68,6 +61,8 @@ async function check(browser, width, live = false, version = release.version) {
         await page.goto(name === 'index.html' ? base : base + name);
         await page.waitForSelector(selector, { state: 'attached' });
         await page.waitForSelector('header .brand');
+        // Public packages stay archive-only until the separate launch decision.
+        assert.equal(await page.locator('meta[name="community-api"]').count(), 0);
         if (name === 'index.html') {
             const shortcuts = await page.locator('main nav a').evaluateAll(nodes =>
                 nodes.map(node => [node.textContent.trim(), node.href])
@@ -109,15 +104,7 @@ async function check(browser, width, live = false, version = release.version) {
             await page.press('#locate', 'Enter');
             assert.equal(await page.locator('#map-detail li').count(), 3);
         }
-        if (name === 'leaderboard.html') {
-            assert.equal(await page.textContent('#total-count'), '980');
-            assert.equal(await page.textContent('#archive-date'), '2026-12-13');
-            assert.equal(await page.locator('.system-chip').count(), 40);
-            const entries = await page.locator('.rank-group').evaluateAll(rows =>
-                rows.flatMap(row => Array.from(row.querySelectorAll('.system-chip'), link =>
-                    [link.hash.slice(1), Number(row.querySelector('.match-count').textContent)])));
-            assert.deepEqual(Object.fromEntries(entries), require('../data/first-matches-v1.json').counts);
-        }
+        if (name === 'leaderboard.html') await checkBoard(page);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
         ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));
         const urls = await page.locator('a[href]:not([download])').evaluateAll((nodes) => nodes.map((node) => node.href));

@@ -68,7 +68,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.7.1 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
+Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.8.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
 
 Follow the [release guide](docs/review-2026/release-automation.md) for explicit deployment, verification, tagging and recovery. [Quiz checks](.github/workflows/test.yml) run on pull requests and master pushes. Only the separate [manual Pages workflow](.github/workflows/release.yml) deploys. The [v1.6.0 record](docs/review-2026/release-1.6.0.md) and [original counts transition](docs/review-2026/release-a.md) document the previous release and read-only database.
 
@@ -99,7 +99,7 @@ The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by 
 
 Only [the leaderboard](leaderboard.html) loads the snapshot. Its [reader](js/stats.js) resolves permanent IDs through the catalogue, checks the file's integrity and displays an unavailable state with Retry if the snapshot fails. The [packager](scripts/package-release.py) pins the same SHA-256. The [migration notes](docs/review-2026/plan-1.7.0.md#historical-leaderboard-verification) record the checks against the frozen archive. Keep private backups outside this repository.
 
-Try the [1.8B–C service, quiz and leaderboard](leaderboard/README.md) with `npm run dev:community` after configuring the local emulator below. This preview starts at 980 and uses only a disposable database. After contributing, switch between result breakdowns to see each system’s rank and share. “View on leaderboard” highlights the selected system.
+Try the [local service, quiz and leaderboard](leaderboard/README.md) with `npm run dev:community` after configuring the local emulator below. This preview starts at 980 and uses only a disposable database. After contributing, switch between result breakdowns to see each system’s rank and share. “View on leaderboard” highlights the selected system.
 
 The static site runs without Firebase. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
 
@@ -114,7 +114,9 @@ echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $FIRESTO
   npm run test:rules
 ```
 
-The [test](tests/firestore.rules.js) starts a fresh emulator on loopback with a demo project and synthetic counts. It checks public reads, denied creates, increments and deletes, unchanged totals and denied access to a separate collection. It stops the emulator on completion.
+The [access tests](tests/firestore.rules.js) run on loopback with demo projects and synthetic counts. The [1.8D recovery drill](tests/leaderboard-recovery.js) also checks the separate private rules, pauses contributions, exports the emulator, restores into a fresh instance, checks both counting methods and retries earlier receipts. Both tests stop their emulators on completion.
+
+The [1.8D review](leaderboard/README.md#local-release-rehearsal) keeps hosting, cost and public launch decisions open. The version in `release.json` identifies the local candidate. The public package still has no submission endpoint.
 
 ## Project Structure
 

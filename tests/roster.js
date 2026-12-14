@@ -1,5 +1,5 @@
 // Reviewed expectations, independent of the publication manifest and generator.
-// Recovery still needs the v1.7.0 roster.
+// v1.7.1 and v1.8.0 share the same roster, including during rollback.
 const original = {models:8, runs:160, picks:155, quotes:155, families:7};
 const previous = {
     models:13, runs:260, picks:259, quotes:259, families:7,
@@ -33,7 +33,7 @@ const revised = {
     ],
 };
 function forVersion(version) {
-    return version === require('../release.json').previous.version ? previous : revised;
+    return version === '1.7.0' ? previous : revised;
 }
 
 module.exports = {original, revised, forVersion};

@@ -110,6 +110,9 @@ function service({store, groups, enabled = false, policy = {mode:'alphabetical'}
             }
             const totals = state.value;
             validate(totals);
+            // A stale instance or a restored state ahead of the service clock
+            // must not reopen a past daily allowance or an older research block.
+            if (totals.day > day || totals.updatedThrough > day) return 'paused';
             if (totals.day !== day) {
                 totals.day = day;
                 totals.writes = 0;

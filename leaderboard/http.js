@@ -58,15 +58,23 @@ function server(api, origin, maxPosts = 60) {
     });
 }
 
+function configuredService(env, groups = enumerate(), now) {
+    const file = env.LEADERBOARD_ESTIMATE_FILE;
+    const checksum = env.LEADERBOARD_ESTIMATE_SHA256;
+    if ((file !== undefined || checksum !== undefined) && (!file || !checksum)) {
+        throw new Error('An estimate requires both a file and its checksum');
+    }
+    const policy = file ? reviewedPolicy(readFileSync(file), checksum) : undefined;
+    return service({store:firestore(env), groups, policy, now, enabled:env.LEADERBOARD_WRITES === 'enabled',
+        dailyLimit:Number(env.LEADERBOARD_DAILY_LIMIT ?? 500)});
+}
+
 if (require.main === module) {
     const env = process.env;
     const local = !!env.FIRESTORE_EMULATOR_HOST;
-    const origin = local ? 'http://127.0.0.1:8765' : 'https://awjuliani.github.io';
-    const policy = env.LEADERBOARD_ESTIMATE_SHA256 ?
-        reviewedPolicy(readFileSync(env.LEADERBOARD_ESTIMATE_FILE), env.LEADERBOARD_ESTIMATE_SHA256) : undefined;
-    const api = service({store:firestore(), groups:enumerate(), policy,
-        enabled:env.LEADERBOARD_WRITES === 'enabled', dailyLimit:Number(env.LEADERBOARD_DAILY_LIMIT ?? 500)});
+    const origin = local ? 'http://127.0.0.1:8767' : 'https://awjuliani.github.io';
+    const api = configuredService(env);
     server(api, origin).listen(Number(env.PORT || 8787), local ? '127.0.0.1' : '0.0.0.0');
 }
 
-module.exports = {server};
+module.exports = {server, configuredService};
