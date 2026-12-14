@@ -79,7 +79,7 @@ class StudyTests(unittest.TestCase):
             self.assertIn(protocol.EXAMPLE, planner.render_step(run, 1)[0]["content"])
 
     def test_offline_default_and_matched_schedule(self):
-        with patch("socket.socket", side_effect=AssertionError), patch("quiz_llm.load_key", side_effect=AssertionError):
+        with patch("socket.socket", side_effect=AssertionError), patch.dict("os.environ", OPENROUTER_API_KEY=""):
             default = planner.plan(config("randomized"))
             self.assertEqual(default, planner.plan(config("randomized")))
         self.assertEqual(default["requestsPerModel"], {"randomized": 40})
@@ -148,6 +148,38 @@ class StudyTests(unittest.TestCase):
                     decoded.update(protocol.decode_answers(response(request, answers), request["answerKey"]))
             if "dimensions" in run["order"]:
                 self.assertEqual(decoded, answers)
+
+    def test_reference_decoder_requires_exact_named_positions(self):
+        key = self.runs["reference", 1]["requests"][1]["answerKey"]
+        profile = self.systems[0]["profile"]
+        self.assertEqual(protocol.decode_answers(json.dumps(profile), key), profile)
+        for bad in [None, {}, [], {"ontology": "bad"}, dict(profile, more=True),
+                    dict(profile, ontology=["Dualism"]), dict(profile, ontology="Dualism: text")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                protocol.decode_answers(json.dumps(bad), key)
+
+    def test_independent_questions_reject_extra_or_repeated_answers(self):
+        questions = self.runs["independent", 1]["requests"]
+        self.assertEqual(len(questions), 8)
+        profile = self.systems[0]["profile"]
+        for question in questions:
+            key = question["answerKey"]
+            self.assertEqual(len(key), 1)
+            good = response(question, profile)
+            duplicate = good[:-1] + "," + good[1:]
+            for bad in ["{}", duplicate, json.dumps(profile), "[]", "malformed"]:
+                with self.assertRaises(ValueError):
+                    protocol.decode_answers(bad, key)
+        with self.assertRaises(ValueError):
+            protocol.decode_answers(response(questions[0], profile), questions[-1]["answerKey"])
+
+    def test_invalid_catalogue_stops_planning_before_requests(self):
+        spec = config("reference")
+        def truncated(path):
+            value = load_json(path)
+            return value[:-1] if path.name == "dimensions.json" else value
+        with patch.object(planner.scoring, "load_json", side_effect=truncated), self.assertRaises(ValueError):
+            planner.plan(spec)
 
     def test_history_is_scoped_to_conversation(self):
         run = self.runs["conversation", 1]

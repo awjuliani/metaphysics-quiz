@@ -1,6 +1,6 @@
 const { test, expect } = require('./browser');
 
-test('static entry points load with no Firebase configuration', async ({page}) => {
+test('static entry points load the full catalogue', async ({page}) => {
     for (const path of ['index', 'improve', 'dimensions']) {
         await page.goto('/' + path + '.html');
         if (path === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(32);
@@ -9,11 +9,14 @@ test('static entry points load with no Firebase configuration', async ({page}) =
 });
 
 test('preview exposes only intended assets and no live configuration', async ({request}) => {
-    for (const path of ['scripts/quiz_llm.py', 'scripts/score.js', 'package.json', 'tests/quiz.spec.js', 'release.json', 'scripts/release/run.js']) {
+    for (const path of ['scripts/collect_study.py', 'scripts/score.js', 'package.json', 'tests/quiz.spec.js', 'release.json', 'scripts/release/run.js']) {
         expect((await request.get('/' + path)).status()).toBe(404);
     }
-    const config = await request.get('/js/firebase-config.js');
-    expect(await config.text()).not.toContain('apiKey');
+    for (const path of ['/js/firebase-config.js', '/js/counting.js']) {
+        const response = await request.get(path);
+        expect(response.status()).toBe(200);
+        expect((await response.text()).trim()).toMatch(/^\/\/[^\n]+$/);
+    }
 });
 
 test('menu and footer group related destinations and mark the current page', async ({ page }) => {

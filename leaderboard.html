@@ -26,7 +26,7 @@
                     <p>Loading leaderboard...</p>
                 </div>
 
-                <div id="total-banner" class="total-banner" style="display: none">
+                <div id="total-banner" class="total-banner" hidden>
                     <span id="total-count" class="count"></span>
                     <span class="label">first matches recorded as of <time id="archive-date"></time></span>
                 </div>
@@ -35,109 +35,21 @@
             </div>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=__SITE_VERSION__"></script>
-        <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
+        <template id="rank-template">
+            <div class="rank-group">
+                <div class="progress-bg"></div>
+                <div class="rank-row">
+                    <div class="rank-number"></div>
+                    <div class="systems-list"></div>
+                    <div class="rank-stats">
+                        <span class="match-count"></span>
+                        <span class="match-percent"></span>
+                    </div>
+                </div>
+            </div>
+        </template>
         <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
-        <script src="js/utils.js?v=__SITE_VERSION__"></script>
-        <script src="js/counting.js?v=__SITE_VERSION__"></script>
-        <script src="js/firebase-config.js?v=__SITE_VERSION__"></script>
         <script src="js/stats.js?v=__SITE_VERSION__"></script>
-        <script>
-            async function loadLeaderboard() {
-                const loadingEl = document.getElementById('loading');
-                const totalBannerEl = document.getElementById('total-banner');
-                const totalCountEl = document.getElementById('total-count');
-                const rankingsEl = document.getElementById('rankings');
-
-                try {
-                    const { systems } = await loadQuizData();
-                    const snapshot = await getSystemStats(systems);
-                    if (snapshot.status === 'unavailable') {
-                        loadingEl.textContent = 'Historical leaderboard unavailable. ';
-                        const retry = document.createElement('button');
-                        retry.className = 'btn primary-btn';
-                        retry.textContent = 'Retry';
-                        retry.onclick = () => location.reload();
-                        loadingEl.append(retry);
-                        return;
-                    }
-                    loadingEl.style.display = 'none';
-                    const { counts: stats, total: totalCount } = snapshot;
-                    if (snapshot.status === 'empty') {
-                        const message = document.createElement('p');
-                        message.className = 'empty-state';
-                        message.textContent = 'No first matches were recorded in this snapshot.';
-                        rankingsEl.append(message);
-                    }
-
-                    document.getElementById('archive-date').textContent = snapshot.asOf;
-                    totalCountEl.textContent = totalCount.toLocaleString();
-                    totalBannerEl.style.display = 'block';
-
-                    // Sort systems by count descending
-                    const sorted = Object.entries(stats).sort((a, b) => b[1] - a[1]);
-
-                    // Group by count (for ties)
-                    const groups = [];
-                    let currentCount = null;
-                    let currentGroup = null;
-
-                    for (const [name, count] of sorted) {
-                        if (count !== currentCount) {
-                            if (currentGroup) {
-                                groups.push(currentGroup);
-                            }
-                            currentCount = count;
-                            currentGroup = { count, systems: [name] };
-                        } else {
-                            currentGroup.systems.push(name);
-                        }
-                    }
-                    if (currentGroup) {
-                        groups.push(currentGroup);
-                    }
-
-                    // Find max count for relative bar widths
-                    const maxCount = Math.max(1, ...Object.values(stats));
-
-                    // Render groups
-                    let rank = 1;
-                    for (const group of groups) {
-                        const percentage = totalCount ? ((group.count / totalCount) * 100).toFixed(1) : '0.0';
-                        const barWidth = ((group.count / maxCount) * 100).toFixed(1);
-                        const isTop3 = rank <= 3;
-                        const rankClass = isTop3 ? `top-3 rank-${rank}` : '';
-
-                        const row = document.createElement('div');
-                        row.className = `rank-group ${rankClass}`;
-                        row.innerHTML = `
-                        <div class="progress-bg" style="width: ${barWidth}%"></div>
-                        <div class="rank-row">
-                            <div class="rank-number">${rank}</div>
-                            <div class="systems-list"></div>
-                            <div class="rank-stats">
-                                <span class="match-count">${group.count.toLocaleString()}</span>
-                                <span class="match-percent">${percentage}%</span>
-                            </div>
-                        </div>
-                    `;
-                        const list = row.querySelector('.systems-list');
-                        for (const name of group.systems.sort((a, b) => a.localeCompare(b))) {
-                            const link = document.createElement('a');
-                            link.className = 'system-chip';
-                            link.href = Catalogue.profile(name);
-                            link.textContent = name;
-                            list.append(link);
-                        }
-                        rankingsEl.append(row);
-                        rank += group.systems.length;
-                    }
-                } catch (error) {
-                    showLoadError(error);
-                }
-            }
-
-            loadLeaderboard();
-        </script>
+        <script>renderLeaderboard();</script>
     </body>
 </html>

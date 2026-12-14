@@ -1,6 +1,6 @@
 # AI collection and recovery · v1.6B
 
-The [study planner](ai-methodology.md) defines the questionnaire, conditions and schedule. The [collector](../../scripts/collect_study.py) executes that schedule with a separate, frozen policy for routing, output size, retries and spending. It uses Python 3.9+ with SQLite and Node 20+. No model SDK is required. The older live scripts are retained for compatibility and lack these controls.
+The [study planner](ai-methodology.md) defines the questionnaire, conditions and schedule. The [collector](../../scripts/collect_study.py) executes that schedule with a separate, frozen policy for routing, output size, retries and spending. It uses Python 3.9+ with SQLite and Node 20+. No model SDK is required. The study pipeline replaces the two original runners.
 
 ## Try it without a key
 
@@ -57,3 +57,17 @@ On a reply with [reported usage](https://openrouter.ai/docs/cookbook/administrat
 ### Private records
 
 The ignored `.ai-studies/simulation/` and `.ai-studies/live/` directories keep separate SQLite files. Back them up privately with the collector stopped. The study manifest stores the complete plan and execution policy. Attempt rows include the stable request ID, attempt number, UTC timestamps, rendered payload and hash, status, response content, normalized result, usage, reserved cost and available routing metadata. Credentials, HTTP headers, hidden reasoning fields and raw provider errors are excluded. The files contain model output and are unencrypted. The static builder reads none of them.
+
+## Migrating from the original runners
+
+The [old single-model](https://github.com/awjuliani/metaphysics-quiz/blob/v1.6.0/scripts/quiz_llm.py) and [batch](https://github.com/awjuliani/metaphysics-quiz/blob/v1.6.0/scripts/run_batch_quiz.py) scripts are archived in Git. Keep their historical results separate. The planner, collector and reviewer now cover both workflows without the OpenAI SDK.
+
+| Earlier use | Current approach |
+|---|---|
+| One model or a text file of model names | Add one or more entries to the study's `models` list, with a route per version in the policy. Give each new study a unique ID. |
+| Run count | Set `replicates`. The revised and counterbalanced conditions require a multiple of four. The historical `reference` condition also permits one replicate when no balanced experiment is selected. |
+| Batch questionnaire and direct selection | Use `revised` for new comparisons, or `reference` to study the historical template. The direct task is independent and retains its own valid count. Decoding requires an exact listed name and a nonempty explanation. |
+| `--sequential` | The `batching` experiment adds eight independent single-question requests per replicate alongside the randomized control. The `context` experiment additionally compares independent requests with a continuing conversation. These are private experiments with different schedules and costs from the old standalone flag. |
+| Output file | Use the private journal, `ai:status --json` and `ai:review`. Only reviewed studies explicitly selected in the publication manifest enter public downloads. |
+
+Use `npm run ai:plan -- studies/methods.json` to inspect the experimental schedule offline. Check the planned request count and policy before authorizing a paid run. The [historical prompt reference](ai-methodology.md) and the code that reconstructs the original scores are independent of the retired runners.

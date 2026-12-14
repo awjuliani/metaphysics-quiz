@@ -1,15 +1,3 @@
-// Shared Utility Functions Module
-// This module provides common utility functions used across multiple pages
-
-/**
- * Original v1 key for counters and filenames. Use Catalogue.id for public links.
- * @param {string} systemName - The system name
- * @returns {string} URL-safe slug
- */
-function getSystemSlug(systemName) {
-    return systemName.toLowerCase().replace(/\s+/g, '-');
-}
-
 // Keep input and focus synchronous while the new content settles into place.
 function revealChange(element) {
     if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;

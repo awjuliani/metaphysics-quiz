@@ -155,10 +155,6 @@ def decode_answers(content, mapping):
     return {key: mapping[key][value] for key, value in answers.items()}
 
 
-def parse_answers(content, expected):
-    return decode_answers(content, answer_key(expected, "named"))
-
-
 def answer_key(dimensions, labels):
     return {d["id"]: {token: value for token, _, value in choices(d, labels)} for d in dimensions}
 

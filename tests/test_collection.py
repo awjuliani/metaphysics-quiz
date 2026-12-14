@@ -112,6 +112,30 @@ class CollectionTests(unittest.TestCase):
             self.assertIsNone(run["answers"])
             self.assertIsNotNone(run["direct"])
 
+    def test_invalid_direct_choices_preserve_the_quiz_without_retries(self):
+        self.plan = study(base="revised")
+        invalid = iter([
+            '{"system_choice":"Unknown","explanation":"Rejected"}',
+            '{"system_choice":"Deism","explanation":"  "}',
+            '{"system_choice":"Deism","system_choice":"Deism","explanation":"Duplicate"}',
+            '{"system_choice":"Deism","explanation":"Extra","other":true}',
+        ])
+
+        def send(body, request):
+            reply = self.reply(body, request)
+            if request["task"] == "direct":
+                reply.data["choices"][0]["message"]["content"] = next(invalid)
+            return reply
+
+        with self.open() as db:
+            collector.execute(db, self.plan, self.policy, send)
+        done = self.results()
+        self.assertEqual(done["attempts"], 8)
+        self.assertEqual(done["statuses"], {"invalid": 4, "valid": 4})
+        for run in done["runs"]:
+            self.assertIsNone(run["direct"])
+            self.assertEqual(len(run["answers"]), 8)
+
     def test_conversations_replay_valid_history_and_block_after_refusal(self):
         self.plan = study(experiments=["context"])
         def send(body, request):

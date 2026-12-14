@@ -11,7 +11,7 @@ const files = [
     'js/catalogue.js', 'js/explore.js', 'js/compare.js', 'js/contribute.js',
     'index.html', 'compare.html', 'dimensions.html', 'explore.html', 'improve.html', 'contribute.html',
     'leaderboard.html', 'llm_results.html', 'map.html', 'quiz.html', 'css/style.css',
-    'data/batch_results.json', 'data/dimensions.json', 'data/systems.json', 'data/systems_map.json', 'data/map-v1.3.json',
+    'data/first-matches-v1.json', 'data/batch_results.json', 'data/dimensions.json', 'data/systems.json', 'data/systems_map.json', 'data/map-v1.3.json',
     'orbit.svg', 'js/emanation.js', 'js/share.js', 'js/counting.js', 'js/data-loader.js', 'js/distance-calc.js', 'js/firebase-config.js', 'js/ai-data.js', 'js/llm_results.js',
     'js/guide.js', 'js/map.js', 'js/quiz.js', 'js/stats.js', 'js/theme.js', 'js/utils.js'
 ];
@@ -34,7 +34,6 @@ if (process.argv.includes('--serve')) {
         const file = req.url.split('?')[0].slice(1) || 'index.html';
         if (!files.includes(file)) return res.writeHead(404).end();
         res.setHeader('Content-Type', types[path.extname(file)] + '; charset=utf-8');
-        if (file === 'js/firebase-config.js') return res.end('// Local preview has no live statistics.');
         try {
             res.end(contents(file));
         } catch {

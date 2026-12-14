@@ -8,7 +8,6 @@ function run({ dimensions, systems, action, responses }) {
         const {id} = require('../js/catalogue');
         return Object.fromEntries(systems.map(s => [s.name, id(s.name)]));
     }
-    if (action === 'validate') return true;
     if (action === 'score') {
         return responses.map(profile => scoring.rank(profile, systems).flatMap(group =>
             group.matches.map(({ system, distance, percentage }) => ({

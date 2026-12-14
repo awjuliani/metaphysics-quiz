@@ -1,5 +1,7 @@
 # v1.6.0 · Revised AI evaluations and family comparisons
 
+> Historical release record. Use the [current release and recovery guide](release-automation.md) for new deployments.
+
 **14 December 2026.** The reviewed public files come from `30ae1f5ccdcd4545837ffc852440ea25d1223af2`. The release record changes documentation only. The annotated tag records the deployed revision, workflow, UTC completion time and live checks after acceptance.
 
 ## Scope and interpretation

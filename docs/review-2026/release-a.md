@@ -1,5 +1,7 @@
 # Phase 1A · v1.1.0 · 13 December 2026
 
+> Historical release record. Use the [current release and recovery guide](release-automation.md) for new deployments.
+
 Release branch `codex/phase-1a-release`. The [Pages deployment history](https://github.com/awjuliani/metaphysics-quiz/deployments/github-pages) records the deployed revision, operator, time and workflow. The annotated tag identifies the accepted revision.
 
 ## Release notes for readers

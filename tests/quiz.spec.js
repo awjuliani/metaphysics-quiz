@@ -23,7 +23,7 @@ test('both 94% matches precede the three next closest at distance 2', {tag:'@smo
     await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[1].systems);
     await expect(page.locator('#result-score')).toHaveText('88% similarity');
     await expect(page.locator('#banner-system-name')).toHaveText('Deism and Subjective Idealism');
-    expect(await page.evaluate(() => getShareText())).toContain('Deism and Subjective Idealism');
+    await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
 });
 
 test('a single closest match and tied furthest group have distinct labels', async ({page}) => {

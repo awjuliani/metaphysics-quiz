@@ -60,6 +60,14 @@ The [testing instructions](../../README.md#verify-compatibility) list the focuse
 - **Recommended decision** — serve the historical leaderboard from a small static file. Compare all 40 IDs and counts to the verified archive, including zeros. Publish only public aggregates and the cutoff date, never a database backup, timestamps or user records. Pin the file digest and test all rows, sorting, ties, total of 980 and the failure state. Remove runtime Firebase loading and the unused submission hook after parity checks. Verify that a local preview and live site agree without contacting Firebase. Leave the production database, access rules, historical backups and old-client write protection intact.
 - Keep historical URLs even when the current UI no longer fetches those files. Review CSS against all routes, interaction states, breakpoints and themes before deleting selectors. Update the README and link superseded operator instructions to the current release guide.
 
+### Historical leaderboard verification
+
+All three saved snapshots from the original [write freeze](release-a.md#production-transition) matched their recorded checksums. The original document IDs, names and counts agreed across all 40 systems. Each historical ID resolved to the correct catalogue name, including the apostrophe in Ash'arism Occasionalism. The static file uses permanent public IDs. Only the aggregate counts and cutoff date were extracted.
+
+The [public file](../../data/first-matches-v1.json) has SHA-256 `ade61f633133ec4b4ec5ded3bd8001f50f235771b64239ba6bb004b4064b6ae7`. It contains 980 first matches in 26 rank groups. All systems had at least one recorded match. Preserve a verified zero if a future source contains one. Never fill in an absent row with zero.
+
+Chrome and WebKit at 320, 390 and 1280 pixels matched the ranks, ties, links, counts, percentages and relative bar widths rendered by the tagged v1.6.0 page supplied with the frozen counts offline. This included the development preview, built files and cached v1.6.0 HTML with current scripts. The two retired configuration URLs serve only comments to preserve compatibility. No production writes or rule changes were made. See [current release and recovery](release-automation.md).
+
 ## D · Prepare for v2 without changing v1
 
 - Separate AI results URL handling, profile rendering and matrix/history rendering. Extract map gesture handling and label placement where independently testable. Separate the early theme choice from navigation and interaction setup. Keep vanilla JavaScript and the static site.

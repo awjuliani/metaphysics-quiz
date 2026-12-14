@@ -7,7 +7,8 @@ import zipfile
 from pathlib import Path
 
 
-POLICY_SHA256 = "6e6dde43f838815bc696d794af3785912c532e5b08a7a00eb0865f95d6acec85"
+FIRST_MATCHES = "data/first-matches-v1.json"
+FIRST_MATCHES_SHA256 = "ade61f633133ec4b4ec5ded3bd8001f50f235771b64239ba6bb004b4064b6ae7"
 FROZEN_DATE = "2026-12-13"
 # Combined and protocol-specific exports from the archive and reviewed studies.
 AI_FILES = {
@@ -45,7 +46,7 @@ def package():
                 ("/" not in name and name.endswith(".html")) or
                 (name.startswith("js/") and name.endswith(".js")) or
                 name in ("css/style.css", "orbit.svg") or name in baseline["sha256"]}
-    expected.update(("data/map-v1.3.json", "css/ai-results.css", *AI_FILES))
+    expected.update((FIRST_MATCHES, "data/map-v1.3.json", "css/ai-results.css", *AI_FILES))
     files = {}
     for path in sorted(dist.rglob("*")):
         if path.is_symlink():
@@ -71,8 +72,8 @@ def package():
     for name, sha in baseline["sha256"].items():
         if digest(files[name]) != sha:
             raise SystemExit(f"Frozen data changed: {name}")
-    if digest(files["js/counting.js"]) != POLICY_SHA256:
-        raise SystemExit("Counting policy changed. Review the release and update its manifest first.")
+    if digest(files[FIRST_MATCHES]) != FIRST_MATCHES_SHA256:
+        raise SystemExit("Historical first matches differ from the verified archive.")
 
     out = Path("release-artifacts") / revision[:12]
     out.mkdir(parents=True, exist_ok=True)
@@ -96,7 +97,7 @@ def package():
         "scoring": {"version": "v1", "distance_sha256": baseline["distance_bytes_sha256"],
                     "ties": "All systems at equal distance share rank. Round only for display."},
         "presentation": "Emanation",
-        "statistics": {"series": "legacy first matches", "historicalAsOf": FROZEN_DATE,
+        "statistics": {"source": FIRST_MATCHES, "series": "legacy first matches", "historicalAsOf": FROZEN_DATE,
                        "submissionsEnabled": False, "recordedFirstMatches": 980},
         "map": {"source": "data/map-v1.3.json", "points": 40,
                 "layout": "neighborhood-stress-v1", "scoring": "v1"},

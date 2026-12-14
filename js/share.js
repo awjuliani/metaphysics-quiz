@@ -24,7 +24,7 @@ function makeShareState(groups, view, selected, includeSelection) {
     let heading = role === 'commitment' ? label : label + (tie ? ' matches' : ' match');
     let title = name;
     let note = '';
-    let slug = getSystemSlug(name);
+    let slug = Catalogue.id(name);
     if (includeSelection) {
         if (role === 'commitment') {
             note =
@@ -46,12 +46,8 @@ function makeShareState(groups, view, selected, includeSelection) {
     }
     const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — What’s Your Metaphysics?`;
     const url = new URL('./', location.href).href;
-    const filename = `metaphysics-${role}-${slug.replace(/[^a-z0-9-]/g, '') + (includeSelection && tie ? '-' + count + '-way-tie' : '')}-${pct}.png`;
+    const filename = `metaphysics-${role}-${slug + (includeSelection && tie ? '-' + count + '-way-tie' : '')}-${pct}.png`;
     return { heading, title, note, pct, text, url, filename };
-}
-
-function getShareText() {
-    return shareState.text;
 }
 
 function updateSharing(groups, view, selected) {

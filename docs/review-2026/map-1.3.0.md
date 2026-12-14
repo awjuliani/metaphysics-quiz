@@ -48,3 +48,16 @@ The two reference fits use the same pseudorandom start and 600 gradient steps wi
 The generator centers the bounding box, reflects the horizontal axis for continuity and scales the longer side to 180 units. The browser preserves aspect ratio and rotates the view by a quarter turn in portrait maps. Zoom and pan apply to the entire projection. The renderer reserves space for arrowheads and prioritizes selected labels. Background names thin out independently of point positions when crowded. The axes have no philosophical interpretation.
 
 For review, check the overview, a single match, a five-way tie, the list and search, keyboard focus, drag and pinch, a shared URL, and Reset in both themes. The [browser tests](../../tests/map.spec.js) verify all 40 nearest groups, scores, highlights, labels, comparison destinations, point spacing and first plotted neighbors at 320, 390 and 1280 pixels. Additional checks cover touch, keyboard, refresh, clipboard fallback, invalid IDs and incomplete data. Run the full test and Pages checks before release. No personal marker, submissions, new model runs or taxonomy changes are part of this version.
+
+## Optional projection experiments
+
+The historical [Python generator](../../scripts/generate_map.py) explores MDS and t-SNE. Run from the project root with Node on PATH and a Python 3.12 virtual environment.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/requirements-map.txt
+python scripts/generate_map.py
+```
+
+The generator validates the catalogue before fitting. Its default Euclidean distance on binary vectors equals the square root of the quiz distance. Append `--algo tsne` for t-SNE or `--encoding onehot` to study a different distance. Each run replaces the ignored scratch output `data/new_systems_map.json`. The original coordinates and active v1.3 projection are unchanged.

@@ -33,21 +33,6 @@ async function check(browser, width, live = false, version = release.version) {
         serviceWorkers: 'block',
     });
     page.setDefaultTimeout(live ? 15000 : 5000);
-    // Exercise the shipped cutoff with synthetic counters. CI never contacts Firestore.
-    if (!live) await page.addInitScript(() => {
-        if (!location.pathname.endsWith('/leaderboard.html')) return;
-        window.firebase = {
-            initializeApp() {},
-            firestore: () => ({
-                collection: name => ({
-                    async get({ source }) {
-                        if (name !== 'system_stats' || source !== 'server') throw new Error('Unexpected read');
-                        return [{ id: 'deism', data: () => ({ name: 'Deism', count: 7 }) }];
-                    },
-                }),
-            }),
-        };
-    });
     const failures = [];
     let comparisonUrl, correctionUrl;
     const links = new Set();
@@ -55,7 +40,8 @@ async function check(browser, width, live = false, version = release.version) {
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
-        if (live && page.url() === base + 'leaderboard.html') {
+        // Only a live rollback to v1.6.0 still uses the original read-only service.
+        if (live && version === '1.6.0' && page.url() === base + 'leaderboard.html') {
             const {origin, pathname} = new URL(url);
             const sdk = origin === 'https://www.gstatic.com' && pathname.startsWith('/firebasejs/') &&
                 route.request().method() === 'GET';
@@ -124,13 +110,13 @@ async function check(browser, width, live = false, version = release.version) {
             assert.equal(await page.locator('#map-detail li').count(), 3);
         }
         if (name === 'leaderboard.html') {
-            assert.equal(await page.textContent('#total-count'), live ? '980' : '7');
+            assert.equal(await page.textContent('#total-count'), '980');
             assert.equal(await page.textContent('#archive-date'), '2026-12-13');
             assert.equal(await page.locator('.system-chip').count(), 40);
-            assert.deepEqual(await page.evaluate(() => window.countingPolicy), {
-                historicalAsOf: '2026-12-13',
-                submissionsEnabled: false,
-            });
+            const entries = await page.locator('.rank-group').evaluateAll(rows =>
+                rows.flatMap(row => Array.from(row.querySelectorAll('.system-chip'), link =>
+                    [link.hash.slice(1), Number(row.querySelector('.match-count').textContent)])));
+            assert.deepEqual(Object.fromEntries(entries), require('../data/first-matches-v1.json').counts);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
         ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));

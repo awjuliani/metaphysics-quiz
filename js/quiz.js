@@ -139,19 +139,6 @@ function calculateResult() {
     toggleResultView('closest');
     document.getElementById('result-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
-
-    const leaders = resultGroups[0].matches;
-
-    // A future opt-in service can use this hook. It has no connection to the archive.
-    if (
-        window.countingPolicy?.submissionsEnabled === true &&
-        typeof window.offerJointSubmission === 'function'
-    ) {
-        const ids = leaders.map(({ system }) => getSystemSlug(system.name));
-        Promise.resolve()
-            .then(() => window.offerJointSubmission(ids))
-            .catch(() => console.warn('Submissions unavailable.'));
-    }
 }
 
 function steps(n) {

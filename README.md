@@ -44,11 +44,11 @@ Use Node.js 20+, npm and Python 3.9+ from the project root. Both preview and bui
 npm run dev
 ```
 
-Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map, typography, illustrations and image downloads use local assets and browser APIs.
+Open [the local preview](http://127.0.0.1:8765/). The preview serves only public files, including the same historical leaderboard as the static build. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
 Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT history](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt) or [Claude Opus history](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
-Run `npm run build` to write the public site to `dist/` with the existing Firebase configuration. The Method tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
+Run `npm run build` to write the public site to `dist/`. The Method tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 ## Plan an AI study offline
 
@@ -91,16 +91,13 @@ The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data fil
 
 The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz displays whole percentages and groups all systems at each distance. Alphabetical order only determines which breakdown opens first. Gaps use exact scores before rounding. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
 
-## Historical leaderboard and new submissions
+## Historical leaderboard
 
-Only the leaderboard loads Firebase. The historical series counts recorded first matches under the former alphabetical tie rule. It cannot tell us how many people took the quiz or how many tied. The quiz, Explore, Compare and Map use local data only for their results.
+[The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. These counts cannot establish unique participation or tie rates. New quizzes stay local and never change the archive.
 
-[Counting settings](js/counting.js) are independent.
+Only [the leaderboard](leaderboard.html) loads the snapshot. Its [reader](js/stats.js) resolves permanent IDs through the catalogue, checks the file's integrity and displays an unavailable state with Retry if the snapshot fails. The [packager](scripts/package-release.py) pins the same SHA-256. The [migration notes](docs/review-2026/plan-1.7.0.md#historical-leaderboard-verification) record the checks against the frozen archive. Keep private backups outside this repository.
 
-- `historicalAsOf` is set to the verified UTC cutoff of 2026-12-13. The production leaderboard reads the frozen `system_stats` collection. Setting it to `null` disables reads and shows the unavailable state. Follow the [reconciliation procedure](docs/review-2026/phase-1.md#leaderboard-transition-and-recovery) before changing the cutoff.
-- `submissionsEnabled` defaults to `false`. No submission service ships with this version. A future opt-in interface can supply `window.offerJointSubmission(ids)` to receive all closest system IDs once on completion when enabled. Changing the breakdown never triggers it. A separate service and counting policy are tracked in item 18.
-
-The deployed [Firestore rules](firestore.rules) allow public reads of historical counts and deny client writes, including those from older versions. Building the site or publishing Pages does not modify the rules.
+The site no longer needs Firebase. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
 
 ### Test the Firestore rules
 
@@ -136,32 +133,21 @@ metaphysics-quiz/
 │   ├── systems.json              # Philosophical systems database
 │   ├── systems_map.json          # Frozen v1 coordinates
 │   ├── map-v1.3.json             # Derived neighborhood projection
-│   └── batch_results.json        # LLM quiz results
+│   ├── first-matches-v1.json     # Historical public counts and cutoff
+│   └── batch_results.json        # Original model archive
+├── studies/                      # AI plans, execution policies and reviewed studies
 └── scripts/                      # Offline tools
     ├── map-layout.js             # Evaluate and regenerate the v1.3 map
-    ├── generate_map.py           # Earlier MDS and t-SNE experiments
-    ├── quiz_llm.py               # Run quiz on LLMs
-    └── run_batch_quiz.py         # Batch LLM testing (outputs to data/)
+    ├── plan_study.py             # Prepare reproducible AI evaluations
+    ├── collect_study.py          # Simulate, collect or resume a study
+    └── review_study.py           # Review results before publication
 ```
 
 ## Map projection
 
 Run `node scripts/map-layout.js` to compare the original coordinates and three candidate fits. The [map review](docs/review-2026/map-1.3.0.md) describes the metrics, tradeoffs and regeneration instructions. The browser computes all neighbor groups directly from the quiz scores.
 
-## Optional Python tools
-
-For the pinned scientific packages use a Python 3.12 virtual environment with Node.js on PATH. Install only the dependencies needed for the tool you intend to run.
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r scripts/requirements-map.txt
-python scripts/generate_map.py
-```
-
-The map generator validates the input before fitting MDS or `--algo tsne`. Its default Euclidean distance on binary vectors equals the square root of the quiz distance. It writes `data/new_systems_map.json` for review. This optional experiment leaves both the baseline and v1.3 projections unchanged.
-
-The legacy live scripts use the historical prompt style and do not run the new study plans. For legacy collection, install `python -m pip install -r scripts/requirements-models.txt` and provide `OPENROUTER_API_KEY` through the process environment. The scripts no longer read a key file. Inspect options with `python scripts/quiz_llm.py --help` and `python scripts/run_batch_quiz.py --help`. Live calls can incur charges. The batch runner writes `data/new_batch_results.json` by default and refuses to overwrite the frozen data. Choose a distinct `--output` to keep separate runs. Invalid quizzes are excluded from scoring and tracked separately from valid direct choices.
+For research, see the [optional MDS and t-SNE experiments](docs/review-2026/map-1.3.0.md#optional-projection-experiments). The website, tests and AI study pipeline require no scientific Python packages or model SDK. The [collector migration guide](docs/review-2026/ai-collection.md#migrating-from-the-original-runners) covers earlier single-model, batch and sequential workflows.
 
 ## Technologies Used
 

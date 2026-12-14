@@ -33,8 +33,7 @@
 * {
     box-sizing: border-box;
 }
-[hidden],
-.hidden {
+[hidden] {
     display: none !important;
 }
 body {

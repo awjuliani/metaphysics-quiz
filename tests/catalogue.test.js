@@ -31,3 +31,16 @@ test('both sides of every public comparison round trip independently of order', 
     }
     assert.equal(Catalogue.comparison(undefined, 'Deism', true), 'compare.html?b=deism');
 });
+
+test('the historical snapshot contains only public IDs, their frozen counts and the cutoff', () => {
+    const snapshot = require('../data/first-matches-v1.json');
+    assert.deepEqual(Object.keys(snapshot).sort(), ['asOf', 'counts']);
+    assert.equal(snapshot.asOf, '2026-12-13');
+    const ids = systems.map(system => Catalogue.id(system.name));
+    assert.deepEqual(Object.keys(snapshot.counts).sort(), ids.sort());
+    const counts = Object.values(snapshot.counts);
+    assert.ok(counts.every(n => Number.isSafeInteger(n) && n >= 0));
+    assert.equal(counts.reduce((sum, n) => sum + n, 0), 980);
+    assert.equal(new Set(counts).size, 26);
+    assert.equal(snapshot.counts['asharism-occasionalism'], 9);
+});

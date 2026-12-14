@@ -34,7 +34,7 @@ If no CLI login or token is available, use the signed-in GitHub website. After `
 
 For an interrupted command, inspect Actions before retrying. The normal command reuses a matching in-progress or successful run. If GitHub reports failure, inspect the logs, resolve the cause and explicitly retry the workflow before resuming. A new commit needs new CI and a new digest. A failed live check leaves the version untagged. A local tag left by a failed push may be reused only when it matches the verified revision, digest and workflow. Never force a tag.
 
-For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. These checks use the public site, including the historical leaderboard. Local rehearsal uses synthetic leaderboard data.
+For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. The current build and local rehearsal both verify every leaderboard row against the pinned public snapshot. Only a live rollback check of v1.6.0 still permits the old read-only Firestore request.
 
 ## Recover the previous verified site
 
