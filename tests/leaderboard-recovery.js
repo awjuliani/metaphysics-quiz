@@ -112,3 +112,44 @@ test('local recovery retains both projections, private totals and receipt decisi
         assert.equal((await configuredService(split,groups).leaderboard()).total,983);
     } finally { await restored.stop(); }
 });
+
+test('two catalogue series share a public board and daily allowance across backup and restore', async t => {
+    const {current} = require('../scripts/community');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quiz-editions-'));
+    t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+    const groups = enumerate();
+    const legacy = attempt('deism', 'subjective-idealism');
+    // The same UUID in a new catalogue is a separate decision. Resolve each in its own scope.
+    const latest = {...legacy, series:current.series, leaders:['zoroastrianism','deism']};
+    const setup = db => configuredService({FIRESTORE_EMULATOR_HOST:db.address,
+        LEADERBOARD_WRITES:'enabled', LEADERBOARD_DAILY_LIMIT:'2'},groups,()=>new Date('2026-12-14'));
+    const db = await emulator({rules});
+    let seed, board;
+    try {
+        const api = setup(db);
+        assert.equal(await api.submit({...legacy, series:current.series}), 'invalid');
+        assert.equal(await api.submit({...legacy, series:current.series, leaders:['classical-theism','deism']}), 'accepted');
+        assert.equal(await api.submit({...legacy, receipt:randomUUID(), leaders:['classical-theism','deism']}), 'invalid');
+        assert.equal(await api.submit(legacy), 'accepted');
+        assert.equal(await api.submit({...latest,receipt:randomUUID()}), 'limited');
+        assert.equal(await api.submit(attempt('deism')), 'limited');
+        board = await api.leaderboard();
+        assert.equal(board.total,982);
+        assert.deepEqual(board.catalogueTotals, {'v1-40':1, 'v1.9-40':1});
+        const value = id => board.ranked.find(r => r.id === id).creditUnits / units;
+        assert.equal(value('deism'),archive.counts.deism + 1);
+        assert.equal(value('classical-theism'),archive.counts['classical-theism'] + 1);
+        const store = firestore({FIRESTORE_EMULATOR_HOST:db.address});
+        assert.equal((await store.read('research/blocks/2026-12', current.series)).value['classical-theism'].deism,units/2);
+        assert.equal((await store.read('research/blocks/2026-12')).value.deism['subjective-idealism'],units/2);
+        assert.equal((await store.read('totals')).value.total,1);
+        assert.equal((await store.read('totals',current.series)).value.total,1);
+        seed = await db.backup(dir);
+    } finally { await db.stop(); }
+    const copy = await emulator({rules,seed});
+    try {
+        const api = setup(copy);
+        for (const receipt of [legacy,latest]) assert.equal(await api.submit(lookup(receipt),true),'accepted');
+        assert.deepEqual(await api.leaderboard(),board);
+    } finally {await copy.stop();}
+});

@@ -58,14 +58,17 @@ function server(api, origin, maxPosts = 60) {
     });
 }
 
+// Reuse the immutable set of attainable winning combinations across service instances.
+let currentGroups;
 function configuredService(env, groups = enumerate(), now) {
+    currentGroups ??= enumerate(require('../scripts/catalogue-v1.9').catalogue());
     const file = env.LEADERBOARD_ESTIMATE_FILE;
     const checksum = env.LEADERBOARD_ESTIMATE_SHA256;
     if ((file !== undefined || checksum !== undefined) && (!file || !checksum)) {
         throw new Error('An estimate requires both a file and its checksum');
     }
     const policy = file ? reviewedPolicy(readFileSync(file), checksum) : undefined;
-    return service({store:firestore(env), groups, policy, now, enabled:env.LEADERBOARD_WRITES === 'enabled',
+    return service({store:firestore(env), groups, currentGroups, policy, now, enabled:env.LEADERBOARD_WRITES === 'enabled',
         dailyLimit:Number(env.LEADERBOARD_DAILY_LIMIT ?? 500)});
 }
 

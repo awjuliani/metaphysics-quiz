@@ -11,23 +11,34 @@ const edition = Object.freeze({
     series: 'community-v1', catalogue: 'v1-40', questionnaire: 'v1', scoring: 'v1',
     counting: 'equal-share-v1', participation: 'first-included-per-browser-v1',
 });
+const current = Catalogue.current;
 const ids = Object.freeze(systems.map(s => Catalogue.id(s.name)).sort());
 const units = 720720; // lcm(1, …, 16). One complete quiz always contributes this many.
 const historicalTotal = 980;
 
 // Keep only possible outcomes and their frequencies by distance. A rare outcome
 // can reveal the original profile, so never build this index from user events.
-function enumerate() {
-    Scoring.validateCatalogue(dimensions, systems);
+function enumerate(catalogue = systems) {
+    Scoring.validateCatalogue(dimensions, catalogue);
     const groups = new Map();
+    // Cold starts index two editions. Reuse the scorer's option costs and
+    // collect only the closest set rather than sorting 40 full breakdowns.
+    const costs = catalogue.map(s => dimensions.map(d =>
+        d.options.map(o => Scoring.dimensionDistance(d.id,o.value,s.profile[d.id]))));
+    const keys = catalogue.map(s => Catalogue.id(s.name));
     for (let i = 0; i < 4 ** dimensions.length; i++) {
-        const answers = {};
-        dimensions.forEach(({id, options}, j) => {
-            answers[id] = options[(i >> (2 * j)) & 3].value;
-        });
-        const {matches, distance} = Scoring.rank(answers, systems)[0];
-        const leaders = matches.map(m => Catalogue.id(m.system.name)).sort();
-        const key = leaders.join(',');
+        let distance = Infinity;
+        const leaders = [];
+        for (let j = 0; j < costs.length; j++) {
+            let score = 0;
+            for (let k = 0; k < dimensions.length; k++) score += costs[j][k][(i >> (2*k)) & 3];
+            if (score < distance) {
+                distance = score;
+                leaders.length = 0;
+            }
+            if (score === distance) leaders.push(keys[j]);
+        }
+        const key = leaders.sort().join(',');
         if (!groups.has(key)) groups.set(key, {leaders, frequencies: new Map()});
         const {frequencies} = groups.get(key);
         frequencies.set(distance, (frequencies.get(distance) || 0) + 1);
@@ -45,9 +56,9 @@ function allocation(leaders, groups) {
     return {first: group.leaders[0], share: units / leaders.length};
 }
 
-function emptyTotals() {
+function emptyTotals(series = edition.series) {
     return {
-        series: edition.series, total: 0, tied: 0,
+        series, total: 0, tied: 0,
         rows: Object.fromEntries(ids.map(id => [id, {id, creditUnits: 0, sole: 0, shared: 0}])),
         alphabetical: Object.fromEntries(ids.map(id => [id, 0])),
     };
@@ -60,7 +71,7 @@ function emptyTransfers() {
 // Mutate only a transaction's working copy. Sorted IDs reproduce the frozen
 // English name order for v1. Never use name order to determine split credit.
 function addCompletion(totals, transfers, completion, groups) {
-    if (totals.series !== edition.series || completion.series !== edition.series) {
+    if (![edition.series, current.series].includes(totals.series) || completion.series !== totals.series) {
         throw new Error('Different leaderboard series');
     }
     const {leaders} = completion;
@@ -109,37 +120,43 @@ function checkCredits(credits, expected) {
     }
 }
 
-// Materialize one public snapshot from a private, consistent aggregate read.
-// Only the operator can select a reviewed estimate. Never add both baselines.
-function publicLeaderboard({board, alphabetical}, policy = {mode:'alphabetical'}) {
-    if (board.series !== edition.series || board.ranked.length !== ids.length) {
+// Validate each series before combining. Only the projection sees the original 980.
+function creditsFor({board, alphabetical}, expected, mode) {
+    if (board.series !== expected || board.ranked.length !== ids.length) {
         throw new Error('Invalid community series');
     }
     const split = Object.fromEntries(board.ranked.map(r => [r.id, r.creditUnits]));
     checkCredits(split, board.total);
-    let historical, recent, estimateId = null;
+    if (mode === 'split') return split;
+    if (mode !== 'alphabetical' || !alphabetical || Object.keys(alphabetical).length !== ids.length ||
+        !ids.every(id => Number.isSafeInteger(alphabetical[id]))) throw new Error('Invalid alphabetical counts');
+    const credits = Object.fromEntries(ids.map(id => [id, alphabetical[id] * units]));
+    checkCredits(credits, board.total);
+    return credits;
+}
+
+function publicLeaderboard(legacy, policy = {mode:'alphabetical'}, latest = null) {
+    const first = creditsFor(legacy, edition.series, policy.mode);
+    const second = latest && creditsFor(latest, current.series, policy.mode);
+    let historical, estimateId = null;
     if (policy.mode === 'alphabetical') {
         historical = Object.fromEntries(ids.map(id => [id, archive.counts[id] * units]));
-        // Serving the leaderboard never requires access to the research matrix.
-        if (!alphabetical || Object.keys(alphabetical).length !== ids.length ||
-            !ids.every(id => Number.isSafeInteger(alphabetical[id]))) throw new Error('Invalid alphabetical counts');
-        recent = Object.fromEntries(ids.map(id => [id, alphabetical[id] * units]));
-        checkCredits(recent, board.total);
     } else if (policy.mode === 'split' && policy.estimate?.asOf === archive.asOf &&
         typeof policy.estimate.id === 'string' && policy.estimate.id.trim()) {
         historical = policy.estimate.creditUnits;
         estimateId = policy.estimate.id;
-        recent = split;
     } else throw new Error('Invalid historical selection');
     checkCredits(historical, historicalTotal);
-    const total = historicalTotal + board.total;
+    const communityTotal = legacy.board.total + (latest?.board.total ?? 0);
+    const total = historicalTotal + communityTotal;
     if (!Number.isSafeInteger(total * units)) throw new Error('Credit overflow');
-    const rows = ids.map(id => ({id, creditUnits:historical[id] + recent[id]}));
+    const rows = ids.map(id => ({id, creditUnits: historical[id] + first[id] + (second?.[id] ?? 0)}));
     return {
         mode:policy.mode, historicalAsOf:archive.asOf, historicalTotal, estimateId,
-        series:edition.series, communityTotal:board.total, total, ranked:rank(rows, total),
+        series:edition.series, communityTotal, total, ranked:rank(rows, total),
+        catalogueTotals: {[edition.catalogue]:legacy.board.total, [current.catalogue]:latest?.board.total ?? 0},
     };
 }
 
-module.exports = {edition, ids, units, enumerate, allocation, tally, publicLeaderboard,
+module.exports = {edition, current, ids, units, enumerate, allocation, tally, publicLeaderboard, creditsFor,
     emptyTotals, emptyTransfers, addCompletion, summarize};

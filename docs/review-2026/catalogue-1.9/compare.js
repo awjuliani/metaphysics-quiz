@@ -79,6 +79,12 @@ function leaders(catalogue) {
 }
 
 function impact() {
+    const {catalogue, changes: placements} = require('../../../scripts/catalogue-v1.9');
+    const shortlist = changes.filter(c => c.n === 3 && c.fits >= 1);
+    const active = shortlist.filter(c => !(c.id === 'huayan' && c.axis === 'topology'));
+    assert.deepEqual(catalogue(placements), catalogue(active.map(c => ({
+        id: c.id, axis: c.axis, from: c.old, to: c.winner,
+    }))), 'Catalogue must match the reviewed shortlist with Huayan retained at Emanationism');
     const original = leaders(baseline);
     const runs = readBundles().filter(b => b.condition === 'revised').flatMap(b => b.series)
         .flatMap(s => s.runs).filter(r => r.answers).map(r => {
@@ -93,6 +99,9 @@ function impact() {
         ['Three clear fits',changes.filter(c => c.fits===3)],
         ['Two checked reviewers both say fit',changes.filter(c => c.rows.slice(0,2).every(r => r.status==='fit' && r.pick===c.winner))],
         ['At least two clear fits',changes.filter(c => c.fits>=2)],
+        ['v1.9 · five approved placements',active],
+        ['Original shortlist · including Huayan',shortlist],
+        ...shortlist.map(c => [Catalogue.resolve(c.id) + ' alone', [c]]),
         ['Unanimous except Epicureanism',changes.filter(c => c.n===3 && c.id!=='epicureanism')],
         ['All unanimous picks',changes.filter(c => c.n===3)],
         ['All majority picks',changes],

@@ -2,6 +2,8 @@
 
 **Completed review** · [Findings and recommendations](findings.md) · [Full comparison and hypothetical scoring effects](comparison.md) · [Editorial decisions and sources](editorial.md)
 
+**Approved classifications** · [Five approved changes, the Huayan decision and preview instructions](placements.md)
+
 Run `node compare.js` in this folder with the three original responses present to regenerate the quantitative comparison. The editorial interpretation in `findings.md` is a separate, human-readable assessment for the December 14 reports. Check the input fingerprints before reusing it.
 
 **Goal.** Identify defensible corrections to the catalogue while holding the v1.8.0 quiz and scoring fixed. Each reviewer makes 320 placement judgments and 120 editorial judgments. The three reviews cover the same 440 decisions. This is an editorial review, separate from the AI quiz study.

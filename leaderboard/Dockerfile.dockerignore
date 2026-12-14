@@ -6,10 +6,12 @@
 !leaderboard/service.js
 !scripts/
 !scripts/community.js
+!scripts/catalogue-v1.9.js
 !js/
 !js/catalogue.js
 !js/distance-calc.js
 !data/
 !data/dimensions.json
 !data/systems.json
+!data/placements-v1.9.json
 !data/first-matches-v1.json

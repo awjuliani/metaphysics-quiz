@@ -1,5 +1,6 @@
 // Public IDs belong to the catalogue, independent of titles, array order and historical counters.
 const Catalogue = (() => {
+    const current = Object.freeze({catalogue: 'v1.9-40', series: 'community-v1-9'});
     // The original menu is also the key for recorded AI answers and the v1 tie order.
     const original = new Map(Object.entries({
         "abhidharma": "Abhidharma",
@@ -121,7 +122,7 @@ const Catalogue = (() => {
         return url.hostname === 'en.wikipedia.org' ? 'Read on Wikipedia' : 'Read on ' + url.hostname.replace(/^www\./, '');
     }
 
-    return { alphabetical, id, resolve, originalName, edition, profile, mapLink, comparison, searchKey, searchNames, referenceLabel };
+    return { current, alphabetical, id, resolve, originalName, edition, profile, mapLink, comparison, searchKey, searchNames, referenceLabel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalogue;

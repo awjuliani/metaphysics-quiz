@@ -2,7 +2,7 @@
 
 // All paths are constructed by the service. The emulator can only target a
 // loopback demo project. Cloud Run uses its own service identity, never a key.
-const {edition} = require('../scripts/community');
+const {edition, current} = require('../scripts/community');
 
 function firestore(env = process.env) {
     const emulator = env.FIRESTORE_EMULATOR_HOST;
@@ -45,25 +45,26 @@ function firestore(env = process.env) {
     }
 
     // Each bounded document holds one JSON value. No queries or field indexes needed.
-    function path(key) {
-        if (!/^(totals|snapshot|receipts\/items\/[a-f0-9]{64}|research\/blocks\/\d{4}-\d\d)$/.test(key)) {
+    function path(key, series = edition.series) {
+        if (![edition.series, current.series].includes(series) ||
+            !/^(totals|snapshot|receipts\/items\/[a-f0-9]{64}|research\/blocks\/\d{4}-\d\d)$/.test(key)) {
             throw new Error('Unknown community document');
         }
-        return '/' + edition.series + '/' + key;
+        return '/' + series + '/' + key;
     }
 
-    async function read(key) {
-        const response = await request(path(key));
+    async function read(key, series = edition.series) {
+        const response = await request(path(key, series));
         const doc = await response.json();
-        if (response.status === 404 && doc.error?.status === 'NOT_FOUND') return {key, value:null};
+        if (response.status === 404 && doc.error?.status === 'NOT_FOUND') return {key, series, value:null};
         if (!response.ok || !doc.updateTime) throw new Error('Community read failed');
-        return {key, value:JSON.parse(doc.fields.payload.stringValue), version:doc.updateTime};
+        return {key, series, value:JSON.parse(doc.fields.payload.stringValue), version:doc.updateTime};
     }
 
     // Atomically compare every version read and apply every write, or none.
     async function commit(changes) {
-        const writes = changes.map(({key, version, value}) => ({
-            update: {name: root + path(key), fields: {payload: {stringValue: JSON.stringify(value)}}},
+        const writes = changes.map(({key, series, version, value}) => ({
+            update: {name: root + path(key, series), fields: {payload: {stringValue: JSON.stringify(value)}}},
             currentDocument: version ? {updateTime:version} : {exists:false},
         }));
         const response = await request(':commit', {writes});

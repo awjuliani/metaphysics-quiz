@@ -59,6 +59,14 @@ The Epicureanism column counts revised AI runs where that system appears among t
 | Three clear fits | 2 | 7347 | 11.2% | 0 | 29651 | 11 | 23 | 1 | — |
 | Two checked reviewers both say fit | 3 | 10069 | 15.4% | 188 | 29841 | 18 | 42 | 1 | — |
 | At least two clear fits | 5 | 14110 | 21.5% | 275 | 29345 | 18 | 60 | 1 | — |
+| v1.9 · five approved placements | 5 | 15002 | 22.9% | 0 | 29589 | 19 | 54 | 1 | — |
+| Original shortlist · including Huayan | 6 | 18312 | 27.9% | 1109 | 29428 | 21 | 65 | 1 | — |
+| Absolute Idealism alone | 1 | 3722 | 5.7% | 0 | 29364 | 6 | 24 | 0 | — |
+| Deism alone | 1 | 3073 | 4.7% | 0 | 30244 | 7 | 0 | 0 | — |
+| Evolutionary Theism alone | 1 | 4229 | 6.5% | 0 | 29559 | 5 | 6 | 0 | — |
+| Huayan alone | 1 | 4634 | 7.1% | 982 | 29726 | 2 | 16 | 0 | — |
+| Kashmir Shaivism alone | 1 | 3986 | 6.1% | 0 | 29435 | 1 | 28 | 0 | — |
+| New Materialism alone | 1 | 3495 | 5.3% | 0 | 30004 | 6 | 17 | 1 | — |
 | Unanimous except Epicureanism | 17 | 33006 | 50.4% | 6272 | 29453 | 33 | 148 | 6 | — |
 | All unanimous picks | 18 | 34459 | 52.6% | 6445 | 29761 | 33 | 359 | 211 | Epicureanism + Scientific Materialism |
 | All majority picks | 49 | 53203 | 81.2% | 20839 | 30093 | 35 | 351 | 211 | Epicureanism + Scientific Materialism |

@@ -4,39 +4,50 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const Scoring = require('../js/distance-calc');
 const Catalogue = require('../js/catalogue');
-const systems = require('../data/systems.json');
+const baseline = fs.readFileSync(path.resolve(__dirname, '../data/systems.json'));
 const dimensions = require('../data/dimensions.json');
 const original = require('../data/systems_map.json');
 
-Scoring.validateCatalogue(dimensions, systems);
-const n = systems.length;
-const matrix = systems.map((a) => systems.map((b) => Scoring.compare(a.profile, b.profile).distance));
-const old = systems.flatMap((s) => {
-    const { x, y } = original.find((p) => p.name === s.name);
-    return [x, y];
-});
-const rows = matrix.map((row) => {
-    const order = row
-        .map((_, i) => i)
-        .filter((i) => row[i])
-        .sort((a, b) => row[a] - row[b]);
-    const ties = order.filter((i) => row[i] === row[order[0]]);
-    return { order, ties };
-});
-const pairs = [];
-for (let i = 0; i < n; i++) {
-    for (let j = 0; j < i; j++) pairs.push([i, j, matrix[i][j]]);
+// Derive the distance and neighborhood constraints from the supplied catalogue bytes.
+function forCatalogue(bytes, {seed = 19, spread = 1.65} = {}) {
+    const systems = JSON.parse(bytes);
+    Scoring.validateCatalogue(dimensions, systems);
+    const n = systems.length;
+    const matrix = systems.map((a) => systems.map((b) => Scoring.compare(a.profile, b.profile).distance));
+    const old = systems.flatMap((s) => {
+        const { x, y } = original.find((p) => p.name === s.name);
+        return [x, y];
+    });
+    const rows = matrix.map((row) => {
+        const order = row
+            .map((_, i) => i)
+            .filter((i) => row[i])
+            .sort((a, b) => row[a] - row[b]);
+        const ties = order.filter((i) => row[i] === row[order[0]]);
+        return { order, ties };
+    });
+    const pairs = [];
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) pairs.push([i, j, matrix[i][j]]);
+    }
+
+    const geometry = {matrix, pairs, rows, spread};
+    return {
+        candidates: () => candidates(geometry, old, seed),
+        measure: xy => measure(xy, geometry),
+        artifact: xy => artifact(xy, systems, seed, sha256(bytes), matrix, spread),
+    };
 }
 
-function distances(xy) {
+function distances(xy, matrix) {
     return matrix.map((row, i) =>
         row.map((_, j) => Math.hypot(xy[2 * i] - xy[2 * j], xy[2 * i + 1] - xy[2 * j + 1])),
     );
 }
 
-function measure(xy) {
+function measure(xy, {matrix, rows, pairs}) {
     if (!xy.every(Number.isFinite)) throw Error('Invalid fit');
-    const r = distances(xy);
+    const r = distances(xy, matrix);
     const metrics = { misses: 0, ties: 0, total: 0, top3: 0, top5: 0 };
     rows.forEach(({ order, ties }, i) => {
         const plotted = [...order].sort((a, b) => r[i][a] - r[i][b]);
@@ -75,7 +86,8 @@ function measure(xy) {
 }
 
 // Minimize pairwise stress, optionally adding ranking constraints at each anchor.
-function fit(start, kind, weight = 22, margin = 0.65, spread = 1.65) {
+function fit({matrix, pairs, rows, spread}, start, kind, weight = 22, margin = 0.65) {
+    const n = matrix.length;
     const xy = Float64Array.from(start);
     const grad = new Float64Array(xy.length);
     const r = new Float64Array(n * n);
@@ -147,14 +159,13 @@ function fit(start, kind, weight = 22, margin = 0.65, spread = 1.65) {
     }
     return Array.from(xy);
 }
-function randomStart(seed) {
+function randomStart(old, seed) {
     return old.map(() => {
         seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
         return (seed / 2 ** 32 - 0.5) * 12;
     });
 }
 
-const seed = 19;
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const output = path.resolve(__dirname, '../data/map-v1.3.json');
 
@@ -170,23 +181,24 @@ function layout(xy) {
     return xy.map((value, i) => +((value - bounds[i % 2].center) * scale * (i % 2 ? 1 : -1)).toFixed(4));
 }
 
-function candidates() {
-    const start = randomStart(seed);
-    const direct = fit(start, 'direct');
+function candidates(geometry, old, seed) {
+    const start = randomStart(old, seed);
+    const direct = fit(geometry, start, 'direct');
     return {
         original: old,
-        sqrt: layout(fit(start, 'sqrt')),
+        sqrt: layout(fit(geometry, start, 'sqrt')),
         direct: layout(direct),
-        local: layout(fit(direct, 'local')),
+        local: layout(fit(geometry, direct, 'local')),
     };
 }
 
-function artifact(xy) {
+function artifact(xy, systems, seed, catalogueSha256, matrix, spread) {
     return {
         algorithm: 'neighborhood-stress-v1',
         seed,
+        ...(spread === 1.65 ? {} : {spread}),
         scaling: 'uniform',
-        catalogueSha256: sha256(fs.readFileSync(path.resolve(__dirname, '../data/systems.json'))),
+        catalogueSha256,
         matrixSha256: sha256(JSON.stringify(matrix)),
         points: Object.fromEntries(
             systems.map(({ name }, i) => [Catalogue.id(name), xy.slice(2 * i, 2 * i + 2)]),
@@ -194,11 +206,13 @@ function artifact(xy) {
     };
 }
 
+const published = forCatalogue(baseline);
 if (require.main === module) {
+    const {candidates, measure, artifact} = published;
     const layouts = candidates();
     console.table(Object.entries(layouts).map(([name, xy]) => ({ name, ...measure(xy) })));
     if (process.argv.includes('--write')) {
         fs.writeFileSync(output, JSON.stringify(artifact(layouts.local), null, 2) + '\n');
     }
 }
-module.exports = { candidates, measure, artifact };
+module.exports = { ...published, forCatalogue };
