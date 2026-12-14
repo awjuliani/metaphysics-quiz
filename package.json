@@ -11,6 +11,7 @@
     "ai:collect": "node scripts/run-python.js scripts/collect_study.py",
     "ai:resume": "node scripts/run-python.js scripts/collect_study.py --resume",
     "ai:status": "node scripts/run-python.js scripts/collect_study.py --status",
+    "leaderboard:audit": "node scripts/audit-leaderboard.js",
     "test": "node --test tests/*.test.js && node scripts/run-python.js -m unittest discover -s tests",
     "build": "node scripts/build.js",
     "release": "node scripts/release/run.js",
