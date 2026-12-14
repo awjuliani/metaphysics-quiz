@@ -51,14 +51,14 @@ async function renderLeaderboard() {
     const baseline = document.getElementById('baseline-note');
     if (mode) {
         note.textContent = mode === 'alphabetical'
-            ? 'When closest matches tie, the first alphabetically gets the point. This favors systems earlier in the alphabet.'
+            ? 'When closest matches tie, the system that comes first alphabetically gets the point. We use the original names to keep that order consistent.'
             : 'Tied matches split one point equally. Shares for the first 980 results are estimates.';
         baseline.textContent = 'The first 980 results were recorded through December 13, 2026. Since then, we count the first result shared from each browser for this edition. The same person can use more than one browser.';
     } else {
         title.textContent = 'Historical leaderboard';
         document.title = 'Historical leaderboard · What’s Your Metaphysics?';
         note.textContent = (communityApi ? 'Community results are unavailable. Showing the archive. ' : '') +
-            'The earlier quiz recorded only the first system alphabetically when matches tied.';
+            'The earlier quiz recorded only the first system alphabetically by its original name when matches tied.';
         baseline.textContent = 'This archive may include repeat visitors. New results do not change the historical counts.';
     }
 

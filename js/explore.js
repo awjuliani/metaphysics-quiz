@@ -37,7 +37,7 @@ initDataLoader(({ systems, dimensions }) => {
             </div>`;
         setupCopyLink(article.querySelector('button'), () => Catalogue.profile(system.name));
         grid.append(article);
-        entries.push({ article, key: Catalogue.searchKey(system.name + ' ' + system.primary_source) });
+        entries.push({ article, key: Catalogue.searchNames(system.name) + ' ' + Catalogue.searchKey(system.primary_source) });
     }
 
     function filter() {

@@ -1,6 +1,7 @@
 // Public IDs belong to the catalogue, independent of titles, array order and historical counters.
 const Catalogue = (() => {
-    const names = new Map(Object.entries({
+    // The original menu is also the key for recorded AI answers and the v1 tie order.
+    const original = new Map(Object.entries({
         "abhidharma": "Abhidharma",
         "absolute-idealism": "Absolute Idealism",
         "advaita-vedanta": "Advaita Vedanta",
@@ -42,7 +43,14 @@ const Catalogue = (() => {
         "zero-ontology": "Zero Ontology",
         "zoroastrianism": "Zoroastrianism",
     }));
-    const ids = new Map([...names].map(([key, name]) => [name, key]));
+    const names = new Map([
+        ...original,
+        ['asharism-occasionalism', 'Ash’arite Occasionalism'],
+        ['holographic-monism', 'Bohm’s Implicate Order'],
+        ['taoism', 'Classical Daoism'],
+        ['theistic-vedanta', 'Vishishtadvaita Vedanta'],
+    ]);
+    const ids = new Map([...original, ...names].map(([key, name]) => [name, key]));
     const aliases = new Map([
         ["ash'arism-occasionalism", 'asharism-occasionalism'],
         ['ash’arism-occasionalism', 'asharism-occasionalism'],
@@ -60,6 +68,24 @@ const Catalogue = (() => {
 
     function resolve(key) {
         return names.get(aliases.get(key) ?? key);
+    }
+
+    function originalName(key) {
+        return original.get(aliases.get(key) ?? key);
+    }
+
+    // Only public copy can change here. Profiles, source order and IDs stay frozen.
+    function edition(systems, edits) {
+        return systems.map(system => {
+            const key = id(system.name);
+            const copy = edits[key] ?? {};
+            return {
+                ...system, name: resolve(key),
+                description: copy.description ?? system.description,
+                primary_source: copy.primary_source ?? system.primary_source,
+                wiki: copy.wiki ?? system.wiki,
+            };
+        });
     }
 
     function profile(name) {
@@ -83,12 +109,19 @@ const Catalogue = (() => {
             .replace(/['’.]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     }
 
+    function searchNames(name) {
+        const key = id(name);
+        const other = key === 'theistic-vedanta' ? 'Viśiṣṭādvaita Vedānta Qualified Nondualism' :
+            key === 'taoism' ? 'Classical Taoism' : '';
+        return searchKey([resolve(key), originalName(key), other].join(' '));
+    }
+
     function referenceLabel(system) {
         const url = new URL(system.wiki);
         return url.hostname === 'en.wikipedia.org' ? 'Read on Wikipedia' : 'Read on ' + url.hostname.replace(/^www\./, '');
     }
 
-    return { alphabetical, id, resolve, profile, mapLink, comparison, searchKey, referenceLabel };
+    return { alphabetical, id, resolve, originalName, edition, profile, mapLink, comparison, searchKey, searchNames, referenceLabel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalogue;

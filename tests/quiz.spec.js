@@ -1,5 +1,9 @@
 const { test, expect, fixtures, dimensions, finishQuiz, twoWay, checkRelationColumn } = require('./browser');
 
+const Catalogue = require('../js/catalogue');
+const displayNames = group => group.systems.map(name => Catalogue.resolve(Catalogue.id(name)))
+    .sort((a, b) => a.localeCompare(b, 'en'));
+
 test('both 94% matches precede the three next closest at distance 2', {tag:'@smoke'}, async ({page}) => {
     await finishQuiz(page, twoWay);
     await expect(page.locator('#show-commitment-btn')).toBeHidden();
@@ -20,7 +24,7 @@ test('both 94% matches precede the three next closest at distance 2', {tag:'@smo
     await page.getByRole('button', {name: 'Next closest'}).click();
     await expect(page.locator('#result-title')).toHaveText('3 systems tied for next closest');
     await expect(page.locator('#result-distance')).toHaveText('Distance 2 of 16');
-    await expect(page.locator('#result-choices button')).toHaveText(twoWay.expected_groups[1].systems);
+    await expect(page.locator('#result-choices button')).toHaveText(displayNames(twoWay.expected_groups[1]));
     await expect(page.locator('#result-score')).toHaveText('88% similarity');
     await expect(page.locator('#banner-system-name')).toHaveText('Deism and Subjective Idealism');
     await expect(page.locator('#share-text')).toContainText('Deism and Subjective Idealism');
@@ -41,10 +45,10 @@ test('a single closest match and tied furthest group have distinct labels', asyn
 test('commitments use permanent catalogue IDs even if source order changes', async ({page}) => {
     const systems = require('../data/systems.json');
     await page.route('**/data/systems.json', route => route.fulfill({json:[...systems].reverse()}));
-    await finishQuiz(page, twoWay, "Ash'arism Occasionalism");
+    await finishQuiz(page, twoWay, "Ash’arite Occasionalism");
     await expect(page.locator('#commitment-select')).toHaveValue('asharism-occasionalism');
     await page.getByRole('button', {name:'Your commitment'}).click();
-    await expect(page.locator('#result-name')).toHaveText("Ash'arism Occasionalism");
+    await expect(page.locator('#result-name')).toHaveText("Ash’arite Occasionalism");
 });
 
 for (const [commitment, relation] of [
@@ -71,7 +75,7 @@ test('all 16 ties can be inspected by keyboard at 320px without overflow', async
     await page.locator('#theme-toggle').click();
     await expect(page.locator('body')).toHaveClass(/dark-mode/);
     await expect(page.locator('#result-title')).toHaveText('16 systems tied for closest');
-    const names = fixture.expected_groups[0].systems;
+    const names = displayNames(fixture.expected_groups[0]);
     const buttons = page.locator('#result-choices button');
     await expect(buttons).toHaveText(names);
     await buttons.first().focus();

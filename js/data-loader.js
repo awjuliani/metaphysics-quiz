@@ -30,11 +30,13 @@ function showLoadError(error) {
  * @returns {Promise<{dimensions: Array, systems: Array}>} The loaded data
  */
 async function loadQuizData() {
-    const [dimensionsData, systemsData] = await Promise.all([
+    const [dimensionsData, original, edits] = await Promise.all([
         fetchData('data/dimensions.json'),
-        fetchData('data/systems.json')
+        fetchData('data/systems.json'),
+        fetchData('data/editorial-v1.9.json')
     ]);
 
+    const systemsData = Catalogue.edition(original, edits);
     Scoring.validateCatalogue(dimensionsData, systemsData);
     if (systemsData.length !== 40) throw new Error('Incomplete v1 catalogue');
     // Site templates expect plain text and HTTPS links from the local catalogue.

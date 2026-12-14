@@ -93,13 +93,13 @@ function verifyArchive(report, archive, recovered) {
             assert.equal(detail.stated_commitment, row.stated);
             // Carry over only the explanations that already belong to the frozen public file.
             run.direct.explanation = detail.stated_explanation;
-            assert.deepEqual(source.leaders.map(Catalogue.resolve).sort(), row.original_joint_leaders);
-            assert.deepEqual(run.common.leaders.map(Catalogue.resolve).sort(), row.leaders_40);
+            assert.deepEqual(source.leaders.map(Catalogue.originalName).sort(), row.original_joint_leaders);
+            assert.deepEqual(run.common.leaders.map(Catalogue.originalName).sort(), row.leaders_40);
             assert.equal(run.common.distances[run.common.leaders[0]], row.distance_40);
             if (source.leaders.length > 1) tied++;
             if (row.original_joint_leaders.join('|') !== row.leaders_40.join('|')) changed++;
             for (const [system, distance] of Object.entries(source.distances)) {
-                const stored = batch.per_system_runs[Catalogue.resolve(system)][i];
+                const stored = batch.per_system_runs[Catalogue.originalName(system)][i];
                 // The archived percentages used Python rounding. Each identifies a unique v1 distance.
                 assert.equal(Scoring.similarity(distance), Scoring.summarize([stored], 1).mean);
                 checked++;

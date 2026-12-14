@@ -1,7 +1,7 @@
 const { test, expect } = require('./browser');
-const systems = require('../data/systems.json');
 const Scoring = require('../js/distance-calc');
 const Catalogue = require('../js/catalogue');
+const systems = Catalogue.edition(require('../data/systems.json'), require('../data/editorial-v1.9.json'));
 
 // Inspect settled geometry synchronously after selection.
 test.beforeEach(async ({page}) => {

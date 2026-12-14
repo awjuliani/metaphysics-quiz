@@ -40,7 +40,7 @@ function setupPicker(data, choose) {
             button.onclick = () => choose(system, true);
             row.append(button);
             list.querySelector('ul').append(row);
-            return { row, button, key: Catalogue.searchKey(system.name) };
+            return { row, button, key: Catalogue.searchNames(system.name) };
         });
 
     let selected = null;

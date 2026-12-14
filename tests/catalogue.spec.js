@@ -19,15 +19,25 @@ test('catalogue search, old bookmarks and copied links work with punctuation and
     await page.goto('/explore.html?private=1#ash%27arism-occasionalism');
     const entry = page.locator('#asharism-occasionalism');
     await expect(entry).toBeInViewport();
-    await expect(entry.locator('h2')).toHaveText("Ash'arism Occasionalism");
+    await expect(entry.locator('h2')).toHaveText("Ash’arite Occasionalism");
     await entry.getByRole('button', {name:'Copy link'}).click();
     await expect.poll(() => page.evaluate(() => window.link)).toBe(baseURL + '/explore.html#asharism-occasionalism');
     const search = page.getByRole('searchbox');
     for (const [query, name] of [
         ['ReNe Descartes','Cartesian Dualism'],
         ['Meditations on First Philosophy','Cartesian Dualism'],
-        ['Al Ghazali','Ash\'arism Occasionalism'],
-        ['Ash’arism','Ash\'arism Occasionalism'],
+        ['Al Ghazali','Ash’arite Occasionalism'],
+        ['Ash’arism','Ash’arite Occasionalism'],
+        ['Holographic Monism', 'Bohm’s Implicate Order'],
+        ['Taoism', 'Classical Daoism'],
+        ['Theistic Vedanta', 'Vishishtadvaita Vedanta'],
+        ['Vishishtadvaita', 'Vishishtadvaita Vedanta'],
+        ['Viśiṣṭādvaita Vedānta', 'Vishishtadvaita Vedanta'],
+        ['Bohm', 'Bohm’s Implicate Order'],
+        ['Anti Duhring', 'Dialectical Materialism'],
+        ['Mayeda', 'Advaita Vedanta'],
+        ['The Big Picture', 'Scientific Materialism'],
+        ['Panprotopsychism', 'Analytic Panpsychism'],
         ['Berkeley','Subjective Idealism'],
         ['Śaṃkhya','Samkhya'],
     ]) {
@@ -58,6 +68,28 @@ test('each comparison selector links directly to its selected system on the map'
     await expect(links.first()).not.toHaveAttribute('href', /.+/);
     await links.last().click();
     await expect(page.locator('#map-detail h2')).toHaveText('Stoicism');
+});
+
+test('reviewed copy and readings follow the same permanent IDs across pages', async ({page}) => {
+    const edits = require('../data/editorial-v1.9.json');
+    await page.goto('/explore.html#zero-ontology');
+    for (const [id, edit] of Object.entries(edits)) {
+        const card = page.locator('#' + id);
+        if (edit.description) await expect(card.locator('.system-description')).toHaveText(edit.description);
+        if (edit.primary_source) await expect(card.locator('.source em')).toHaveText(edit.primary_source);
+    }
+    await expect(page.locator('#zero-ontology a[href*="hedweb"]')).toHaveAttribute('href', /\.pdf#page=15$/);
+    await page.goto('/compare.html?a=holographic-monism&b=taoism');
+    await expect(page.locator('#comparison-details h2')).toHaveText(['Bohm’s Implicate Order', 'Classical Daoism']);
+    await expect(page.locator('#comparison-details .system-description')).toHaveText([
+        edits['holographic-monism'].description, edits.taoism.description,
+    ]);
+    const system = require('../data/systems.json').find(s => s.name === 'Holographic Monism');
+    await finishQuiz(page, {answers:system.profile});
+    await expect(page.locator('#result-name')).toHaveText('Bohm’s Implicate Order');
+    await expect(page.locator('#result-description')).toHaveText(edits['holographic-monism'].description);
+    await expect(page.locator('#result-profile')).toHaveAttribute('href','explore.html#holographic-monism');
+    await expect(page.locator('#result-score')).toHaveText('100% similarity');
 });
 
 test('comparison survives reload, exposes both statements and handles clipboard failure', {tag:'@smoke'}, async ({page, baseURL}) => {

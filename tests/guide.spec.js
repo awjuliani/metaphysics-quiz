@@ -80,7 +80,7 @@ test('the guide connects ontology, dimensions, system profiles and the quiz', as
         await expect(row.locator('a')).toHaveAttribute('href', 'dimensions.html#' + dim.id);
         await row.locator('summary').click();
     }
-    const catalogue = require('../data/systems.json');
+    const catalogue = require('../js/catalogue').edition(require('../data/systems.json'), require('../data/editorial-v1.9.json'));
     await expect(page.locator('#guide-system')).toHaveValue('Scientific Materialism');
     for (const system of catalogue) {
         await page.locator('#guide-system').selectOption(system.name);

@@ -50,7 +50,7 @@ def package():
                 ("/" not in name and name.endswith(".html")) or
                 (name.startswith("js/") and name.endswith(".js")) or
                 name in ("css/style.css", "orbit.svg") or name in baseline["sha256"]}
-    expected.update((FIRST_MATCHES, "data/map-v1.3.json", "css/ai-results.css", *AI_FILES))
+    expected.update((FIRST_MATCHES, "data/map-v1.3.json", "data/editorial-v1.9.json", "css/ai-results.css", *AI_FILES))
     files = {}
     for path in sorted(dist.rglob("*")):
         if path.is_symlink():

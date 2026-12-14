@@ -17,6 +17,7 @@ const files = [
     'index.html', 'compare.html', 'dimensions.html', 'explore.html', 'improve.html', 'contribute.html',
     'leaderboard.html', 'llm_results.html', 'map.html', 'quiz.html', 'css/style.css',
     'data/first-matches-v1.json', 'data/batch_results.json', 'data/dimensions.json', 'data/systems.json', 'data/systems_map.json', 'data/map-v1.3.json',
+    'data/editorial-v1.9.json',
     'orbit.svg', 'js/emanation.js', 'js/share.js', 'js/counting.js', 'js/data-loader.js', 'js/distance-calc.js', 'js/firebase-config.js', 'js/ai-data.js', 'js/llm_results.js',
     'js/guide.js', 'js/community-client.js', 'js/map.js', 'js/quiz.js', 'js/stats.js', 'js/theme.js', 'js/utils.js'
 ];

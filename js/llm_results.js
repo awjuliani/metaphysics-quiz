@@ -215,6 +215,8 @@
         function show() {
             const {replicate, direct} = runs[i];
             heading.replaceChildren('On choosing ', systemLink(direct.system));
+            const original = Catalogue.originalName(direct.system);
+            if (original !== byName(direct.system)) heading.append(' (listed as ' + original + ')');
             progress.textContent = 'Quote ' + (i + 1) + ' of ' + runs.length;
             quote.textContent = '“' + direct.explanation + '”';
             caption.textContent = entry.model.label + ' · Direct response, run ' + replicate;

@@ -39,7 +39,7 @@ test('the index preserves ties and direct denominators, with links to every eval
     await expect(qwen).toContainText('76.56% each');
     await qwen.click();
     await expect(page.locator('.ai-findings dd').first().locator('a')).toHaveText([
-        'Holographic Monism', 'Transcendental Empiricism',
+        'Bohm’s Implicate Order', 'Transcendental Empiricism',
     ]);
     await expect(page.locator('.ai-findings dd')).toHaveCount(3);
     await expect(page.locator('.ai-findings dd').nth(1)).toContainText('7 / 20 runs, including ties');

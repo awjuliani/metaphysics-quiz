@@ -33,6 +33,7 @@ Shares default to the closest group. Two-way ties name both systems and larger t
 ## Catalogue links
 
 - [Deism](explore.html#deism) uses a permanent ID from [the catalogue index](js/catalogue.js). Preserve published IDs and aliases when updating names. Historical counters retain their original keys.
+- The [v1.9 editorial pass](docs/review-2026/catalogue-1.9/editorial.md) applies [public descriptions and readings](data/editorial-v1.9.json) by ID. The catalogue index keeps both sets of titles. The original study menu and scored profiles in `data/systems.json` remain frozen.
 - [Deism and Subjective Idealism](compare.html?a=deism&b=subjective-idealism&differences=1) opens the two differing dimensions. Omit `differences=1` to show all eight.
 - [Deism on the map](map.html?system=deism) opens its three closest neighbors. Use arrow keys and Enter in the list or on the map. Click or tap empty map space or use Reset to return to the overview. A single arrow points toward a closest match. Two arrows indicate a mutual match. Nearby systems and connections remain visible in the background wherever space allows.
 - [Review Deism on Ontology](contribute.html?system=deism&dimension=ontology#classification) previews the public classification. The site sends no answers or commitment to GitHub. The reader decides whether to submit the draft there.
