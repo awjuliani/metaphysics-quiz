@@ -14,7 +14,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
 -   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
 -   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
--   **Map Visualization**: View a 2D projection of the metaphysical landscape to see how systems cluster together.
+-   **Systems map** shows an approximate overview and highlights all exact nearest neighbors when you select a system. Search by name, follow connections, compare profiles or copy a neighborhood link.
 -   **Social Sharing**: Share your results on X (Twitter), BlueSky, Threads, Facebook, Reddit, and LinkedIn with a custom generated image.
 -   **Dark Mode**: Toggle between light and dark themes for comfortable viewing.
 -   **Responsive Design**: Works seamlessly on desktop and mobile devices.
@@ -33,6 +33,7 @@ Shares default to the closest group. Two-way ties name both systems and larger t
 
 - [Deism](explore.html#deism) uses a permanent ID from [the catalogue index](js/catalogue.js). Preserve published IDs and aliases when updating names. Historical counters retain their original keys.
 - [Deism and Subjective Idealism](compare.html?a=deism&b=subjective-idealism&differences=1) opens the two differing dimensions. Omit `differences=1` to show all eight.
+- [Deism on the map](map.html?system=deism) opens its three closest neighbors. Use arrow keys and Enter in the list or on the map. Click or tap empty map space or use Reset to return to the overview. A single arrow points toward a closest match. Two arrows indicate a mutual match. Nearby systems and connections remain visible in the background wherever space allows.
 - [Review Deism on Ontology](contribute.html?system=deism&dimension=ontology#classification) previews the public classification. The site sends no answers or commitment to GitHub. The reader decides whether to submit the draft there.
 
 ## Run locally
@@ -49,7 +50,7 @@ Run `npm run build` to copy the public site to `dist/` with the existing Firebas
 
 ## Prepare a release
 
-See the [v1.2.0 release record](docs/review-2026/release-1.2.0.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+See the [v1.3.0 release record](docs/review-2026/release-1.3.0.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
 
 ## Verify compatibility
 
@@ -110,13 +111,19 @@ metaphysics-quiz/
 ├── data/                         # JSON data files
 │   ├── dimensions.json           # Quiz dimensions and options
 │   ├── systems.json              # Philosophical systems database
-│   ├── systems_map.json          # Pre-computed 2D map coordinates
+│   ├── systems_map.json          # Frozen v1 coordinates
+│   ├── map-v1.3.json             # Derived neighborhood projection
 │   └── batch_results.json        # LLM quiz results
-└── scripts/                      # Python backend tools
-    ├── generate_map.py           # Generate map coordinates
+└── scripts/                      # Offline tools
+    ├── map-layout.js             # Evaluate and regenerate the v1.3 map
+    ├── generate_map.py           # Earlier MDS and t-SNE experiments
     ├── quiz_llm.py               # Run quiz on LLMs
     └── run_batch_quiz.py         # Batch LLM testing (outputs to data/)
 ```
+
+## Map projection
+
+Run `node scripts/map-layout.js` to compare the original coordinates and three candidate fits. The [map review](docs/review-2026/map-1.3.0.md) describes the metrics, tradeoffs and regeneration instructions. The browser computes all neighbor groups directly from the quiz scores.
 
 ## Optional Python tools
 
@@ -129,7 +136,7 @@ python -m pip install -r scripts/requirements-map.txt
 python scripts/generate_map.py
 ```
 
-The map generator validates the input before fitting MDS or `--algo tsne`. Its default Euclidean distance on binary vectors equals the square root of the quiz distance. It writes `data/new_systems_map.json` for review. The published coordinates remain in `data/systems_map.json`.
+The map generator validates the input before fitting MDS or `--algo tsne`. Its default Euclidean distance on binary vectors equals the square root of the quiz distance. It writes `data/new_systems_map.json` for review. This optional experiment leaves both the baseline and v1.3 projections unchanged.
 
 For live model collection, install `python -m pip install -r scripts/requirements-models.txt` and provide `OPENROUTER_API_KEY` through the process environment. The scripts no longer read a key file. Inspect options with `python scripts/quiz_llm.py --help` and `python scripts/run_batch_quiz.py --help`. Live calls can incur charges. The batch runner writes `data/new_batch_results.json` by default and refuses to overwrite the frozen data. Choose a distinct `--output` to keep separate runs. Invalid quizzes are excluded from scoring and tracked separately from valid direct choices.
 
