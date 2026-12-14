@@ -72,9 +72,20 @@ async function check(browser, width) {
         await page.waitForSelector(selector, { state: 'attached' });
         await page.waitForSelector('header .brand');
         if (name === 'index.html') {
+            const shortcuts = await page.locator('main nav a').evaluateAll(nodes =>
+                nodes.map(node => [node.textContent.trim(), node.href])
+            );
+            assert.deepEqual(shortcuts, [
+                ['Browse systems', base + 'explore.html'],
+                ['Explore the map', base + 'map.html'],
+                ['How it works', base + 'improve.html'],
+            ]);
             await page.click('#menu');
-            const menu = await page.locator('#menu-links a').evaluateAll(nodes => nodes.map(node => node.href));
+            const menu = await page.locator('#menu-links a').evaluateAll(nodes =>
+                nodes.filter(node => node.origin === location.origin).map(node => node.href)
+            );
             const expected = Object.keys(pages).filter(file => file !== name).map(file => base + file);
+            expected.push(base + 'improve.html#scoring');
             assert.deepEqual(menu.sort(), expected.sort());
             await page.keyboard.press('Escape');
         }

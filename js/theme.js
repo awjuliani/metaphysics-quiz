@@ -39,41 +39,93 @@
             });
             actions.forEach((action) => observer.observe(action));
         }
-        const links = [
-            ['quiz.html', 'Take the quiz'],
-            ['improve.html', 'How it works'],
-            ['explore.html', 'Systems'],
-            ['dimensions.html', 'Dimensions'],
-            ['compare.html', 'Compare'],
-            ['map.html', 'Systems map'],
-            ['llm_results.html', 'AI results'],
-            ['leaderboard.html', 'Historical leaderboard'],
-            ['contribute.html', 'Contribute'],
+        // The two header shortcuts open the first page in their respective groups.
+        const groups = [
+            {
+                name: 'Systems',
+                shortcut: true,
+                pages: [
+                    ['explore.html', 'Browse systems'],
+                    ['map.html', 'Systems map'],
+                    ['compare.html', 'Compare systems'],
+                ],
+            },
+            {
+                name: 'How it works',
+                shortcut: true,
+                pages: [
+                    ['improve.html', 'Overview'],
+                    ['dimensions.html', 'Dimensions'],
+                    ['improve.html#scoring', 'Scoring'],
+                ],
+            },
+            {
+                name: 'Research',
+                pages: [
+                    ['llm_results.html', 'AI quiz results'],
+                    ['leaderboard.html', 'Historical leaderboard'],
+                ],
+            },
+            {
+                name: 'Project',
+                pages: [
+                    ['contribute.html', 'Contribute'],
+                    ['https://github.com/awjuliani/metaphysics-quiz', 'GitHub', 'external'],
+                ],
+            },
         ];
-        const nav = links
-            .map(
-                ([path, name]) =>
-                    `<a href="${path}" ${location.pathname.endsWith('/' + path) ? 'aria-current="page"' : ''}>${name}</a>`
-            )
+        const page = location.pathname.split('/').pop();
+        const shortcuts = groups
+            .filter(group => group.shortcut)
+            .map(({ name, pages }) => {
+                const active = pages.some(([path]) => path === page);
+                return `<a class="wide" href="${pages[0][0]}"${active ? ' aria-current="location"' : ''}>${name}</a>`;
+            })
+            .join('');
+        function link([path, label, className]) {
+            return `<a href="${path}"${className ? ` class="${className}"` : ''}>${label}</a>`;
+        }
+        const quiz = link(['quiz.html', 'Take the quiz', 'forward']);
+        const directory = groups
+            .map(({ name, pages }) => `
+                <div role="group" aria-label="${name}">
+                    <p class="eyebrow" aria-hidden="true">${name}</p>
+                    ${pages.map(link).join('')}
+                </div>`)
             .join('');
         const header = document.querySelector('header');
         header.innerHTML = `<a class="skip" href="#main">Skip to content</a>
   <a href="index.html" class="brand"><img src="orbit.svg" alt="" width="26" height="26">What’s Your Metaphysics?</a>
-  <a class="wide" href="explore.html">Systems</a><a class="wide" href="improve.html">How it works</a>
+  ${shortcuts}
   <button id="theme-toggle" class="icon" aria-label="Dark mode">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.9 13A9 9 0 1 1 11 3.1a7.1 7.1 0 0 0 9.9 9.9Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg>
   </button>
   <button id="menu" class="icon" aria-label="Site menu" aria-expanded="false" aria-controls="menu-links">
-    <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/>
+    </svg>
   </button>
-  <nav id="menu-links" aria-label="Main" hidden>${nav}</nav>`;
-        document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${nav}</nav>
-    <p>Developed by Arthur Juliani · <a href="https://github.com/awjuliani/metaphysics-quiz">View source</a></p>`;
+  <nav id="menu-links" aria-label="Main" hidden>${quiz}${directory}</nav>`;
+        document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${directory}</nav>
+    <div class="credits"><p>Developed by Arthur Juliani</p>${quiz}</div>`;
+        const destinations = document.querySelectorAll('#menu-links a, footer a');
+        function markDestination() {
+            const fragment = page + location.hash;
+            const exact = location.hash && [...destinations].some(a => a.getAttribute('href') === fragment);
+            for (const a of destinations) {
+                if (a.getAttribute('href') === (exact ? fragment : page)) {
+                    a.setAttribute('aria-current', exact ? 'location' : 'page');
+                } else a.removeAttribute('aria-current');
+            }
+        }
+        markDestination();
+        window.addEventListener('hashchange', markDestination);
         const menu = header.querySelector('#menu'),
             panel = header.querySelector('nav');
         function setOpen(open) {
             menu.setAttribute('aria-expanded', open);
             panel.hidden = !open;
+            if (open) panel.scrollTop = 0;
         }
         menu.onclick = () => setOpen(panel.hidden);
         document.addEventListener('keydown', (e) => {
@@ -83,11 +135,12 @@
             }
         });
         document.addEventListener('click', (e) => {
-            if (!menu.contains(e.target)) setOpen(false);
+            if (!menu.contains(e.target) && (!panel.contains(e.target) || e.target.closest('a'))) setOpen(false);
         });
         header.addEventListener('focusout', (e) => {
             if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
         });
+        if (!document.body.matches('.quiz, .index')) setupBackToTop();
         const theme = document.getElementById('theme-toggle');
         function apply(enabled) {
             theme.setAttribute('aria-pressed', enabled);
@@ -105,4 +158,30 @@
             }
         };
     });
+
+    function setupBackToTop() {
+        // A sticky anchor before the footer lets the control stop above the footer links.
+        const anchor = document.createElement('div');
+        anchor.className = 'back-to-top';
+        anchor.innerHTML = `<button class="icon" aria-label="Back to top" title="Back to top" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 10l7-7 7 7M12 3v18" stroke-linejoin="round"/>
+            </svg>
+        </button>`;
+        document.querySelector('footer').before(anchor);
+        const button = anchor.querySelector('button');
+        function update() {
+            button.hidden = window.scrollY < window.innerHeight;
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+        button.onclick = () => {
+            document.querySelector('header .brand').focus({ preventScroll: true });
+            window.scrollTo({
+                top: 0,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            });
+        };
+    }
 })();

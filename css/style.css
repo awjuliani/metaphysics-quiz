@@ -336,6 +336,16 @@ footer a:is(:hover, :focus-visible, :active),
     color: var(--tone);
     text-decoration: underline;
 }
+.wide[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 0.4em;
+}
+.external::after {
+    content: '↗' / '';
+    margin-left: 0.35rem;
+    color: var(--tone);
+}
 .brand {
     margin-right: auto;
     font: 500 1.42rem/1.15 var(--display);
@@ -366,25 +376,89 @@ footer a:is(:hover, :focus-visible, :active),
     margin-right: -0.65rem;
     margin-left: -1.5rem;
 }
+#menu path {
+    transform-origin: center;
+}
+#menu[aria-expanded='true'] path:first-child {
+    transform: rotate(45deg) translateY(6px);
+}
+#menu[aria-expanded='true'] path:nth-child(2) {
+    opacity: 0;
+}
+#menu[aria-expanded='true'] path:last-child {
+    transform: rotate(-45deg) translateY(-6px);
+}
+#menu-links,
+footer nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: start;
+    gap: 1rem;
+}
+:is(#menu-links, footer nav) [role='group'] {
+    display: flex;
+    flex-direction: column;
+}
+:is(#menu-links, footer nav) .eyebrow {
+    margin-bottom: 0.35rem;
+}
 #menu-links {
     position: absolute;
     right: 0;
     top: calc(100% - 4px);
-    padding: 0.65rem;
+    padding: 0.75rem 1rem 1rem;
     background: var(--panel);
     box-shadow: 0 0.6rem 2.2rem #1b0b401c;
     border: 1px solid var(--line);
     border-radius: 1rem;
-    width: min(100%, 17rem);
-    display: grid;
+    width: min(100%, 28rem);
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    column-gap: 0.5rem;
+}
+#menu-links > a {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    font-weight: 600;
+    color: var(--tone);
+}
+#menu-links .eyebrow {
+    padding: 0.75rem 0.5rem 0;
+    border-top: 1px solid var(--line);
 }
 #menu-links a {
-    padding: 0.4rem 0.9rem;
+    padding: 0.35rem 0.5rem;
     border-radius: 0.6rem;
+    line-height: 1.3;
+    outline-offset: -2px;
 }
 #menu-links a:is(:hover, :focus-visible, :active),
-[aria-current='page'] {
+#menu-links [aria-current] {
     background: var(--wash);
+}
+.back-to-top {
+    position: sticky;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    height: 0;
+    z-index: 3;
+}
+.back-to-top button {
+    position: absolute;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--tone);
+    box-shadow: 0 0.2rem 0.75rem #1b0b4014;
+}
+.back-to-top button:is(:hover, :focus-visible, :active) {
+    background: var(--wash);
+    border-color: var(--edge);
+}
+body:has(.map-chart.is-fullscreen) .back-to-top {
+    display: none;
 }
 .dark-mode .moon,
 html:not(.dark-mode) .sun {
@@ -392,23 +466,62 @@ html:not(.dark-mode) .sun {
 }
 footer {
     margin-top: auto;
-    padding: 1rem 0 2rem;
+    padding: 1.8rem 0 1rem;
     border-top: 1px solid var(--line);
     text-align: center;
     color: var(--muted);
     font-size: 0.86rem;
 }
 footer nav {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    column-gap: 1.35rem;
-    margin-bottom: 1rem;
+    max-width: 51rem;
+    margin: 0 auto 1.2rem;
 }
 footer nav a {
     color: var(--muted);
+    width: fit-content;
 }
-footer [aria-current='page'] {
+.credits {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 51rem;
+    margin-inline: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+}
+.credits a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+.index .credits {
+    justify-content: center;
+}
+.index .credits a {
+    display: none;
+}
+@media (min-width: 46rem) {
+    footer nav {
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+    }
+}
+@media (max-width: 25rem) {
+    #menu-links {
+        padding-inline: 0.5rem;
+        font-size: 0.86rem;
+    }
+    #menu-links .eyebrow {
+        font-size: 0.66rem;
+        letter-spacing: 0.1em;
+    }
+}
+footer [aria-current] {
     background: none;
     color: var(--ink);
     text-decoration: underline;
@@ -467,12 +580,6 @@ footer [aria-current='page'] {
 }
 .index .action-links {
     margin: 0.4rem auto 0;
-}
-.index
-    footer
-    nav
-    a:is([href='explore.html'], [href='quiz.html'], [href='dimensions.html'], [href='compare.html']) {
-    display: none;
 }
 
 /* Quiz */
@@ -2204,6 +2311,9 @@ th span {
     }
 }
 @media (prefers-reduced-motion: no-preference) {
+    #menu path {
+        transition: transform 200ms ease, opacity 150ms ease;
+    }
     .map-edge {
         transition: opacity 180ms, stroke 180ms, stroke-width 180ms;
     }
