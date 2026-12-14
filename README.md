@@ -58,9 +58,13 @@ Run `npm run ai:plan` to preview 20 randomized evaluations of a placeholder mode
 
 Run `npm run ai:collect -- studies/pilot.json --policy studies/example-policy.json` for an offline estimate with illustrative rates. Add `--simulate` to exercise collection with fabricated replies. The [collection guide](docs/review-2026/ai-collection.md) explains private journals, resuming, spending controls and the separate `--live` option for paid calls. No model SDK is required for this workflow.
 
+## Review and prepare AI results
+
+After the pilot simulation, run `npm run ai:review -- studies/pilot.json --policy studies/example-policy.json --simulate`. The [review guide](docs/review-2026/ai-publication.md) covers offline scores, model metadata, quotation decisions and local candidates. Only reviewed, explicitly selected studies can join the public archive.
+
 ## Rebuild the AI quiz report offline
 
-Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command checks all 160 runs and writes `report.json` and `runs.csv` to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
+Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command verifies the 160 archived runs, adds any studies pinned in [the publication manifest](studies/published/manifest.json) and writes `report.json` and `runs.csv` to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
 
 ## Prepare a release
 

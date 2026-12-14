@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('@playwright/test');
 const base = 'https://pages.invalid/metaphysics-quiz/';
 const dist = path.resolve('dist');
-const { archiveFiles } = require('./ai-archive');
+const { publicFiles } = require('./ai-publication');
 const { tests } = require('../docs/review-2026/v1-baseline.json');
 const fixture = tests.find((test) => test.case === 'two_way');
 const pages = {
@@ -163,8 +163,8 @@ async function check(browser, width) {
 }
 
 (async () => {
-    // Check the deployed bytes, including the absence of any simulation or repeat study.
-    for (const [file, expected] of Object.entries(archiveFiles())) {
+    // Check the deployed bytes, including every reviewed study and no private data.
+    for (const [file, expected] of Object.entries(publicFiles())) {
         const actual = fs.readFileSync(path.join(dist, file), 'utf8');
         assert(actual === expected, 'Unexpected archive export: ' + file);
     }

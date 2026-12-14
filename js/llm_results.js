@@ -73,12 +73,20 @@
         return words.join(' ') || id;
     }
 
+    function provenance(entry) {
+        const {origin, runs, collection} = entry.series;
+        if (origin === 'reconstructed') return 'Reconstructed from archived scores';
+        const dates = runs.map(r => r.evaluatedOn).filter(Boolean).sort();
+        const range = dates.length ? ' · ' + dates[0] + (dates[0] === dates.at(-1) ? '' : ' to ' + dates.at(-1)) : '';
+        return 'Recorded answers' + range + (collection ? ' · Route ' + collection.provider : '');
+    }
+
     function methodNote(group) {
-        const differs = field => new Set(group.map(e => e.series[field])).size > 1;
+        const differs = field => new Set(group.map(e => JSON.stringify(e.series[field]))).size > 1;
         const changes = [];
         if (differs('questionnaire')) changes.push('question wording');
         if (differs('catalogue')) changes.push('direct-choice menus');
-        if (differs('protocol') || differs('condition')) changes.push('collection method');
+        if (differs('protocol') || differs('condition') || differs('collection')) changes.push('collection method');
         const text = note((changes.length ? 'These evaluations differ in ' + changes.join(' and ') + '. ' : '') +
             'Quiz scores use the same 40 systems. Direct choices retain their original menus.');
         const details = el('details', 'ai-sources', el('summary', '', 'Evaluation details'));
@@ -87,7 +95,8 @@
             const {questionnaire, protocol} = entry.series;
             details.append(el('p', 'small', el('strong', '', entry.version === entry.id ?
                 entry.label : versionLabel(entry) + ' · ' + entry.label), ' · Questionnaire ' + questionnaire +
-                ' · ' + entry.size + ' choices · ' + (protocol ? 'Protocol ' + protocol : 'Protocol unknown')));
+                ' · ' + entry.size + ' choices · ' + (protocol ? 'Protocol ' + protocol : 'Protocol unknown') +
+                ' · ' + provenance(entry)));
         }
         return el('div', '', text, details);
     }
@@ -132,7 +141,7 @@
             list.append(el('li', '', row));
         }
         container.append(heading,
-            el('p', 'ai-description', 'Each model answered eight questions. In a separate request, it chose a system by name and explained why.'),
+            el('p', 'ai-description', 'We ask each model eight questions. In a separate request, we ask it to choose a system by name and explain why.'),
             el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
             note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses from the original menu of 34 or 40 systems.'));
     }
@@ -260,6 +269,14 @@
             link('All ' + entry.common.size + ' scores', url({model: entry.id, view: 'scores'}))),
             line(el('div', '', title, el('p', 'small', provider, ' · ' + entry.total + ' quiz runs · ' +
                 entry.valid + ' valid direct picks' + unavailable)), actions), findings);
+        if (entry.series.origin === 'recorded') {
+            const omitted = entry.valid - entry.quotes.length;
+            const info = provenance(entry) + ' · Protocol ' + entry.series.protocol +
+                ' · ' + entry.total + ' of ' + entry.series.runs.length + ' quizzes completed';
+            const source = el('p', 'small ai-record', info);
+            if (omitted) source.append(' · ' + entry.quotes.length + ' of ' + entry.valid + ' explanations published');
+            container.insertBefore(source, findings);
+        }
         if (entry.quotes.length) container.append(quotes(entry));
         if (entry.total) dimensionGrid(entry);
         else container.append(note('No valid quizzes were recorded. Direct responses are counted separately.'));
@@ -549,6 +566,18 @@
     if (active === 'method') {
         container.hidden = true;
         document.getElementById('ai-method').hidden = false;
+        const recorded = entries.filter(e => e.series.origin === 'recorded');
+        if (recorded.length) {
+            document.getElementById('recorded-method').hidden = false;
+            const total = key => recorded.reduce((sum, entry) => sum + entry[key], 0);
+            document.getElementById('recorded-size').textContent = total('total') +
+                (total('total') === 1 ? ' completed quiz · ' : ' completed quizzes · ') +
+                total('valid') + (total('valid') === 1 ? ' valid direct choice' : ' valid direct choices');
+            for (const condition of ['randomized', 'reference']) {
+                document.getElementById('recorded-' + condition).hidden =
+                    !recorded.some(e => e.series.condition === condition);
+            }
+        }
     } else if (active === 'compare') compare();
     else if (active === 'history') historyPage();
     else if (selected && view === 'scores') scoreTable(selected);

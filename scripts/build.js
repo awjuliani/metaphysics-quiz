@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
-const generated = require('./ai-archive').archiveFiles();
+const generated = require('./ai-publication').publicFiles();
 const files = [
     ...Object.keys(generated), 'css/ai-results.css',
     'js/catalogue.js', 'js/explore.js', 'js/compare.js', 'js/contribute.js',

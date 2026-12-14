@@ -1,4 +1,4 @@
-# AI quiz data and reference protocol · 1.5
+# AI quiz data and reference protocol · 1.6
 
 ## Reproduce the archive
 
@@ -43,7 +43,7 @@ When one version has multiple studies, its links use the full `version/study/con
 | Presentation | For recorded runs, `order.dimensions` lists the eight IDs, `order.options` maps each ID to its four option values in order, and `order.direct` lists the offered system IDs. Each list must be a permutation of its menu. |
 | Answers | Use the eight dimension IDs and canonical option values. A failed quiz has null answers. A partial or unrecognized profile stops generation. A direct result has `status` of `valid`, `missing` or `invalid` and a `system` ID only when valid, otherwise null. |
 
-Keep attempt IDs, private responses, timestamps, costs and retry logs in the collector. Export one final outcome per replicate. Duplicate identities fail validation. Review all publication metadata before release. The generator excludes attempt records and new free-text explanations.
+Keep attempt IDs, private responses, timestamps, costs and retry logs in the collector. Export one final outcome per replicate. Duplicate identities fail validation. Review all publication metadata before release. The scorer excludes attempt records and new free-text explanations. The [reviewed publication layer](ai-publication.md) adds approved explanations by series and replicate after scoring. For recorded series, JSON also carries the configured route, generation limits and sampling policy in `collection` and the example system ID in each run’s `exampleSystem`.
 
 ## Interpret the results
 

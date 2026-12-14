@@ -21,7 +21,7 @@ For a private, machine-readable snapshot, run the following after collection has
 npm run --silent ai:status -- studies/pilot.json --policy studies/example-policy.json --simulate --json
 ```
 
-The snapshot includes one entry per planned version, condition and replicate, including unfinished ones. It distinguishes valid tasks, omitted tasks, missing outcomes and pending attempts. Each quiz requires eight valid answers. Read the step statuses before interpreting null values. The direct choice includes its verbatim explanation for private review. Keep these files out of the public build. Website publication and quote review are a separate stage.
+The snapshot includes one entry per planned version, condition and replicate, including unfinished ones. It distinguishes valid tasks, omitted tasks, missing outcomes and pending attempts. Each quiz requires eight valid answers. Read the step statuses before interpreting null values. The direct choice includes its verbatim explanation for private review. Keep these files out of the public build. Continue with [offline scoring, quote review and candidate preparation](ai-publication.md).
 
 ## Prepare a real evaluation
 

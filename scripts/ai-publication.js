@@ -1,0 +1,126 @@
+// The public builder can only see selected, digest-pinned files. No journal access.
+const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const {archiveReport, archiveFiles, versions: historical} = require('./ai-archive');
+const {id} = require('../js/catalogue');
+const systems = require('../data/systems.json');
+const menu = new Set(systems.map(s => id(s.name)));
+
+const directory = path.join(__dirname, '../studies/published');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const validId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9.-]*$/.test(value);
+
+function fields(object, names) {
+    assert.deepEqual(Object.keys(object).sort(), names.split(' ').sort(), 'Unexpected publication fields');
+}
+
+function readBundles(folder = directory) {
+    const entries = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json')));
+    return entries.map(({study, sha256}) => {
+        assert.ok(validId(study), 'Invalid published study ID');
+        const file = path.join(folder, study + '.json');
+        assert.ok(fs.lstatSync(file).isFile(), 'Expected a regular publication file');
+        const bytes = fs.readFileSync(file);
+        assert.equal(hash(bytes), sha256, 'Study differs from its reviewed digest');
+        const bundle = JSON.parse(bytes);
+        assert.equal(bundle.study, study);
+        return bundle;
+    });
+}
+
+function validateSeries(s, bundle) {
+    fields(s, 'study condition version revision protocol questionnaire catalogue origin runs collection');
+    assert.equal(s.study, bundle.study);
+    assert.equal(s.condition, bundle.condition);
+    assert.equal(s.protocol, s.condition + '-1');
+    assert.equal(s.questionnaire, 'v1');
+    assert.equal(s.catalogue, 'v1-40');
+    assert.equal(s.origin, 'recorded');
+    const method = s.collection;
+    fields(method, 'provider maxTokens maxAttempts sampling');
+    assert.equal(method.sampling, 'provider-default');
+    assert.ok(typeof method.provider === 'string' && /^[a-zA-Z0-9./_-]+$/.test(method.provider));
+    assert.ok(Number.isInteger(method.maxTokens) && method.maxTokens > 0 && method.maxTokens <= 65536);
+    assert.ok(Number.isInteger(method.maxAttempts) && method.maxAttempts > 0 && method.maxAttempts <= 5);
+    assert.equal(s.runs.length, bundle.replicates);
+    s.runs.forEach((r, i) => {
+        fields(r, 'replicate evaluatedOn answers direct order exampleSystem');
+        fields(r.order, 'dimensions options direct');
+        assert.deepEqual(Object.keys(r.order.options).sort(), [...r.order.dimensions].sort());
+        assert.equal(r.replicate, i + 1);
+        assert.ok(menu.has(r.exampleSystem));
+        if (s.condition === 'reference') assert.equal(r.exampleSystem, 'platonism');
+        const quoted = Object.hasOwn(r.direct, 'explanation');
+        fields(r.direct, quoted ? 'status system explanation' : 'status system');
+        if (quoted) {
+            assert.equal(r.direct.status, 'valid');
+            assert.ok(typeof r.direct.explanation === 'string' && r.direct.explanation.trim());
+        }
+    });
+}
+
+function publicReport(bundles = readBundles()) {
+    if (!bundles.length) return archiveReport();
+    const models = new Map();
+    const series = [];
+    const studies = new Set();
+    for (const bundle of bundles) {
+        fields(bundle, 'schema study mode condition models series replicates');
+        assert.equal(bundle.schema, 1);
+        assert.equal(bundle.mode, 'live', 'Cannot publish a simulation');
+        assert.ok(['reference', 'randomized'].includes(bundle.condition), 'Experimental condition');
+        assert.ok(validId(bundle.study) && bundle.study !== 'manifest' && !studies.has(bundle.study), 'Duplicate or invalid study ID');
+        studies.add(bundle.study);
+        assert.ok(Number.isSafeInteger(bundle.replicates) && bundle.replicates > 0);
+        assert.ok(bundle.series.length && bundle.series.length === bundle.models.length);
+        const versions = new Set();
+        for (const model of bundle.models) {
+            fields(model, 'version family model label releaseOrder releasedOn');
+            assert.ok(!versions.has(model.version) && !model.model.startsWith('example/'));
+            versions.add(model.version);
+            if (models.has(model.version)) assert.deepEqual(model, models.get(model.version));
+            models.set(model.version, model);
+        }
+        for (const s of bundle.series) {
+            validateSeries(s, bundle);
+            assert.ok(versions.delete(s.version), 'Unexpected model version');
+            if (s.revision !== null) assert.equal(s.revision, models.get(s.version).model);
+            series.push(s);
+        }
+    }
+    // An archived version may be evaluated again, but its identity cannot change.
+    for (const model of historical) {
+        if (models.has(model.version)) assert.deepEqual(models.get(model.version), model);
+        models.delete(model.version);
+    }
+    const report = archiveReport({models: [...models.values()], series});
+    const byKey = new Map(series.map(s => [[s.study, s.condition, s.version].join('/'), s]));
+    for (const s of report.series) {
+        if (s.origin !== 'recorded') continue;
+        const approved = byKey.get(s.key);
+        s.collection = approved.collection;
+        for (const r of s.runs) {
+            const source = approved.runs[r.replicate - 1];
+            r.exampleSystem = source.exampleSystem;
+            if (source.direct.explanation) r.direct.explanation = source.direct.explanation;
+        }
+    }
+    return report;
+}
+
+const publicFiles = () => archiveFiles(publicReport());
+
+if (require.main === module) {
+    const report = publicReport();
+    const files = archiveFiles(report);
+    const out = path.join(__dirname, '../release-artifacts/ai-v1');
+    fs.mkdirSync(out, {recursive: true});
+    fs.writeFileSync(path.join(out, 'report.json'), files['data/ai-v1.json']);
+    fs.writeFileSync(path.join(out, 'runs.csv'), files['data/ai-v1.csv']);
+    console.log('Verified archive:', report.archiveVerification);
+    console.log('Wrote report.json and runs.csv under', out);
+}
+
+module.exports = {readBundles, publicReport, publicFiles, hash};

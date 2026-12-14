@@ -128,15 +128,4 @@ function archiveFiles(report = archiveReport()) {
     };
 }
 
-if (require.main === module) {
-    const report = archiveReport();
-    const files = archiveFiles(report);
-    const directory = path.join(root, 'release-artifacts/ai-v1');
-    fs.mkdirSync(directory, {recursive: true});
-    fs.writeFileSync(path.join(directory, 'report.json'), files['data/ai-v1.json']);
-    fs.writeFileSync(path.join(directory, 'runs.csv'), files['data/ai-v1.csv']);
-    console.log('Verified archive:', report.archiveVerification);
-    console.log('Wrote report.json and runs.csv under', directory);
-}
-
-module.exports = {archiveReport, archiveFiles};
+module.exports = {archiveReport, archiveFiles, versions};

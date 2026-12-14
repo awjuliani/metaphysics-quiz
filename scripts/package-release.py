@@ -9,7 +9,7 @@ from pathlib import Path
 
 FALLBACK = "847a6bd85c3c9ab8eb0acde6d1835fc97a4c7033"
 FROZEN_DATE = "2026-12-13"
-# These two public files are regenerated from the pinned archive at build time.
+# These two public files are regenerated from the archive and explicitly reviewed studies.
 AI_FILES = {
     "data/ai-v1.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
     "data/ai-v1.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
@@ -111,6 +111,9 @@ def package():
             "report": "data/ai-v1.json", "csv": "data/ai-v1.csv", "schema": report["schema"],
             "common_catalogue": report["commonCatalogue"], "verification": report["archiveVerification"],
             "versions": [model["version"] for model in report["models"]],
+            "runs": sum(len(s["runs"]) for s in report["series"]),
+            "protocol_ids": sorted({s["protocol"] for s in report["series"] if s["protocol"]}),
+            "recorded_studies": sorted({s["study"] for s in report["series"] if s["origin"] == "recorded"}),
         })
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"{archive} ({len(files)} files) SHA-256 {sha}")

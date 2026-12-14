@@ -5,7 +5,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "ai:report": "node scripts/ai-archive.js",
+    "ai:report": "node scripts/ai-publication.js",
+    "ai:review": "node scripts/run-python.js scripts/review_study.py",
     "ai:plan": "node scripts/run-python.js scripts/plan_study.py",
     "ai:collect": "node scripts/run-python.js scripts/collect_study.py",
     "ai:resume": "node scripts/run-python.js scripts/collect_study.py --resume",

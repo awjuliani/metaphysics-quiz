@@ -1,5 +1,6 @@
 const {test, expect} = require('@playwright/test');
-const {archiveReport, archiveFiles} = require('../scripts/ai-archive');
+const {archiveReport} = require('../scripts/ai-archive');
+const {publicReport, publicFiles} = require('../scripts/ai-publication');
 const {simulation} = require('./ai-fixture');
 const dimensions = require('../data/dimensions.json');
 const archive = '/llm_results.html';
@@ -14,11 +15,13 @@ test.beforeEach(async ({page, baseURL}) => {
         route.continue() : route.abort());
 });
 
-test('the index preserves ties and direct denominators, with links to all eight profiles', async ({page}) => {
+test('the index preserves ties and direct denominators, with links to every evaluated profile', async ({page}) => {
     await page.goto(archive);
-    await expect(page.locator('#archive-size')).toHaveText('8 models · 160 quiz runs · 40 systems');
+    const data = publicReport();
+    const total = data.series.reduce((n, s) => n + s.summary.validQuizzes, 0);
+    await expect(page.locator('#archive-size')).toHaveText(data.models.length + ' models · ' + total + ' quiz runs · 40 systems');
     const rows = page.locator('.ai-index-row');
-    await expect(rows).toHaveCount(8);
+    await expect(rows).toHaveCount(data.series.length);
     await expect(rows.filter({hasText: 'DeepSeek'})).toContainText('4 / 17');
     await expect(rows.filter({hasText: 'Grok'})).toContainText('12 / 18');
     const qwen = rows.filter({hasText: 'Qwen3 Max'});
@@ -293,9 +296,39 @@ test('every visible score and answer percentage agrees with the individual archi
     }
 });
 
+test('reviewed studies show dates, protocol, independent counts and only approved plain-text quotes', async ({page}) => {
+    const data = archiveReport();
+    const model = data.models.find(m => m.version === opus);
+    const [s] = simulation(model, data.series.find(s => s.version === opus)).series;
+    s.study = 'reviewed-test';
+    s.runs = s.runs.slice(0, 2);
+    s.runs[1].answers = null;
+    const reviewed = archiveReport({series:[s]});
+    const latest = reviewed.series.at(-1);
+    latest.collection = {provider:'example'};
+    latest.runs[0].direct.explanation = '<b>Exact wording</b>';
+    await page.route('**/data/ai-v1.json', r => r.fulfill({json:reviewed}));
+    for (const width of [1280, 320]) {
+        await page.setViewportSize({width, height:800});
+        await page.goto(archive + '?model=' + opus + '/reviewed-test/reference');
+        await expect(page.locator('.ai-record')).toContainText('2026-12-13');
+        await expect(page.locator('.ai-record')).toContainText('Protocol reference-1');
+        await expect(page.locator('.ai-record')).toContainText('1 of 2 explanations published');
+        await expect(page.locator('blockquote')).toHaveText('“<b>Exact wording</b>”');
+        await expect(page.locator('blockquote b')).toHaveCount(0);
+        await expect(page.locator('.ai-tile')).toHaveCount(8);
+        await expect(page.locator('figcaption')).toContainText('run 1');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await page.click('[data-view=method]');
+        await expect(page.locator('#recorded-size')).toHaveText('1 completed quiz · 2 valid direct choices');
+        await expect(page.locator('#recorded-reference')).toBeVisible();
+        await expect(page.locator('#recorded-randomized')).toBeHidden();
+    }
+});
+
 test('both Method downloads are identical to the verified offline exports', async ({page}) => {
     await page.goto(archive + '?view=method');
-    const files = archiveFiles();
+    const files = publicFiles();
     const links = page.locator('#ai-method a[download]');
     await expect(links).toHaveCount(2);
     for (const link of await links.all()) {

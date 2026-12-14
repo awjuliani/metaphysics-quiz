@@ -116,7 +116,7 @@ function summarize(runs, systems, menu) {
             invalid: runs.filter(r => r.direct.status === 'invalid').length,
             counts: counts(picks, menu),
         },
-        profiles: new Set(quizzes.map(r => JSON.stringify(r.answers))).size,
+        profiles: new Set(quizzes.map(r => JSON.stringify(axes.map(k => r.answers[k])))).size,
         answers: Object.fromEntries(axes.map(k => [k, counts(quizzes.map(r => r.answers[k]), options[k])])),
         common: summarizeScores(quizzes.map(r => r.common), current),
     };
@@ -200,4 +200,27 @@ function toCsv(report) {
     return rows.map(row => row.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\n') + '\n';
 }
 
-module.exports = {buildReport, history, original, toCsv};
+// Single-task controls are legitimate in a private experiment. Never count an
+// omitted task as a failure, or include private explanations in a summary.
+function analyzeCondition(runs) {
+    const menu = current.map(s => Catalogue.id(s.name));
+    const quizzes = Object.hasOwn(runs[0], 'answers');
+    const picks = Object.hasOwn(runs[0], 'direct');
+    const scored = runs.map(r => {
+        const answers = r.answers ?? null;
+        if (answers !== null) Scoring.validateProfile(answers);
+        const direct = r.direct ?? {status: 'missing', system: null};
+        requireValue(direct.status === 'valid' ? menu.includes(direct.system) :
+            ['missing', 'invalid'].includes(direct.status) && direct.system === null, 'Invalid direct choice');
+        return {answers, direct, common: answers === null ? null : score(answers, current)};
+    });
+    const {validQuizzes, profiles, answers, common, direct} = summarize(scored, current, menu);
+    return {
+        replicates: runs.length,
+        ...(quizzes && {validQuizzes, profiles, answers, common,
+            scores: runs.map((r, i) => ({replicate: r.replicate, common: scored[i].common}))}),
+        ...(picks && {direct}),
+    };
+}
+
+module.exports = {buildReport, history, original, toCsv, analyzeCondition};
