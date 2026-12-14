@@ -536,6 +536,90 @@ test('diagram, distance matrix, worked example and scoring links agree', async (
     await expect(page.locator('main a[href="improve.html#scoring"]')).toBeVisible();
 });
 
+test('menu and footer group related destinations and mark the current page', async ({ page }) => {
+    await page.goto('/map.html?system=deism');
+    const groups = {
+        'Systems': ['explore.html', 'map.html', 'compare.html'],
+        'How it works': ['improve.html', 'dimensions.html', 'improve.html#scoring'],
+        'Research': ['llm_results.html', 'leaderboard.html'],
+        'Project': ['contribute.html', 'https://github.com/awjuliani/metaphysics-quiz'],
+    };
+    await page.locator('#menu').click();
+    for (const nav of [page.locator('#menu-links'), page.locator('footer nav')]) {
+        for (const [name, pages] of Object.entries(groups)) {
+            const links = nav.getByRole('group', { name, exact: true }).getByRole('link');
+            await expect(links).toHaveCount(pages.length);
+            expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(pages);
+        }
+        await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', 'map.html');
+        await expect(nav.getByRole('link', { name: 'GitHub' })).toHaveClass('external');
+    }
+    await page.locator('h1').click({ position: { x: 2, y: 2 } });
+    await expect(page.locator('#menu-links')).toBeHidden();
+});
+
+test('desktop shortcuts highlight the section while the menu follows the scoring link', async ({ page }) => {
+    const current = page.locator('header .wide[aria-current="location"]');
+    for (const name of ['explore', 'compare', 'map']) {
+        await page.goto('/' + name + '.html');
+        await expect(current).toHaveText('Systems');
+        await expect(current).toHaveCSS('text-decoration-line', 'underline');
+    }
+    await page.goto('/dimensions.html#ontology');
+    await expect(current).toHaveText('How it works');
+    await page.locator('#menu').click();
+    await page.locator('#menu-links').getByRole('link', { name: 'Scoring' }).click();
+    await expect(page.locator('#scoring')).toBeInViewport();
+    await expect(current).toHaveText('How it works');
+    await expect(page.locator('footer nav [aria-current]')).toHaveText('Scoring');
+    await page.locator('footer nav').getByText('Overview').click();
+    await expect(page.locator('footer nav [aria-current]')).toHaveText('Overview');
+});
+
+test('back to top appears after a screen of scrolling and keeps the footer clear', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/explore.html');
+    const button = page.getByRole('button', { name: 'Back to top' });
+    await expect(page.locator('#system-search')).toBeVisible();
+    await expect(button).toBeHidden();
+    await page.locator('#stoicism').scrollIntoViewIfNeeded();
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.press('Enter');
+    await expect(page.locator('header .brand')).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(button).toBeHidden();
+    await page.keyboard.press('End');
+    await expect(page.locator('footer')).toBeInViewport();
+    const bounds = await button.boundingBox();
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual((await page.locator('footer').boundingBox()).y);
+    await page.goto('/quiz.html');
+    await expect(page.locator('.back-to-top')).toHaveCount(0);
+});
+
+test('the grouped menu stays keyboard accessible on short and narrow screens', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.locator('#menu');
+    const panel = page.locator('#menu-links');
+    for (const [width, height] of [[320, 568], [568, 320]]) {
+        await page.setViewportSize({ width, height });
+        await menu.focus();
+        await page.keyboard.press('Enter');
+        await expect(panel).toBeInViewport({ ratio: 1 });
+        await expect(menu.locator('path').nth(1)).toHaveCSS('opacity', '0');
+        expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        for (const link of await panel.locator('a').all()) {
+            await page.keyboard.press('Tab');
+            await expect(link).toBeFocused();
+            await expect(link).toBeInViewport();
+        }
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeFocused();
+        await expect(menu).toHaveAttribute('aria-expanded', 'false');
+        await expect(menu.locator('path').nth(1)).toHaveCSS('opacity', '1');
+    }
+});
+
 test('phone navigation, theme, map controls and deep links', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
@@ -886,6 +970,20 @@ test('catalogue search, old bookmarks and copied links work with punctuation and
     await expect(page.locator('.system-card:visible')).toHaveCount(40);
 });
 
+test('each comparison selector links directly to its selected system on the map', async ({ page }) => {
+    await page.goto('/compare.html?a=deism');
+    const links = page.locator('.controls a');
+    await expect(links.first()).toHaveAttribute('href', 'map.html?system=deism');
+    await expect(links.last()).toBeHidden();
+    await page.locator('#system2').selectOption('stoicism');
+    await expect(links.last()).toHaveAccessibleName('View on map · Stoicism');
+    await page.locator('#system1').selectOption('');
+    await expect(links.first()).toBeHidden();
+    await expect(links.first()).not.toHaveAttribute('href', /.+/);
+    await links.last().click();
+    await expect(page.locator('#map-detail h2')).toHaveText('Stoicism');
+});
+
 test('comparison survives reload, exposes both statements and handles clipboard failure', async ({page, baseURL}) => {
     await page.setViewportSize({width:320, height:720});
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
@@ -969,6 +1067,7 @@ test('a tie opens catalogue and comparison in new tabs without losing the select
     await page.locator('#result-breakdown summary').filter({ hasText: 'Ontology' }).click();
     for (const [source, path, selector] of [
         ['#result-profile', 'explore.html#subjective-idealism', '#subjective-idealism'],
+        ['#result-map', 'map.html?system=subjective-idealism', '.anchor[aria-label="Subjective Idealism"]'],
         ['#result-compare', 'compare.html?a=subjective-idealism&b=deism&differences=1', '.comparison-row[open]'],
         ['#result-breakdown details[open] a', 'contribute.html?system=subjective-idealism&dimension=ontology#classification', '#review-issue'],
     ]) {
@@ -990,6 +1089,7 @@ test('a tie opens catalogue and comparison in new tabs without losing the select
     await expect(page.locator('#result-compare')).toHaveAttribute('href', new RegExp('&b=' + second + '&differences=1$'));
     await page.locator('#show-commitment-btn').click();
     await expect(page.locator('#compare-system')).toHaveAttribute('href','compare.html?a=classical-theism');
+    await expect(page.locator('#result-map')).toHaveAttribute('href','map.html?system=classical-theism');
     await expect(page.locator('#result-compare')).toBeHidden();
 });
 
@@ -1011,7 +1111,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v1.3.0');
+    expect(url.searchParams.get('body')).toContain('v1.4.0');
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

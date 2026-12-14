@@ -11,6 +11,7 @@ test('every v1 fragment and canonical ID resolves to exactly one system', () => 
         assert.equal(Catalogue.resolve(id), name);
         assert.equal(Catalogue.resolve(name.toLowerCase().replace(/\s+/g, '-')), name);
         assert.equal(Catalogue.profile(name), 'explore.html#' + id);
+        assert.equal(Catalogue.mapLink(name), 'map.html?system=' + id);
         ids.add(id);
     }
     assert.equal(ids.size, 40);

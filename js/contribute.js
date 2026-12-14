@@ -26,7 +26,7 @@ loadQuizData().then(({ systems, dimensions }) => {
         // Construct drafts entirely from the public catalogue. Nothing is posted from this page.
         const position = system.profile[dimension.id];
         const statement = dimension.options.find(o => o.value === position).label;
-        const release = 'v1.3.0';
+        const release = 'v1.4.0';
         const classification = `${system.name} · ${dimension.label} · ${position}`;
         document.getElementById('current-position').textContent = classification + ' · ' + release;
         document.getElementById('current-statement').textContent = statement;
