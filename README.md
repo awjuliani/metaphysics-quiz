@@ -10,7 +10,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **System Matching**: Compare your profile against 40 major philosophical systems, including Stoicism, Spinozism, Advaita Vedanta, Scientific Materialism, and more.
 -   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
--   **LLM Preferences**: See how major AI models (like GPT-4, Claude 3, Gemini) answer the quiz and align with different metaphysical systems.
+-   **AI quiz results** let you browse eight archived models, read their explanations, compare answer distributions and follow changes across versions of Claude Opus.
 -   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
 -   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
 -   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
@@ -38,7 +38,7 @@ Shares default to the closest group. Two-way ties name both systems and larger t
 
 ## Run locally
 
-Use Node.js 20+ and npm from the project root.
+Use Node.js 20+, npm and Python 3.9+ from the project root. Both preview and build regenerate the AI report offline and need a Git checkout with commits `c9988c5` and `f2dba48`. If your clone is shallow, fetch the missing history first.
 
 ```sh
 npm run dev
@@ -46,7 +46,9 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
-Run `npm run build` to copy the public site to `dist/` with the existing Firebase configuration. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
+Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?view=compare) or [family history](http://127.0.0.1:8765/llm_results.html?view=history). The preview generates the report at startup. Restart it after changing report inputs or the generator.
+
+Run `npm run build` to write the public site to `dist/` with the existing Firebase configuration. The Method tab links to the verified exports at `data/ai-v1.json` and `data/ai-v1.csv` in the build. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 ## Rebuild the AI quiz report offline
 
@@ -54,7 +56,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-See the [v1.4.1 release record](docs/review-2026/release-1.4.1.md) for the reviewed build and recovery steps. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
+See the [v1.5.0 release record](docs/review-2026/release-1.5.0.md) for verification and publication steps and the [v1.4.1 release record](docs/review-2026/release-1.4.1.md) for the previous build. The [Phase 1A record](docs/review-2026/release-a.md) covers GitHub Pages settings and the historical counts transition. Run `npm run release:package` to build a local ZIP and manifest, then `node scripts/check-pages.js` to check the built site under the Pages project path. Neither command publishes anything.
 
 ## Verify compatibility
 

@@ -1,10 +1,10 @@
-# AI quiz data and reference protocol · 1.5A
+# AI quiz data and reference protocol · 1.5
 
 ## Reproduce the archive
 
 Run `npm run ai:report` from a checkout containing both historical snapshots. Node.js 20+ and Python 3.9+ suffice. The [importer](../../scripts/ai-archive.js) checks the frozen input hashes and calls the [reconstruction script](audit.py). The [report generator](../../scripts/ai-report.js) scores each recovered profile using the site's v1 scorer. No API client, credentials or network access are needed.
 
-The command replaces two generated files under the ignored `release-artifacts/ai-v1/` directory. Neither is part of the public build in 1.5A.
+The command replaces two generated files under the ignored `release-artifacts/ai-v1/` directory. Starting with 1.5C, the preview and static build generate the same bytes independently as `data/ai-v1.json` and `data/ai-v1.csv`. Changes to either public export require digest review in [the packager](../../scripts/package-release.py).
 
 - `report.json` contains the model registry, source snapshots, individual runs, scores and summaries. Historical explanations come from the frozen public archive. Render them as text.
 - `runs.csv` has one row per replicate, including all eight answers, the independent direct selection, both sets of leaders and the common minimum distance. A pipe separates joint leaders. Empty cells represent unavailable data. Full distances and presentation order are in JSON.
@@ -15,6 +15,21 @@ The command replaces two generated files under the ignored `release-artifacts/ai
 | `archive-40` | 2026-02-05 · `f2dba48` | `v1` | 40 | 20 | 20 |
 
 Those dates identify repository snapshots. We do not know the request dates, exact model revisions, sampling settings, routed providers, actual permutations or whether each quiz ran in one batch or eight requests. The [audit](README.md#2--the-model-archive-is-more-useful-than-it-looks) recovered eight normalized answers per run from the stored scores. Only the quiz answers are reconstructed. Direct picks and explanations were recorded separately.
+
+## Public views
+
+All views use `llm_results.html`. The model index, comparisons and history use the common 40-system scores. Earlier models also have an original-catalogue option in the score table. The [browser checks](../../tests/ai.spec.js) cover ties, quote attribution, both exports and five releases in a synthetic history.
+
+| Query | What it opens |
+|---|---|
+| `?model=claude-opus-4.6&run=2` | Profile with the direct response from replicate 2. Without a run, the first available explanation for a leading direct choice appears first. |
+| `?view=scores&model=claude-opus-4.5&catalogue=original&sort=first&order=desc` | The earlier 34-system results ordered by first-place appearances. |
+| `?view=compare&a=claude-opus-4.6&b=qwen3-max` | Two model profiles and all eight answer distributions. |
+| `?view=history&family=claude-opus` | Versions in release order. The two quiz tables follow the union of mean and first-place leaders. Direct choices have their own leaders. |
+| `?view=history&family=claude-opus&track=divinity` | All four answer frequencies with counts per version. Use a system ID in place of the dimension to follow all three measures for that system. |
+| `?view=method` | Definitions, archive limitations and downloads. |
+
+When one version has multiple studies, its links use the full `version/study/condition` identity. The original bare version link continues to select its archived study. Numbered columns distinguish repeated evaluations of the same release. A study with no valid quizzes can still report direct choices. Its corresponding quiz cells show a dash.
 
 ## Read and extend schema 1
 

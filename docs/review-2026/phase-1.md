@@ -2,7 +2,7 @@
 
 [Execution plan](execution.md) · [Evidence and rationale](README.md) · [Frozen examples and checksums](v1-baseline.json)
 
-**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 shipped in Phase 1A. See the [release record](release-a.md) for the historical archive and recovery instructions. [v1.2.0](release-1.2.0.md) covers items 11, 12 and 14. Item 13 is deferred to keep the completed quiz simple. The [v1.3.0 systems map](release-1.3.0.md) covers items 15 and 16.
+**Status · 13 December 2026.** Items 01–10 and the test infrastructure from 19 shipped in Phase 1A. See the [release record](release-a.md) for the historical archive and recovery instructions. [v1.2.0](release-1.2.0.md) covers items 11, 12 and 14. Item 13 is deferred to keep the completed quiz simple. The [v1.3.0 systems map](release-1.3.0.md) covers items 15 and 16. The [v1.5.0 release record](release-1.5.0.md) covers items 17 and 17a.
 
 Each numbered row is a work item. The first release covers 01–10. The rest can ship independently after their prerequisites. The checks below describe completion criteria.
 
