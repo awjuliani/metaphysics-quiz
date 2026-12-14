@@ -1,20 +1,9 @@
-name: Quiz checks and manual Pages release
+name: Quiz checks
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
-    inputs:
-      target:
-        description: Reviewed Phase 1A build to publish
-        required: true
-        type: choice
-        options:
-          - candidate
-          - fallback
-      sha256:
-        description: SHA-256 of the locally reviewed site.zip
-        required: true
-        type: string
 permissions:
   contents: read
 
@@ -27,18 +16,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Select the reviewed static release
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          TARGET: ${{ inputs.target }}
-        run: |
-          test "$GITHUB_REF" = refs/heads/master
-          cp scripts/package-release.py "$RUNNER_TEMP/package-release.py"
-          case "$TARGET" in
-            candidate) ;;
-            fallback) git switch --detach 847a6bd85c3c9ab8eb0acde6d1835fc97a4c7033 ;;
-            *) exit 1 ;;
-          esac
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -49,11 +26,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: python3 docs/review-2026/audit.py --csv | cmp - docs/review-2026/inferred-model-runs.csv
-      - run: npm run build
+      - run: npm run release:package
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Verify built site under the Pages project path
-        if: inputs.target != 'fallback'
         run: node scripts/check-pages.js
       - uses: actions/setup-java@v4
         with:
@@ -65,29 +41,3 @@ jobs:
           curl -fsSL --retry 3 https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar -o "$FIRESTORE_EMULATOR_JAR"
           echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $FIRESTORE_EMULATOR_JAR" | sha256sum -c -
           npm run test:rules
-      - name: Verify the payload against the approved digest
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          EXPECTED_SHA: ${{ inputs.sha256 }}
-        run: python3 "$RUNNER_TEMP/package-release.py" --expected-sha256 "$EXPECTED_SHA"
-      - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          path: dist
-
-  publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
-    needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

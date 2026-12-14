@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
+const {version} = require('../release.json');
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid site version');
 const generated = require('./ai-publication').publicFiles();
 const files = [
     ...Object.keys(generated), 'css/ai-results.css',
@@ -14,6 +16,16 @@ const files = [
     'js/guide.js', 'js/map.js', 'js/quiz.js', 'js/stats.js', 'js/theme.js', 'js/utils.js'
 ];
 
+// Use the same transformation for the development server and the Pages build.
+function contents(file) {
+    if (Object.hasOwn(generated, file)) return generated[file];
+    const source = path.join(root, file);
+    if (file.endsWith('.html') || file === 'js/contribute.js') {
+        return fs.readFileSync(source, 'utf8').replaceAll('__SITE_VERSION__', version);
+    }
+    return fs.readFileSync(source);
+}
+
 if (process.argv.includes('--serve')) {
     const http = require('node:http');
     const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv' };
@@ -21,12 +33,12 @@ if (process.argv.includes('--serve')) {
         const file = req.url.split('?')[0].slice(1) || 'index.html';
         if (!files.includes(file)) return res.writeHead(404).end();
         res.setHeader('Content-Type', types[path.extname(file)] + '; charset=utf-8');
-        if (Object.hasOwn(generated, file)) return res.end(generated[file]);
         if (file === 'js/firebase-config.js') return res.end('// Local preview has no live statistics.');
-        fs.readFile(path.join(root, file), (error, data) => {
-            if (error) return res.writeHead(404).end();
-            res.end(data);
-        });
+        try {
+            res.end(contents(file));
+        } catch {
+            res.writeHead(404).end();
+        }
     }).listen(8765, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:8765'));
     return;
 }
@@ -40,6 +52,5 @@ for (const file of fs.readdirSync(out, {recursive: true})) {
 for (const file of files) {
     const target = path.join(out, file);
     fs.mkdirSync(path.dirname(target), {recursive: true});
-    if (Object.hasOwn(generated, file)) fs.writeFileSync(target, generated[file]);
-    else fs.copyFileSync(path.join(root, file), target);
+    fs.writeFileSync(target, contents(file));
 }

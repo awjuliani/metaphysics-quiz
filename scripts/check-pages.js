@@ -1,9 +1,9 @@
-// Exercise the built public files under a GitHub Pages project prefix, without a network.
+// Same user journeys for the offline build and read-only live acceptance checks.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('@playwright/test');
-const base = 'https://pages.invalid/metaphysics-quiz/';
+const release = require('../release.json');
+const liveSite = 'https://awjuliani.github.io/metaphysics-quiz/';
 const dist = path.resolve('dist');
 const { publicFiles } = require('./ai-publication');
 const { tests } = require('../docs/review-2026/v1-baseline.json');
@@ -21,7 +21,8 @@ const pages = {
     'leaderboard.html': '#rankings .system-chip',
 };
 
-async function check(browser, width) {
+async function check(browser, width, live = false, version = release.version) {
+    const base = live ? liveSite : 'https://pages.invalid/metaphysics-quiz/';
     const page = await browser.newPage({
         viewport: { width, height: 850 },
         hasTouch: width < 600,
@@ -29,9 +30,9 @@ async function check(browser, width) {
         reducedMotion: 'reduce',
         serviceWorkers: 'block',
     });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(live ? 15000 : 5000);
     // Exercise the shipped cutoff with synthetic counters. CI never contacts Firestore.
-    await page.addInitScript(() => {
+    if (!live) await page.addInitScript(() => {
         if (!location.pathname.endsWith('/leaderboard.html')) return;
         window.firebase = {
             initializeApp() {},
@@ -52,8 +53,15 @@ async function check(browser, width) {
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
+        if (live && page.url() === base + 'leaderboard.html') {
+            const {origin, pathname} = new URL(url);
+            const sdk = origin === 'https://www.gstatic.com' && pathname.startsWith('/firebasejs/') &&
+                route.request().method() === 'GET';
+            const read = origin === 'https://firestore.googleapis.com' && pathname.endsWith('/Listen/channel');
+            if (sdk || read) return route.continue();
+        }
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=1.6.0') {
+        if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=' + version) {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -61,12 +69,12 @@ async function check(browser, width) {
             !url.startsWith(base) ||
             route.request().method() !== 'GET' ||
             !file.startsWith(dist + path.sep) ||
-            !fs.existsSync(file)
+            (!live && !fs.existsSync(file))
         ) {
             failures.push('Unexpected request: ' + url);
             return route.abort();
         }
-        return route.fulfill({ path: file });
+        return live ? route.continue() : route.fulfill({ path: file });
     });
     for (const [name, selector] of Object.entries(pages)) {
         await page.goto(name === 'index.html' ? base : base + name);
@@ -114,7 +122,7 @@ async function check(browser, width) {
             assert.equal(await page.locator('#map-detail li').count(), 3);
         }
         if (name === 'leaderboard.html') {
-            assert.equal(await page.textContent('#total-count'), '7');
+            assert.equal(await page.textContent('#total-count'), live ? '980' : '7');
             assert.equal(await page.textContent('#archive-date'), '2026-12-13');
             assert.equal(await page.locator('.system-chip').count(), 40);
             assert.deepEqual(await page.evaluate(() => window.countingPolicy), {
@@ -146,6 +154,11 @@ async function check(browser, width) {
     await page.waitForSelector('#ai-method');
     const revised = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
     assert.deepEqual(revised, [base + 'data/ai-v1-revised.csv', base + 'data/ai-v1-revised.json']);
+    for (const family of ['gpt', 'claude-opus']) {
+        await page.goto(archive + '?view=history&family=' + family);
+        await page.waitForSelector('.ai-heatmap td a');
+        assert.equal(await page.locator('.ai-heatmap td a').count(), 16);
+    }
     await page.goto(archive + '?model=claude-opus-4.6');
     await page.waitForSelector('.ai-quote blockquote');
     assert.equal(await page.locator('.ai-tile').count(), 8);
@@ -162,17 +175,19 @@ async function check(browser, width) {
     await page.waitForSelector('.comparison-row[open]');
     assert.equal(await page.locator('.comparison-row[open]').count(), 2);
     assert.equal(await page.isChecked('#differences-only'), true);
+    assert.equal(await page.innerText('.similarity-score'), '88% Similar');
     await page.goto(correctionUrl);
     await page.waitForSelector('#review-issue[href]');
-    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.6\.0/);
+    assert.equal(await page.textContent('#current-position'), 'Deism · Ontology · Dualism · v' + version);
     await page.goto(base + 'explore.html#ash%27arism-occasionalism');
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);
     await page.close();
-    console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, no external requests`);
+    console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, ${live ? "live read-only" : "offline"}`);
 }
 
-(async () => {
+async function main() {
+    const {chromium} = require('@playwright/test');
     // Check the deployed bytes, including every reviewed study and no private data.
     for (const [file, expected] of Object.entries(publicFiles())) {
         const actual = fs.readFileSync(path.join(dist, file), 'utf8');
@@ -181,10 +196,23 @@ async function check(browser, width) {
     const browser = await chromium.launch({ channel: process.platform === 'darwin' ? 'chrome' : undefined });
     try {
         for (const width of [1280, 390]) await check(browser, width);
+        if (process.argv.includes('--rehearse')) {
+            require('node:child_process').execFileSync(process.execPath,
+                ['scripts/run-python.js', 'scripts/restore-release.py'], {stdio: 'inherit'});
+            const {rehearse} = require('./release/cache');
+            await rehearse(browser);
+            if (process.argv.includes('--webkit')) {
+                const webkit = await require('@playwright/test').webkit.launch();
+                try { await rehearse(webkit); } finally { await webkit.close(); }
+            }
+        }
     } finally {
         await browser.close();
     }
-})().catch((error) => {
+}
+
+module.exports = {check, liveSite};
+if (require.main === module) main().catch((error) => {
     console.error(error);
     process.exitCode = 1;
 });

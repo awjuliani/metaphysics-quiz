@@ -1,0 +1,70 @@
+name: Manual Pages release
+run-name: Pages ${{ inputs.target }} ${{ inputs.sha256 }}
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deploy this revision or restore the pinned previous release
+        required: true
+        type: choice
+        options: [candidate, previous]
+      sha256:
+        description: Reviewed ZIP SHA-256 for the selected target
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact master CI and reviewed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: node scripts/release/gate.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ inputs.target == 'previous' && 'release-artifacts/previous/site' || 'dist' }}
+
+  publish:
+    if: github.ref == 'refs/heads/master'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject a superseded deployment after environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)" = "$GITHUB_SHA"
+      - id: deployment
+        uses: actions/deploy-pages@v4
