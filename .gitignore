@@ -11,3 +11,4 @@ playwright-report/
 data/new_systems_map.json
 data/new_batch_results.json
 .venv/
+.ai-studies/

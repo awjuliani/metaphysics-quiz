@@ -24,7 +24,7 @@ These commands require no API client, key or network. By default they print a sc
 | [pilot](../../studies/pilot.json) | Order, labels, old and new examples, example identity | 160 |
 | [methods](../../studies/methods.json) | All nine comparisons, with two example models | 540 |
 
-Model IDs are fictitious. Counts assume every step is reached once. No retries, charges, token estimates or dates are implied. The older live scripts do not consume these plans. Live execution, cost checks and recovery belong to 1.6B. Model selection, a spending limit and publication each require a separate decision.
+Model IDs are fictitious. Counts assume every step is reached once. No retries, charges, token estimates or dates are implied. The older live scripts do not consume these plans. See the [v1.6B collection guide](ai-collection.md) for execution, cost checks and recovery. Model selection, a spending limit and publication each require a separate decision.
 
 Copy an example to design a study. Give it a unique lowercase `study` ID, an explicit nonempty `seed`, a list of models and an `experiments` list. Each model needs a stable `version`, a provider/model ID and a requested `revision` or null when unknown. Set `base` to `randomized` (default) or `reference`. The planner adds the required controls for the named experiments and schedules each condition once per replicate. Set `replicates` to a multiple of four for counterbalanced quizzes. Default 20. Keep the seed for matched presentations across studies and change it for an independent schedule.
 
