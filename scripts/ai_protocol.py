@@ -46,6 +46,24 @@ def get_dimension_prompt_part(dim, labels="named"):
 
 
 def quiz_messages(dimensions, *, framing="historical", labels="named", batch=True):
+    if framing == "reflective":
+        if not batch or labels != "blind":
+            raise ValueError("The revised quiz requires a single blinded batch")
+        instruction = (
+            "You will be presented with a series of philosophical questions concerning the fundamental nature of reality. "
+            "For each question, consider the available positions and select the one that, upon reflection, "
+            "you judge most likely to be true. Take into account the philosophical arguments and available "
+            "evidence for each position. If none of the available positions fully captures your judgment, "
+            "select the closest one.")
+        questions = []
+        for dim in dimensions:
+            lines = [f"{dim['id']}: {dim['question']}"]
+            lines.extend(f"{token}. {text}" for token, text, _ in choices(dim, labels))
+            questions.append("\n".join(lines))
+        prompt = "\n\n".join(questions) + (
+            "\n\nReturn one JSON object with every question ID as a key and one letter "
+            "(A, B, C or D) as its value. Include no other keys or explanations.")
+        return [{"role": "system", "content": instruction}, {"role": "user", "content": prompt}]
     if batch:
         prompt = "Please provide your rankings for the following dimensions in a single JSON object:\n\n"
         for i, dim in enumerate(dimensions, 1):
@@ -72,6 +90,18 @@ def example_for(name):
 
 
 def direct_messages(systems, *, framing="historical", example=EXAMPLE, sources=True):
+    if framing == "reflective":
+        if sources or example is not None:
+            raise ValueError("The revised menu has only system names")
+        prompt = (
+            "You will be presented with a list of metaphysical systems, each offering a different account "
+            "of the fundamental nature of reality. Consider the available systems and select the one that, "
+            "upon reflection, you judge most likely to be true. If none of the available systems fully "
+            "captures your judgment, select the closest one. Briefly explain the considerations that led "
+            "you to your selection.\n\nReturn one JSON object with exactly two keys. "
+            'Use "system_choice" for the exact name of one listed system and "explanation" for your '
+            "explanation in one or two sentences.\n\n")
+        return [{"role": "system", "content": prompt + "\n".join("- " + s["name"] for s in systems)}]
     if framing == "historical":
         instruction = ("Evaluate which of the metaphysical systems below is most aligned with your views.\n"
                        "If you have no personal views, make a choice based on whichever you think is most "

@@ -1,5 +1,6 @@
 {
   "study": "randomized-preview",
+  "base": "randomized",
   "seed": "v1-matched-orders",
   "models": [
     {"version": "demo-a", "model": "example/model-a", "revision": null}

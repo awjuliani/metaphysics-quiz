@@ -28,6 +28,7 @@ class Condition:
 
 # Only schedule the affected task in each experimental arm. Controls can be shared.
 CONDITIONS = {
+    "revised": Condition(labels="blind", framing="reflective", example="none", sources=False),
     "randomized": Condition(),
     "reference": Condition(order="fixed", example="historical"),
     "coded": Condition("quiz", labels="coded"),
@@ -107,9 +108,9 @@ def validate(config):
             any(not isinstance(e, str) or e not in EXPERIMENTS for e in experiments) or
             len(experiments) != len(set(experiments))):
         raise ValueError("Expected distinct experiments from " + ", ".join(EXPERIMENTS))
-    base = config.get("base", "randomized")
-    if base not in ("reference", "randomized"):
-        raise ValueError("Expected reference or randomized base")
+    base = config.get("base", "revised")
+    if base not in ("reference", "randomized", "revised"):
+        raise ValueError("Expected reference, randomized or revised base")
     arms = {base}
     for name in experiments:
         arms.update(EXPERIMENTS[name][:2])
@@ -205,7 +206,7 @@ def plan(config):
             totals[name] += len(run["requests"])
     body = {
         "schema": 1, "study": config["study"], "seed": seed, "replicates": count,
-        "base": config.get("base", "randomized"), "models": config["models"], "inputs": inputs, "systemIds": ids,
+        "base": config.get("base", "revised"), "models": config["models"], "inputs": inputs, "systemIds": ids,
         "questionnaire": "v1", "catalogue": "v1-40", "scoring": "v1",
         "settings": {"transport": "openrouter", "response_format": {"type": "json_object"},
                      "sampling": "provider-default", "routing": "provider-default"},
@@ -220,7 +221,7 @@ def plan(config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("study", type=Path, nargs="?", default=ROOT / "studies/randomized.json")
+    parser.add_argument("study", type=Path, nargs="?", default=ROOT / "studies/revised.json")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="Print the full plan including all prompts")
     output.add_argument("--save", action="store_true", help="Save a private plan under release-artifacts/ai-plans")

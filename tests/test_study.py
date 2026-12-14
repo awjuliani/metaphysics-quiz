@@ -32,6 +32,40 @@ class StudyTests(unittest.TestCase):
         cls.runs = {(r["condition"], r["replicate"]): r for r in cls.full["schedule"]}
         cls.dims, cls.systems, cls.ids, _ = planner.catalogue()
 
+    def test_revised_matches_human_text_and_pairs_with_reference(self):
+        spec = config("gpt-5.1-revised")
+        revised = planner.plan(spec)
+        del spec["base"]
+        self.assertEqual(revised, planner.plan(spec))
+        reference = planner.plan(config("gpt-5.1-reference"))
+        self.assertEqual(revised["totalRequests"], 40)
+        self.assertEqual(reference["models"], revised["models"])
+        for new, old in zip(revised["schedule"], reference["schedule"]):
+            for key in ("dimensions", "direct"):
+                self.assertEqual(new["order"][key], old["order"][key])
+            direct, quiz = new["requests"]
+            self.assertIsNone(direct["exampleSystem"])
+            menu = direct["messages"][0]["content"]
+            self.assertIn("most likely to be true", menu)
+            self.assertNotIn("Example:", menu)
+            self.assertNotIn("Primary Text:", menu)
+            self.assertEqual([self.ids[s[2:]] for s in menu.splitlines() if s.startswith("- ")],
+                             new["order"]["direct"])
+            instruction, prompt = quiz["messages"]
+            self.assertIn("most likely to be true", instruction["content"])
+            blocks = prompt["content"].split("\n\n")
+            dims = {d["id"]: d for d in self.dims}
+            self.assertEqual(len(blocks), 9)
+            for key, block in zip(new["order"]["dimensions"], blocks):
+                dim = dims[key]
+                by_value = {o["value"]: o["label"] for o in dim["options"]}
+                tokens = quiz["answerKey"][key]
+                self.assertEqual(list(tokens), list("ABCD"))
+                self.assertEqual(list(tokens.values()), new["order"]["options"][key])
+                self.assertEqual(block.splitlines(), [key + ": " + dim["question"]] +
+                                 [letter + ". " + by_value[value] for letter, value in tokens.items()])
+            self.assertEqual(new["order"]["options"], self.runs["randomized", new["replicate"]]["order"]["options"])
+
     def test_reference_messages_match_unshuffled_historical_templates(self):
         # Recorded from the pre-refactor quiz_llm.py with random.shuffle disabled.
         self.assertEqual(planner.digest(protocol.quiz_messages(self.dims)),

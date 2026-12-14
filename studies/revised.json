@@ -1,0 +1,9 @@
+{
+  "study": "revised-preview",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "models": [
+    {"version": "demo-a", "model": "example/model-a", "revision": null}
+  ],
+  "experiments": []
+}

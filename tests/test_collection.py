@@ -44,6 +44,18 @@ class CollectionTests(unittest.TestCase):
         with self.open(read=True) as db:
             return journal.snapshot(db, self.plan, self.policy, self.mode)
 
+    def test_preflight_counts_towards_the_final_sample(self):
+        self.plan = study(base="revised")
+        with self.open() as db:
+            collector.execute(db, self.plan, self.policy, self.reply, max_steps=2)
+        first = self.results()
+        self.assertEqual(first["completed"], 2)
+        with self.open(resume=True) as db:
+            collector.execute(db, self.plan, self.policy, self.reply)
+        done = self.results()
+        self.assertEqual(done["attempts"], 8)
+        self.assertEqual(first["runs"][0], done["runs"][0])
+
     def test_mocked_failure_restart_and_duplicate_protection(self):
         with self.open() as db, patch("time.sleep", side_effect=KeyboardInterrupt):
             first = Mock(return_value=transport.Reply(429, {}, 15))

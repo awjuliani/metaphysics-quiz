@@ -19,20 +19,22 @@ These commands require no API client, key or network. By default they print a sc
 
 | Example | Purpose | Requests per model at 20 replicates |
 |---|---|---:|
-| [randomized](../../studies/randomized.json) | Default candidate for new studies | 40 |
+| [revised](../../studies/revised.json) | Default for new evaluations | 40 |
+| [randomized](../../studies/randomized.json) | Legacy randomized control | 40 |
 | [reference](../../studies/reference.json) | Historical template control | 40 |
 | [pilot](../../studies/pilot.json) | Order, labels, old and new examples, example identity | 160 |
 | [methods](../../studies/methods.json) | All nine comparisons, with two example models | 540 |
 
 Model IDs are fictitious. Counts assume every step is reached once. No retries, charges, token estimates or dates are implied. The older live scripts do not consume these plans. See the [v1.6B collection guide](ai-collection.md) for execution, cost checks and recovery. Model selection, a spending limit and publication each require a separate decision.
 
-Copy an example to design a study. Give it a unique lowercase `study` ID, an explicit nonempty `seed`, a list of models and an `experiments` list. Each model needs a stable `version`, a provider/model ID and a requested `revision` or null when unknown. Set `base` to `randomized` (default) or `reference`. The planner adds the required controls for the named experiments and schedules each condition once per replicate. Set `replicates` to a multiple of four for counterbalanced quizzes. Default 20. Keep the seed for matched presentations across studies and change it for an independent schedule.
+Copy an example to design a study. Give it a unique lowercase `study` ID, an explicit nonempty `seed`, a list of models and an `experiments` list. Each model needs a stable `version`, a provider/model ID and a requested `revision` or null when unknown. Set `base` to `revised` (default), `reference` or `randomized`. For an older study with an implicit randomized base, specify `"base": "randomized"` explicitly before resuming to reproduce its plan. The planner adds the required controls for the named experiments and schedules each condition once per replicate. Set `replicates` to a multiple of four for counterbalanced quizzes. Default 20. Keep the seed for matched presentations across studies and change it for an independent schedule.
 
 ## Preserve a comparison with the archive
 
-Both full protocols use the concise v1 questionnaire, the same 40 systems and the same scoring engine. Each replicate contains two fresh, independent requests. The first asks for a named system and a short explanation. The second asks for all eight answers as one JSON object. Neither sees the other's answer. Pairing is for bookkeeping. Analyze the two tasks separately.
+All three full protocols use the concise v1 questionnaire, the same 40 systems and the same scoring engine. Each replicate contains two fresh, independent requests. The first asks for a named system and a short explanation. The second asks for all eight answers as one JSON object. Neither sees the other's answer. Pairing is for bookkeeping. Analyze the two tasks separately.
 
-- **randomized-1** is the default for planning. Randomize dimensions, options, the direct menu and the system named in the format example. Use a constant explanation placeholder to avoid suggesting a specific philosophical argument.
+- **revised-1** is the default. Ask the model which position it judges most likely to be true upon reflection. Show the concise human questions and answer descriptions verbatim with counterbalanced A–D identifiers and no philosophical option names. Ask the same epistemic question separately about the shuffled list of system names. Omit source texts and examples. Request one exact name and a short explanation using JSON.
+- **randomized-1** is retained for existing experiments. Randomize dimensions, options, the direct menu and the system named in the format example. Use a constant explanation placeholder to avoid suggesting a specific philosophical argument.
 - **reference-1** preserves the [historical prompt template](https://github.com/awjuliani/metaphysics-quiz/blob/f2dba4809e819b953c266b18ee45e706fb053058/scripts/quiz_llm.py), fixed within-dimension option order, shuffled dimensions and menu, primary texts and the original Platonism example. It serves as the control for changes to those features.
 
 Keep the archive's protocol IDs unknown. Its exact prompts, permutations, runtime settings and model revisions cannot be recovered in full. Earlier models were offered only 34 direct choices. The [common report](ai-report.md) can rescore their quiz profiles against 40 systems. It cannot infer what they would have picked from another menu. A repeated evaluation of a version gets its own study.
@@ -43,7 +45,13 @@ The [planner](../../scripts/plan_study.py) creates one schedule for all models. 
 
 For each dimension, each block of four randomized quizzes independently shuffles the answers and rows of a balanced Latin square. Every answer occupies every position once and immediately precedes every other answer once. Across 20 runs that gives five appearances per slot. The [decoder](../../scripts/ai_protocol.py) maps presentation tokens back to canonical values before scoring. The taxonomy and its tetralemma geometry stay fixed.
 
-Example names are sampled without replacement from a separately shuffled 40-system list. The ordinary arm uses 20 different systems in 20 runs. The alternate arm uses the other half, with the same menu and a different example in each pair. Across 40 replicates, each arm uses every system once. A study with fewer than 40 ordinary runs cannot estimate a separate effect for every example. Changing the name can still affect the result even when the example has no substantive explanation.
+In conditions using rotating examples, names are sampled without replacement from a separately shuffled 40-system list. The ordinary arm uses 20 different systems in 20 runs. The alternate arm uses the other half, with the same menu and a different example in each pair. Across 40 replicates, each arm uses every system once. A study with fewer than 40 ordinary runs cannot estimate a separate effect for every example. Changing the name can still affect the result even when the example has no substantive explanation.
+
+## GPT-5.1 continuity check
+
+Use the matched [reference](../../studies/gpt-5.1-reference.json) and [revised](../../studies/gpt-5.1-revised.json) studies with the [same execution policy](../../studies/gpt-5.1-policy.json). Each journal has its own USD 1.50 allowance within the USD 12 GPT-series budget. The first two steps of each study serve as the connection check and count toward the planned sample. The reference replication is for private comparison. The revised study has its own identity for eventual editorial review. No automatic publication.
+
+Compare each fresh series to the other using the common 40 systems. Match question order and menu order by replicate. Analyze changes as a combined protocol effect. The two conditions differ in framing, labels, answer order, primary texts and examples, so a difference cannot identify an individual cause. Compare the archived GPT-5.1 separately because its original questionnaire, menu and unknown settings limit interpretation.
 
 ## Comparisons available now
 

@@ -125,7 +125,7 @@ def attempt_step(db, key, previous, body, req, systems, policy, send, used, cool
         return status, content, used, retry_at
 
 
-def execute(db, plan, policy, send, *, skip_uncertain=False, progress=None):
+def execute(db, plan, policy, send, *, skip_uncertain=False, progress=None, max_steps=None):
     """Commit the reservation first. A process interruption can never silently resubmit a call."""
     pending = db.execute("SELECT request_id, number FROM attempts WHERE status='pending'").fetchall()
     if pending and not skip_uncertain:
@@ -159,6 +159,10 @@ def execute(db, plan, policy, send, *, skip_uncertain=False, progress=None):
                     db, key, previous, body, req, plan["systemIds"], policy, send, used, cooldown)
                 if progress:
                     progress(key, status, used)
+                if max_steps is not None:
+                    max_steps -= 1
+                    if max_steps == 0:
+                        return
                 if conversation:
                     if status != "valid":
                         break
@@ -207,7 +211,10 @@ def main():
     action.add_argument("--status", action="store_true", help="Inspect saved outcomes offline")
     parser.add_argument("--json", action="store_true", help="Private normalized results with --status")
     parser.add_argument("--skip-uncertain", action="store_true", help="Skip interrupted attempts on resume")
+    parser.add_argument("--max-steps", type=int, help="Pause after this many newly finalized steps")
     args = parser.parse_args()
+    if args.max_steps is not None and (args.max_steps < 1 or args.status or not (args.live or args.simulate)):
+        parser.error("--max-steps requires a positive count and collection mode")
     if (args.json and not args.status) or (args.skip_uncertain and not args.resume):
         parser.error("--json requires --status, --skip-uncertain requires --resume")
     try:
@@ -244,7 +251,7 @@ def main():
                           file=sys.stderr, flush=True)
 
                 execute(db, plan, policy, dispatch, skip_uncertain=args.skip_uncertain,
-                        progress=progress if args.live else None)
+                        progress=progress if args.live else None, max_steps=args.max_steps)
             snapshot = log.snapshot(db, plan, policy, mode)
             if args.json:
                 print(json.dumps(snapshot, ensure_ascii=False))

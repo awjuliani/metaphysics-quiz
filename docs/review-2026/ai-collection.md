@@ -30,7 +30,7 @@ The snapshot includes one entry per planned version, condition and replicate, in
 3. Run the dry run with the real files. Check the models, seed, prompts, rates, total requests, cost estimate and plan and policy hashes. Sampling settings remain provider defaults. Keep studies with different routes and settings separate.
 4. Use an environment-provided `OPENROUTER_API_KEY` only for an approved live study. Keep the key out of configuration files, Git and command arguments. Prefer a dedicated provider-side credit limit. The collector rejects the example model IDs for live runs.
 
-After approval, use `npm run ai:collect -- <study-file> --policy <policy-file> --live` to begin. It can incur charges. Use `ai:status` with those same options to inspect the live journal offline without a key. Use `ai:resume` with those options to continue an interrupted live run. Live progress goes to standard error after each finalized step. Only one collector may use a journal at a time.
+After approval, use `npm run ai:collect -- <study-file> --policy <policy-file> --live` to begin. It can incur charges. Use `ai:status` with those same options to inspect the live journal offline without a key. Use `ai:resume` with those options to continue an interrupted live run. With `--max-steps 2`, the collector pauses after two newly finalized steps. Resume the same study to retain those responses in the sample. Live progress goes to standard error after each finalized step. Only one collector may use a journal at a time.
 
 ### Spending controls
 

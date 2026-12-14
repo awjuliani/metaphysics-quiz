@@ -1,5 +1,6 @@
 {
   "study": "methods-preview",
+  "base": "randomized",
   "seed": "v1-matched-orders",
   "replicates": 20,
   "models": [
