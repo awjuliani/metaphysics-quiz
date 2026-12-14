@@ -52,7 +52,7 @@ async function check(browser, width) {
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.2.0') {
+        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.3.0') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -96,7 +96,11 @@ async function check(browser, width) {
             await page.selectOption('#system2', { label: 'Classical Theism' });
             assert.match(await page.textContent('#comparison-distance'), /15 of 16/);
         }
-        if (name === 'map.html') await page.selectOption('#locate', 'Deism');
+        if (name === 'map.html') {
+            await page.fill('#locate', 'Deism');
+            await page.press('#locate', 'Enter');
+            assert.equal(await page.locator('#map-detail li').count(), 3);
+        }
         if (name === 'leaderboard.html') {
             assert.equal(await page.textContent('#total-count'), '7');
             assert.equal(await page.textContent('#archive-date'), '2026-12-13');
@@ -125,7 +129,7 @@ async function check(browser, width) {
     assert.equal(await page.isChecked('#differences-only'), true);
     await page.goto(correctionUrl);
     await page.waitForSelector('#review-issue[href]');
-    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.2\.0/);
+    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.3\.0/);
     await page.goto(base + 'explore.html#ash%27arism-occasionalism');
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);

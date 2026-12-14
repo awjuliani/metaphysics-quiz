@@ -547,10 +547,11 @@ test('phone navigation, theme, map controls and deep links', async ({ page }) =>
     await page.locator('#menu').click();
     await page.locator('#menu-links a[href="map.html"]').click();
     await expect(page.locator('body')).toHaveClass(/dark-mode/);
-    await page.locator('#locate').selectOption('Deism');
+    await page.locator('#locate').fill('Deism');
+    await page.locator('#locate').press('Enter');
     await page.locator('#zoom-in').click();
     await expect(page.locator('.system-node[aria-pressed=true]')).toHaveAccessibleName('Deism');
-    await page.locator('#map-detail a').click();
+    await page.locator('#map-profile').click();
     await expect(page.locator('#deism')).toBeInViewport();
     await page.locator('#deism a[href="dimensions.html#ontology"]').click();
     await expect(page.locator('#ontology')).toBeInViewport();
@@ -1010,7 +1011,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v1.2.0');
+    expect(url.searchParams.get('body')).toContain('v1.3.0');
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

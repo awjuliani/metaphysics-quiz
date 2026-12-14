@@ -36,6 +36,8 @@ def package():
                 ("/" not in name and name.endswith(".html")) or
                 (name.startswith("js/") and name.endswith(".js")) or
                 name in ("css/style.css", "orbit.svg") or name in baseline["sha256"]}
+    if not fallback:
+        expected.add("data/map-v1.3.json")
     files = {}
     for path in sorted(dist.rglob("*")):
         if path.is_symlink():
@@ -74,7 +76,7 @@ def package():
     if args.expected_sha256 is not None and sha != args.expected_sha256:
         raise SystemExit("Payload does not match the reviewed ZIP digest.")
     manifest = {
-        "release": "Phase 1A fallback" if fallback else "v1.2.0 candidate",
+        "release": "Phase 1A fallback" if fallback else "v1.3.0 candidate",
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},
@@ -84,7 +86,9 @@ def package():
         "presentation": "pre-refresh joint matches" if fallback else "Emanation",
         "statistics": {"series": "legacy first matches", "historicalAsOf": None if fallback else FROZEN_DATE,
                        "submissionsEnabled": False, "recordedFirstMatches": None if fallback else 980},
-        "map": {"source": "data/systems_map.json", "points": 40, "layout": "unchanged v1 coordinates"},
+        "map": {"source": "data/systems_map.json", "points": 40, "layout": "unchanged v1 coordinates"}
+               if fallback else {"source": "data/map-v1.3.json", "points": 40,
+                                 "layout": "neighborhood-stress-v1", "scoring": "v1"},
         "models": {"source": "data/batch_results.json", "runs": 160,
                    "original_catalogues": [baseline["archive_revision"], baseline["revision"]],
                    "protocol_ids": None},

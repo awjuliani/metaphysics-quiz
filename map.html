@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Systems map · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.2.0"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.2.0" />
+        <script src="js/theme.js?v=1.3.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.3.0" />
     </head>
     <body class="map">
         <header></header>
@@ -15,33 +15,127 @@
                 <p class="eyebrow">The catalogue</p>
                 <h1>Systems map</h1>
                 <p class="deck">
-                    This two-dimensional projection simplifies eight dimensions. Nearby points can suggest
-                    similarities. Use <a href="compare.html">Compare</a> for exact distances.
+                    Positions are approximate. Lines show closest matches, which can be one-way.
+                    Select a system to see its matches in gold.
                 </p>
             </div>
-            <div class="map-tools">
-                <label
-                    ><span class="sr-only">Locate a system</span
-                    ><select id="locate">
-                        <option value="">Locate a system…</option>
-                    </select></label
-                >
-                <div class="links">
-                    <button id="zoom-out" class="outline" aria-label="Zoom out">−</button
-                    ><button id="zoom-in" class="outline" aria-label="Zoom in">+</button
-                    ><button id="zoom-reset" class="outline">Reset</button>
+            <div class="map-workspace">
+                <div class="map-picker" role="search">
+                    <div class="search-field">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7" />
+                            <path d="M15 15l6 6" />
+                        </svg>
+                        <input
+                            type="search"
+                            id="locate"
+                            disabled
+                            placeholder="Find a system"
+                            autocomplete="off"
+                            aria-label="Find a system"
+                            aria-controls="map-index"
+                        />
+                        <button class="text-button" id="clear-search" hidden>Clear</button>
+                        <button
+                            id="browse-map"
+                            disabled
+                            aria-label="Browse all systems"
+                            aria-controls="map-index"
+                            aria-expanded="false"
+                        >
+                            ⌄
+                        </button>
+                    </div>
+                    <div id="map-index" hidden>
+                        <p role="status" class="eyebrow"></p>
+                        <ul aria-label="Systems"></ul>
+                    </div>
                 </div>
+                <div class="map-chart">
+                    <div id="map-container" aria-label="Systems map" role="group" aria-describedby="map-hint">
+                        <svg aria-hidden="true" width="100%" height="100%"></svg>
+                    </div>
+                    <div class="map-tools">
+                        <p id="map-hint" class="small">Drag to move · Pinch to zoom</p>
+                        <div class="map-key small" role="group" aria-label="Closest matches">
+                            <span>
+                                <svg width="42" height="16" aria-hidden="true">
+                                    <path d="M1 8H41 M17 3L11 8L17 13 M25 3L31 8L25 13" />
+                                </svg>
+                                Mutual
+                            </span>
+                            <span>
+                                <svg width="42" height="16" aria-hidden="true">
+                                    <path d="M1 8H41 M18 3L24 8L18 13" />
+                                </svg>
+                                One-way
+                            </span>
+                        </div>
+                        <div class="links">
+                            <button id="zoom-out" class="outline" aria-label="Zoom out">−</button>
+                            <button id="zoom-in" class="outline" aria-label="Zoom in">+</button>
+                            <button id="zoom-reset" class="outline">Reset</button>
+                            <button id="map-fullscreen" class="outline" aria-label="Enter full screen" title="Enter full screen">
+                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M9 4H4V9 M15 4H20V9 M4 15V20H9 M20 15V20H15" />
+                                    <path d="M4 9H9V4 M20 9H15V4 M9 20V15H4 M15 20V15H20" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <section id="map-detail" aria-label="Selected system" hidden>
+                    <p class="eyebrow">Selected system</p>
+                    <h2 tabindex="-1"></h2>
+                    <div class="catalogue-actions">
+                        <a id="map-profile" class="action-link">View profile</a>
+                        <button class="text-button" id="copy-map">Copy link</button>
+                    </div>
+                    <h3 id="neighbor-title"></h3>
+                    <p class="small" id="map-score"></p>
+                    <ul aria-labelledby="neighbor-title"></ul>
+                    <p id="map-reciprocity" class="small"></p>
+                    <details>
+                        <summary class="text-button">About this system</summary>
+                        <p class="small"></p>
+                    </details>
+                </section>
+                <p class="sr-only" id="map-status" role="status"></p>
             </div>
-            <div id="map-container" aria-label="Systems map" role="group"></div>
-            <div id="map-detail" aria-live="polite" class="small">
-                Drag to move. Select a point to inspect a system or use the list above.
-            </div>
+            <details class="map-notes reading">
+                <summary class="text-button">How to read the map</summary>
+                <p>
+                    <strong>How are points placed?</strong> We compare every pair of systems across
+                    <a href="improve.html#scoring">eight dimensions</a>. Each dimension adds zero, one or two
+                    steps of distance, for a total of up to 16. The map tries to keep the closest systems
+                    together as it fits those eight dimensions onto a flat page. The positions are approximate.
+                    Neither axis has a meaning of its own.
+                </p>
+                <p>
+                    <strong>What do the arrows mean?</strong> An arrow points from a system to one of its
+                    closest matches. Two arrowheads pointing in opposite directions mean the match is mutual.
+                    All gold lines represent the same quiz distance from your selection, even if they look
+                    different in length.
+                </p>
+                <p>
+                    <strong>Why can a match be one-way?</strong> The distance between two systems is the same
+                    in both directions. What changes is which other systems are closer.
+                    <a href="map.html?system=stoicism">Stoicism</a> has no closer match than Epicureanism,
+                    four steps away. Select <a href="map.html?system=epicureanism">Epicureanism</a> and
+                    you’ll find that New Materialism and Scientific Materialism are each just one step away.
+                </p>
+                <p>
+                    Pinch over the map or use the zoom buttons to reveal more labels. Use the arrow keys
+                    to move between points and Enter to select one. Click or tap empty
+                    space in the map to see all systems again, or use Reset.
+                </p>
+            </details>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.2.0"></script>
-        <script src="js/data-loader.js?v=1.2.0"></script>
-        <script src="js/catalogue.js?v=1.2.0"></script>
-        <script src="js/utils.js?v=1.2.0"></script>
-        <script src="js/map.js?v=1.2.0"></script>
+        <script src="js/distance-calc.js?v=1.3.0"></script>
+        <script src="js/data-loader.js?v=1.3.0"></script>
+        <script src="js/catalogue.js?v=1.3.0"></script>
+        <script src="js/utils.js?v=1.3.0"></script>
+        <script src="js/map.js?v=1.3.0"></script>
     </body>
 </html>

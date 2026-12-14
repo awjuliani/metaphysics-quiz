@@ -1,160 +1,590 @@
-// Use the catalogue for labels and descriptions, and the map file only for coordinates.
-Promise.all([loadQuizData(), fetchData('data/systems_map.json')])
-    .then(([{ systems }, points]) => {
-        const byName = new Map(points.map((point) => [point.name, point]));
+// Only the projection uses the derived file. Every edge and score comes from v1.
+Promise.all([loadQuizData(), fetchData('data/map-v1.3.json')])
+    .then(([{ systems }, { points }]) => {
         const data = systems.map((system) => {
-            const point = byName.get(system.name);
-            if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) {
-                throw new Error('Invalid map coordinates');
-            }
-            return { ...system, x: point.x, y: point.y };
+            const id = Catalogue.id(system.name);
+            const point = points[id];
+            if (
+                !Array.isArray(point) ||
+                point.length !== 2 ||
+                !point.every((v) => Number.isFinite(v) && Math.abs(v) <= 90)
+            )
+                throw Error('Invalid map coordinates');
+            return { ...system, id, x: point[0], y: point[1] };
         });
-        const container = document.getElementById('map-container');
-        renderMap(container, data);
+        const neighbors = new Map(
+            data.map((system) => [
+                system,
+                Scoring.rank(
+                    system.profile,
+                    data.filter((s) => s !== system),
+                )[0].matches,
+            ]),
+        );
+        renderMap(document.getElementById('map-container'), data, neighbors);
     })
     .catch(showLoadError);
-// Keep the original coordinates. Place labels independently so they can thin out on phones.
-function renderMap(container, data) {
-    const select = document.getElementById('locate');
+
+function setupPicker(data, choose) {
+    const picker = document.querySelector('.map-picker');
+    const search = document.getElementById('locate');
+    const list = document.getElementById('map-index');
+    const browse = document.getElementById('browse-map');
+    const clear = document.getElementById('clear-search');
+    const wide = matchMedia('(min-width: 62rem)');
+    const entries = [...data]
+        .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+        .map((system) => {
+            const row = document.createElement('li');
+            const button = document.createElement('button');
+            button.textContent = system.name;
+            button.onclick = () => choose(system, true);
+            row.append(button);
+            list.querySelector('ul').append(row);
+            return { row, button, key: Catalogue.searchKey(system.name) };
+        });
+
+    let selected = null;
+    function filter() {
+        const q = Catalogue.searchKey(search.value);
+        clear.hidden = !search.value;
+        let count = 0;
+        for (const { row, button, key } of entries) {
+            button.tabIndex = -1;
+            row.hidden = !!search.value.trim() && (!q || !key.includes(q));
+            if (!row.hidden) count++;
+        }
+        const first = entries.find((item) => !item.row.hidden);
+        if (first) first.button.tabIndex = 0;
+        list.querySelector('p').textContent = count
+            ? count + (count === 1 ? ' system' : ' systems')
+            : 'No systems found';
+        list.querySelector('ul').scrollTop = 0;
+    }
+    function display(open) {
+        const pinned = !selected && wide.matches;
+        list.hidden = !open && !pinned;
+        browse.hidden = pinned || !!search.value;
+        browse.setAttribute('aria-expanded', !list.hidden);
+    }
+    function close() {
+        search.value = '';
+        filter();
+        display(false);
+    }
+    search.oninput = () => {
+        filter();
+        display(true);
+    };
+    search.onclick = () => display(true);
+    clear.onclick = () => {
+        close();
+        search.focus();
+        display(true);
+    };
+    browse.onclick = () => {
+        const open = list.hidden;
+        display(open);
+        if (open) search.focus();
+    };
+    picker.onfocusin = (e) => {
+        if (list.contains(e.target)) {
+            for (const { button } of entries) button.tabIndex = button === e.target ? 0 : -1;
+        }
+    };
+    picker.onkeydown = (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'Escape') {
+            close();
+            search.focus();
+            return;
+        }
+        const buttons = entries.filter((item) => !item.row.hidden).map((item) => item.button);
+        if (e.target === search && e.key === 'Enter') {
+            e.preventDefault();
+            if (list.hidden) display(true);
+            else buttons[0]?.click();
+        }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        display(true);
+        const i = buttons.indexOf(e.target);
+        if (i === 0 && e.key === 'ArrowUp') search.focus();
+        else
+            buttons[
+                i === -1
+                    ? e.key === 'ArrowDown'
+                        ? 0
+                        : buttons.length - 1
+                    : i + (e.key === 'ArrowDown' ? 1 : -1)
+            ]?.focus();
+    };
+    document.addEventListener('pointerdown', (e) => {
+        if (!picker.contains(e.target) && !list.hidden) close();
+    });
+    picker.onfocusout = (e) => {
+        if (e.relatedTarget && !picker.contains(e.relatedTarget)) close();
+    };
+    wide.onchange = close;
+    search.disabled = false;
+    browse.disabled = false;
+    return (system) => {
+        selected = system;
+        close();
+    };
+}
+
+function steps(distance) {
+    return distance + (distance === 1 ? ' step' : ' steps');
+}
+
+// A pair's distance is symmetric. Each endpoint has its own minimum over 39 peers.
+// Explain a shared pattern once, using individual notes only when the minima differ.
+function describeMatches(matches, neighbors) {
+    const distance = matches[0].distance;
+    const minima = matches.map(({ system }) => neighbors.get(system)[0].distance);
+    if (!minima.every((d) => d === minima[0])) return '';
+    if (minima[0] === distance) {
+        return matches.length === 1 ? 'This match is mutual.' : 'All these matches are mutual.';
+    }
+    const subject = matches.length === 1 ? matches[0].system.name : 'Each of these systems';
+    return subject + ' has a closer match just ' + steps(minima[0]) + ' away.';
+}
+
+// Store each connection once, oriented from a system to its closest match.
+// Center the chevrons along the line so they stay clear of the endpoint dots.
+function createEdge(svg, a, b, mutual) {
+    const group = document.createElementNS(svg.namespaceURI, 'g');
+    const line = document.createElementNS(svg.namespaceURI, 'line');
+    const arrows = document.createElementNS(svg.namespaceURI, 'path');
+    arrows.setAttribute('d', mutual ? 'M-4 -5L-10 0L-4 5 M4 -5L10 0L4 5' : 'M-3 -5L3 0L-3 5');
+    group.classList.add('map-edge');
+    group.append(line, arrows);
+    svg.append(group);
+    return { a, b, group, line, arrows, mutual };
+}
+
+function drawEdge({ a, b, group, line, arrows, mutual }, active) {
+    const highlighted = active === a.system || (mutual && active === b.system);
+    group.classList.toggle('highlighted', highlighted);
+    line.setAttribute('x1', a.x);
+    line.setAttribute('x2', b.x);
+    line.setAttribute('y1', a.y);
+    line.setAttribute('y2', b.y);
+    if (!highlighted) return null;
+
+    const dx = b.x - a.x,
+        dy = b.y - a.y;
+    const x = (a.x + b.x) / 2,
+        y = (a.y + b.y) / 2;
+    const length = Math.max(1, Math.hypot(dx, dy));
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const scale = Math.min(1, Math.max(0.55, (length - 20) / 24));
+    arrows.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
+
+    // Reserve the rotated chevrons' bounds without forcing a layout read during pan or zoom.
+    const halfWidth = mutual ? 10 : 3;
+    const w = 2 + (scale * (halfWidth * Math.abs(dx) + 5 * Math.abs(dy))) / length;
+    const h = 2 + (scale * (halfWidth * Math.abs(dy) + 5 * Math.abs(dx))) / length;
+    return [x - w, y - h, x + w, y + h];
+}
+
+function setupFullscreen(chart) {
+    const toggle = document.getElementById('map-fullscreen');
+    let scrollY;
+    function update(expanded) {
+        chart.classList.toggle('is-fullscreen', expanded);
+        toggle.title = expanded ? 'Exit full screen' : 'Enter full screen';
+        toggle.setAttribute('aria-label', toggle.title);
+        toggle.focus({ preventScroll: true });
+        if (!expanded) window.scrollTo({ top: scrollY, behavior: 'instant' });
+    }
+    // Browser controls and Escape can end a native session independently of the button.
+    chart.addEventListener('fullscreenchange', () => update(document.fullscreenElement === chart));
+
+    // Some mobile browsers reserve native fullscreen for video. A modal keeps
+    // keyboard focus inside the same chart and makes the page behind it inert.
+    const dialog = document.createElement('dialog');
+    dialog.className = 'map-dialog';
+    dialog.setAttribute('aria-label', 'Systems map');
+    dialog.onclose = () => {
+        dialog.before(chart);
+        dialog.remove();
+        update(false);
+    };
+    toggle.onclick = async () => {
+        if (dialog.open) return dialog.close();
+        if (document.fullscreenElement === chart) return document.exitFullscreen();
+        scrollY = window.scrollY;
+        if (document.fullscreenEnabled && chart.requestFullscreen) {
+            try {
+                await chart.requestFullscreen();
+                return;
+            } catch {
+                // An embedding page or browser policy may deny the request.
+            }
+        }
+        chart.after(dialog);
+        dialog.showModal();
+        dialog.append(chart);
+        update(true);
+    };
+}
+
+function renderMap(container, data, neighbors) {
+    const chart = container.closest('.map-chart');
+    setupFullscreen(chart);
     const detail = document.getElementById('map-detail');
-    const hint = detail.textContent;
+    const status = document.getElementById('map-status');
+    const hint = document.getElementById('map-hint');
+    const overviewHint = hint.textContent;
+    const svg = container.querySelector('svg');
+    const setPicker = setupPicker(data, choose);
+    const resetCopy = setupCopyLink(
+        document.getElementById('copy-map'),
+        () => 'map.html?system=' + selected.id,
+    );
     const initial = { zoom: 1, x: 0, y: 0 };
     const center = { ...initial };
     let selected = null;
-    const nodes = data.map((system) => {
+    const pointers = new Map();
+    let hovered = null;
+    let keyboardFocus = null;
+    let pinnedLabel = null;
+    let framed = false;
+    let animation;
+    const nodes = data.map((system, i) => {
         const node = document.createElement('button');
         node.className = 'system-node';
         node.setAttribute('aria-label', system.name);
+        node.tabIndex = i ? -1 : 0;
         const label = document.createElement('span');
         label.textContent = system.name;
         node.append(label);
         container.append(node);
         node.onclick = () => choose(system);
         node.onfocus = () => {
-            if (node.matches(':focus-visible')) choose(system);
+            if (node.matches(':focus-visible')) {
+                keyboardFocus = system;
+                if (!inside(nodes[i])) {
+                    stopMotion();
+                    center.x = nodes[i].u;
+                    center.y = nodes[i].v;
+                }
+                draw();
+            }
         };
-        node.onmouseenter = () => {
-            if (!pointers.size && matchMedia('(hover: hover)').matches) inspect(system);
+        node.onblur = () => {
+            if (keyboardFocus === system) {
+                keyboardFocus = null;
+                draw();
+            }
         };
-        node.onmouseleave = () => inspect(selected);
+        node.onpointerenter = (e) => {
+            if (!pointers.size && e.pointerType === 'mouse') {
+                // A label under the pointer must stay in place while nearby labels reflow.
+                pinnedLabel = label.matches(':hover') ? nodes[i].placement : null;
+                hovered = system;
+                draw();
+            }
+        };
+        node.onpointerleave = () => {
+            if (hovered === system) {
+                hovered = null;
+                draw();
+            }
+        };
+        node.onkeydown = (e) => {
+            const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+                e.key
+            ];
+            if (!dir) return;
+            e.preventDefault();
+            // Favor the closest point along the requested direction.
+            const cost = (other) => {
+                const dx = other.x - nodes[i].x,
+                    dy = other.y - nodes[i].y;
+                const forward = dx * dir[0] + dy * dir[1];
+                return forward > 0 ? (dx * dx + dy * dy) / forward : Infinity;
+            };
+            const next = [...nodes].sort((a, b) => cost(a) - cost(b))[0];
+            if (!Number.isFinite(cost(next))) return;
+            stopMotion();
+            node.tabIndex = -1;
+            next.node.tabIndex = 0;
+            next.node.focus({ preventScroll: true });
+            draw();
+        };
         return { system, node, label };
     });
-    for (const s of [...data].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-        select.add(new Option(s.name, s.name));
+    // Each overview line is an exact nearest relationship in at least one
+    // direction. Selection emphasizes only outgoing relationships, including ties.
+    const bySystem = new Map(nodes.map((p) => [p.system, p]));
+    const edges = [];
+    for (const a of nodes) {
+        for (const { system } of neighbors.get(a.system)) {
+            const b = bySystem.get(system);
+            if (edges.some((edge) => edge.a === b && edge.b === a)) continue;
+            const mutual = neighbors.get(system).some((match) => match.system === a.system);
+            edges.push(createEdge(svg, a, b, mutual));
+        }
     }
-    function inspect(system) {
-        if (!system) {
-            detail.textContent = hint;
+
+    function choose(system, fromList = false, animate = true) {
+        selected = system;
+        hovered = null;
+        resetCopy();
+        setPicker(system);
+        detail.hidden = !system;
+        hint.textContent = system ? 'Select empty space to reset' : overviewHint;
+        history.replaceState(null, '', system ? '?system=' + system.id : location.pathname);
+        for (const p of nodes) {
+            p.node.tabIndex = p.system === (system || data[0]) ? 0 : -1;
+            p.node.setAttribute('aria-pressed', p.system === system);
+        }
+        if (system) {
+            const matches = neighbors.get(system);
+            const { distance, percentage } = matches[0];
+            const heading = detail.querySelector('h2');
+            heading.textContent = system.name;
+            detail.querySelector('details').open = false;
+            detail.querySelector('details p').textContent = system.description;
+            document.getElementById('map-profile').href = Catalogue.profile(system.name);
+            const title = matches.length === 1 ? 'Closest neighbor' : matches.length + ' closest neighbors';
+            const score = Math.round(percentage) + '% similar · ' + steps(distance) + ' apart';
+            const explanation = describeMatches(matches, neighbors);
+            document.getElementById('map-reciprocity').textContent = explanation;
+            document.getElementById('neighbor-title').textContent = title;
+            document.getElementById('map-score').textContent = score;
+            const list = detail.querySelector('ul');
+            list.replaceChildren();
+            for (const { system: other } of matches) {
+                const row = document.createElement('li');
+                const button = document.createElement('button');
+                button.textContent = other.name;
+                button.setAttribute('aria-label', 'Show ' + other.name + ' on the map');
+                button.onclick = () => choose(other, true);
+                if (explanation) {
+                    row.append(button);
+                } else {
+                    const closest = neighbors.get(other)[0].distance;
+                    const note = document.createElement('small');
+                    note.id = 'match-' + other.id;
+                    note.textContent =
+                        closest === distance
+                            ? 'Mutual closest match'
+                            : 'Has a closer match ' + steps(closest) + ' away';
+                    button.setAttribute('aria-describedby', note.id);
+                    const entry = document.createElement('div');
+                    entry.append(button, note);
+                    row.append(entry);
+                }
+                const compare = document.createElement('a');
+                compare.className = 'action-link';
+                compare.textContent = 'Compare';
+                compare.setAttribute('aria-label', 'Compare ' + system.name + ' and ' + other.name);
+                compare.href = Catalogue.comparison(system.name, other.name);
+                row.append(compare);
+                list.append(row);
+            }
+            if (fromList) heading.focus({ preventScroll: true });
+            if (animate) {
+                revealChange(detail);
+                if (!chart.classList.contains('is-fullscreen') && !matchMedia('(min-width: 62rem)').matches) {
+                    container.scrollIntoView({
+                        block: 'start',
+                        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                            ? 'instant'
+                            : 'smooth',
+                    });
+                }
+            }
+            status.textContent = [
+                system.name,
+                title,
+                score,
+                ...matches.map((m) => m.system.name),
+                explanation,
+            ].join('. ');
+        } else status.textContent = 'Showing all systems';
+        frame(animate);
+    }
+
+    let baseScale, portrait;
+    const unit = () => baseScale * center.zoom;
+    const inside = (p) =>
+        p.x >= 16 && p.y >= 16 && p.x <= container.clientWidth - 16 && p.y <= container.clientHeight - 16;
+    function resize() {
+        pinnedLabel = null;
+        const width = container.clientWidth,
+            height = container.clientHeight;
+        // A quarter turn gives portrait displays more room without stretching either axis.
+        const wasPortrait = portrait;
+        portrait = width < height;
+        if (wasPortrait !== undefined && portrait !== wasPortrait && !framed) {
+            // Rotate the manually chosen center with the map on fullscreen or device rotation.
+            [center.x, center.y] = portrait ? [center.y, -center.x] : [-center.y, center.x];
+        }
+        for (const p of nodes) {
+            p.u = portrait ? p.system.y : p.system.x;
+            p.v = portrait ? -p.system.x : p.system.y;
+            p.w = Math.ceil(p.label.getBoundingClientRect().width);
+            p.h = Math.ceil(p.label.getBoundingClientRect().height);
+        }
+        const span = (key) => 2 * Math.max(...nodes.map((p) => Math.abs(p[key])));
+        const padding = width < 344 || height < 394 ? 28 : 46;
+        baseScale = Math.min((width - padding) / span('u'), (height - padding) / span('v'));
+        if (framed) frame(false);
+        else draw();
+    }
+    function stopMotion() {
+        cancelAnimationFrame(animation);
+        framed = false;
+    }
+    function frame(animate) {
+        stopMotion();
+        framed = true;
+        const target = { ...initial };
+        if (selected) {
+            const group = [
+                bySystem.get(selected),
+                ...neighbors.get(selected).map((m) => bySystem.get(m.system)),
+            ];
+            const bounds = (key) => {
+                const values = group.map((p) => p[key]);
+                return [Math.min(...values), Math.max(...values)];
+            };
+            const [l, r] = bounds('u'),
+                [b, t] = bounds('v');
+            target.x = (l + r) / 2;
+            target.y = (b + t) / 2;
+            target.zoom = Math.max(
+                1,
+                Math.min(
+                    container.clientWidth < 540 ? 3.2 : 2,
+                    (container.clientWidth - 84) / ((r - l) * baseScale),
+                    (container.clientHeight - 84) / ((t - b) * baseScale),
+                ),
+            );
+        }
+        if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            Object.assign(center, target);
+            draw();
             return;
         }
-        const a = document.createElement('a');
-        a.href = Catalogue.profile(system.name);
-        a.className = 'action-link';
-        a.textContent = system.name;
-        const description = document.createElement('p');
-        description.textContent = system.description;
-        detail.replaceChildren(a, description);
+        const start = { ...center },
+            time = performance.now();
+        function tick(now) {
+            const progress = 1 - (1 - Math.max(0, Math.min(1, (now - time) / 320))) ** 3;
+            for (const key of ['x', 'y', 'zoom'])
+                center[key] = start[key] + (target[key] - start[key]) * progress;
+            draw();
+            if (progress < 1) animation = requestAnimationFrame(tick);
+        }
+        animation = requestAnimationFrame(tick);
     }
-    function choose(system) {
-        selected = system;
-        select.value = system.name;
-        center.x = system.x;
-        center.y = system.y;
-        inspect(system);
-        draw();
-    }
-    select.onchange = () => {
-        const system = data.find((s) => s.name === select.value);
-        if (system) choose(system);
-        else reset();
-    };
-    function reset() {
-        Object.assign(center, initial);
-        selected = null;
-        select.value = '';
-        inspect(null);
-        draw();
-    }
-    const unit = () => (Math.min(container.clientWidth - 52, container.clientHeight - 52) / 190) * center.zoom;
     function draw() {
         const width = container.clientWidth,
-            height = container.clientHeight,
-            scale = unit();
-        const points = nodes.map(({ node, label, system }) => {
-            const x = width / 2 + (system.x - center.x) * scale;
-            const y = height / 2 - (system.y - center.y) * scale;
-            node.style.left = x + 'px';
-            node.style.top = y + 'px';
-            node.setAttribute('aria-pressed', selected === system);
-            return { node, label, x, y, system };
-        });
-        // Measure in one pass before placing labels.
-        for (const point of points) {
-            point.w = point.label.offsetWidth;
-            point.h = point.label.offsetHeight;
+            height = container.clientHeight;
+        const active = selected || hovered || keyboardFocus;
+        const near = new Set(active ? neighbors.get(active).map((m) => m.system) : []);
+        container.classList.toggle('focused', !!active);
+        for (const p of nodes) {
+            const { node, system } = p;
+            p.x = width / 2 + (p.u - center.x) * unit();
+            p.y = height / 2 - (p.v - center.y) * unit();
+            p.priority =
+                system === active
+                    ? 4
+                    : near.has(system)
+                      ? 3
+                      : system === keyboardFocus || system === hovered
+                        ? 2
+                        : 1;
+            node.style.left = p.x + 'px';
+            node.style.top = p.y + 'px';
+            node.classList.toggle('neighbor', near.has(system));
+            node.classList.toggle('anchor', system === active);
         }
-        const occupied = points.map(({ x, y }) => [x - 10, y - 10, x + 10, y + 10]);
-        points.sort((a, b) => Number(b.system === selected) - Number(a.system === selected));
-        for (const { label, x, y, system, w, h } of points) {
-            label.style.visibility = 'hidden';
-            if (x < 0 || x > width || y < 0 || y > height) continue;
-            for (const [left, top] of [
-                [x - w / 2, y + 12],
-                [x - w / 2, y - 12 - h],
-                [x + 12, y - h / 2],
-                [x - w - 12, y - h / 2],
-            ]) {
-                if (left < 3 || left + w > width - 3 || top < 3 || top + h > height - 3) continue;
-                if (
-                    system !== selected &&
-                    occupied.some(([a, b, c, d]) => left < c && left + w > a && top < d && top + h > b)
-                )
-                    continue;
-                label.style.visibility = 'visible';
-                label.style.left = `calc(50% + ${left - x}px)`;
-                label.style.top = `calc(50% + ${top - y}px)`;
-                occupied.push([left - 2, top - 2, left + w + 2, top + h + 2]);
-                break;
+        const segments = [];
+        const arrowBoxes = [];
+        for (const edge of edges) {
+            const bounds = drawEdge(edge, active);
+            if (bounds) {
+                segments.push([edge.a, edge.b]);
+                arrowBoxes.push(bounds);
             }
         }
+        placeLabels(nodes, width, height, segments, arrowBoxes, !selected && hovered ? pinnedLabel : null);
         document.getElementById('zoom-out').disabled = center.zoom <= 1;
         document.getElementById('zoom-in').disabled = center.zoom >= 6;
     }
-
     const limit = (v) => Math.max(-95, Math.min(95, v));
-    function zoom(factor, x = 0, y = 0) {
+    function zoom(factor, x = 0, y = 0, dx = 0, dy = 0) {
+        pinnedLabel = null;
+        stopMotion();
         const before = unit();
         center.zoom = Math.min(6, Math.max(1, center.zoom * factor));
-        // Keep the point under the pointer in place as the scale changes.
-        center.x = limit(center.x + x * (1 / before - 1 / unit()));
-        center.y = limit(center.y - y * (1 / before - 1 / unit()));
+        // Keep the same map point under the cursor or moving midpoint of a pinch.
+        center.x = limit(center.x + (x - dx) / before - x / unit());
+        center.y = limit(center.y - (y - dy) / before + y / unit());
         draw();
     }
     document.getElementById('zoom-in').onclick = () => zoom(1.5);
     document.getElementById('zoom-out').onclick = () => zoom(1 / 1.5);
-    document.getElementById('zoom-reset').onclick = reset;
-    function zoomAt(factor, clientX, clientY) {
+    document.getElementById('zoom-reset').onclick = () => choose(null);
+    function zoomAt(factor, clientX, clientY, dx = 0, dy = 0) {
         const rect = container.getBoundingClientRect();
-        zoom(factor, clientX - rect.left - rect.width / 2, clientY - rect.top - rect.height / 2);
+        zoom(factor, clientX - rect.left - rect.width / 2, clientY - rect.top - rect.height / 2, dx, dy);
     }
+    // Safari emits cumulative gesture scales. Touchscreen contacts already
+    // have a more precise pointer stream, so only use these for trackpads.
+    let gestureScale = null;
+    function gesture(e) {
+        e.preventDefault();
+        if (e.type === 'gestureend') {
+            gestureScale = null;
+            return;
+        }
+        if (gestureScale && !pointers.size && e.type === 'gesturechange') {
+            const factor = e.scale / gestureScale;
+            if (e.clientX || e.clientY) zoomAt(factor, e.clientX, e.clientY);
+            else zoom(factor);
+        }
+        gestureScale = e.scale;
+    }
+    for (const type of ['gesturestart', 'gesturechange', 'gestureend'])
+        container.addEventListener(type, gesture, { passive: false });
     container.addEventListener(
         'wheel',
         (e) => {
-            if (
-                e.ctrlKey ||
-                e.metaKey ||
-                (center.zoom === 1 && e.deltaY >= 0) ||
-                (center.zoom === 6 && e.deltaY <= 0)
-            )
+            // Chromium and Firefox send a trackpad pinch as Ctrl+wheel. Consume
+            // the whole gesture here, including deltas beyond the map's limits.
+            if (e.ctrlKey) {
+                e.preventDefault();
+                if (!gestureScale && !pointers.size) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+                return;
+            }
+            if (e.metaKey || (center.zoom === 1 && e.deltaY >= 0) || (center.zoom === 6 && e.deltaY <= 0))
                 return;
             e.preventDefault();
             zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
         },
-        { passive: false }
+        { passive: false },
     );
-    const pointers = new Map();
+    // Pointer capture also redirects the click after a drag to the container.
+    // Only a single press that starts on the background can dismiss a selection.
+    let backgroundPress = false;
+    let dragging = false;
+    container.onclick = (e) => {
+        if (selected && backgroundPress && !dragging && e.target === container) choose(null);
+        backgroundPress = false;
+    };
     container.onpointerdown = (e) => {
         if (e.button !== 0) return;
+        hovered = null;
+        backgroundPress = pointers.size === 0 && e.target === container;
+        dragging = pointers.size > 0;
         pointers.set(e.pointerId, e);
         if (pointers.size > 1) for (const id of pointers.keys()) container.setPointerCapture(id);
     };
@@ -167,10 +597,18 @@ function renderMap(container, data) {
             const other = [...pointers.values()].find((p) => p.pointerId !== e.pointerId);
             const gap = (p) => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
             if (gap(last) > 1)
-                zoomAt(gap(e) / gap(last), (e.clientX + other.clientX) / 2, (e.clientY + other.clientY) / 2);
+                zoomAt(
+                    gap(e) / gap(last),
+                    (e.clientX + other.clientX) / 2,
+                    (e.clientY + other.clientY) / 2,
+                    dx / 2,
+                    dy / 2,
+                );
         } else {
-            if (!container.hasPointerCapture(e.pointerId) && Math.hypot(dx, dy) < 5) return;
+            if (!dragging && Math.hypot(dx, dy) < 5) return;
+            dragging = true;
             container.setPointerCapture(e.pointerId);
+            stopMotion();
             center.x = limit(center.x - dx / unit());
             center.y = limit(center.y + dy / unit());
             draw();
@@ -181,6 +619,100 @@ function renderMap(container, data) {
         container.onpointercancel =
         container.onpointerleave =
             (e) => pointers.delete(e.pointerId);
-    new ResizeObserver(draw).observe(container);
-    draw();
+    resize();
+    const key = new URLSearchParams(location.search).get('system');
+    choose(data.find((s) => s.name === Catalogue.resolve(key)) ?? null, false, false);
+    new ResizeObserver(resize).observe(container);
+}
+
+// Prefer labels clear of the highlighted connections. Never cover another dot
+// or label, and keep the index available even when the overview is crowded.
+function crosses([a, b], left, top, w, h) {
+    let start = 0,
+        end = 1;
+    for (const [key, lo, hi] of [
+        ['x', left - 2, left + w + 2],
+        ['y', top - 2, top + h + 2],
+    ]) {
+        const delta = b[key] - a[key];
+        if (!delta) {
+            if (a[key] < lo || a[key] > hi) return false;
+            continue;
+        }
+        const t0 = (lo - a[key]) / delta,
+            t1 = (hi - a[key]) / delta;
+        start = Math.max(start, Math.min(t0, t1));
+        end = Math.min(end, Math.max(t0, t1));
+    }
+    return start <= end;
+}
+
+function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
+    const occupied = nodes.map(({ x, y }) => [x - 11, y - 11, x + 11, y + 11]);
+    occupied.push(...arrowBoxes);
+    const order = [...nodes].sort((a, b) => b.priority - a.priority || (width < 500 ? a.w - b.w : b.w - a.w));
+    for (const p of order) {
+        const { label, x, y, w, h, priority } = p;
+        label.style.visibility = 'hidden';
+        if (pinnedLabel && pinnedLabel === p.placement) {
+            label.style.visibility = 'visible';
+            const [l, t] = pinnedLabel;
+            occupied.push([l - 3, t - 3, l + w + 3, t + h + 3]);
+            continue;
+        }
+        p.placement = null;
+        if (x < 0 || y < 0 || x > width || y > height) continue;
+        const middle = Math.max(5, Math.min(width - w - 5, x - w / 2));
+        const candidates = [
+            [middle, y + 15],
+            [middle, y - h - 15],
+            [x + 15, y - h / 2],
+            [x - w - 15, y - h / 2],
+            [x + 11, y + 11],
+            [x - w - 11, y + 11],
+            [x + 11, y - h - 11],
+            [x - w - 11, y - h - 11],
+        ];
+        // In tight neighborhoods let a long name slide along the dot's top or bottom edge.
+        if (priority > 1) {
+            for (const fraction of [0.25, 0.75, 0, 1]) {
+                const left = x - w * fraction;
+                candidates.push([left, y + 15], [left, y - h - 15]);
+            }
+            candidates.push([middle, y + 26], [middle, y - h - 26]);
+        }
+        const options = candidates.filter(
+            ([left, top]) =>
+                left >= 4 &&
+                left + w <= width - 4 &&
+                top >= 4 &&
+                top + h <= height - 4 &&
+                !occupied.some(([a, b, c, d]) => left < c && left + w > a && top < d && top + h > b),
+        );
+        if (!options.length) continue;
+        const clear = options.filter(([l, t]) => !segments.some((line) => crosses(line, l, t, w, h)));
+        if (priority === 1 && !clear.length) continue;
+        // Favor a label centered on its own dot. Avoid placing a long name
+        // directly under a different system in dense parts of the overview.
+        const choices = clear.length ? clear : options;
+        const aligned = choices.find(([l, t]) =>
+            nodes.every(
+                (q) =>
+                    q === p || Math.abs(q.x - l - w / 2) > w * 0.42 || Math.abs(q.y - t - h / 2) > h / 2 + 24,
+            ),
+        );
+        if (
+            !aligned &&
+            priority === 1 &&
+            !segments.length &&
+            choices.every(([l]) => Math.abs(l + w / 2 - x) > w * 0.4)
+        )
+            continue;
+        const [left, top] = priority >= 3 ? choices[0] : (aligned ?? choices[0]);
+        p.placement = [left, top];
+        label.style.visibility = 'visible';
+        label.style.left = 'calc(50% + ' + (left - x) + 'px)';
+        label.style.top = 'calc(50% + ' + (top - y) + 'px)';
+        occupied.push([left - 3, top - 3, left + w + 3, top + h + 3]);
+    }
 }
