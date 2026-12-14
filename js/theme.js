@@ -64,7 +64,7 @@
                 shortcut: 'page',
                 pages: [
                     ['llm_results.html', 'AI perspectives'],
-                    ['leaderboard.html', 'Historical leaderboard'],
+                    ['leaderboard.html', document.querySelector('meta[name="community-api"]') ? 'Leaderboard' : 'Historical leaderboard'],
                 ],
             },
             {

@@ -29,9 +29,15 @@ async function getSystemStats() {
 
 async function renderLeaderboard() {
     const loading = document.getElementById('loading');
-    const {status, counts, total, asOf} = await getSystemStats();
-    if (status !== 'ready') {
-        loading.textContent = 'Historical leaderboard unavailable. ';
+    const title = document.querySelector('h1');
+    if (communityApi) {
+        title.textContent = 'Leaderboard';
+        document.title = 'Leaderboard · What’s Your Metaphysics?';
+    }
+    const live = communityApi && await communityStats();
+    const board = live?.status === 'ready' ? live : await getSystemStats();
+    if (board.status !== 'ready') {
+        loading.textContent = 'Leaderboard unavailable. ';
         const retry = document.createElement('button');
         retry.className = 'btn primary-btn';
         retry.textContent = 'Retry';
@@ -40,30 +46,60 @@ async function renderLeaderboard() {
         return;
     }
 
+    const {total, asOf, mode} = board;
+    const note = document.querySelector('.history-note');
+    const baseline = document.getElementById('baseline-note');
+    if (mode) {
+        note.textContent = mode === 'alphabetical'
+            ? 'When closest matches tie, the first alphabetically gets the point. This favors systems earlier in the alphabet.'
+            : 'Tied matches split one point equally. Shares for the first 980 results are estimates.';
+        baseline.textContent = 'The first 980 results were recorded through December 13, 2026. Since then, we count the first result shared from each browser for this edition. The same person can use more than one browser.';
+    } else {
+        title.textContent = 'Historical leaderboard';
+        document.title = 'Historical leaderboard · What’s Your Metaphysics?';
+        note.textContent = (communityApi ? 'Community results are unavailable. Showing the archive. ' : '') +
+            'The earlier quiz recorded only the first system alphabetically when matches tied.';
+        baseline.textContent = 'This archive may include repeat visitors. New results do not change the historical counts.';
+    }
+
+    const table = document.getElementById('board-template').content.firstElementChild.cloneNode(true);
+    if (mode === 'split') table.querySelector('#count-heading').textContent = 'Points';
     const template = document.getElementById('rank-template');
-    const rankings = document.getElementById('rankings');
-    const sorted = Object.entries(counts).sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'));
-    const max = sorted[0][1];
-    let list;
-    sorted.forEach(([name, count], index) => {
-        // Equal counts share a row. The following rank skips all members of the tie.
-        if (!index || count !== sorted[index - 1][1]) {
-            const row = template.content.firstElementChild.cloneNode(true);
-            row.querySelector('.rank-number').textContent = index + 1;
-            row.querySelector('.match-count').textContent = count.toLocaleString();
-            row.querySelector('.match-percent').textContent = (100 * count / total).toFixed(1) + '%';
-            row.querySelector('.progress-bg').style.width = (100 * count / max).toFixed(1) + '%';
-            list = row.querySelector('.systems-list');
-            rankings.append(row);
+    let group, previousRank;
+    for (const {name, rank, value, percent, width} of leaderboardRows(board)) {
+        if (rank !== previousRank) {
+            previousRank = rank;
+            group = table.createTBody();
+            group.className = 'rank-group';
         }
-        const link = document.createElement('a');
-        link.className = 'system-chip';
+        const row = template.content.firstElementChild.cloneNode(true);
+        row.id = Catalogue.id(name);
+        row.querySelector('.rank-number').textContent = rank;
+        row.querySelector('.match-count').textContent = value;
+        row.querySelector('.match-percent').textContent = percent;
+        row.querySelector('.progress-bg').style.width = width;
+        const link = row.querySelector('.system-chip');
         link.href = Catalogue.profile(name);
         link.textContent = name;
-        list.append(link);
-    });
-    document.getElementById('archive-date').textContent = asOf;
-    document.getElementById('total-count').textContent = total.toLocaleString();
+        group.append(row);
+    }
+    const date = document.getElementById('archive-date');
+    date.dateTime = asOf;
+    date.textContent = mode ? new Date(asOf).toLocaleDateString('en-US',
+        {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) : asOf;
+    document.getElementById('total-count').textContent = total.toLocaleString('en');
     document.getElementById('total-banner').hidden = false;
+    document.getElementById('rankings').append(table);
     loading.hidden = true;
+
+    // The fragment may have been followed before the asynchronous rows existed.
+    function followSystem() {
+        table.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target?.classList.contains('rank-row')) return;
+        target.setAttribute('aria-current', 'location');
+        target.scrollIntoView({block:'center'});
+    }
+    window.addEventListener('hashchange', followSystem);
+    followSystem();
 }

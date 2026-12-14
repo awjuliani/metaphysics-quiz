@@ -4,7 +4,13 @@
 
 The review explains the evidence. This plan records the order of work, dependencies, decisions and release checks. The proposed dates are planning windows. Each phase can finish independently and leave a usable site. No deployment, recurring job, participant outreach or model spending has been initiated.
 
-## Order of work
+## Current sequence · 14 December 2026
+
+1. **1.8** restores one growing leaderboard before catalogue edits. [1.8A](leaderboard-1.8.md) defines counting, participation, data retention and the research plan. [1.8B](../../leaderboard/README.md) implements the service and a local default-on participation preview. [1.8C](leaderboard-1.8.md#what-a-visitor-sees) adds the responsive leaderboard and community figures on results. 1.8D covers operational checks and a separate launch decision.
+2. **1.9** reviews the 40 systems against the existing eight questions and scorer. Distinguish correctable placements from gaps in the taxonomy. Preserve the 1.8 series, measure the effects of corrections and assign changed profiles a new catalogue version.
+3. **2.x** reconsiders question meanings, tetralemma geometry and scoring before expanding the catalogue. Use the editorial and reader pilots below. A historical estimate is optional and does not gate this work.
+
+## Original planning windows
 
 | Phase | Window | Deliverable and exit test |
 |---|---|---|
@@ -20,7 +26,7 @@ The implementer owns tests, versioning, migration tooling, accessibility fixes a
 
 | Decision point | Recommended default if unresolved |
 |---|---|
-| Before changing production counters | Prepare the historical mode locally. Keep current production untouched until the deployment and snapshot can be checked. Never mix old and new series. |
+| Before changing production counters | Prepare the historical mode locally. Keep current production untouched until the deployment and snapshot can be checked. Keep source series separate and label the public totals as specified in [1.8A](leaderboard-1.8.md). |
 | Before changing a question or profile | Retain v1. Put the proposed change in the editorial draft with citations, alternatives and a measurable impact report. |
 | Before publishing a second edition | Preserve v1 URLs and datasets. Publish only reviewed changes. Keep unresolved proposals searchable in editorial notes. |
 | Before paid runs or recurring jobs | Use recorded or mock responses. Set a model list, operator, budget and stop conditions before running a pilot. Decide cadence after evaluating cost and usefulness. |

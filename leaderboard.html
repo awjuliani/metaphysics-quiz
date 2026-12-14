@@ -14,41 +14,53 @@
             <div class="page-heading">
                 <p class="eyebrow">Research</p>
                 <h1>Historical leaderboard</h1>
-                <p class="deck">
-                    <span class="history-note"
-                        >The earlier quiz recorded only the first system alphabetically when matches tied.
-                        Counts may include repeat visitors. New results do not change this archive.</span
-                    >
-                </p>
+                <p class="deck">Which systems come up most often as the closest match?</p>
             </div>
             <div class="leaderboard-container">
-                <div id="loading" class="loading-state" role="status">
-                    <p>Loading leaderboard...</p>
+                <div id="loading" class="loading-state" role="status">Loading leaderboard…</div>
+                <div id="total-banner" hidden>
+                    <div class="board-summary">
+                        <p><strong id="total-count"></strong> recorded results</p>
+                        <p class="small">Through <time id="archive-date"></time></p>
+                    </div>
+                    <p class="history-note small"></p>
+                    <details id="counting-method">
+                        <summary>How results are counted</summary>
+                        <p id="baseline-note"></p>
+                        <p>Systems with the same total share a rank. Each bar compares a system’s total with the highest total. The percentage shows its share of all recorded results.</p>
+                    </details>
                 </div>
-
-                <div id="total-banner" class="total-banner" hidden>
-                    <span id="total-count" class="count"></span>
-                    <span class="label">first matches recorded as of <time id="archive-date"></time></span>
-                </div>
-
                 <div id="rankings"></div>
             </div>
         </main>
         <footer></footer>
+        <template id="board-template">
+            <table aria-label="Closest matches by system">
+                <thead>
+                    <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">System</th>
+                        <th scope="col" id="count-heading">Count</th>
+                        <th scope="col">Share</th>
+                    </tr>
+                </thead>
+            </table>
+        </template>
         <template id="rank-template">
-            <div class="rank-group">
-                <div class="progress-bg"></div>
-                <div class="rank-row">
-                    <div class="rank-number"></div>
-                    <div class="systems-list"></div>
-                    <div class="rank-stats">
-                        <span class="match-count"></span>
-                        <span class="match-percent"></span>
+            <tr class="rank-row">
+                <td class="rank-number"></td>
+                <th scope="row">
+                    <div class="rank-system">
+                        <a class="system-chip"></a>
+                        <div class="rank-bar" aria-hidden="true"><div class="progress-bg"></div></div>
                     </div>
-                </div>
-            </div>
+                </th>
+                <td class="match-count"></td>
+                <td class="match-percent"></td>
+            </tr>
         </template>
         <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-client.js?v=__SITE_VERSION__"></script>
         <script src="js/stats.js?v=__SITE_VERSION__"></script>
         <script>renderLeaderboard();</script>
     </body>

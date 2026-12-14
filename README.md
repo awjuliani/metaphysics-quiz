@@ -91,13 +91,17 @@ The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data fil
 
 The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by integer distance and returns exact percentages. The quiz displays whole percentages and groups all systems at each distance. Alphabetical order only determines which breakdown opens first. Gaps use exact scores before rounding. Python tools invoke this same scorer through Node.js. Model summaries recover the exact v1 percentages from the archived per-run values before averaging. The original archive remains unchanged.
 
-## Historical leaderboard
+## Community and historical leaderboards
+
+[The 1.8A methodology](docs/review-2026/leaderboard-1.8.md) describes the proposed growing leaderboard, voluntary participation and the future operator switch. Run `npm run leaderboard:audit` to reproduce the offline tie analysis, including a replay of the revised AI studies. This command reads public data only and writes nothing. The regular build keeps submissions disabled.
 
 [The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. These counts cannot establish unique participation or tie rates. New quizzes stay local and never change the archive.
 
 Only [the leaderboard](leaderboard.html) loads the snapshot. Its [reader](js/stats.js) resolves permanent IDs through the catalogue, checks the file's integrity and displays an unavailable state with Retry if the snapshot fails. The [packager](scripts/package-release.py) pins the same SHA-256. The [migration notes](docs/review-2026/plan-1.7.0.md#historical-leaderboard-verification) record the checks against the frozen archive. Keep private backups outside this repository.
 
-The site no longer needs Firebase. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
+Try the [1.8B–C service, quiz and leaderboard](leaderboard/README.md) with `npm run dev:community` after configuring the local emulator below. This preview starts at 980 and uses only a disposable database. After contributing, switch between result breakdowns to see each system’s rank and share. “View on leaderboard” highlights the selected system.
+
+The static site runs without Firebase. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
 
 ### Test the Firestore rules
 
@@ -124,7 +128,7 @@ metaphysics-quiz/
 ├── map.html                      # 2D visualization of systems
 ├── improve.html                  # Interactive guide to the taxonomy and scoring
 ├── contribute.html               # Classification suggestions and issue reporting
-├── leaderboard.html              # Historical first matches
+├── leaderboard.html              # Community rankings and historical archive
 ├── llm_results.html              # AI model preferences
 ├── css/                          # Stylesheets
 ├── js/                           # Client-side JavaScript

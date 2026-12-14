@@ -11,6 +11,8 @@ const question = document.getElementById('question-text');
 const options = document.getElementById('options-container');
 const progress = document.getElementById('progress-bar');
 const resultToggleContainer = document.getElementById('result-toggle-container');
+const participation = typeof setupParticipation === 'function' ? setupParticipation() : null;
+const resultCommunity = typeof setupResultCommunity === 'function' ? setupResultCommunity() : null;
 const userAnswers = {};
 let commitmentName;
 let expanded = false;
@@ -90,6 +92,7 @@ function showQuestion() {
     }
     updateWording();
     next.disabled = !Object.hasOwn(userAnswers, dim.id);
+    participation?.lastQuestion(index === dimensions.length - 1);
     next.textContent = index === dimensions.length - 1 ? 'See results' : 'Next';
     question.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -132,6 +135,8 @@ function calculateResult() {
     commitmentMatch = resultGroups
         .flatMap((group) => group.matches)
         .find((match) => match.system.name === commitmentName);
+    const contribution = participation?.finish(resultGroups[0].matches.map(m => Catalogue.id(m.system.name)));
+    contribution?.then(accepted => { if (accepted) resultCommunity?.load(); });
     switchView('results');
     document.getElementById('show-commitment-btn').hidden = !commitmentMatch;
     document.getElementById('show-next-btn').hidden = !resultGroups[1];
@@ -229,6 +234,7 @@ function showComparison(system, matches) {
 function showBreakdown(match, view, matches) {
     const { system, differences } = match;
     document.getElementById('result-name').textContent = system.name;
+    resultCommunity?.select(system.name);
     document.getElementById('result-description').textContent = system.description;
     document.getElementById('result-profile').href = Catalogue.profile(system.name);
     document.getElementById('result-map').href = Catalogue.mapLink(system.name);

@@ -39,6 +39,14 @@
                         <option value="">No commitment</option>
                     </select>
                 </div>
+                <div class="setting" id="participation" hidden>
+                    <label class="contribution-choice">
+                        Include my result on the leaderboard
+                        <input type="checkbox" role="switch" checked aria-describedby="contribution-note" />
+                    </label>
+                    <p id="contribution-note">When you finish, we send your closest matches and a random receipt once per browser for this edition. Your answers stay here.</p>
+                </div>
+                <p class="small" id="participation-reminder" hidden></p>
                 <div class="actions">
                     <a class="action-link back" href="index.html">Back</a>
                     <button class="primary-btn forward" id="skip-commitment-btn">Start quiz</button>
@@ -61,6 +69,10 @@
                     aria-labelledby="question-text"
                     aria-describedby="guidance"
                 ></fieldset>
+                <label class="contribution-choice" id="participation-final" hidden>
+                    Include my result on the leaderboard
+                    <input type="checkbox" role="switch" checked />
+                </label>
                 <div class="actions">
                     <button class="action-link back" id="back-btn">Back</button>
                     <button class="primary-btn forward" id="next-btn" disabled>Next</button>
@@ -76,6 +88,7 @@
                         <button data-view="commitment" id="show-commitment-btn" hidden>Your commitment</button>
                     </div>
                 </div>
+                <p class="small" role="status" id="contribution-status" hidden></p>
                 <div class="result-header">
                     <div aria-live="polite" aria-atomic="true">
                         <p id="result-score"></p>
@@ -98,6 +111,10 @@
                         <h2 id="result-name" aria-live="polite"></h2>
                         <p id="result-description"></p>
                         <p id="result-source">Recommended reading · <em></em></p>
+                        <aside id="result-community" hidden aria-label="Community results">
+                            <p class="small" id="community-standing" aria-live="polite"></p>
+                            <a class="action-link" id="community-link" target="_blank" rel="noopener noreferrer">View on leaderboard</a>
+                        </aside>
                         <div class="catalogue-actions">
                             <a class="action-link" id="result-profile" target="_blank" rel="noopener noreferrer">View profile</a>
                             <a class="action-link" id="result-map" target="_blank" rel="noopener noreferrer">View on map</a>
@@ -172,6 +189,7 @@
         <script src="js/distance-calc.js?v=__SITE_VERSION__"></script>
         <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
         <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-client.js?v=__SITE_VERSION__"></script>
         <script src="js/utils.js?v=__SITE_VERSION__"></script>
         <script src="js/emanation.js?v=__SITE_VERSION__"></script>
         <script src="js/share.js?v=__SITE_VERSION__"></script>
