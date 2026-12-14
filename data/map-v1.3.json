@@ -1,0 +1,169 @@
+{
+  "algorithm": "neighborhood-stress-v1",
+  "seed": 19,
+  "scaling": "uniform",
+  "catalogueSha256": "137c28b96cfb78f80a324adfe8db7bd1a5badb5e02580c3239cab64001aba4c9",
+  "matrixSha256": "eb89296227b80823ac6603a6638a75abfd6b070c724780240f229197c799302c",
+  "points": {
+    "classical-theism": [
+      -61.6388,
+      8.3472
+    ],
+    "epicureanism": [
+      44.7756,
+      -31.9275
+    ],
+    "spinozism": [
+      90,
+      28.4147
+    ],
+    "stoicism": [
+      57.8915,
+      -17.863
+    ],
+    "scientific-materialism": [
+      30.1321,
+      -48.3224
+    ],
+    "advaita-vedanta": [
+      60.6236,
+      60.0219
+    ],
+    "kashmir-shaivism": [
+      -16.8936,
+      73.8099
+    ],
+    "yogacara": [
+      36.9554,
+      39.5268
+    ],
+    "process-philosophy": [
+      -11.7933,
+      15.7447
+    ],
+    "platonism": [
+      -18.2526,
+      -27.3384
+    ],
+    "taoism": [
+      88.6264,
+      0.2327
+    ],
+    "deism": [
+      -54.8589,
+      -8.3529
+    ],
+    "evolutionary-theism": [
+      -1.3788,
+      30.0316
+    ],
+    "madhyamaka": [
+      84.3489,
+      -45.7336
+    ],
+    "animism": [
+      -90,
+      -12.8912
+    ],
+    "dialectical-materialism": [
+      26.7378,
+      -73.745
+    ],
+    "subjective-idealism": [
+      -36.0561,
+      5.1041
+    ],
+    "transcendental-empiricism": [
+      34.2488,
+      -2.5462
+    ],
+    "neoplatonism": [
+      -25.5597,
+      33.2237
+    ],
+    "gnosticism": [
+      -32.9859,
+      -73.8099
+    ],
+    "metaphysical-pessimism": [
+      66.3288,
+      26.2155
+    ],
+    "zoroastrianism": [
+      -63.3069,
+      -40.4086
+    ],
+    "abhidharma": [
+      62.6127,
+      -44.054
+    ],
+    "huayan": [
+      23.2311,
+      61.3677
+    ],
+    "theistic-vedanta": [
+      -40.3632,
+      44.9106
+    ],
+    "transcendental-idealism": [
+      -9.4185,
+      -11.6763
+    ],
+    "cartesian-dualism": [
+      -69.2048,
+      -13.6738
+    ],
+    "holographic-monism": [
+      14.4852,
+      16.7985
+    ],
+    "absolute-idealism": [
+      -8.1462,
+      41.3914
+    ],
+    "new-materialism": [
+      34.6943,
+      -23.9915
+    ],
+    "samkhya": [
+      3.5061,
+      -51.6729
+    ],
+    "analytic-panpsychism": [
+      49.1839,
+      -51.8048
+    ],
+    "eleatic-monism": [
+      82.0556,
+      45.1026
+    ],
+    "zero-ontology": [
+      56.081,
+      11.9202
+    ],
+    "pure-land-buddhism": [
+      -39.2582,
+      28.4853
+    ],
+    "hermeticism": [
+      -27.5952,
+      53.3937
+    ],
+    "sartrean-existentialism": [
+      17.0551,
+      -23.2524
+    ],
+    "lurianic-kabbalah": [
+      -43.2478,
+      62.9592
+    ],
+    "monadology": [
+      -33.7066,
+      -9.9803
+    ],
+    "asharism-occasionalism": [
+      -50.1796,
+      -23.5877
+    ]
+  }
+}
