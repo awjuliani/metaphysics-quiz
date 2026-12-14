@@ -4,6 +4,10 @@ const scoring = require('../js/distance-calc');
 
 function run({ dimensions, systems, action, responses }) {
     scoring.validateCatalogue(dimensions, systems);
+    if (action === 'system-ids') {
+        const {id} = require('../js/catalogue');
+        return Object.fromEntries(systems.map(s => [s.name, id(s.name)]));
+    }
     if (action === 'validate') return true;
     if (action === 'score') {
         return responses.map(profile => scoring.rank(profile, systems).flatMap(group =>

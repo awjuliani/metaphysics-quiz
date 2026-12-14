@@ -50,6 +50,10 @@ Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comp
 
 Run `npm run build` to write the public site to `dist/` with the existing Firebase configuration. The Method tab links to the verified exports at `data/ai-v1.json` and `data/ai-v1.csv` in the build. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
+## Plan an AI study offline
+
+Run `npm run ai:plan` to preview 20 randomized evaluations of a placeholder model. Use `npm run ai:plan -- studies/pilot.json` for matched experiments on order, philosophical labels and example identity. Append `--save` for a private, reproducible prompt schedule. These commands send no requests. See the [evaluation methodology and study guide](docs/review-2026/ai-methodology.md) for the historical control and all nine comparisons.
+
 ## Rebuild the AI quiz report offline
 
 Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command checks all 160 runs and writes `report.json` and `runs.csv` to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
@@ -144,7 +148,7 @@ python scripts/generate_map.py
 
 The map generator validates the input before fitting MDS or `--algo tsne`. Its default Euclidean distance on binary vectors equals the square root of the quiz distance. It writes `data/new_systems_map.json` for review. This optional experiment leaves both the baseline and v1.3 projections unchanged.
 
-For live model collection, install `python -m pip install -r scripts/requirements-models.txt` and provide `OPENROUTER_API_KEY` through the process environment. The scripts no longer read a key file. Inspect options with `python scripts/quiz_llm.py --help` and `python scripts/run_batch_quiz.py --help`. Live calls can incur charges. The batch runner writes `data/new_batch_results.json` by default and refuses to overwrite the frozen data. Choose a distinct `--output` to keep separate runs. Invalid quizzes are excluded from scoring and tracked separately from valid direct choices.
+The legacy live scripts use the historical prompt style and do not run the new study plans. For legacy collection, install `python -m pip install -r scripts/requirements-models.txt` and provide `OPENROUTER_API_KEY` through the process environment. The scripts no longer read a key file. Inspect options with `python scripts/quiz_llm.py --help` and `python scripts/run_batch_quiz.py --help`. Live calls can incur charges. The batch runner writes `data/new_batch_results.json` by default and refuses to overwrite the frozen data. Choose a distinct `--output` to keep separate runs. Invalid quizzes are excluded from scoring and tracked separately from valid direct choices.
 
 ## Technologies Used
 

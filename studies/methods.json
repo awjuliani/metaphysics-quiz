@@ -1,0 +1,12 @@
+{
+  "study": "methods-preview",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {"version": "demo-a", "model": "example/model-a", "revision": null},
+    {"version": "demo-b", "model": "example/model-b", "revision": null}
+  ],
+  "experiments": [
+    "answer-order", "labels", "framing", "historical-example", "example", "identity", "sources", "batching", "context"
+  ]
+}

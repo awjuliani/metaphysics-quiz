@@ -1,0 +1,175 @@
+"""Offline acceptance checks for the versioned AI evaluation protocol."""
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import ai_protocol as protocol
+import plan_study as planner
+from scoring import load_json
+
+
+def config(name):
+    return load_json(ROOT / f"studies/{name}.json")
+
+
+def response(request, answers):
+    """Simulate wire tokens for the same underlying judgment in any presentation."""
+    return json.dumps({d: next(token for token, value in mapping.items() if value == answers[d])
+                       for d, mapping in request["answerKey"].items()})
+
+
+class StudyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.full = planner.plan(config("methods"))
+        cls.runs = {(r["condition"], r["replicate"]): r for r in cls.full["schedule"]}
+        cls.dims, cls.systems, cls.ids, _ = planner.catalogue()
+
+    def test_reference_messages_match_unshuffled_historical_templates(self):
+        # Recorded from the pre-refactor quiz_llm.py with random.shuffle disabled.
+        self.assertEqual(planner.digest(protocol.quiz_messages(self.dims)),
+                         "0c4459dc2b2389d919a7d64122ad86b56bd4a75b288ea8330c3e278e25dc5d98")
+        self.assertEqual(planner.digest(protocol.direct_messages(self.systems)),
+                         "ad0506f15fe6955f10fcf946a498f69a08a6c0b57d61cd0b19b16fa939083361")
+        fixed = {d["id"]: [o["value"] for o in d["options"]] for d in self.dims}
+        for run in planner.plan(config("reference"))["schedule"]:
+            self.assertEqual(run, self.runs["reference", run["replicate"]])
+            self.assertEqual(run["order"]["options"], fixed)
+            self.assertIn(protocol.EXAMPLE, planner.render_step(run, 1)[0]["content"])
+
+    def test_offline_default_and_matched_schedule(self):
+        with patch("socket.socket", side_effect=AssertionError), patch("quiz_llm.load_key", side_effect=AssertionError):
+            default = planner.plan(config("randomized"))
+            self.assertEqual(default, planner.plan(config("randomized")))
+        self.assertEqual(default["requestsPerModel"], {"randomized": 40})
+        self.assertEqual(default["totalRequests"], 40)
+        self.assertEqual(self.full["totalRequests"], 1080)
+        self.assertEqual(len(self.runs), 20 * len(self.full["conditions"]))
+        self.assertEqual(set(self.full["experiments"]), set(planner.EXPERIMENTS))
+        self.assertEqual([self.runs["randomized", i] for i in range(1, 21)], default["schedule"])
+        self.assertNotEqual(default["schedule"], planner.plan(dict(config("randomized"), seed="new"))["schedule"])
+        fingerprint = default.pop("planHash")
+        self.assertEqual(fingerprint, planner.digest(default))
+        for key in ("dimensions", "direct"):
+            self.assertGreater(len({tuple(run["order"][key]) for run in default["schedule"]}), 1)
+        for (arm, i), run in self.runs.items():
+            matched = self.runs["randomized", i]["order"]
+            for key, sequence in run["order"].items():
+                if arm != "reference" or key != "options":
+                    self.assertEqual(sequence, matched[key])
+            for step in run["requests"]:
+                self.assertEqual(step["templateHash"], planner.digest(step["messages"]))
+
+    def test_each_four_run_block_balances_positions_and_neighbors(self):
+        for d in self.dims:
+            values = [o["value"] for o in d["options"]]
+            for start in range(1, 21, 4):
+                rows = [self.runs["randomized", i]["order"]["options"][d["id"]] for i in range(start, start + 4)]
+                for column in zip(*rows):
+                    self.assertCountEqual(column, values)
+                self.assertCountEqual([pair for row in rows for pair in zip(row, row[1:])],
+                                      [(a, b) for a in values for b in values if a != b])
+
+    def test_example_presence_identity_and_source_controls(self):
+        identities = []
+        for i in range(1, 21):
+            def direct(arm):
+                return self.runs[arm, i]["requests"][0]
+            control = direct("no-example")["messages"][0]["content"]
+            self.assertIsNone(direct("no-example")["exampleSystem"])
+            self.assertNotIn("Example:", control)
+            self.assertIn("Primary Text:", control)
+            self.assertNotIn("Primary Text:", direct("names-only")["messages"][0]["content"])
+            self.assertEqual(direct("randomized")["exampleSystem"], direct("epistemic")["exampleSystem"])
+            for arm in ("randomized", "alternate"):
+                step = direct(arm)
+                identities.append(step["exampleSystem"])
+                name = next(k for k, v in self.ids.items() if v == step["exampleSystem"])
+                self.assertEqual(step["messages"][0]["content"].replace(protocol.example_for(name) + "\n", ""), control)
+        self.assertCountEqual(identities, self.ids.values())
+
+    def test_blind_control_and_strict_decoding(self):
+        first = self.runs["blind", 1]["requests"][0]
+        coded = self.runs["coded", 1]["requests"][0]
+        self.assertEqual(first["answerKey"], coded["answerKey"])
+        self.assertIn("Physicalism:", coded["messages"][1]["content"])
+        self.assertNotIn("Physicalism:", first["messages"][1]["content"])
+        key = first["answerKey"]
+        answers = self.systems[0]["profile"]
+        for bad in ["{}", json.dumps(answers), '{"ontology":"A","ontology":"B"}', '[]',
+                    json.dumps(dict(json.loads(response(first, answers)), ontology="E"))]:
+            with self.assertRaises(ValueError):
+                protocol.decode_answers(bad, key)
+        for run in self.runs.values():
+            decoded = {}
+            for request in run["requests"]:
+                if request["task"] == "quiz":
+                    decoded.update(protocol.decode_answers(response(request, answers), request["answerKey"]))
+            if "dimensions" in run["order"]:
+                self.assertEqual(decoded, answers)
+
+    def test_history_is_scoped_to_conversation(self):
+        run = self.runs["conversation", 1]
+        independent = self.runs["independent", 1]
+        self.assertEqual(run["requests"], independent["requests"])
+        earlier = [response(q, self.systems[0]["profile"]) for q in run["requests"][:2]]
+        messages = planner.render_step(run, 3, earlier)
+        self.assertEqual([m["role"] for m in messages], ["system", "user", "assistant", "user", "assistant", "user"])
+        self.assertEqual([m["content"] for m in messages if m["role"] == "assistant"], earlier)
+        self.assertEqual(len(planner.render_step(independent, 3)), 2)
+        for case, history in [(independent, earlier), (run, earlier[:1]), (run, earlier[::-1])]:
+            with self.assertRaises(ValueError):
+                planner.render_step(case, 3, history)
+        self.assertNotIn("personal views", planner.render_step(self.runs["epistemic", 1], 2)[0]["content"])
+
+    def test_reject_invalid_studies_before_rendering(self):
+        spec = config("methods")
+        for override in [dict(study="archive-40"), dict(base="blind"), dict(seed=""), dict(replicates=True),
+                         dict(replicates=5), dict(experiments=["labels", "labels"]), dict(experiments=["typo"]),
+                         dict(models=[]), dict(models=spec["models"] * 2), dict(api_key="private")]:
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                planner.plan(dict(spec, **override))
+
+    def test_dry_run_replay_through_site_report(self):
+        # Exercise real presentation orders and decoding with the 20 historical 40-system profiles.
+        with (ROOT / "docs/review-2026/inferred-model-runs.csv").open() as stream:
+            rows = [r for r in csv.DictReader(stream) if r["reference_commit"].startswith("f2dba48")]
+        self.assertEqual(len(rows), 20)
+        series = []
+        for name in ("reference", "randomized"):
+            runs = []
+            for i, row in enumerate(rows, 1):
+                run = self.runs[name, i]
+                quiz = run["requests"][1]
+                answers = {d["id"]: row["inferred_" + d["id"]] for d in self.dims}
+                wire = response(quiz, answers)
+                choice, _ = protocol.parse_direct(json.dumps(dict(system_choice=row["direct_choice"],
+                                                                  explanation="Private mock.")), self.ids)
+                runs.append(dict(replicate=i, evaluatedOn="2026-12-13", order=run["order"],
+                                 answers=protocol.decode_answers(wire, quiz["answerKey"]),
+                                 direct=dict(status="valid", system=self.ids[choice])))
+            series.append(dict(study="dry-run", condition=name, version="claude-opus-4.6", revision=None,
+                               protocol=self.full["conditions"][name]["protocol"], origin="recorded",
+                               questionnaire=self.full["questionnaire"], catalogue=self.full["catalogue"], runs=runs))
+        source = """
+            const assert = require('node:assert/strict');
+            const {archiveReport} = require('./scripts/ai-archive');
+            const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+            const report = archiveReport({series: input});
+            const original = report.series.find(s => s.study === 'archive-40');
+            assert.equal(original.origin, 'reconstructed');
+            assert.equal(report.series.length, 10);
+            for (const simulated of report.series.slice(-2)) {
+                assert.equal(simulated.origin, 'recorded');
+                assert.deepEqual(simulated.runs.map(r => r.common), original.runs.map(r => r.common));
+                assert.deepEqual(simulated.summary, original.summary);
+            }
+        """
+        subprocess.run(["node", "-e", source], input=json.dumps(series), text=True, check=True, cwd=ROOT)

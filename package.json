@@ -6,6 +6,7 @@
   },
   "scripts": {
     "ai:report": "node scripts/ai-archive.js",
+    "ai:plan": "node scripts/run-python.js scripts/plan_study.py",
     "test": "node --test tests/*.test.js && node scripts/run-python.js -m unittest discover -s tests",
     "build": "node scripts/build.js",
     "release:package": "npm run build && node scripts/run-python.js scripts/package-release.py",

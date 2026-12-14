@@ -53,13 +53,8 @@ Keep attempt IDs, private responses, timestamps, costs and retry logs in the col
 - **Frequencies.** Divide each option count by `validQuizzes`. Divide a direct selection count by `direct.valid`. Show missing and invalid counts. A system absent from a menu was unavailable. A zero count means it was offered. A direct pick and a quiz share a replicate number for bookkeeping only.
 - **History.** `history(report, family)` orders versions by release order and keeps their studies distinct. Compare the same dimension or system across versions. Show the questionnaire, menu and protocol for each series. For Claude Opus 4.5 and 4.6, both the wording and direct menu changed. Unknown protocols cannot establish equivalent collection conditions.
 
-## Reference protocol for v1.6 · draft
+## Reference protocol for v1.6
 
-Prioritize continuity with earlier model evaluations. The two Git snapshots contain the same [prompt implementation](https://github.com/awjuliani/metaphysics-quiz/blob/f2dba4809e819b953c266b18ee45e706fb053058/scripts/quiz_llm.py) (Git blob `7c9ddf264c3ab458e58e82e47d4ae3f61d937a0f`). Use this as the template reference. Keep the actual historical protocol IDs unknown.
+The [v1.6A methodology and study guide](ai-methodology.md) defines the randomized candidate, historical control, matched experiments and comparison rules. The two Git snapshots contain the same [prompt implementation](https://github.com/awjuliani/metaphysics-quiz/blob/f2dba4809e819b953c266b18ee45e706fb053058/scripts/quiz_llm.py) (Git blob `7c9ddf264c3ab458e58e82e47d4ae3f61d937a0f`). Use it as the template reference. Keep the actual historical protocol IDs unknown.
 
-1. Use the frozen 40-system v1 catalogue and concise wording. Retain the labeled choices, their original order within each dimension and the coherence instruction. Start with the historical default of a single batch request, with shuffled dimensions and a structured answer for all eight.
-2. Ask for the direct choice independently in a fresh request. Preserve the shuffled menu with primary sources and the historical example in the reference condition. The example may prime answers, so test its removal separately.
-3. Freeze and log the rendered prompts, versioned settings, actual ordering, model revision where available and input hashes before collecting results. Changes to the template, mode, option ordering, menu or sampling require a distinct condition.
-4. Before pooling conditions, compare the same model revisions under both, varying one factor at a time. Inspect answer distributions, direct picks, missingness, ties and mean similarities. Define the decision rule and budget before a pilot. Keep conditions separate if the evidence is inconclusive. Shared scoring alone cannot establish a model trend.
-
-No paid study, model list, spending limit or automatic publication is authorized by this draft.
+The offline planner does not authorize a paid study, pooling conditions or publication.
