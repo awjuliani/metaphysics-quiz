@@ -2,32 +2,11 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {archiveReport} = require('../scripts/ai-archive');
 const {buildReport, original, history, toCsv} = require('../scripts/ai-report');
-const dimensions = require('../data/dimensions.json');
-const systems = require('../data/systems.json');
-const {id} = require('../js/catalogue');
+const {simulation} = require('./ai-fixture');
 
 const archive = archiveReport();
 const opus = history(archive, 'claude-opus');
 const latest = opus[1].series[0];
-
-// A mock final export from a collector. The private fields deliberately exercise the allowlist.
-function simulation() {
-    const series = {
-        study: 'simulation', condition: 'reference', version: latest.version, revision: 'mock-1',
-        protocol: 'reference-1', questionnaire: 'v1', catalogue: 'v1-40', origin: 'recorded',
-        runs: latest.runs.map(({answers, direct, replicate}) => ({
-            replicate, evaluatedOn: '2026-12-13', answers: {...answers},
-            direct: {status: direct.status, system: direct.system, raw: 'PRIVATE'},
-            order: {
-                dimensions: dimensions.map(d => d.id).reverse(),
-                options: Object.fromEntries(dimensions.map(d => [d.id, d.options.map(o => o.value)])),
-                direct: systems.map(s => id(s.name)).reverse(),
-            },
-            attempts: [{response: 'PRIVATE'}],
-        })),
-    };
-    return {models: [opus[1]], series: [series]};
-}
 
 test('the archive reconciles both catalogues and all independent denominators', () => {
     assert.deepEqual(archive.archiveVerification, {runs: 160, valid: 155, tied: 43, changed: 13, checked: 5560});
@@ -84,7 +63,7 @@ test('family history preserves version order, dates and breaks in collection met
 });
 
 test('the same recorded and reconstructed answers give identical scores, ties and summaries', () => {
-    const input = simulation();
+    const input = simulation(opus[1], latest);
     input.series[0].runs.reverse();
     const report = buildReport(input);
     const [s] = report.series;
@@ -98,7 +77,7 @@ test('the same recorded and reconstructed answers give identical scores, ties an
 });
 
 test('a third version and repeat studies appear without pooling results or relying on date sorting', () => {
-    const input = simulation();
+    const input = simulation(opus[1], latest);
     const [base] = input.series;
     input.models = [{...opus[1], version: 'mock-third', model: 'test/third', releaseOrder: 3,
         label: 'Test version', releasedOn: '2026-12-12'}];
@@ -119,7 +98,7 @@ test('a third version and repeat studies appear without pooling results or relyi
 });
 
 test('missing quiz and direct responses do not invalidate the other request', () => {
-    const input = simulation();
+    const input = simulation(opus[1], latest);
     const s = input.series[0];
     s.runs = s.runs.slice(0, 3);
     s.runs[0].answers = null;
@@ -150,11 +129,11 @@ test('invalid or duplicated records fail before publication', () => {
         [s => {s.questionnaire = 'v2';}, /questionnaire/],
         [s => {s.catalogue = 'v2';}, /catalogue/],
     ]) {
-        const input = simulation();
+        const input = simulation(opus[1], latest);
         mutate(input.series[0]);
         assert.throws(() => buildReport(input), message);
     }
-    const input = simulation();
+    const input = simulation(opus[1], latest);
     input.series.push(input.series[0]);
     assert.throws(() => buildReport(input), /duplicate series/);
 });

@@ -3,30 +3,61 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>AI results · What’s Your Metaphysics?</title>
+        <title>AI quiz results · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
-        <script src="js/theme.js?v=1.4.1"></script>
-        <link rel="stylesheet" href="css/style.css?v=1.4.1" />
+        <script src="js/theme.js?v=1.5.0"></script>
+        <link rel="stylesheet" href="css/style.css?v=1.5.0" />
+        <link rel="stylesheet" href="css/ai-results.css?v=1.5.0" />
     </head>
     <body class="llm_results">
         <header></header>
         <main id="main" tabindex="-1">
-            <div class="page-heading">
-                <p class="eyebrow">Research</p>
-                <h1>AI quiz results</h1>
-                <p class="deck">
-                    Compare each model’s stated commitment with its closest systems across quiz runs. Scores
-                    show mean similarity and the spread across runs (± one standard deviation).
-                </p>
+            <div class="ai-intro">
+                <div>
+                    <p class="eyebrow">Research</p>
+                    <h1>AI quiz results</h1>
+                </div>
+                <p id="archive-size" class="small"></p>
             </div>
-            <div id="llm-container"></div>
-            <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+            <nav class="ai-nav" aria-label="AI quiz results">
+                <a href="llm_results.html" data-view="models">Models</a>
+                <a href="llm_results.html?view=compare" data-view="compare">Compare</a>
+                <a href="llm_results.html?view=history" data-view="history">History</a>
+                <a href="llm_results.html?view=method" data-view="method">Method</a>
+            </nav>
+            <div id="llm-container"><p role="status">Loading results…</p></div>
+            <section id="ai-method" hidden>
+                <h2>About these results</h2>
+                <p>Each model answered eight metaphysical questions. In a separate request, it chose one system by name and explained why. Both requests asked for the model’s own position, or the one it found most coherent if it had no personal views.</p>
+                <h3>What the archive preserves</h3>
+                <p>Eight models completed 20 quizzes each. The archive contains 155 valid direct choices. Five are missing. The quotations are the models’ recorded explanations of those choices. The two requests did not share a conversation.</p>
+                <p>The original files stored 5,560 similarity scores. Each run’s scores identify one unique set of eight answers. We reconstructed those answers and verified that they reproduce every stored score.</p>
+                <h3>Three ways to read a profile</h3>
+                <dl>
+                    <dt>Closest on average</dt>
+                    <dd>The system with the highest mean similarity across valid quizzes. We use the <a href="improve.html#scoring">same scoring rule as the human quiz</a>, keeping exact values until display. The spread (±) is one population standard deviation across runs, in percentage points.</dd>
+                    <dt>First most often</dt>
+                    <dd>Every system tied for the closest match gets a first-place appearance. The counts can add up to more than the number of runs. A system can have the highest mean without often coming first.</dd>
+                    <dt>Top direct choice</dt>
+                    <dd>The most frequently named system among valid direct responses. A dash in the scores table means a system was unavailable. Zero means it was offered but never selected.</dd>
+                </dl>
+                <h3>Comparing generations</h3>
+                <p>The first seven models had 34 systems to choose from. Claude Opus 4.6 had 40. Some wording and one system profile also changed. To compare quiz answers, we rescored all 160 runs against the same 40 systems. This changed the set of nearest matches in 13 earlier runs. The original catalogue is available in each earlier model’s scores.</p>
+                <p>Direct choices retain their original menus. Exact request dates, settings and prompt order are unknown. Differences between versions may reflect the questions or the collection method as well as changes to the models.</p>
+                <h3>Download the archive</h3>
+                <p>The CSV has one row per run. The JSON also includes explanations, distances, ties, summaries and the source revisions.</p>
+                <div class="links">
+                    <a class="outline" href="data/ai-v1.csv" download>Download CSV</a>
+                    <a class="outline" href="data/ai-v1.json" download>Download JSON</a>
+                </div>
+            </section>
         </main>
         <footer></footer>
-        <script src="js/distance-calc.js?v=1.4.1"></script>
-        <script src="js/data-loader.js?v=1.4.1"></script>
-        <script src="js/catalogue.js?v=1.4.1"></script>
-        <script src="js/utils.js?v=1.4.1"></script>
-        <script src="js/llm_results.js?v=1.4.1"></script>
+        <script src="js/distance-calc.js?v=1.5.0"></script>
+        <script src="js/data-loader.js?v=1.5.0"></script>
+        <script src="js/catalogue.js?v=1.5.0"></script>
+        <script src="js/utils.js?v=1.5.0"></script>
+        <script src="js/ai-data.js?v=1.5.0"></script>
+        <script src="js/llm_results.js?v=1.5.0"></script>
     </body>
 </html>

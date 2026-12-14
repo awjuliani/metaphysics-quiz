@@ -149,7 +149,6 @@ figcaption {
     color: var(--muted);
 }
 .eyebrow,
-.sc-label,
 .position-systems-label {
     font: 600 0.72rem/1.45 var(--body);
     letter-spacing: 0.14em;
@@ -560,23 +559,6 @@ footer [aria-current] {
     display: block;
     width: 100%;
     height: 100%;
-}
-/* Center both layers on the engraved sun, 61 units down a 300-unit canvas. */
-.cosmos::before,
-.cosmos::after {
-    content: '';
-    position: absolute;
-    height: 50%;
-    aspect-ratio: 1;
-    top: 20.333%;
-    left: 50%;
-    translate: -50% -50%;
-    background: radial-gradient(#fff4c5b0, #ffb94740 40%, transparent 70%);
-    pointer-events: none;
-    opacity: 0;
-}
-.hero:has(#start-btn:is(:hover, :focus-visible, :active, .touch-pressed)) + .cosmos::after {
-    opacity: 0.7;
 }
 .index .action-links {
     margin: 0.4rem auto 0;
@@ -994,7 +976,6 @@ footer [aria-current] {
     margin-top: 1rem;
 }
 .system-card,
-.llm-card,
 .method {
     padding: 2.25rem 0;
     border-top: 1px solid var(--line);
@@ -1602,8 +1583,7 @@ th span {
     border-bottom: 1px solid var(--line);
     padding: 0.85rem 0;
 }
-.rank-row,
-.llm-header {
+.rank-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1634,94 +1614,6 @@ th span {
     height: 2px;
     background: var(--tone);
 }
-.llm_results main {
-    max-width: 51rem;
-}
-.llm-header {
-    margin-bottom: 1.3rem;
-}
-.llm-name {
-    font-size: clamp(1.45rem, 3.5vw, 2rem);
-    letter-spacing: -0.025em;
-}
-.model-link {
-    color: var(--ink);
-    text-decoration: none;
-}
-.run-count,
-.sc-similarity,
-.pref-label {
-    font-size: 0.9rem;
-    color: var(--muted);
-}
-.run-count {
-    flex: none;
-}
-.stated-commitment-card {
-    background: var(--wash);
-    padding: 1.2rem 1.45rem;
-    border-radius: 1rem;
-    margin-bottom: 1rem;
-}
-.sc-label,
-.sc-value {
-    display: block;
-}
-.sc-value {
-    font-weight: 500;
-    margin: 0.55rem 0 0.15rem;
-}
-.sc-explanation {
-    margin-top: 0.7rem;
-    font:
-        italic 1.04rem/1.55 Georgia,
-        serif;
-}
-.preference-item {
-    display: grid;
-    grid-template-columns: 6rem 1.55fr 1fr;
-    gap: 1rem;
-    align-items: center;
-    padding: 0.65rem 0;
-    border-bottom: 1px solid var(--line);
-}
-.pref-bar-container {
-    position: relative;
-    background: var(--wash);
-    height: 0.7rem;
-    border-radius: 0.25rem;
-}
-.pref-bar {
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(to right, var(--tone) var(--fade-start), transparent);
-    opacity: 0.72;
-}
-.pref-bar-mean {
-    position: absolute;
-    top: -0.16rem;
-    height: 1.02rem;
-    width: 2px;
-    background: var(--ink);
-}
-.tooltip {
-    opacity: 0;
-    position: fixed;
-    z-index: 4;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    width: min(22rem, 92vw);
-    padding: 1rem;
-    border-radius: 0.8rem;
-    font-size: 0.9rem;
-    pointer-events: none;
-}
-@media (hover: none) {
-    .tooltip {
-        display: none;
-    }
-}
-
 /* Map */
 .map main {
     width: min(100% - 2 * var(--gutter), 76rem);
@@ -2111,6 +2003,11 @@ th span {
         overscroll-behavior-x: none;
     }
 }
+@media (min-width: 45rem) and (max-width: 54rem) {
+    header { gap: 1rem; }
+    .brand { font-size: 1.25rem; }
+    #menu { margin-left: -.85rem; }
+}
 @media (max-width: 45rem) {
     #guide-dimensions summary {
         grid-template-columns: 1fr auto;
@@ -2318,19 +2215,10 @@ th span {
     .rank-row {
         gap: 0.55rem;
     }
-    .preference-item {
-        grid-template-columns: 4.8rem 1fr;
-        gap: 0.5rem;
-    }
-    .pref-bar-container {
-        grid-column: 2;
-    }
-    .position-card,
-    .stated-commitment-card {
+    .position-card {
         padding: 1rem;
     }
     .system-card,
-    .llm-card,
     .method {
         padding-block: 1.7rem;
     }
@@ -2366,7 +2254,6 @@ th span {
         justify-content: center;
     }
 }
-/* Only the sunlight cycles. All illustrated elements stay in place. */
 @keyframes arrive {
     from {
         opacity: 0.35;
@@ -2376,14 +2263,6 @@ th span {
 @keyframes clarify {
     from {
         opacity: 0.45;
-    }
-}
-@keyframes sunlight {
-    from {
-        opacity: 0.08;
-    }
-    to {
-        opacity: 0.44;
     }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2427,12 +2306,6 @@ th span {
     }
     a.primary-btn.arrive {
         animation-delay: 135ms;
-    }
-    .cosmos::before {
-        animation: sunlight 4s ease-in-out infinite alternate;
-    }
-    .cosmos::after {
-        transition: opacity 600ms ease;
     }
     #menu-links,
     details[open] > :not(summary),

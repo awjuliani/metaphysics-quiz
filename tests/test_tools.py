@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import json
 from math import sqrt
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -83,6 +84,34 @@ class ModelTests(unittest.TestCase):
 
 
 class ReplayTests(unittest.TestCase):
+    def test_public_csv_matches_the_independent_archive_replay(self):
+        # Read the generated file through a CSV parser, independently of the JS exporter.
+        source = """
+            const {archiveReport, archiveFiles} = require('./scripts/ai-archive');
+            const {id} = require('./js/catalogue');
+            const report = archiveReport();
+            const systems = require('./data/systems.json').map(s => [id(s.name), s.name]);
+            const csv = archiveFiles(report)['data/ai-v1.csv'];
+            console.log(JSON.stringify({models: report.models, systems: Object.fromEntries(systems), csv}));
+        """
+        export = json.loads(subprocess.check_output(["node", "-e", source], cwd=ROOT))
+        names = export["systems"]
+        models = {item["version"]: item["model"] for item in export["models"]}
+        with (REVIEW / "inferred-model-runs.csv").open(newline="") as stream:
+            expected = {(row["model"], row["run"]): row for row in csv.DictReader(stream)}
+        for row in csv.DictReader(StringIO(export["csv"])):
+            original = expected.pop((models[row["version"]], row["replicate"]))
+            self.assertEqual(row["origin"], "reconstructed")
+            self.assertEqual(row["catalogue"], "v1-34" if audit.EARLY.startswith(original["reference_commit"]) else "v1-40")
+            self.assertEqual(row["direct_status"], "valid" if original["direct_choice"] else "missing")
+            self.assertEqual(names.get(row["direct_system"], ""), original["direct_choice"])
+            for dim in DIMS:
+                self.assertEqual(row[dim["id"]], original["inferred_" + dim["id"]])
+            for column, reference in [("original_leaders", "original_joint_leaders"), ("common_leaders", "leaders_40")]:
+                self.assertEqual(sorted(names[key] for key in row[column].split("|")), original[reference].split(" | "))
+            self.assertEqual(row["common_distance"], original["distance_40"])
+        self.assertFalse(expected)
+
     def test_archived_profiles_and_scores(self):
         rows = list(csv.DictReader(StringIO((REVIEW / "inferred-model-runs.csv").read_text())))
         self.assertEqual(len({(r["model"], r["run"]) for r in rows}), 160)

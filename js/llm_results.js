@@ -1,116 +1,559 @@
-document.addEventListener('DOMContentLoaded', async () => {
+'use strict';
 
-    const tooltip = document.getElementById('tooltip');
+(async () => {
+    const container = document.getElementById('llm-container');
+    const params = new URLSearchParams(location.search);
+    const {labels, leaders, value} = AiData;
+    const [report, {dimensions, systems}] = await Promise.all([
+        fetchData('data/ai-v1.json'), loadQuizData(),
+    ]);
+    const entries = AiData.prepare(report, dimensions, systems);
+    const families = AiData.families(entries);
+    const find = key => entries.find(e => e.id === key) || entries.find(e => e.version === key);
+    const selected = find(params.get('model'));
+    const byName = id => Catalogue.resolve(id);
+    const percent = number => number.toFixed(2) + '%';
+    const frequency = (n, total) => total ? Number((100 * n / total).toFixed(1)) + '%' : '—';
 
-    function element(tag, className, text) {
+    // All names, explanations and URL parameters go through DOM text/attribute APIs.
+    function el(tag, className, ...children) {
         const node = document.createElement(tag);
-        node.className = className;
-        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        node.append(...children);
         return node;
     }
 
-    function moveTooltip(event) {
-        const maxX = window.innerWidth - tooltip.offsetWidth - 20;
-        tooltip.style.left = Math.max(6,Math.min(event.clientX + 15, maxX)) + 'px';
-        tooltip.style.top = Math.max(4,Math.min(event.clientY + 15, window.innerHeight - tooltip.offsetHeight - 8)) + 'px';
+    function url(options = {}) {
+        const query = new URLSearchParams(options).toString();
+        return 'llm_results.html' + (query ? '?' + query : '');
     }
 
-    function systemLink(system, className, suffix) {
-        const link = element('a', className + ' system-link', system.name + suffix);
-        link.href = Catalogue.profile(system.name);
-        link.dataset.system = system.name;
-        link.onmouseenter = event => {
-            tooltip.replaceChildren(element('h3', '', system.name), element('p', '', system.description));
-            tooltip.style.opacity = '1';
-            moveTooltip(event);
-        };
-        link.onmousemove = moveTooltip;
-        link.onmouseleave = () => { tooltip.style.opacity = '0'; };
-        return link;
+    function link(text, href, style = 'action-link') {
+        const node = el('a', style, text);
+        node.href = href;
+        return node;
     }
 
-    function preference({system, mean, deviation}, index, stated) {
-        const percentage = Math.round(mean);
-        const spread = Math.round(deviation);
-        const suffix = spread ? ` ± ${spread}%` : '';
-        const min = Math.max(0, percentage - spread);
-        const max = Math.min(100, percentage + spread);
-        const row = element('div', 'preference-item ' + (system === stated ? 'top-choice' : 'runner-up'));
-        const bar = element('div', 'pref-bar');
-        bar.style.width = max + '%';
-        bar.style.setProperty('--fade-start', (max ? 100 * min / max : 100) + '%');
-        const marker = element('div', 'pref-bar-mean');
-        marker.style.left = percentage + '%';
-        const chart = element('div', 'pref-bar-container');
-        chart.append(bar, marker);
-        row.append(
-            element('span', 'pref-label', index ? `#${index + 1} Match` : 'Top Match'),
-            systemLink(system, 'pref-value', ` (${percentage}%${suffix})`),
-            chart
-        );
-        return row;
+    function button(text, className, onClick) {
+        const node = el('button', className, text);
+        node.type = 'button';
+        node.addEventListener('click', onClick);
+        return node;
     }
 
-    function commitment(llm, stated, top) {
-        const card = element('div', 'stated-commitment-card');
-        const content = element('div', 'sc-content');
-        const count = llm.stated_commitment_distribution?.[stated.name] || 0;
-        const valid = llm.valid_direct_picks ?? llm.runs;
-        const label = count === valid ? 'Unanimity' : count > valid / 2 ? 'Majority' : 'Plurality';
-        content.append(element('span', 'sc-label', 'Stated Commitment'),
-            systemLink(stated, 'sc-value', ` (${label})`));
-        if (top) {
-            const score = Scoring.compare(stated.profile, top.profile);
-            const similarity = element('div', 'sc-similarity');
-            similarity.append(element('span', 'similarity-percent', Math.round(score.percentage) + '%'),
-                ' match with quiz result');
-            content.append(similarity);
+    function select(title, choices, active) {
+        const node = el('select');
+        node.setAttribute('aria-label', title);
+        for (const [id, label] of choices) node.add(new Option(label, id, false, active === id));
+        return node;
+    }
+
+    function systemLink(id) {
+        const name = byName(id);
+        return link(name, Catalogue.profile(name), 'system-link');
+    }
+
+    function line(...children) {
+        return el('div', 'ai-line', ...children);
+    }
+
+    function note(text) {
+        return el('p', 'small ai-note', text);
+    }
+
+    function comparisonUrl(a, b) {
+        return url({view: 'compare', a: a.id, b: b.id});
+    }
+
+    function familyName(id) {
+        const group = families.get(id);
+        if (!group) return '';
+        const words = group[0].model.label.split(' ');
+        while (words.length && !group.every(e => e.model.label.startsWith(words.join(' ')))) words.pop();
+        return words.join(' ') || id;
+    }
+
+    function methodNote(group) {
+        const differs = field => new Set(group.map(e => e.series[field])).size > 1;
+        const changes = [];
+        if (differs('questionnaire')) changes.push('question wording');
+        if (differs('catalogue')) changes.push('direct-choice menus');
+        if (differs('protocol') || differs('condition')) changes.push('collection method');
+        const text = note((changes.length ? 'These evaluations differ in ' + changes.join(' and ') + '. ' : '') +
+            'Quiz scores use the same 40 systems. Direct choices retain their original menus.');
+        const details = el('details', 'ai-sources', el('summary', '', 'Evaluation details'));
+        if (changes.length) details.open = true;
+        for (const entry of group) {
+            const {questionnaire, protocol} = entry.series;
+            details.append(el('p', 'small', el('strong', '', entry.version === entry.id ?
+                entry.label : versionLabel(entry) + ' · ' + entry.label), ' · Questionnaire ' + questionnaire +
+                ' · ' + entry.size + ' choices · ' + (protocol ? 'Protocol ' + protocol : 'Protocol unknown')));
         }
-        const run = llm.run_details?.find(r => r.stated_commitment === stated.name);
-        if (typeof run?.stated_explanation === 'string' && run.stated_explanation) {
-            content.append(element('p', 'sc-explanation', `"${run.stated_explanation}"`));
-        }
-        card.append(content);
-        return card;
+        return el('div', '', text, details);
     }
 
-    try {
-        const [results, {systems}] = await Promise.all([fetchData('data/batch_results.json'), loadQuizData()]);
-        const catalogue = new Map(systems.map(system => [system.name, system]));
-        const container = document.getElementById('llm-container');
-        for (const llm of results.sort((a, b) => String(a.model).localeCompare(String(b.model)))) {
-            if (typeof llm.model !== 'string' || !Number.isSafeInteger(llm.runs) || llm.runs < 1) continue;
-            const card = element('div', 'llm-card');
-            const header = element('div', 'llm-header');
-            const title = element('h2', 'llm-name');
-            if (/^[\w-]+\/[\w-][\w.:-]*$/.test(llm.model)) {
-                const link = element('a', 'model-link', llm.model);
-                link.href = 'https://openrouter.ai/' + llm.model;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                title.append(link);
-            } else {
-                title.textContent = llm.model;
+    // The three headline measures use different denominators.
+    function result(entry, metric, clickable = true) {
+        const ids = leaders(entry, metric);
+        const field = el('span', 'ai-result');
+        if (!ids.length) {
+            field.textContent = metric === 2 ? 'No valid choices' : 'No valid quizzes';
+            return field;
+        }
+        const names = el('span', 'ai-names');
+        ids.forEach((id, i) => {
+            if (i) names.append(' & ');
+            names.append(clickable ? systemLink(id) : byName(id));
+        });
+        const n = value(entry, metric, ids[0]);
+        const stat = [percent(n), n + ' / ' + entry.total, n + ' / ' + entry.valid][metric];
+        const suffix = [' similarity', ' runs, including ties', ' valid picks'][metric];
+        const count = el('span', 'ai-count', stat, ids.length > 1 ? ' each' : '');
+        if (clickable) count.append(suffix);
+        field.append(names, count);
+        return field;
+    }
+
+    function index() {
+        const heading = line(el('h2', '', 'All models'));
+        if (families.size) {
+            const name = families.size === 1 ? familyName(families.keys().next().value) : 'Model';
+            heading.append(link(name + ' history', url({view: 'history'})));
+        }
+        const list = el('ul', 'ai-index');
+        for (const entry of entries) {
+            const row = link('', url({model: entry.id}), 'ai-index-row');
+            row.append(el('span', 'ai-model', entry.label, el('span', 'ai-count', entry.provider)));
+            labels.forEach((label, k) => {
+                const field = result(entry, k, false);
+                field.prepend(el('span', 'ai-index-label', label));
+                row.append(field);
+            });
+            list.append(el('li', '', row));
+        }
+        container.append(heading,
+            el('p', 'ai-description', 'Each model answered eight questions. In a separate request, it chose a system by name and explained why.'),
+            el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
+            note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses from the original menu of 34 or 40 systems.'));
+    }
+
+    function quotes(entry) {
+        const runs = entry.quotes;
+        const top = leaders(entry, 2);
+        let i = runs.findIndex(r => r.replicate === Number(params.get('run')));
+        if (i < 0) i = Math.max(0, runs.findIndex(r => top.includes(r.direct.system)));
+        const heading = el('div', 'ai-attribution');
+        const progress = el('span', 'ai-count');
+        const quote = el('blockquote');
+        const caption = el('figcaption');
+        const figure = el('figure', 'ai-quote');
+        const toolbar = el('div', 'ai-switcher', progress);
+        for (const step of [-1, 1]) {
+            const arrow = button(step < 0 ? '‹' : '›', '', () => {
+                i = (i + step + runs.length) % runs.length;
+                show();
+                history.replaceState(null, '', url({model: entry.id, run: runs[i].replicate}));
+                revealChange(quote);
+            });
+            arrow.setAttribute('aria-label', step < 0 ? 'Previous explanation' : 'Next explanation');
+            toolbar.append(arrow);
+        }
+        toolbar.hidden = runs.length === 1;
+        const body = el('div', '', quote, caption);
+        body.setAttribute('aria-live', 'polite');
+        body.setAttribute('aria-atomic', 'true');
+        figure.append(line(heading, toolbar), body);
+        function show() {
+            const {replicate, direct} = runs[i];
+            heading.replaceChildren('On choosing ', systemLink(direct.system));
+            progress.textContent = 'Quote ' + (i + 1) + ' of ' + runs.length;
+            quote.textContent = '“' + direct.explanation + '”';
+            caption.textContent = entry.model.label + ' · Direct response, run ' + replicate;
+        }
+        show();
+        return figure;
+    }
+
+    // Use the same positions as the comparison glyphs and the full scoring guide.
+    function diagram(answer, single) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', single ? 'ai-corner' : 'ai-tetra');
+        svg.setAttribute('viewBox', '0 0 40 40');
+        svg.setAttribute('aria-hidden', 'true');
+        const dots = (single ? [single] : answer.values).map(option => {
+            const [x, y] = positionCorners[Scoring.code(answer.dim.id, option)];
+            const n = answer.counts[option];
+            const radius = single ? 4.5 : 1 + 2.3 * Math.sqrt(n / answer.total);
+            const style = single || n === answer.max ? 'dominant' : n ? 'minor' : 'empty';
+            return `<circle class="${style}" cx="${x}" cy="${y}" r="${radius}"/>`;
+        });
+        svg.innerHTML = '<path d="M5 20 20 5 35 20 20 35Z"/>' +
+            (single ? '' : '<path class="axes" d="M5 20H35M20 5V35"/>') + dots.join('');
+        return svg;
+    }
+
+    function topAnswer(answer) {
+        if (!answer.total) return [el('span', 'ai-choice', 'No valid quizzes')];
+        return [diagram(answer), el('span', 'ai-choice', answer.top.join(' & ')),
+            el('span', 'ai-share', frequency(answer.max, answer.total) + (answer.top.length > 1 ? ' each' : ''))];
+    }
+
+    function splits(answer, other) {
+        const list = el('span', 'ai-splits');
+        for (const option of answer.values) {
+            const count = answer.counts[option];
+            const label = el('span', 'ai-option-label', diagram(answer, option), el('span', '', option));
+            const row = el('span', 'ai-option', label, el('span', '', frequency(count, answer.total)));
+            if (other) row.append(el('span', '', frequency(other.counts[option], other.total)));
+            else row.classList.toggle('ai-top', count === answer.max);
+            list.append(row);
+        }
+        return list;
+    }
+
+    function dimensionGrid(entry) {
+        const grid = el('div', 'ai-grid');
+        const all = button('Full breakdown', 'ai-toggle', () => {
+            const open = all.getAttribute('aria-pressed') !== 'true';
+            for (const tile of grid.children) tile.setAttribute('aria-pressed', String(open));
+            sync();
+        });
+        function sync() {
+            const expanded = !grid.querySelector('[aria-pressed=false]');
+            all.setAttribute('aria-pressed', String(expanded));
+            all.textContent = expanded ? 'Top answers' : 'Full breakdown';
+        }
+        for (const answer of entry.answers) {
+            const tile = button('', 'ai-tile', () => {
+                tile.setAttribute('aria-pressed', String(tile.getAttribute('aria-pressed') !== 'true'));
+                tile.classList.remove('preview');
+                sync();
+            });
+            tile.setAttribute('aria-pressed', 'false');
+            const detail = answer.values.map(v => v + ' ' + frequency(answer.counts[v], answer.total));
+            tile.setAttribute('aria-label', answer.dim.label + '. ' + detail.join(', ') + '. Pin breakdown');
+            tile.append(el('span', 'ai-axis', answer.dim.label),
+                el('span', 'ai-face', ...topAnswer(answer)), splits(answer));
+            tile.onpointerenter = e => { if (e.pointerType === 'mouse') tile.classList.add('preview'); };
+            tile.onpointerleave = () => tile.classList.remove('preview');
+            grid.append(tile);
+        }
+        sync();
+        container.append(line(el('h3', '', 'Eight dimensions'), all),
+            el('p', 'small', 'Most frequent answers across ' + entry.total + ' runs. Hover or tap a square to see all four percentages.'), grid);
+    }
+
+    function profile(entry) {
+        const title = el('h2', '', entry.label);
+        const provider = /^[\w-]+\/[\w-][\w.:-]*$/.test(entry.model.model)
+            ? link(entry.provider, 'https://openrouter.ai/' + entry.model.model, 'model-link') : entry.provider;
+        const actions = el('div', 'links');
+        const family = entry.model.family;
+        if (families.has(family)) actions.append(link(familyName(family) + ' history', url({view: 'history', family})));
+        const other = comparisonPartner(entry);
+        if (other) actions.append(link('Compare', comparisonUrl(entry, other)));
+        const findings = el('dl', 'ai-findings');
+        labels.forEach((label, k) => findings.append(el('div', '', el('dt', '', label), el('dd', '', result(entry, k)))));
+        const {missing, invalid} = entry.series.summary.direct;
+        const unavailable = (missing ? ' · ' + missing + ' missing' : '') + (invalid ? ' · ' + invalid + ' invalid' : '');
+        container.append(line(link('All models', url(), 'action-link back'),
+            link('All ' + entry.common.size + ' scores', url({model: entry.id, view: 'scores'}))),
+            line(el('div', '', title, el('p', 'small', provider, ' · ' + entry.total + ' quiz runs · ' +
+                entry.valid + ' valid direct picks' + unavailable)), actions), findings);
+        if (entry.quotes.length) container.append(quotes(entry));
+        if (entry.total) dimensionGrid(entry);
+        else container.append(note('No valid quizzes were recorded. Direct responses are counted separately.'));
+        if (entry.series.origin === 'reconstructed') container.append(note(
+            'The eight answers per run were reconstructed from archived scores. Quotations are the recorded explanations for direct choices.'));
+    }
+
+    function scoreTable(entry) {
+        const table = el('table', 'ai-scores');
+        const headings = table.createTHead().insertRow();
+        const body = table.createTBody();
+        const mode = select('Scoring catalogue', [['common', 'Common · 40 systems'],
+            ['original', 'Original · ' + entry.size + ' systems']], params.get('catalogue') || 'common');
+        mode.hidden = entry.size === entry.common.size;
+        const order = ['name', 'mean', 'first', 'direct'];
+        let column = Math.max(0, order.indexOf(params.get('sort') || 'mean'));
+        let ascending = column === 0;
+        if (params.has('order')) ascending = params.get('order') === 'asc';
+        const status = el('p', 'small');
+        status.setAttribute('role', 'status');
+        ['System', 'Mean ± SD', 'First', 'Direct'].forEach((label, i) => {
+            const control = button(label, '', () => {
+                ascending = i === column ? !ascending : i === 0;
+                column = i;
+                refresh();
+            });
+            const heading = el('th', '', control);
+            heading.scope = 'col';
+            headings.append(heading);
+        });
+        function refresh() {
+            const scores = mode.value === 'original' ? entry.original : entry.common;
+            status.textContent = scores.size + ' systems · ' + entry.total + ' quiz runs · ' +
+                entry.valid + ' valid picks from ' + entry.size + ' systems';
+            Array.from(headings.cells).forEach((cell, i) => {
+                if (i === column) cell.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+                else cell.removeAttribute('aria-sort');
+            });
+            const rows = [...scores.values()].sort((a, b) => {
+                const name = byName(a.system).localeCompare(byName(b.system), 'en');
+                const direct = entry.directCounts;
+                if (column === 3 && direct.has(a.system) !== direct.has(b.system)) return direct.has(a.system) ? -1 : 1;
+                const diff = [name, b.distanceSum - a.distanceSum, a.first - b.first,
+                    direct.get(a.system) - direct.get(b.system)][column];
+                return (ascending ? diff : -diff) || name;
+            });
+            body.replaceChildren();
+            for (const row of rows) {
+                const tr = body.insertRow();
+                const title = el('th', '', systemLink(row.system));
+                title.scope = 'row';
+                tr.append(title);
+                const mean = tr.insertCell();
+                if (entry.total) mean.append(percent(row.mean), el('span', 'ai-count', ' ± ' + row.deviation.toFixed(2)));
+                else mean.textContent = '—';
+                tr.insertCell().textContent = entry.total ? row.first + '/' + entry.total : '—';
+                const direct = entry.directCounts.get(row.system);
+                tr.insertCell().textContent = direct == null || !entry.valid ? '—' : direct + '/' + entry.valid;
             }
-            header.append(title, element('span', 'run-count', llm.runs + ' runs'));
-            card.append(header);
-
-            const matches = [];
-            for (const [name, values] of Object.entries(llm.per_system_runs)) {
-                const system = catalogue.get(name);
-                if (!system) continue;
-                const {mean, deviation} = Scoring.summarize(values, llm.runs);
-                matches.push({ system, mean, deviation });
-            }
-            matches.sort((a, b) => b.mean - a.mean);
-            const stated = catalogue.get(llm.stated_commitment);
-            if (stated) card.append(commitment(llm, stated, matches[0]?.system));
-            const list = element('div', 'preference-section');
-            matches.slice(0, 5).forEach((m, i) => list.append(preference(m, i, stated)));
-            card.append(list);
-            container.append(card);
+            history.replaceState(null, '', url({model: entry.id, view: 'scores', catalogue: mode.value,
+                sort: order[column], order: ascending ? 'asc' : 'desc'}));
         }
-    } catch (error) {
-        showLoadError(error);
+        mode.onchange = refresh;
+        container.append(link(entry.label, url({model: entry.id}), 'action-link back'),
+            line(el('h2', '', 'System scores'), mode), status,
+            note('Mean similarity ± one standard deviation in percentage points. First places include ties. A dash means the system was unavailable or there were no valid responses.'),
+            table);
+        refresh();
     }
-});
+
+    function comparisonPartner(entry) {
+        return families.get(entry.model.family)?.find(e => e.version !== entry.version) ||
+            entries.find(e => e !== entry);
+    }
+
+    function compare() {
+        const initial = find(params.get('a')) || entries[0];
+        const other = find(params.get('b'));
+        const second = other && other !== initial ? other : entries.find(e => e !== initial);
+        if (!second) return index();
+        const controls = el('div', 'ai-pair ai-selectors', el('h2', '', 'Compare'));
+        const choices = entries.map(e => [e.id, e.label]);
+        const inputs = [initial, second].map((entry, i) => {
+            const picker = select(i ? 'Second model' : 'First model', choices, entry.id);
+            const label = el('label', 'ai-picker', picker, el('span'));
+            label.lastChild.setAttribute('aria-hidden', 'true');
+            controls.append(label);
+            picker.onchange = () => refresh(true);
+            return picker;
+        });
+        const content = el('div', 'ai-comparison');
+        const status = el('span', 'small');
+        status.setAttribute('role', 'status');
+        container.append(controls, content);
+        function refresh(changed) {
+            const pair = inputs.map(input => find(input.value));
+            const [a, b] = pair;
+            inputs.forEach((input, i) => {
+                for (const option of input.options) option.disabled = option.value === pair[1-i].id;
+                input.nextElementSibling.textContent = pair[i].label;
+            });
+            history.replaceState(null, '', comparisonUrl(a, b));
+            const open = new Set([...content.querySelectorAll('details[open]')].map(row => row.id));
+            content.replaceChildren();
+            const row = (label, field) => el('div', 'ai-pair ai-pair-row',
+                el('span', 'ai-term', label), ...pair.map(field));
+            labels.forEach((label, metric) => content.append(row(label, entry => result(entry, metric))));
+            content.append(row('Distinct answer profiles', e => el('span', '', e.total ? e.profiles + ' of ' + e.total : '—')));
+            const shared = a.answers.filter((answer, i) => answer.top.some(x => b.answers[i].top.includes(x))).length;
+            status.textContent = a.total && b.total ? 'Shared top answer on ' + shared + ' of ' + dimensions.length + ' dimensions' :
+                'Both models need valid quizzes to compare top answers.';
+            content.append(line(el('h3', '', 'Most frequent answers'), status),
+                el('p', 'small', 'Select a dimension for the full split. A shared answer can include a tie.'));
+            dimensions.forEach((dim, i) => {
+                const preview = pair.map(entry => el('span', 'ai-answer', ...topAnswer(entry.answers[i])));
+                const summary = el('summary', 'ai-pair', el('span', 'ai-term', dim.label), ...preview);
+                const details = el('details', 'ai-comparison-axis', summary,
+                    splits(a.answers[i], b.answers[i]), link('Explore ' + dim.label, 'dimensions.html#' + dim.id));
+                details.id = dim.id;
+                details.open = open.has(dim.id);
+                content.append(details);
+            });
+            content.append(row('', entry => {
+                const anchor = link('View profile', url({model: entry.id}));
+                anchor.setAttribute('aria-label', 'View ' + entry.label + ' profile');
+                return anchor;
+            }), methodNote(pair));
+            if (changed) revealChange(content);
+        }
+        refresh(false);
+    }
+
+    const measures = ['Average similarity', 'First-place appearances', 'Direct selections'];
+
+    function historyValue(entry, metric, id) {
+        const n = value(entry, metric, id);
+        const total = metric === 2 ? entry.valid : entry.total;
+        return n == null || !total ? '—' : metric ? n + ' / ' + total : percent(n);
+    }
+
+    function versionLabel(entry) {
+        const name = entry.model.label.replace(familyName(entry.model.family), '').trim() || entry.model.label;
+        const repeats = entries.filter(other => other.version === entry.version);
+        return repeats.length === 1 ? name : name + '·' + (repeats.indexOf(entry) + 1);
+    }
+
+    // Long families continue in groups of five so each data cell fits on a narrow phone.
+    function historyTables(group, title, rowTitle, rows) {
+        const tables = document.createDocumentFragment();
+        for (let start = 0; start < group.length; start += 5) {
+            const columns = group.slice(start, start + 5);
+            const table = el('table', 'ai-history');
+            table.style.setProperty('--versions', columns.length);
+            table.setAttribute('aria-label', title);
+            const heads = table.createTHead().insertRow();
+            heads.append(el('th', '', rowTitle));
+            for (const entry of columns) {
+                const anchor = link(versionLabel(entry), url({model: entry.id}), '');
+                anchor.setAttribute('aria-label', entry.label);
+                heads.append(el('th', '', anchor));
+            }
+            const body = table.createTBody();
+            for (const row of rows) {
+                const tr = body.insertRow();
+                const name = el('th', '', row.label());
+                name.scope = 'row';
+                tr.append(name);
+                for (const entry of columns) {
+                    const cell = tr.insertCell();
+                    cell.append(row.display(entry));
+                    if (row.winner?.(entry)) {
+                        cell.className = 'ai-winner';
+                        cell.append(el('span', 'sr-only', ' (highest)'));
+                    }
+                }
+            }
+            tables.append(table);
+        }
+        return tables;
+    }
+
+    function historyDetail(group, family) {
+        const picker = select('Dimension or system', []);
+        const choices = [
+            ['Dimensions', dimensions.map(dim => [dim.id, dim.label])],
+            ['Systems', [...group[0].common.keys()].map(id => [id, byName(id)])
+                .sort((a, b) => a[1].localeCompare(b[1], 'en'))],
+        ];
+        for (const [title, options] of choices) {
+            const section = el('optgroup');
+            section.label = title;
+            for (const [id, name] of options) section.append(new Option(name, id));
+            picker.append(section);
+        }
+        const output = el('div');
+        output.setAttribute('aria-live', 'polite');
+        const details = el('details', 'ai-follow', el('summary', '', 'Follow a dimension or system'), picker, output);
+        function display() {
+            const id = picker.value;
+            const index = dimensions.findIndex(dim => dim.id === id);
+            const rows = index < 0 ? measures.map((name, metric) => ({
+                label: () => name, display: entry => historyValue(entry, metric, id),
+            })) : group[0].answers[index].values.map(option => ({
+                label: () => option,
+                display(entry) {
+                    if (!entry.total) return '—';
+                    const n = entry.answers[index].counts[option];
+                    return el('span', '', frequency(n, entry.total), el('small', 'ai-ratio', n + '/' + entry.total));
+                },
+                winner: entry => entry.answers[index].top.includes(option),
+            }));
+            output.replaceChildren(historyTables(group, picker.selectedOptions[0].text,
+                index < 0 ? 'Measure' : 'Answer', rows));
+            if (index < 0) output.append(note('A dash means the system was unavailable or there were no valid direct responses.'));
+        }
+        function update() {
+            const state = {view: 'history', family};
+            if (details.open) {
+                state.track = picker.value;
+                display();
+            }
+            history.replaceState(null, '', url(state));
+        }
+        picker.onchange = update;
+        details.ontoggle = update;
+        if (params.has('track')) {
+            picker.value = params.get('track');
+            if (picker.value) {
+                details.open = true;
+                details.addEventListener('toggle', () => details.scrollIntoView({block: 'start'}), {once: true});
+            } else picker.selectedIndex = 0;
+        }
+        return details;
+    }
+
+    function historyPage() {
+        if (!families.size) return index();
+        const family = families.has(params.get('family')) ? params.get('family') : families.keys().next().value;
+        const group = families.get(family);
+        const heading = line(el('h2', '', familyName(family)));
+        if (families.size > 1) {
+            const picker = select('Model family', [...families.keys()].map(id => [id, familyName(id)]), family);
+            picker.onchange = () => location.assign(url({view: 'history', family: picker.value}));
+            heading.append(picker);
+        }
+        const [a, b] = group;
+        heading.append(link('Compare all dimensions', comparisonUrl(a, group.at(-1))));
+        container.append(heading);
+        if (group.length === 2 && a.valid && b.valid && leaders(a, 2).length === 1 &&
+            [a, b].every(entry => entry.directCounts.get(leaders(a, 2)[0]) === entry.valid)) {
+            container.append(el('p', 'ai-description', 'Both versions chose ', systemLink(leaders(a, 2)[0]),
+                ' in every valid direct response.'));
+            if (a.total && b.total && [0, 1].every(metric => !leaders(a, metric).some(id => leaders(b, metric).includes(id)))) {
+                container.lastChild.append(' The closest system on average and the most frequent first-place match both changed.');
+            }
+        }
+        container.append(el('p', 'small', 'Ordered by release. Highlighted values lead their column, including ties. Select a version to open its profile.'));
+        // A repeated study remains a separate column. Keep the same rows for both quiz measures.
+        const quiz = new Set(group.flatMap(entry => [...leaders(entry, 0), ...leaders(entry, 1)]));
+        const direct = new Set(group.flatMap(entry => leaders(entry, 2)));
+        measures.forEach((title, metric) => {
+            const ids = metric === 2 ? direct : quiz;
+            if (!ids.size) return;
+            const top = new Map(group.map(entry => [entry, leaders(entry, metric)]));
+            const rows = [...ids].map(id => ({
+                label: () => systemLink(id),
+                display: entry => historyValue(entry, metric, id),
+                winner: entry => top.get(entry).includes(id),
+            }));
+            container.append(el('section', 'ai-trend', el('h3', '', title),
+                historyTables(group, title, 'System', rows)));
+        });
+        container.append(note('These tables follow systems that led at least one version. Tied first places count for each system. Release order does not establish evaluation dates.'),
+            historyDetail(group, family), methodNote(group));
+    }
+
+    const view = params.get('view');
+    const active = ['compare', 'history', 'method'].includes(view) ? view : 'models';
+    document.getElementById('archive-size').textContent = report.models.length + ' models · ' +
+        entries.reduce((n, entry) => n + entry.total, 0) + ' quiz runs · ' + systems.length + ' systems';
+    document.querySelector('[data-view="' + active + '"]').setAttribute('aria-current', 'page');
+    if (active === 'models' && selected) {
+        const other = comparisonPartner(selected);
+        if (other) document.querySelector('[data-view=compare]').href = comparisonUrl(selected, other);
+    }
+    container.replaceChildren();
+    if (active === 'method') {
+        container.hidden = true;
+        document.getElementById('ai-method').hidden = false;
+    } else if (active === 'compare') compare();
+    else if (active === 'history') historyPage();
+    else if (selected && view === 'scores') scoreTable(selected);
+    else if (selected) profile(selected);
+    else index();
+    const title = document.querySelector('main h2')?.textContent;
+    if (title && title !== 'All models') document.title = title + ' · ' + document.title;
+})().catch(showLoadError);

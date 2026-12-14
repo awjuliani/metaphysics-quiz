@@ -121,14 +121,22 @@ function archiveReport({models = [], series = []} = {}) {
     return report;
 }
 
+function archiveFiles(report = archiveReport()) {
+    return {
+        'data/ai-v1.json': JSON.stringify(report) + '\n',
+        'data/ai-v1.csv': toCsv(report),
+    };
+}
+
 if (require.main === module) {
     const report = archiveReport();
+    const files = archiveFiles(report);
     const directory = path.join(root, 'release-artifacts/ai-v1');
     fs.mkdirSync(directory, {recursive: true});
-    fs.writeFileSync(path.join(directory, 'report.json'), JSON.stringify(report) + '\n');
-    fs.writeFileSync(path.join(directory, 'runs.csv'), toCsv(report));
+    fs.writeFileSync(path.join(directory, 'report.json'), files['data/ai-v1.json']);
+    fs.writeFileSync(path.join(directory, 'runs.csv'), files['data/ai-v1.csv']);
     console.log('Verified archive:', report.archiveVerification);
     console.log('Wrote report.json and runs.csv under', directory);
 }
 
-module.exports = {archiveReport};
+module.exports = {archiveReport, archiveFiles};
