@@ -1,6 +1,6 @@
 // Presentation of schema 1. The offline report owns the scoring, means and denominators.
 const AiData = (() => {
-    const labels = ['Closest on average', 'First most often', 'Top direct choice'];
+    const labels = ['Closest on average', 'Most frequent match', 'Most frequent selection'];
     const providers = {
         anthropic: 'Anthropic', deepseek: 'DeepSeek', google: 'Google', openai: 'OpenAI',
         'x-ai': 'xAI', mistralai: 'Mistral AI', qwen: 'Alibaba',

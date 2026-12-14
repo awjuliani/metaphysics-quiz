@@ -111,8 +111,9 @@
         const dates = runs.map(r => r.evaluatedOn).filter(Boolean).sort();
         const range = dates.length ? ' · ' + dates[0] + (dates[0] === dates.at(-1) ? '' : ' to ' + dates.at(-1)) + ' UTC' : '';
         const route = collection ? ' · Route ' + collection.provider : '';
-        const limit = collection?.maxTokens ? ' · Output limit ' + collection.maxTokens.toLocaleString('en') + ' tokens' : '';
-        return 'Recorded answers' + range + route + limit;
+        const limit = collection?.maxTokens ? ' · Requested limit ' + collection.maxTokens.toLocaleString('en') + ' tokens' : '';
+        const revision = entry.series.revision ? ' · Checkpoint ' + entry.series.revision : '';
+        return 'Recorded answers' + range + revision + route + limit;
     }
 
     function methodNote(group, across = false) {
@@ -163,7 +164,7 @@
         const heading = line(el('h2', '', 'All models'));
         if (families.size) {
             const name = families.size === 1 ? familyName(families.keys().next().value) : 'Model';
-            heading.append(link(name + ' history', url({view: 'history'})));
+            heading.append(link(name + ' lineage', url({view: 'history'})));
         }
         const list = el('ul', 'ai-index');
         for (const entry of entries) {
@@ -178,7 +179,7 @@
         }
         container.append(heading,
             el('p', 'ai-description', revised ?
-                'Models judge which statements are most likely true without seeing the philosophical labels. Separately, they choose a system by name and explain why.' :
+                'Explore how AI models answer the same eight metaphysical questions. Compare their closest quiz matches with the systems they choose by name in a separate question.' :
                 'The original quiz showed philosophical labels and asked for the model’s own view or the position it found most coherent.'),
             el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
             note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses' +
@@ -297,15 +298,15 @@
             ? link(entry.provider, 'https://openrouter.ai/' + entry.model.model, 'model-link') : entry.provider;
         const actions = el('div', 'links');
         const family = entry.model.family;
-        if (families.has(family)) actions.append(link(familyName(family) + ' history', url({view: 'history', family})));
+        if (families.has(family)) actions.append(link(familyName(family) + ' lineage', url({view: 'history', family})));
         const other = comparisonPartner(entry);
         if (other) actions.append(link('Compare', comparisonUrl(entry, other)));
         const findings = el('dl', 'ai-findings');
         labels.forEach((label, k) => findings.append(el('div', '', el('dt', '', label), el('dd', '', result(entry, k)))));
         const {missing, invalid} = entry.series.summary.direct;
-        const unavailable = (missing ? ' · ' + missing + ' missing' : '') + (invalid ? ' · ' + invalid + ' invalid' : '');
+        const unavailable = (missing ? ' · ' + missing + '\u00a0missing' : '') + (invalid ? ' · ' + invalid + '\u00a0invalid' : '');
         container.append(line(link('All models', url(), 'action-link back'),
-            link('All ' + entry.common.size + ' scores', url({model: entry.id, view: 'scores'}))),
+            link('View all scores', url({model: entry.id, view: 'scores'}))),
             line(el('div', '', title, el('p', 'small', provider, ' · ' + entry.total + ' quiz runs · ' +
                 entry.valid + ' valid direct picks' + unavailable)), actions), findings);
         if (entry.series.origin === 'recorded') {
@@ -463,7 +464,9 @@
     }
 
     function versionLabel(entry, group = entries) {
-        const name = entry.model.label.replace(familyName(entry.model.family), '').replace(/^[- ]+/, '') || entry.model.label;
+        // The archived DeepSeek label includes “Chat” before the version number.
+        const name = entry.model.label.replace(familyName(entry.model.family), '')
+            .replace(/^[- ]+/, '').replace(/^Chat (?=V\d)/, '') || entry.model.label;
         const repeats = group.filter(other => other.version === entry.version);
         return repeats.length === 1 ? name : name + '·' + (repeats.indexOf(entry) + 1);
     }
@@ -565,7 +568,7 @@
     function familyOverview() {
         const group = AiData.representatives(entries);
         container.append(el('h2', '', 'Across model families'),
-            el('p', 'ai-description', 'One model per family, using the latest version evaluated under this protocol.'),
+            el('p', 'ai-description', 'Compare the latest evaluated version of each model family under this protocol.'),
             similarityMatrix(group, true), methodNote(group, true));
     }
 
@@ -636,7 +639,7 @@
     function historyPage(family) {
         if (!families.size) return index();
         const group = families.get(family);
-        const title = el('h2', '', familyName(family));
+        const title = el('h2', '', familyName(family) + ' lineage');
         const familyControl = el('div', 'ai-family', title);
         if (families.size > 1) {
             const picker = select('Model family', [...families.keys()].map(id => [id, familyName(id)]), family);
@@ -644,8 +647,11 @@
             familyControl.append(picker);
         }
         const [a, b] = group;
-        const compare = link('Compare all dimensions', comparisonUrl(a, group.at(-1)));
-        container.append(line(familyControl, compare));
+        const latest = group.at(-1);
+        const compare = link('Compare ' + versionLabel(a, group) + ' and ' + versionLabel(latest, group),
+            comparisonUrl(a, latest));
+        container.append(line(familyControl, compare),
+            el('p', 'ai-description', 'See how quiz matches and direct selections vary across versions of this model family.'));
         if (group.length === 2 && a.valid && b.valid && leaders(a, 2).length === 1 &&
             [a, b].every(entry => entry.directCounts.get(leaders(a, 2)[0]) === entry.valid)) {
             container.append(el('p', 'ai-description', 'Both versions chose ', systemLink(leaders(a, 2)[0]),

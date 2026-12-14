@@ -59,14 +59,14 @@ test('desktop shortcuts highlight the section while the menu follows the scoring
     await expect(page.locator('footer nav [aria-current]')).toHaveText('Overview');
 });
 
-test('AI quiz results is a page shortcut on wider screens and stays under Research on phones', async ({page}) => {
+test('AI perspectives is a page shortcut on wider screens and stays under Research on phones', async ({page}) => {
     await page.goto('/');
     const {revised} = require('./roster');
     const shortcut = page.locator('header .wide[href="llm_results.html"]');
     for (const width of [1280, 865, 768, 721]) {
         await page.setViewportSize({width, height:800});
         await expect(shortcut).toBeVisible();
-        await expect(page.locator('header .wide')).toHaveText(['Systems', 'How it works', 'AI quiz results']);
+        await expect(page.locator('header .wide')).toHaveText(['Systems', 'How it works', 'AI perspectives']);
         expect(await page.locator('header').evaluate(el => el.getBoundingClientRect().right <= innerWidth &&
             [...el.querySelectorAll('.brand, .wide')].every(a => a.offsetHeight === 44))).toBe(true);
     }
@@ -81,7 +81,7 @@ test('AI quiz results is a page shortcut on wider screens and stays under Resear
     await expect(shortcut).toBeHidden();
     await page.locator('#menu').click();
     await page.locator('#menu-links').getByRole('group', {name:'Research'})
-        .getByRole('link', {name:'AI quiz results'}).click();
+        .getByRole('link', {name:'AI perspectives'}).click();
     await expect(page.locator('.ai-index-row')).toHaveCount(revised.models);
 });
 

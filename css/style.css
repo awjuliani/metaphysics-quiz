@@ -2003,9 +2003,9 @@ th span {
     }
 }
 @media (min-width: 45rem) and (max-width: 54rem) {
-    header { gap: 1rem; }
+    header { gap: .85rem; }
     .brand { font-size: 1.25rem; }
-    #menu { margin-left: -.85rem; }
+    #menu { margin-left: -.7rem; }
 }
 @media (max-width: 45rem) {
     #guide-dimensions summary {

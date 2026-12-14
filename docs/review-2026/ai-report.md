@@ -4,7 +4,7 @@
 
 Run `npm run ai:report` from a checkout containing both historical snapshots. Node.js 20+ and Python 3.9+ suffice. The [importer](../../scripts/ai-archive.js) checks the frozen input hashes and calls the [reconstruction script](audit.py). The [report generator](../../scripts/ai-report.js) scores each recovered profile using the site's v1 scorer. No API client, credentials or network access are needed.
 
-The command writes the combined report and two protocol-specific pairs of files under the ignored `release-artifacts/ai-v1/` directory. The preview and static build retain the combined `data/ai-v1.json` and `data/ai-v1.csv` URLs. The Method tab offers only the selected set’s `ai-v1-revised` or `ai-v1-original` JSON and CSV files. The revised files exclude historical sources and archive verification counts. Review all six digests in [the packager](../../scripts/package-release.py) before release.
+The command writes the combined report and two protocol-specific pairs of files under the ignored `release-artifacts/ai-v1/` directory. The preview and static build retain the combined `data/ai-v1.json` and `data/ai-v1.csv` URLs. The Methodology tab offers only the selected set’s `ai-v1-revised` or `ai-v1-original` JSON and CSV files. The revised files exclude historical sources and archive verification counts. Review all six digests in [the packager](../../scripts/package-release.py) before release.
 
 - `report.json` contains the model registry, source snapshots, individual runs, scores and summaries. Historical explanations come from the frozen public archive. Render them as text.
 - `runs.csv` has one row per replicate, including all eight answers, the independent direct selection, both sets of leaders and the common minimum distance. A pipe separates joint leaders. Empty cells represent unavailable data. Full distances and presentation order are in JSON.
@@ -16,9 +16,9 @@ The command writes the combined report and two protocol-specific pairs of files 
 
 Those dates identify repository snapshots. We do not know the request dates, exact model revisions, sampling settings, routed providers, actual permutations or whether each quiz ran in one batch or eight requests. The [audit](README.md#2--the-model-archive-is-more-useful-than-it-looks) recovered eight normalized answers per run from the stored scores. Only the quiz answers are reconstructed. Direct picks and explanations were recorded separately.
 
-## Public views
+## AI perspectives
 
-All views use `llm_results.html`. Revised is the default. The URL parameter `protocol=original` selects the archive. Navigation preserves the selection, including on refresh. Switching from a profile keeps the same model when available in both sets and otherwise opens the other index. Historical profile, comparison and family links without the parameter still resolve to their original data. The model index, comparisons and history use the common 40-system scores. Earlier models also have an original-catalogue option in the score table. The [browser checks](../../tests/ai.spec.js) cover ties, quote attribution, both exports and five releases in a synthetic history.
+All views use `llm_results.html`. Revised is the default. The URL parameter `protocol=original` selects the archive. Navigation preserves the selection, including on refresh. Switching from a profile keeps the same model when available in both sets and otherwise opens the other index. Historical profile, comparison and family links without the parameter still resolve to their original data. The model index, comparisons and lineage tables use the common 40-system scores. Earlier models also have an original-catalogue option in the score table. The [browser checks](../../tests/ai.spec.js) cover ties, quote attribution, both exports and five releases in a synthetic lineage.
 
 | Query | What it opens |
 |---|---|
@@ -28,6 +28,8 @@ All views use `llm_results.html`. Revised is the default. The URL parameter `pro
 | `?view=families` | Cross-family quiz similarity, one representative per family in the active protocol. |
 | `?view=history&family=gpt` | Revised GPT-5.1, 5.2, 5.4 and 5.5. Switch to Original to browse the earlier GPT-5.1. The separate reference replication stays private. |
 | `?view=history&family=claude-opus` | Versions in release order. The two quiz tables follow the union of mean and first-place leaders. Direct choices have their own leaders. |
+| `?view=history&family=deepseek-chat` | DeepSeek Chat V3.1, V3.2 and V4.1 Flash. The Flash profile identifies the December 14 checkpoint. |
+| `?view=history&family=grok-fast` | Grok 4.20, 4.3, 4.5, 4.6 and 4.7 in release order. |
 | `?view=history&family=claude-opus&track=divinity` | All four answer frequencies with counts per version. Use a system ID in place of the dimension to follow all three measures for that system. |
 | `?view=method` | Definitions, archive limitations and downloads. |
 
@@ -37,7 +39,7 @@ When one version has multiple studies, its links use the full `version/study/con
 
 Families includes single-version families. It uses the highest editorial release order per family under the selected protocol, breaking repeated releases by most recent evaluation date. Each representative contributes one evaluation. There is no pooling. On narrow screens the cross-family matrix rounds percentages to whole numbers. Selecting a pair opens the comparison with two decimals.
 
-History lists families with at least two versions under the selected protocol. The four GPT versions use the same 20 presentations each. Historical profiles retain their original URLs. The selected protocol determines which GPT-5.1 appears in the index and comparison selectors. Results from different protocols remain separate.
+Lineage lists families with at least two versions under the selected protocol. Existing links retain the `view=history` parameter. The comparison shortcut names the first and last displayed versions in release order. A matrix cell opens any other pair. Historical profiles retain their original URLs. The selected protocol determines which GPT-5.1 appears in the index and comparison selectors. Results from different protocols remain separate.
 
 Each off-diagonal cell averages v1 similarity over all pairs of valid answer profiles between the two columns. The diagonal compares all distinct pairs of runs within one column. Identical profiles from different runs still count. A cell with no eligible pair displays a dash. Direct choices and named-system matches have no bearing on these scores.
 
@@ -63,7 +65,7 @@ Keep attempt IDs, private responses, timestamps, costs and retry logs in the col
 - **Averages and spread.** Rank by summed integer distance over valid quizzes. Preserve every tied mean leader. Round only for display. `deviation` is the population standard deviation of similarity across observed runs in percentage points. With no valid quizzes the score summary is null.
 - **First places.** `first` counts every appearance among the closest systems. `soleFirst` counts outright wins. `credit` awards each of k co-leaders 1/k. Only credit sums to the number of valid quizzes when ties occur.
 - **Frequencies.** Divide each option count by `validQuizzes`. Divide a direct selection count by `direct.valid`. Show missing and invalid counts. A system absent from a menu was unavailable. A zero count means it was offered. A direct pick and a quiz share a replicate number for bookkeeping only.
-- **History.** `history(report, family)` orders versions by release order and keeps their studies distinct. Compare the same dimension or system across versions. Show the questionnaire, menu and protocol for each series. For Claude Opus 4.5 and 4.6, both the wording and direct menu changed. Unknown protocols cannot establish equivalent collection conditions.
+- **Lineage.** `history(report, family)` orders versions by release order and keeps their studies distinct. Compare the same dimension or system across versions. Show the questionnaire, menu and protocol for each series. For Claude Opus 4.5 and 4.6, both the wording and direct menu changed. Unknown protocols cannot establish equivalent collection conditions.
 
 ## Reference protocol for v1.6
 

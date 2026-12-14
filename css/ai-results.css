@@ -15,6 +15,8 @@
     font-size: clamp(2.2rem, 4.3vw, 3.25rem);
 }
 #archive-size { margin-top: .28rem; }
+.ai-protocol-picker { display: grid; justify-items: center; gap: .35rem; }
+.ai-protocol-picker:has([hidden]) { display: none; }
 .ai-protocol {
     display: inline-flex;
     gap: .2rem;
@@ -390,11 +392,12 @@
     .ai-history .ai-winner { box-shadow: inset 0 -2px var(--tone); }
 }
 @media (max-width: 44rem) {
-    .llm_results .ai-nav { gap: .6rem; justify-content: space-between; font-size: .9rem; margin-top: .45rem; }
+    .llm_results .ai-nav { gap: .35rem; justify-content: space-between; font-size: .9rem; margin-top: .45rem; }
     .ai-nav a:last-child { margin-left: 0; }
     .llm_results .action-link, .ai-toggle { font-size: .86rem; }
     .llm_results :is(#llm-container, #ai-method) { margin-top: 1rem; }
     .ai-intro { gap: .95rem; flex-direction: column; align-items: stretch; }
+    .ai-protocol-picker { justify-items: stretch; text-align: center; }
     .ai-protocol a { min-height: 44px; }
     .ai-line { gap: .3rem .7rem; }
     .ai-line .links { gap: 1rem; }
@@ -582,7 +585,11 @@
     .ai-matrix { display: block; padding-block: 1rem; }
     .ai-matrix-intro p { max-width: none; font-size: .87rem; }
     .ai-matrix-grid { margin-top: .7rem; }
-    .llm_results .ai-heatmap { border-spacing: .2rem; }
+    .llm_results .ai-heatmap {
+        /* Fit five releases on narrow phones, retaining 44px targets and a sticky row label. */
+        min-width: calc(2.8rem + var(--columns) * (44px + .2rem));
+        border-spacing: .2rem;
+    }
     .llm_results .ai-heatmap th:first-child { width: 2.4rem; }
     .ai-heatmap a { font-size: clamp(.74rem, 3.4vw, .96rem); min-height: 44px; border-radius: .34rem; }
 }
@@ -621,4 +628,5 @@
 }
 @media (max-width: 24rem) {
     .llm_results .ai-nav { gap: .25rem; font-size: .84rem; }
+    .ai-nav [data-view=method] span { display: none; }
 }

@@ -20,6 +20,10 @@ function profileId(published, series) {
 test('the index preserves ties and direct denominators, with links to every evaluated profile', {tag:'@smoke'}, async ({page}) => {
     await page.goto(archive);
     const rows = page.locator('.ai-index-row');
+    await expect(page.getByRole('heading',{level:1})).toHaveText('AI perspectives');
+    await expect(page.locator('.ai-index-head span')).toHaveText([
+        'Model', 'Closest on average', 'Most frequent match', 'Most frequent selection',
+    ]);
     await expect(page.locator('#archive-size')).toHaveText(revised.models + ' models · ' + revised.runs + ' quiz runs · 40 systems');
     await expect(rows).toHaveCount(revised.models);
     await expect(rows.locator('.ai-model').filter({hasText:'GPT-'})).toHaveText(revised.histories.gpt.map(v => 'GPT-' + v + 'OpenAI'));
@@ -110,7 +114,7 @@ test('all eight tetralemmas can be previewed, pinned and expanded without moving
 
 test('scores distinguish unavailable choices from zero, and keep the selected catalogue and ordering', async ({page}) => {
     await page.goto(archive + '?model=claude-opus-4.5');
-    await page.getByRole('link', {name: 'All 40 scores'}).click();
+    await page.getByRole('link', {name: 'View all scores'}).click();
     const rows = page.locator('.ai-scores tbody tr');
     await expect(rows).toHaveCount(40);
     const direct = rows.locator('td:last-child');
@@ -173,8 +177,15 @@ test('history follows release order, keeps ties and scales to five columns on a 
     await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
     await page.reload();
     await expect(versions).toHaveText(['4.5', '4.6', '4.7', '4.8', '4.9']);
+    const matrix = page.locator('.ai-heatmap');
+    await expect(matrix.locator('td a')).toHaveCount(25);
     for (const width of [1280, 768, 390, 320]) {
         await page.setViewportSize({width, height: 800});
+        expect(await matrix.evaluate(table =>
+            table.parentNode.scrollWidth <= table.parentNode.clientWidth &&
+            [...table.querySelectorAll('a')].every(a =>
+                a.scrollWidth <= a.clientWidth + 1 && a.clientWidth >= 44 && a.clientHeight >= 44)
+        )).toBe(true);
         expect(await tables.evaluateAll(nodes => nodes.every(table => {
             const header = [...table.querySelectorAll('thead th')].slice(1);
             return [...table.tBodies[0].rows].every(row => [...row.querySelectorAll('td')].every((cell,i) =>
@@ -233,7 +244,7 @@ test('a recorded repeat and an undated third release survive generation, sorting
     await expect(page.locator('.ai-history').last().locator('td')).toHaveText([
         '20 / 20 (highest)', '20 / 20 (highest)', '20 / 20 (highest)', '1 / 1 (highest)',
     ]);
-    await page.getByRole('link', {name: 'Compare all dimensions'}).click();
+    await page.getByRole('link', {name: 'Compare 4.5 and Test'}).click();
     await expect(page.getByLabel('First model')).toHaveValue('claude-opus-4.5');
     await expect(page.getByLabel('Second model')).toHaveValue(version);
     await expect(page.locator('.ai-pair-row').nth(2)).toContainText('1 / 1 valid picks');
@@ -259,7 +270,7 @@ test('a study with only direct responses cannot hide the archive or produce fict
         'No valid quizzes', 'No valid quizzes', 'Process Philosophy1 / 1 valid picks',
     ]);
     await expect(page.locator('.ai-tile')).toHaveCount(0);
-    await page.getByRole('link', {name:'All 40 scores'}).click();
+    await page.getByRole('link', {name:'View all scores'}).click();
     const process = page.locator('.ai-scores tbody tr').filter({hasText:'Process Philosophy'});
     await expect(process.locator('td')).toHaveText(['—','—','1/1']);
     await page.locator('[data-view=compare]').click();
@@ -274,16 +285,17 @@ test('a study with only direct responses cannot hide the archive or produce fict
 test('score and answer displays round correctly for both catalogues and an invalid pick', async ({page, published}) => {
     // Exercise the display paths. The data suite checks the arithmetic for every series.
     for (const [version, condition] of [['qwen3-max','historical'], ['claude-opus-4.6','historical'],
-        ['claude-opus-4.7','revised']]) {
+        ['claude-opus-4.7','revised'], ['deepseek-v4.1-flash-1214','revised']]) {
         const series = published.series.find(s => s.version === version && s.condition === condition);
         const {summary} = series;
         await page.goto(archive + '?model=' + profileId(published, series));
+        if (series.revision) await expect(page.locator('.ai-record')).toContainText(series.revision);
         await page.locator('.ai-toggle').click();
         const answers = await page.locator('.ai-tile .ai-option').evaluateAll(rows =>
             rows.map(row => [row.firstChild.textContent, row.lastChild.textContent]));
         expect(answers).toEqual(dimensions.flatMap(dim => dim.options.map(({value}) =>
             [value, Number((100 * summary.answers[dim.id][value] / summary.validQuizzes).toFixed(1)) + '%'])));
-        await page.getByRole('link', {name:'All 40 scores'}).click();
+        await page.getByRole('link', {name:'View all scores'}).click();
         for (const mode of summary.original ? ['common', 'original'] : ['common']) {
             if (mode === 'original') await page.getByLabel('Scoring catalogue').selectOption(mode);
             const rows = page.locator('.ai-scores tbody tr');
@@ -369,14 +381,14 @@ test('protocol follows tabs, comparisons, deep links and switching a model with 
     await expect(page.locator('[data-protocol=original]')).toHaveAttribute('aria-current','true');
     await page.click('[data-protocol=revised]');
     await expect(page.locator('.ai-record')).toContainText('revised-1');
-    await page.getByRole('link', {name:'All 40 scores'}).click();
+    await page.getByRole('link', {name:'View all scores'}).click();
     await page.click('[data-protocol=original]');
     await expect(page.locator('main h2:visible')).toHaveText('System scores');
     await expect(page.getByLabel('Scoring catalogue')).toBeVisible();
     await page.goto(archive + '?protocol=original&view=history&family=claude-opus&track=divinity');
     await page.click('[data-protocol=revised]');
     await expect(page.getByLabel('Dimension or system')).toHaveValue('divinity');
-    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus');
+    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus lineage');
     await page.goto(archive);
     await expect(page.locator('[data-protocol=revised]')).toHaveAttribute('aria-current','true');
 });
@@ -396,7 +408,7 @@ test('protocol switches follow the visible comparison and history even with a st
     await page.getByLabel('Dimension or system').selectOption('divinity');
     await page.click('[data-protocol=original]');
     await expect(page.getByLabel('Dimension or system')).toHaveValue('divinity');
-    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus');
+    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus lineage');
 });
 
 test.describe('touch interactions', () => {
@@ -427,10 +439,37 @@ test.describe('touch interactions', () => {
     });
 });
 
-test('History compares the four revised GPT profiles and keeps the archive accessible', async ({page}) => {
+test('the lineage link names and opens the first and last versions in the displayed protocol', async ({page}) => {
+    await page.goto(archive);
+    const nav = page.getByRole('navigation', {name:'AI perspectives'});
+    await expect(nav.getByRole('link')).toHaveText(['Models', 'Compare', 'Families', 'Lineage', 'Methodology']);
+    await expect(page.getByText('Evaluation protocol', {exact:true})).toBeVisible();
+    for (const width of [1280, 721, 390, 375, 320]) {
+        await page.setViewportSize({width, height:800});
+        expect(await nav.locator('a').evaluateAll(links => new Set(links.map(a => a.offsetTop)).size)).toBe(1);
+    }
+    for (const [family, versions] of Object.entries(revised.histories)) {
+        await page.goto(archive + '?view=history&family=' + family);
+        await expect(nav.getByRole('link', {name:'Lineage'})).toHaveAttribute('aria-current','page');
+        const headers = page.locator('.ai-history').first().locator('thead a');
+        await expect(headers).toHaveText(versions);
+        const ids = await headers.evaluateAll(links => links.map(a => new URL(a.href).searchParams.get('model')));
+        const name = 'Compare ' + versions[0] + ' and ' + versions.at(-1);
+        await page.getByRole('link', {name, exact:true}).click();
+        await expect(page.getByLabel('First model')).toHaveValue(ids[0]);
+        await expect(page.getByLabel('Second model')).toHaveValue(ids.at(-1));
+        await expect(page.locator('[data-protocol=revised]')).toHaveAttribute('aria-current','true');
+    }
+    await page.goto(archive + '?view=history&protocol=original');
+    await page.getByRole('link', {name:'Compare 4.5 and 4.6', exact:true}).click();
+    await expect(page.locator('[data-protocol=original]')).toHaveAttribute('aria-current','true');
+    await expect(page.getByLabel('Second model')).toHaveValue('claude-opus-4.6/archive-40/historical');
+});
+
+test('Lineage compares the four revised GPT profiles and keeps the archive accessible', async ({page}) => {
     await page.goto(archive + '?view=history');
     const matrix = page.locator('.ai-heatmap');
-    await expect(page.locator('main h2:visible')).toHaveText('GPT');
+    await expect(page.locator('main h2:visible')).toHaveText('GPT lineage');
     await expect(matrix.locator('thead th[scope=col]')).toHaveText(revised.histories.gpt);
     await expect(matrix.locator('td a')).toHaveText([
         '77.47%','64.19%','64.69%','63.44%',
@@ -462,7 +501,7 @@ test('History compares the four revised GPT profiles and keeps the archive acces
     await expect(page.locator('.ai-record')).toHaveCount(0);
     await expect(page.locator('.ai-note')).toContainText('reconstructed');
     await page.click('[data-view=history]');
-    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus');
+    await expect(page.locator('main h2:visible')).toHaveText('Claude Opus lineage');
     await expect(matrix.locator('td a')).toHaveText(['90.00%', '75.41%', '75.41%', '71.12%']);
     await page.click('[data-protocol=revised]');
     await expect(matrix.locator('td a')).toHaveCount(revised.histories['claude-opus'].length ** 2);

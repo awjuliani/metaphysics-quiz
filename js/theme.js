@@ -63,7 +63,7 @@
                 name: 'Research',
                 shortcut: 'page',
                 pages: [
-                    ['llm_results.html', 'AI quiz results'],
+                    ['llm_results.html', 'AI perspectives'],
                     ['leaderboard.html', 'Historical leaderboard'],
                 ],
             },

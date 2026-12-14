@@ -10,7 +10,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **System Matching**: Compare your profile against 40 major philosophical systems, including Stoicism, Spinozism, Advaita Vedanta, Scientific Materialism, and more.
 -   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
--   **AI quiz results** open on 13 revised evaluations across seven model families. Switch to Original for the archived results. Families compares the latest evaluated version of each family. History shows changes within one family. Each protocol has its own profiles, comparisons and downloads.
+-   **AI perspectives** shows 19 revised evaluations across seven model families. Switch to Original for the archived results. Families compares the latest evaluated version of each family. Lineage shows changes within one family. Each protocol has its own profiles, comparisons and downloads.
 -   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
 -   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
 -   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
@@ -46,9 +46,9 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). The preview serves only public files, including the same historical leaderboard as the static build. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
-Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT history](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt) or [Claude Opus history](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus). The preview generates the report at startup. Restart it after changing report inputs or the generator.
+Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt), [Claude Opus lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus), [DeepSeek lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=deepseek-chat) or [Grok lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=grok-fast). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
-Run `npm run build` to write the public site to `dist/`. The Method tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
+Run `npm run build` to write the public site to `dist/`. The Methodology tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 ## Plan an AI study offline
 
@@ -56,7 +56,7 @@ Run `npm run ai:plan` to preview 20 evaluations of a placeholder model under the
 
 ## Collect or simulate a study
 
-Run `npm run ai:collect -- studies/pilot.json --policy studies/example-policy.json` for an offline estimate with illustrative rates. Add `--simulate` to exercise collection with fabricated replies. The [collection guide](docs/review-2026/ai-collection.md) explains private journals, resuming, spending controls and the separate `--live` option for paid calls. No model SDK is required for this workflow.
+Run `npm run ai:collect -- studies/pilot.json --policy studies/example-policy.json` for an offline estimate with illustrative rates. New studies default to 8,192 output tokens per request. An explicit `maxTokens` overrides this limit. Add `--simulate` to exercise collection with fabricated replies. The [collection guide](docs/review-2026/ai-collection.md) explains private journals, resuming, spending controls and the separate `--live` option for paid calls. No model SDK is required for this workflow.
 
 ## Review and prepare AI results
 
@@ -68,7 +68,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.7.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
+Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.7.1 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
 
 Follow the [release guide](docs/review-2026/release-automation.md) for explicit deployment, verification, tagging and recovery. [Quiz checks](.github/workflows/test.yml) run on pull requests and master pushes. Only the separate [manual Pages workflow](.github/workflows/release.yml) deploys. The [v1.6.0 record](docs/review-2026/release-1.6.0.md) and [original counts transition](docs/review-2026/release-a.md) document the previous release and read-only database.
 

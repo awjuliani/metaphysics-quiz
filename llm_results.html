@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>AI quiz results · What’s Your Metaphysics?</title>
+        <title>AI perspectives · What’s Your Metaphysics?</title>
         <link rel="icon" type="image/svg+xml" href="orbit.svg" />
         <script src="js/theme.js?v=__SITE_VERSION__"></script>
         <link rel="stylesheet" href="css/style.css?v=__SITE_VERSION__" />
@@ -15,20 +15,23 @@
             <div class="ai-intro">
                 <div>
                     <p class="eyebrow">Research</p>
-                    <h1>AI quiz results</h1>
+                    <h1>AI perspectives</h1>
                     <p id="archive-size" class="small"></p>
                 </div>
-                <nav class="ai-protocol" aria-label="Evaluation protocol" hidden>
-                    <a data-protocol="revised" href="llm_results.html">Revised</a>
-                    <a data-protocol="original" href="llm_results.html?protocol=original">Original</a>
-                </nav>
+                <div class="ai-protocol-picker">
+                    <span class="small" id="protocol-label">Evaluation protocol</span>
+                    <nav class="ai-protocol" aria-labelledby="protocol-label" hidden>
+                        <a data-protocol="revised" href="llm_results.html">Revised</a>
+                        <a data-protocol="original" href="llm_results.html?protocol=original">Original</a>
+                    </nav>
+                </div>
             </div>
-            <nav class="ai-nav" aria-label="AI quiz results">
+            <nav class="ai-nav" aria-label="AI perspectives">
                 <a href="llm_results.html" data-view="models">Models</a>
                 <a href="llm_results.html?view=compare" data-view="compare">Compare</a>
                 <a href="llm_results.html?view=families" data-view="families">Families</a>
-                <a href="llm_results.html?view=history" data-view="history">History</a>
-                <a href="llm_results.html?view=method" data-view="method">Method</a>
+                <a href="llm_results.html?view=history" data-view="history">Lineage</a>
+                <a href="llm_results.html?view=method" data-view="method">Method<span>ology</span></a>
             </nav>
             <div id="llm-container"><p role="status">Loading results…</p></div>
             <section id="ai-method" hidden>
@@ -38,7 +41,11 @@
                     <h3 id="recorded-heading">Recorded evaluations</h3>
                     <p id="recorded-size"></p>
                     <p>We save the eight answers directly and score them against the same 40 systems. Each evaluation has its own date and protocol. A repeated evaluation gets a separate profile. We count valid choices even when a quotation is withheld.</p>
-                    <p id="recorded-revised" hidden>The revised protocol asks which position the model judges most likely to be true. It uses the same concise questions and descriptions as the human quiz, without philosophical labels. Questions and answer orders vary. Each answer appears equally often in each position. The separate direct request lists the 40 systems in shuffled order, without books or examples. Qwen3.7 Max used an 8,192-token output limit after two preliminary quizzes reached the usual 2,048-token limit. The preliminary responses are excluded.</p>
+                    <div id="recorded-revised" hidden>
+                        <p>The revised protocol asks which position the model judges most likely to be true. It uses the same concise questions and descriptions as the human quiz, without philosophical labels. Questions and answer orders vary. Each answer appears equally often in each position. The separate direct request lists the 40 systems in shuffled order, without books or examples.</p>
+                        <p>Each model receives the same 20 question and answer orders. A quiz counts only if all eight answers are valid. A direct selection counts independently. Each profile shows how many responses counted.</p>
+                        <p>Some models use part of their output allowance for reasoning. We list the requested token limit and provider on each profile. Differences in these settings can affect how often models finish. Preliminary studies used to check routing, response format or token limits are excluded.</p>
+                    </div>
                     <p id="recorded-randomized" hidden>The randomized protocol shuffles the questions and system menu. Each answer appears equally often in every position. The system named in the example also rotates.</p>
                     <p id="recorded-reference" hidden>The reference protocol shuffles the questions and system menu, keeps the original answer order and uses the Platonism example.</p>
                 </div>
@@ -51,13 +58,13 @@
                 <dl>
                     <dt>Closest on average</dt>
                     <dd>The system with the highest mean similarity across valid quizzes. We use the <a href="improve.html#scoring">same scoring rule as the human quiz</a>, keeping exact values until display. The spread (±) is one population standard deviation across runs, in percentage points.</dd>
-                    <dt>First most often</dt>
+                    <dt>Most frequent match</dt>
                     <dd>Every system tied for the closest match gets a first-place appearance. The counts can add up to more than the number of runs. A system can have the highest mean without often coming first.</dd>
-                    <dt>Top direct choice</dt>
-                    <dd>The most frequently named system among valid direct responses. A dash in the scores table means a system was unavailable. Zero means it was offered but never selected.</dd>
+                    <dt>Most frequent selection</dt>
+                    <dd>The system the model named most often when asked to choose directly. We count only valid responses. A dash in the scores table means a system was unavailable. Zero means it was offered but never selected.</dd>
                 </dl>
                 <h3>Profile similarity</h3>
-                <p>Families shows the latest evaluated version of each model family for the selected protocol. A repeat of the same version uses its most recent evaluation. History shows individual versions and studies within a family.</p>
+                <p>The Families tab compares the latest evaluated version of each family under the selected protocol. If a version was evaluated more than once, we use its most recent evaluation. The Lineage tab shows each version and evaluation within one family.</p>
                 <p>Both matrices compare every valid quiz from one version with every valid quiz from the other, using the same eight-dimension scoring rule. The matrix shows the average similarity across those pairs. Direct selections play no part in this score.</p>
                 <p>The diagonal compares different runs of one version. For 20 quizzes there are 190 distinct pairs within a version and 400 pairs between two versions. A dash means there are too few valid quizzes to compare.</p>
                 <div id="original-comparison" hidden>
