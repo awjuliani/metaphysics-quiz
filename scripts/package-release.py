@@ -9,10 +9,14 @@ from pathlib import Path
 
 FALLBACK = "847a6bd85c3c9ab8eb0acde6d1835fc97a4c7033"
 FROZEN_DATE = "2026-12-13"
-# These two public files are regenerated from the archive and explicitly reviewed studies.
+# Combined and protocol-specific exports from the archive and reviewed studies.
 AI_FILES = {
-    "data/ai-v1.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
-    "data/ai-v1.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
+    "data/ai-v1-original.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
+    "data/ai-v1-original.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
+    "data/ai-v1-revised.json": "e2fc1848e8cf11b6bdf7f326c8dd006fd2c3039fbe3c6aa3f20aa0e8a9723ce7",
+    "data/ai-v1-revised.csv": "3c9a4842f383ff1142a67d1d915d6dfabb96ec71cd4ae860a334c494908ce87c",
+    "data/ai-v1.json": "e017b30377885a6688e998f9993500baf3ba8f3e964aed6f06f8b1a8bba29fde",
+    "data/ai-v1.csv": "19ddd8d53539e997564c14267acfd9800eac10680964201324d6cfefaaa51fb2",
 }
 
 
@@ -86,7 +90,7 @@ def package():
     if args.expected_sha256 is not None and sha != args.expected_sha256:
         raise SystemExit("Payload does not match the reviewed ZIP digest.")
     manifest = {
-        "release": "Phase 1A fallback" if fallback else "v1.5.0 candidate",
+        "release": "Phase 1A fallback" if fallback else "v1.6.0 candidate",
         "revision": revision,
         "baseline": baseline["revision"],
         "questionnaire": {"version": "v1", "language": "en", "modes": ["concise", "expanded"]},

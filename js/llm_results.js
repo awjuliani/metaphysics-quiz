@@ -5,7 +5,7 @@
     const params = new URLSearchParams(location.search);
     const {labels, leaders, value} = AiData;
     const [report, {dimensions, systems}] = await Promise.all([
-        fetchData('data/ai-v1.json'), loadQuizData(),
+        fetchData('data/ai-v1.json' + new URL(document.currentScript.src).search), loadQuizData(),
     ]);
     const all = AiData.prepare(report, dimensions, systems);
     const protocol = AiData.protocolFor(all, params);

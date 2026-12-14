@@ -53,7 +53,7 @@ async function check(browser, width) {
     await page.route('**/*', (route) => {
         const url = route.request().url();
         const name = url.slice(base.length).split('?')[0] || 'index.html';
-        if (/\.(js|css)$/.test(name) && new URL(url).search !== '?v=1.5.0') {
+        if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=1.6.0') {
             failures.push('Unversioned release asset: ' + url);
         }
         const file = path.resolve(dist, name);
@@ -136,6 +136,16 @@ async function check(browser, width) {
         if (hash) assert(ids.get(name).has(decodeURIComponent(hash.slice(1))), 'Missing anchor: ' + href);
     }
     const archive = base + 'llm_results.html';
+    await page.goto(archive);
+    await page.waitForSelector('.ai-index-row');
+    assert.equal(await page.locator('.ai-index-row').count(), 13);
+    await page.click('[data-view=families]');
+    await page.waitForSelector('.ai-across td a');
+    assert.equal(await page.locator('.ai-across td a').count(), 49);
+    await page.click('[data-view=method]');
+    await page.waitForSelector('#ai-method');
+    const revised = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
+    assert.deepEqual(revised, [base + 'data/ai-v1-revised.csv', base + 'data/ai-v1-revised.json']);
     await page.goto(archive + '?model=claude-opus-4.6');
     await page.waitForSelector('.ai-quote blockquote');
     assert.equal(await page.locator('.ai-tile').count(), 8);
@@ -154,7 +164,7 @@ async function check(browser, width) {
     assert.equal(await page.isChecked('#differences-only'), true);
     await page.goto(correctionUrl);
     await page.waitForSelector('#review-issue[href]');
-    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.5\.0/);
+    assert.match(await page.textContent('#current-position'), /Deism · Ontology · Dualism · v1\.6\.0/);
     await page.goto(base + 'explore.html#ash%27arism-occasionalism');
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);

@@ -284,7 +284,7 @@ test('model text is literal, with destinations limited to catalogued systems', a
     data.models.find(target).model = raw;
     const run = data.series.find(target).runs[0];
     run.direct.explanation = raw;
-    await page.route('**/data/ai-v1.json', route => route.fulfill({json:data}));
+    await page.route('**/data/ai-v1.json*', route => route.fulfill({json:data}));
     await page.goto('/llm_results.html?model=claude-opus-4.6&run=1');
     await expect(page.locator('.ai-quote blockquote')).toContainText(raw);
     await expect(page.locator('#llm-container b')).toHaveCount(0);
@@ -293,7 +293,7 @@ test('model text is literal, with destinations limited to catalogued systems', a
     await page.reload();
     await expect(page.getByRole('button', {name: 'Retry'})).toBeVisible();
     await expect(page.locator('.system-link')).toHaveCount(0);
-    await page.unroute('**/data/ai-v1.json');
+    await page.unroute('**/data/ai-v1.json*');
     await page.getByRole('button', {name: 'Retry'}).click();
     await expect(page.locator('.ai-attribution a')).toHaveAttribute('href', 'explore.html#process-philosophy');
 });
@@ -1247,7 +1247,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v1.5.0');
+    expect(url.searchParams.get('body')).toContain('v1.6.0');
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

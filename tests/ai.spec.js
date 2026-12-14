@@ -172,7 +172,7 @@ test('history follows release order, keeps ties and scales to five columns on a 
             label: 'Claude Opus 4.' + i, releaseOrder: i - 4});
         data.series.unshift({...data.series.find(s => s.version === opus), version});
     }
-    await page.route('**/data/ai-v1.json', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
     await page.reload();
     await expect(versions).toHaveText(['4.5', '4.6', '4.7', '4.8', '4.9']);
     for (const width of [1280, 768, 390, 320]) {
@@ -225,7 +225,7 @@ test('a recorded repeat and an undated third release survive generation, sorting
     const data = archiveReport({models:[third], series:[{...repeat, version, runs}, {...repeat, study:'repeat'}]});
     data.series.reverse();
     data.models.reverse();
-    await page.route('**/data/ai-v1.json', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
     await page.goto(archive + '?protocol=original&view=history&family=claude-opus');
     await expect(page.locator('#archive-size')).toContainText('9 models · 182 quiz runs');
     const heads = page.locator('.ai-history').first().locator('thead a');
@@ -253,7 +253,7 @@ test('a study with only direct responses cannot hide the archive or produce fict
     const [study] = simulation(model, source.series.find(s => s.version === opus)).series;
     study.runs = [{...study.runs[0], answers:null}];
     const data = archiveReport({series:[study]});
-    await page.route('**/data/ai-v1.json', r => r.fulfill({json:data}));
+    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:data}));
     await page.goto(archive);
     await expect(page.locator('.ai-index-row')).toHaveCount(9);
     await page.locator('.ai-index-row').filter({hasText:'simulation'}).click();
@@ -319,7 +319,7 @@ test('reviewed studies show dates, protocol, independent counts and only approve
     const latest = reviewed.series.at(-1);
     latest.collection = {provider:'example'};
     latest.runs[0].direct.explanation = '<b>Exact wording</b>';
-    await page.route('**/data/ai-v1.json', r => r.fulfill({json:reviewed}));
+    await page.route('**/data/ai-v1.json*', r => r.fulfill({json:reviewed}));
     for (const width of [1280, 320]) {
         await page.setViewportSize({width, height:800});
         await page.goto(archive + '?model=' + opus + '/reviewed-test/reference');
