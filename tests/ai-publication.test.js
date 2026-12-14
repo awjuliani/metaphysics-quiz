@@ -146,6 +146,6 @@ test('protocol downloads partition the combined report and preserve original byt
     assert.deepEqual(revised.series, combined.series.filter(s => s.protocol === 'revised-1'));
     assert.deepEqual(revised.models.map(m => m.version).sort(), revised.series.map(s => s.version).sort());
     const rows = files['data/ai-v1-revised.csv'].trimEnd().split('\n').slice(1);
-    assert.equal(rows.length, 260);
+    assert.equal(rows.length, require('./roster').revised.runs);
     assert.ok(rows.every(row => row.includes('"revised-1"') && !row.includes('archive-')));
 });

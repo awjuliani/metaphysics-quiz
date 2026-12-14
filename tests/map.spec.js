@@ -1,14 +1,11 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./browser');
 const systems = require('../data/systems.json');
 const Scoring = require('../js/distance-calc');
 const Catalogue = require('../js/catalogue');
 
-test.beforeEach(async ({ page, baseURL }) => {
-    await page.route('**/*', (route) => {
-        const url = new URL(route.request().url());
-        return url.origin === baseURL ? route.continue() : route.abort();
-    });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+// Inspect settled geometry synchronously after selection.
+test.beforeEach(async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
 });
 
 for (const width of [320, 390, 1280]) {
@@ -135,7 +132,7 @@ for (const width of [320, 390, 1280]) {
     });
 }
 
-test('map search, keyboard, deep link, neighbor navigation and reset', async ({ page, baseURL }) => {
+test('map search, keyboard, deep link, neighbor navigation and reset', {tag:'@smoke'}, async ({ page, baseURL }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
     await page.goto('/map.html?system=invalid');
     const search = page.getByRole('searchbox');

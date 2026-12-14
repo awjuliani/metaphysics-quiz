@@ -1,4 +1,4 @@
-const {test, expect} = require('@playwright/test');
+const {test: base, expect} = require('./browser');
 const {archiveReport} = require('../scripts/ai-archive');
 const {publicReport, publicFiles} = require('../scripts/ai-publication');
 const {simulation} = require('./ai-fixture');
@@ -6,32 +6,28 @@ const dimensions = require('../data/dimensions.json');
 const archive = '/llm_results.html';
 const opus = 'claude-opus-4.6';
 const profile = archive + '?model=' + opus;
-const published = publicReport();
+const {original, revised} = require('./roster');
+// Only tests that inspect the full export pay for its reconstruction.
+const test = base.extend({
+    published: [async ({}, use) => use(publicReport()), {scope:'worker'}],
+});
 
-function profileId(series) {
+function profileId(published, series) {
     return published.series.some(s => s.version === series.version && s.study !== series.study)
         ? [series.version, series.study, series.condition].join('/') : series.version;
 }
 
-test.beforeEach(async ({page, baseURL}) => {
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('close', () => expect(errors).toEqual([]));
-    await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ?
-        route.continue() : route.abort());
-});
-
-test('the index preserves ties and direct denominators, with links to every evaluated profile', async ({page}) => {
+test('the index preserves ties and direct denominators, with links to every evaluated profile', {tag:'@smoke'}, async ({page}) => {
     await page.goto(archive);
     const rows = page.locator('.ai-index-row');
-    await expect(page.locator('#archive-size')).toHaveText('13 models · 260 quiz runs · 40 systems');
-    await expect(rows).toHaveCount(13);
-    await expect(rows.locator('.ai-model').filter({hasText:'GPT-'})).toHaveText(['GPT-5.1OpenAI','GPT-5.2OpenAI','GPT-5.4OpenAI','GPT-5.5OpenAI']);
+    await expect(page.locator('#archive-size')).toHaveText(revised.models + ' models · ' + revised.runs + ' quiz runs · 40 systems');
+    await expect(rows).toHaveCount(revised.models);
+    await expect(rows.locator('.ai-model').filter({hasText:'GPT-'})).toHaveText(revised.histories.gpt.map(v => 'GPT-' + v + 'OpenAI'));
     await expect(rows.filter({hasText:'Claude Opus 4.7'})).toContainText('13 / 19');
     await expect(page.locator('[data-protocol=revised]')).toHaveAttribute('aria-current','true');
     await page.locator('[data-protocol=original]').click();
-    await expect(page.locator('#archive-size')).toHaveText('8 models · 160 quiz runs · 40 systems');
-    await expect(rows).toHaveCount(8);
+    await expect(page.locator('#archive-size')).toHaveText(original.models + ' models · ' + original.runs + ' quiz runs · 40 systems');
+    await expect(rows).toHaveCount(original.models);
     await expect(rows.filter({hasText:'GPT-5.5'})).toHaveCount(0);
     await expect(rows.filter({hasText: 'DeepSeek'})).toContainText('4 / 17');
     await expect(rows.filter({hasText: 'Grok'})).toContainText('12 / 18');
@@ -47,11 +43,12 @@ test('the index preserves ties and direct denominators, with links to every eval
     await expect(page.getByLabel('First model')).toHaveValue('qwen3-max');
 });
 
-test('all approved and archived quotes retain their own wording, system and run, including minority choices', async ({page}) => {
+test('all approved and archived quotes retain their own wording, system and run, including minority choices', async ({page, published}) => {
     let checked = 0;
-    for (const series of publicReport().series) {
+    for (const series of published.series) {
         const runs = series.runs.filter(r => r.direct.status === 'valid' && r.direct.explanation);
-        const id = profileId(series);
+        if (!runs.length) continue;
+        const id = profileId(published, series);
         await page.goto(archive + '?model=' + id + '&run=' + runs[0].replicate);
         const displayed = await page.locator('.ai-quote').evaluate((figure, count) => {
             const next = figure.querySelector('[aria-label="Next explanation"]');
@@ -62,7 +59,7 @@ test('all approved and archived quotes retain their own wording, system and run,
                     Number(new URL(location.href).searchParams.get('run')),
                     figure.querySelector('figcaption').textContent.split('run ').pop(),
                 ];
-                next.click();
+                if (count > 1) next.click();
                 return fields;
             });
         }, runs.length);
@@ -71,7 +68,8 @@ test('all approved and archived quotes retain their own wording, system and run,
         ]));
         checked += displayed.length;
     }
-    expect(checked).toBe(414);
+    expect(checked).toBe(original.quotes + revised.quotes);
+    await page.goto(profile);
     await page.getByRole('button', {name: 'Next explanation'}).click();
     const quote = await page.locator('blockquote').textContent();
     await page.reload();
@@ -273,35 +271,32 @@ test('a study with only direct responses cannot hide the archive or produce fict
     await expect(page.locator('main')).not.toContainText(/NaN|undefined|Infinity|0\/0/);
 });
 
-test('every visible score and answer percentage agrees with the individual runs', async ({page}) => {
-    for (const series of publicReport().series) {
-        const {runs, version} = series;
-        await page.goto(archive + '?model=' + profileId(series));
+test('score and answer displays round correctly for both catalogues and an invalid pick', async ({page, published}) => {
+    // Exercise the display paths. The data suite checks the arithmetic for every series.
+    for (const [version, condition] of [['qwen3-max','historical'], ['claude-opus-4.6','historical'],
+        ['claude-opus-4.7','revised']]) {
+        const series = published.series.find(s => s.version === version && s.condition === condition);
+        const {summary} = series;
+        await page.goto(archive + '?model=' + profileId(published, series));
         await page.locator('.ai-toggle').click();
         const answers = await page.locator('.ai-tile .ai-option').evaluateAll(rows =>
             rows.map(row => [row.firstChild.textContent, row.lastChild.textContent]));
         expect(answers).toEqual(dimensions.flatMap(dim => dim.options.map(({value}) =>
-            [value, runs.filter(r => r.answers[dim.id] === value).length * 5 + '%'])));
+            [value, Number((100 * summary.answers[dim.id][value] / summary.validQuizzes).toFixed(1)) + '%'])));
         await page.getByRole('link', {name:'All 40 scores'}).click();
-        const valid = runs.filter(r => r.direct.status === 'valid');
-        for (const mode of series.summary.original ? ['common', 'original'] : ['common']) {
+        for (const mode of summary.original ? ['common', 'original'] : ['common']) {
             if (mode === 'original') await page.getByLabel('Scoring catalogue').selectOption(mode);
             const rows = page.locator('.ai-scores tbody tr');
-            const systems = Object.keys(runs[0][mode].distances);
+            const systems = summary[mode].systems;
             await expect(rows).toHaveCount(systems.length);
             const actual = await rows.evaluateAll(nodes => Object.fromEntries(nodes.map(row => [
                 row.querySelector('a').hash.slice(1), [...row.querySelectorAll('td')].map(td => td.textContent),
             ])));
-            for (const system of systems) {
-                const values = runs.map(r => 100 - r[mode].distances[system] * 6.25);
-                const mean = values.reduce((a,b) => a+b) / runs.length;
-                const spread = Math.sqrt(values.reduce((n,x) => n + (x - mean) ** 2, 0) / runs.length);
-                const first = runs.filter(r => r[mode].leaders.includes(system)).length;
-                const direct = valid.filter(r => r.direct.system === system).length;
-                const offered = Object.hasOwn((runs[0].original || runs[0].common).distances, system);
+            for (const {system, mean, deviation, first} of systems) {
+                const direct = summary.direct.counts[system];
                 expect(actual[system], [version, mode, system].join(' ')).toEqual([
-                    mean.toFixed(2) + '% ± ' + spread.toFixed(2), first + '/' + runs.length,
-                    offered ? direct + '/' + valid.length : '—',
+                    mean.toFixed(2) + '% ± ' + deviation.toFixed(2), first + '/' + summary.validQuizzes,
+                    direct === undefined ? '—' : direct + '/' + summary.direct.valid,
                 ]);
             }
         }
@@ -338,9 +333,9 @@ test('reviewed studies show dates, protocol, independent counts and only approve
     }
 });
 
-test('Method describes and downloads only the selected protocol', async ({page}) => {
+test('Method describes and downloads only the selected protocol', async ({page, published}) => {
     await page.goto(archive + '?view=method');
-    const files = publicFiles();
+    const files = publicFiles(published);
     for (const protocol of ['revised','original']) {
         if (protocol === 'original') await page.click('[data-protocol=original]');
         await expect(page.locator('#recorded-method')).toBeVisible({visible:protocol === 'revised'});
@@ -359,17 +354,17 @@ test('Method describes and downloads only the selected protocol', async ({page})
 test('protocol follows tabs, comparisons, deep links and switching a model with no counterpart', async ({page}) => {
     await page.goto(archive + '?view=compare');
     const first = page.getByLabel('First model');
-    await expect(first.locator('option')).toHaveCount(13);
+    await expect(first.locator('option')).toHaveCount(revised.models);
     await first.selectOption('gpt-5.4');
     await page.click('[data-protocol=original]');
-    await expect(first.locator('option')).toHaveCount(8);
+    await expect(first.locator('option')).toHaveCount(original.models);
     await expect(first.locator('option')).not.toContainText(['GPT-5.4']);
     await page.reload();
     await expect(page.locator('[data-protocol=original]')).toHaveAttribute('aria-current','true');
     await page.click('[data-view=models]');
     await page.locator('.ai-index-row').filter({hasText:'Qwen3 Max'}).click();
     await page.click('[data-protocol=revised]');
-    await expect(page.locator('.ai-index-row')).toHaveCount(13);
+    await expect(page.locator('.ai-index-row')).toHaveCount(revised.models);
     await page.goto(archive + '?model=gpt-5.1&run=3');
     await expect(page.locator('[data-protocol=original]')).toHaveAttribute('aria-current','true');
     await page.click('[data-protocol=revised]');
@@ -418,14 +413,14 @@ test('History compares the four revised GPT profiles and keeps the archive acces
     await page.goto(archive + '?view=history');
     const matrix = page.locator('.ai-heatmap');
     await expect(page.locator('main h2:visible')).toHaveText('GPT');
-    await expect(matrix.locator('thead th[scope=col]')).toHaveText(['5.1','5.2','5.4','5.5']);
+    await expect(matrix.locator('thead th[scope=col]')).toHaveText(revised.histories.gpt);
     await expect(matrix.locator('td a')).toHaveText([
         '77.47%','64.19%','64.69%','63.44%',
         '64.19%','93.85%','89.66%','94.94%',
         '64.69%','89.66%','90.23%','90.75%',
         '63.44%','94.94%','90.75%','96.05%',
     ]);
-    await expect(page.locator('.ai-history').first().locator('thead a')).toHaveText(['5.1','5.2','5.4','5.5']);
+    await expect(page.locator('.ai-history').first().locator('thead a')).toHaveText(revised.histories.gpt);
     await expect(page.locator('.ai-history').last().locator('tr').filter({hasText:'Madhyamaka'}).locator('td'))
         .toHaveText(['1 / 20','0 / 20','8 / 20','0 / 20']);
     for (const width of [1280, 768, 390, 320]) {
@@ -452,19 +447,16 @@ test('History compares the four revised GPT profiles and keeps the archive acces
     await expect(page.locator('main h2:visible')).toHaveText('Claude Opus');
     await expect(matrix.locator('td a')).toHaveText(['90.00%', '75.41%', '75.41%', '71.12%']);
     await page.click('[data-protocol=revised]');
-    await expect(matrix.locator('td a')).toHaveCount(16);
-    await expect(matrix.locator('thead th[scope=col]')).toHaveText(['4.5','4.6','4.7','4.8']);
+    await expect(matrix.locator('td a')).toHaveCount(revised.histories['claude-opus'].length ** 2);
+    await expect(matrix.locator('thead th[scope=col]')).toHaveText(revised.histories['claude-opus']);
 });
 
 test('Families shows only one version per family, with profile and comparison links', async ({page}) => {
     await page.goto(archive);
     await page.click('[data-view=families]');
     const matrix = page.locator('.ai-across table');
-    await expect(matrix.locator('td a')).toHaveCount(49);
-    await expect(matrix.locator('tbody .ai-long').filter({hasText:'Opus'})).toHaveText('Claude Opus 4.8');
-    await expect(matrix.locator('tbody th .ai-long')).toHaveText([
-        'Claude Opus 4.8','DeepSeek Chat V3.1','Gemini 3.1 Pro Preview','GPT-5.5','Grok 4.20','Mistral Large 2512','Qwen3.7 Max'
-    ]);
+    await expect(matrix.locator('td a')).toHaveCount(revised.families ** 2);
+    await expect(matrix.locator('tbody th .ai-long')).toHaveText(revised.representatives.map(([,label]) => label));
     const pair = matrix.getByRole('link', {name:/Gemini 3.1 Pro Preview and GPT-5.5 .*95.25%/});
     for (const width of [1280, 800, 390, 320]) {
         await page.setViewportSize({width,height:790});
@@ -482,6 +474,27 @@ test('Families shows only one version per family, with profile and comparison li
     await expect(page.locator('main h2:visible')).toHaveText('Claude Opus 4.8');
     await page.click('[data-view=families]');
     await page.click('[data-protocol=original]');
-    await expect(matrix.locator('td a')).toHaveCount(49);
+    await expect(matrix.locator('td a')).toHaveCount(original.families ** 2);
     await expect(matrix.locator('tbody th .ai-long')).toContainText(['Claude Opus 4.6','GPT-5.1','Qwen3 Max']);
+});
+
+test('model text is literal, with destinations limited to catalogued systems', async ({page}) => {
+    const raw = '<b>model text</b>';
+    const data = archiveReport();
+    const target = entry => entry.version === 'claude-opus-4.6';
+    data.models.find(target).model = raw;
+    const run = data.series.find(target).runs[0];
+    run.direct.explanation = raw;
+    await page.route('**/data/ai-v1.json*', route => route.fulfill({json:data}));
+    await page.goto('/llm_results.html?model=claude-opus-4.6&run=1');
+    await expect(page.locator('.ai-quote blockquote')).toContainText(raw);
+    await expect(page.locator('#llm-container b')).toHaveCount(0);
+    await expect(page.locator('.model-link')).toHaveCount(0);
+    run.direct.system = raw;
+    await page.reload();
+    await expect(page.getByRole('button', {name: 'Retry'})).toBeVisible();
+    await expect(page.locator('.system-link')).toHaveCount(0);
+    await page.unroute('**/data/ai-v1.json*');
+    await page.getByRole('button', {name: 'Retry'}).click();
+    await expect(page.locator('.ai-attribution a')).toHaveAttribute('href', 'explore.html#process-philosophy');
 });

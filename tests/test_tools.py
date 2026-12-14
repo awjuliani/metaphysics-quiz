@@ -84,6 +84,10 @@ class ModelTests(unittest.TestCase):
 
 
 class ReplayTests(unittest.TestCase):
+    def test_historical_csv_is_byte_identical(self):
+        replay = subprocess.check_output([sys.executable, str(REVIEW / "audit.py"), "--csv"], cwd=ROOT)
+        self.assertEqual(replay, (REVIEW / "inferred-model-runs.csv").read_bytes())
+
     def test_public_csv_matches_the_independent_archive_replay(self):
         # Read the generated file through a CSV parser, independently of the JS exporter.
         source = """

@@ -32,10 +32,26 @@ Test the new flow without deploying first. Demonstrate rejection of a stale SHA,
 ## B · Shorten the feedback loop
 
 - Provide a fast local check for everyday edits and one full check for release rehearsals. Use targeted browser tests during development. Keep the complete scoring digest, all ties, archive replay, data permissions and desktop/mobile coverage in CI.
-- Split [the general browser suite](../../tests/site.spec.js) into quiz, navigation, catalogue and leaderboard scenarios. Share browser fixtures and measure worker utilization before increasing concurrency. Preserve real scrolling, touch, keyboard, sharing and reduced-motion tests.
+- Split [the original browser suite](https://github.com/awjuliani/metaphysics-quiz/blob/v1.6.0/tests/site.spec.js) into quiz, navigation, catalogue and leaderboard scenarios. Share browser fixtures and measure worker utilization before increasing concurrency. Preserve real scrolling, touch, keyboard, sharing and reduced-motion tests.
 - [Archive reconstruction](../../scripts/ai-archive.js) invokes Git and Python. Reuse immutable inputs within a test worker, cloning before mutation. Avoid rebuilding the complete public report just to count dropdown options. Keep one independent historical replay and separate expected results for frozen cases.
 - Move exhaustive arithmetic checks to data tests when the browser adds no information. Retain checks for rendered rounding, ordering, missing denominators, quote attribution, and link behavior. Use a single independently reviewed roster fixture for release totals. Keep sentinel examples such as the Opus 4.7 invalid direct choice. Adding one reviewed model should not require editing unrelated navigation tests.
 - Time the same revision with cold and warm caches. Compare medians across multiple runs. Optimize browser installation only if it still matters after eliminating duplicate jobs. The Firestore check took 3–6 seconds per job and is a low priority for performance.
+
+### Local measurements · 14 December 2026
+
+Three consecutive runs per setup on the same Mac, with dependencies already installed and two Playwright workers. Each run started its own Node processes, server and browser contexts. The first column includes the first run after setup. The other columns use the same checkout with warm filesystem caches. No OS caches were flushed. Times include npm startup and process shutdown.
+
+| Command and setup | First | Second | Third | Median |
+|---|---:|---:|---:|---:|
+| 1.7A unit and data tests | 7.46 s | 7.31 s | 7.45 s | 7.45 s |
+| 1.7B unit and data tests | 5.81 s | 5.76 s | 5.77 s | 5.77 s |
+| 1.7A browser suite, desktop Chrome | 63.28 s | 63.22 s | 61.58 s | 63.22 s |
+| 1.7B browser suite, pinned Chromium shell | 23.87 s | 23.11 s | 23.18 s | 23.18 s |
+| 1.7B fast check | 4.76 s | 4.81 s | 4.79 s | 4.79 s |
+
+The 1.7A baseline was commit `5c7fb16`. Both setups ran all 82 browser scenarios with no retries. The browser improvement includes a change of runtime. A separate diagnostic run of the reorganized suite with installed Chrome passed in 48.5 seconds, including a delay while Chrome's updater process finished. The original workers spent about 42 and 24 seconds in tests, respectively. Under the new defaults they spent about 21 and 19 seconds. Keep the two-worker limit. These local measurements exclude GitHub queueing, dependency downloads and production deployment time.
+
+The [testing instructions](../../README.md#verify-compatibility) list the focused suites and the full release rehearsal. The historical CSV byte comparison now runs inside `npm test`, including in CI. The [roster fixture](../../tests/roster.js) is reviewed independently of the generator. Check all individual scores in the data suite and retain browser coverage for display paths, including all explanations and unavailable direct choices.
 
 ## C · Retire superseded paths
 

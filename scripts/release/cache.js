@@ -1,6 +1,7 @@
 // Routing a request in Playwright disables its HTTP cache. Use a real loopback
 // server for upgrade/rollback tests, restricted to the two static payloads.
 const assert = require('node:assert/strict');
+const {forVersion} = require('../../tests/roster');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +11,7 @@ const {version, previous} = require('../../release.json');
 async function returningVisitor(page, base, expected) {
     await page.goto(base + 'llm_results.html?view=families');
     await page.waitForSelector('.ai-across td a');
-    assert.equal(await page.locator('.ai-across td a').count(), 49);
+    assert.equal(await page.locator('.ai-across td a').count(), forVersion(expected).families ** 2);
     const report = await page.evaluate(() => performance.getEntriesByType('resource')
         .find(item => item.name.includes('/data/ai-v1.json'))?.name);
     assert.equal(report, base + 'data/ai-v1.json?v=' + expected);

@@ -28,6 +28,7 @@ function contents(file) {
 
 if (process.argv.includes('--serve')) {
     const http = require('node:http');
+    const port = process.argv.includes('--test') ? 8766 : 8765;
     const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv' };
     http.createServer((req, res) => {
         const file = req.url.split('?')[0].slice(1) || 'index.html';
@@ -39,7 +40,7 @@ if (process.argv.includes('--serve')) {
         } catch {
             res.writeHead(404).end();
         }
-    }).listen(8765, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:8765'));
+    }).listen(port, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:' + port));
     return;
 }
 

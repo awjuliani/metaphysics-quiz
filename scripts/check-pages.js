@@ -1,5 +1,6 @@
 // Same user journeys for the offline build and read-only live acceptance checks.
 const assert = require('node:assert/strict');
+const {forVersion} = require('../tests/roster');
 const fs = require('node:fs');
 const path = require('node:path');
 const release = require('../release.json');
@@ -22,6 +23,7 @@ const pages = {
 };
 
 async function check(browser, width, live = false, version = release.version) {
+    const roster = forVersion(version);
     const base = live ? liveSite : 'https://pages.invalid/metaphysics-quiz/';
     const page = await browser.newPage({
         viewport: { width, height: 850 },
@@ -146,10 +148,10 @@ async function check(browser, width, live = false, version = release.version) {
     const archive = base + 'llm_results.html';
     await page.goto(archive);
     await page.waitForSelector('.ai-index-row');
-    assert.equal(await page.locator('.ai-index-row').count(), 13);
+    assert.equal(await page.locator('.ai-index-row').count(), roster.models);
     await page.click('[data-view=families]');
     await page.waitForSelector('.ai-across td a');
-    assert.equal(await page.locator('.ai-across td a').count(), 49);
+    assert.equal(await page.locator('.ai-across td a').count(), roster.families ** 2);
     await page.click('[data-view=method]');
     await page.waitForSelector('#ai-method');
     const revised = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
@@ -157,7 +159,7 @@ async function check(browser, width, live = false, version = release.version) {
     for (const family of ['gpt', 'claude-opus']) {
         await page.goto(archive + '?view=history&family=' + family);
         await page.waitForSelector('.ai-heatmap td a');
-        assert.equal(await page.locator('.ai-heatmap td a').count(), 16);
+        assert.equal(await page.locator('.ai-heatmap td a').count(), roster.histories[family].length ** 2);
     }
     await page.goto(archive + '?model=claude-opus-4.6');
     await page.waitForSelector('.ai-quote blockquote');

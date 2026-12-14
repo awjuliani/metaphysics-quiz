@@ -25,9 +25,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: python3 docs/review-2026/audit.py --csv | cmp - docs/review-2026/inferred-model-runs.csv
       - run: npm run release:package
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
       - name: Verify built site under the Pages project path
         run: node scripts/check-pages.js

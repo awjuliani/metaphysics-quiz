@@ -2,12 +2,12 @@
 
 [Maintenance plan](plan-1.7.0.md) · [Previous release](release-1.6.0.md) · [Workflow](../../.github/workflows/release.yml)
 
-Run from the repository root with Node 20+, Python 3.9+, full Git history and tags, and dependencies installed with `npm ci --ignore-scripts`. Use Chrome on macOS or install the Playwright Chromium build elsewhere. All paths under `release-artifacts/` are private generated output. No command needs an OpenRouter key.
+Run from the repository root with Node 20+, Python 3.9+, full Git history and tags, and dependencies installed with `npm ci --ignore-scripts`. Install the pinned test browser with `npx playwright install --only-shell chromium`. Release rehearsals and live checks also use desktop Chrome on macOS. All paths under `release-artifacts/` are private generated output. No command needs an OpenRouter key.
 
 ## Rehearse without publishing
 
 1. Set the next version in [release.json](../../release.json). Pin the last accepted annotated tag's version, full revision and reviewed ZIP SHA-256 under `previous`. Review those pins against the tag and release record. Retain the previous package and manifest. Keep the current v1.6.0 pins for the first v1.7 release.
-2. Run `npm run release:rehearse` while editing. It builds the working tree, visits all pages under the Pages prefix with synthetic counts, rebuilds the previous release from its pinned tag in a temporary local clone and verifies its digest. It tests upgrade, rollback and upgrade again in a single cache per width. Append `-- --webkit` to include installed Playwright WebKit. This step uses no production services.
+2. Run `npm run release:rehearse` while editing. It builds the working tree, visits all pages under the Pages prefix with synthetic counts, rebuilds the previous release from its pinned tag in a temporary local clone and verifies its digest. It tests upgrade, rollback and upgrade again in a single cache per width. Append `-- --webkit` to include installed Playwright WebKit. For a single local check that also runs all data, browser and isolated rules tests, use `npm run test:full` after [setting up the emulator](../../README.md#test-the-firestore-rules). These checks use no production services.
 3. After committing, run `npm run release -- 1.7.0 --prepare` to verify the packages offline. The candidate ZIP and manifest are in `release-artifacts/<first 12 commit characters>/`. The previous ZIP, manifest and extracted public site are in `release-artifacts/previous/`. Inspect the candidate digest, public file list and any changes to the frozen inputs, counting policy or export hashes. Never regenerate acceptance hashes merely to silence a failure.
 
 The preview and builder expand `__SITE_VERSION__` in the HTML and contribution script. The packager checks the same transformation independently against committed bytes. The combined AI request takes the version from its script URL. Changing the version requires restarting the preview.

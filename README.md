@@ -74,15 +74,18 @@ Follow the [release guide](docs/review-2026/release-automation.md) for explicit 
 
 ## Verify compatibility
 
-Use a Git checkout containing commits `c9988c5` and `f2dba48` for archive replay. Install Python 3.9+ and Node.js 20+. Set `PYTHON` to select a particular Python executable if needed. The unit tests use only the standard libraries.
+Use a Git checkout containing commits `c9988c5` and `f2dba48` for archive replay. Install Python 3.9+ and Node.js 20+. Set `PYTHON` to select a particular Python executable if needed. Install browser test dependencies once with `npm ci --ignore-scripts`. Install the same headless Chromium shell used by CI with `npx playwright install --only-shell chromium`. To exercise installed desktop Chrome instead, run `QUIZ_BROWSER_CHANNEL=chrome npm run test:e2e`.
 
-```sh
-npm test
-npm ci --ignore-scripts
-npm run test:e2e
-```
+| Command | When to use it |
+|---|---|
+| `npm run test:fast` | Everyday edits. Checks the full distance digest, catalogue links, map generation and six browser journeys, including phone navigation. |
+| `npm test` | All JavaScript and Python data tests, including the independent historical CSV replay. Uses only standard libraries. |
+| `npm run test:e2e -- tests/quiz.spec.js` | One feature. Substitute `catalogue`, `leaderboard`, `guide`, `navigation`, `appearance`, `map` or `ai` for `quiz`. Omit the file for the entire browser suite. |
+| `npm run test:full` | Offline rehearsal before release. Includes the [isolated rules test](#test-the-firestore-rules), all unit and browser tests, built Pages checks, and a cached upgrade and rollback against the pinned tag. Requires Java 21, `FIRESTORE_EMULATOR_JAR` and local Git tags. |
 
-The browser tests use installed Google Chrome on macOS. On Linux or Windows install the pinned browser with `npx playwright install chromium` after `npm ci`. Leave port 8765 free. Playwright starts its own preview and blocks or mocks external services. The tests require no model SDK, API key or live database. [CI](.github/workflows/test.yml) also checks a fresh build and regenerates the historical CSV.
+The development preview on port 8765 can stay open during testing. Playwright uses its own server on 8766 and blocks or mocks external services. No test needs a model SDK, API key or live database. [CI](.github/workflows/test.yml) runs the complete unit, browser, Pages and rules checks and verifies the committed release package. The local rehearsal additionally exercises the previous build in a populated browser cache.
+
+Update [reviewed AI totals](tests/roster.js) separately when accepting new model studies. The data tests reconcile every published answer and score with the individual runs. Browser checks cover all published explanations, the two catalogue sizes, the Qwen tie, the Opus 4.7 invalid pick and displayed rounding. Keep release counts independent of the report generator.
 
 The [baseline](docs/review-2026/v1-baseline.json) fixes the four public data files and every profile-to-system distance. The tests enumerate all 65,536 complete answers against 40 systems and replay the 160 model responses on their original catalogues. Do not update expected hashes automatically when a test fails. See the [implementation backlog](docs/review-2026/phase-1.md) for the compatibility policy and the [review](docs/review-2026/README.md) for the reconstruction method.
 

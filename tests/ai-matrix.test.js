@@ -4,6 +4,7 @@ const {publicReport} = require('../scripts/ai-publication');
 const {profileSimilarity} = require('../js/ai-data');
 const scoring = require('../js/distance-calc');
 const dimensions = require('../data/dimensions.json');
+const {original, revised} = require('./roster');
 const report = publicReport();
 
 function entry(s) {
@@ -51,7 +52,7 @@ test('one run cannot measure consistency and a missing profile has no similarity
 
 test('revised GPT history has matched presentations and excludes the private replication', () => {
     const gpt = report.series.filter(s => s.version.startsWith('gpt-') && s.origin === 'recorded');
-    assert.deepEqual(gpt.map(s => s.version), ['gpt-5.1','gpt-5.2','gpt-5.4','gpt-5.5']);
+    assert.deepEqual(gpt.map(s => s.version), revised.histories.gpt.map(v => 'gpt-' + v));
     assert.equal(report.series.filter(s => s.version === 'gpt-5.1').length, 2);
     for (const series of gpt) {
         assert.equal(series.protocol,'revised-1');
@@ -69,11 +70,47 @@ test('family representatives use release order, include singletons and break rep
         series, model: report.models.find(m => m.version === series.version)
     }));
     const latest = representatives(items.reverse());
-    assert.deepEqual(latest.map(e => e.model.version).sort(), [
-        'claude-opus-4.8','deepseek-chat-v3.1','gemini-3.1-pro-preview','gpt-5.5','grok-4.20',
-        'mistral-large-2512','qwen3.7-max',
-    ]);
+    assert.deepEqual(latest.map(e => e.model.version).sort(), revised.representatives.map(([id]) => id).sort());
     const repeat = structuredClone(items[0]);
     repeat.series.runs[0].evaluatedOn = '2030-01-01';
     assert.equal(representatives([repeat,items[0]])[0],repeat);
+});
+
+test('published summaries reconcile every answer, score, tie and direct count with individual runs', () => {
+    for (const [condition, expected] of [['historical', original], ['revised', revised]]) {
+        const group = report.series.filter(s => s.condition === condition);
+        const runs = group.flatMap(s => s.runs);
+        assert.equal(group.length, expected.models);
+        assert.equal(runs.length, expected.runs);
+        assert.equal(runs.filter(r => r.direct.status === 'valid').length, expected.picks);
+        assert.equal(runs.filter(r => r.direct.explanation).length, expected.quotes);
+    }
+    for (const {key, runs, summary} of report.series) {
+        const quizzes = runs.filter(r => r.answers);
+        const picks = runs.filter(r => r.direct.status === 'valid');
+        assert.equal(summary.validQuizzes, quizzes.length, key);
+        assert.equal(summary.direct.valid, picks.length, key);
+        for (const dim of dimensions) {
+            for (const {value} of dim.options) {
+                assert.equal(summary.answers[dim.id][value],
+                    quizzes.filter(r => r.answers[dim.id] === value).length, key + ' ' + value);
+            }
+        }
+        const menu = Object.keys((quizzes[0].original || quizzes[0].common).distances);
+        assert.deepEqual(summary.direct.counts, Object.fromEntries(menu.map(system =>
+            [system, picks.filter(r => r.direct.system === system).length])), key);
+        for (const mode of quizzes[0].original ? ['common', 'original'] : ['common']) {
+            const rows = summary[mode].systems;
+            assert.deepEqual(rows.map(r => r.system).sort(), Object.keys(quizzes[0][mode].distances).sort());
+            for (const row of rows) {
+                const label = [key, mode, row.system].join(' ');
+                const values = quizzes.map(r => 100 - r[mode].distances[row.system] * 6.25);
+                const mean = values.reduce((a,b) => a+b) / values.length;
+                const variance = values.reduce((sum,x) => sum + (x - mean) ** 2, 0) / values.length;
+                assert.ok(Math.abs(row.mean - mean) < 1e-10, label);
+                assert.ok(Math.abs(row.deviation - Math.sqrt(variance)) < 1e-10, label);
+                assert.equal(row.first, quizzes.filter(r => r[mode].leaders.includes(row.system)).length, label);
+            }
+        }
+    }
 });

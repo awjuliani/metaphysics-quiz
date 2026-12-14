@@ -34,11 +34,15 @@ const versions = [
 ].map(([model, version, family, label, releaseOrder]) =>
     ({model, version, family, label, releaseOrder, releasedOn: null}));
 
+// Only the replay of pinned Git objects is reusable within this process.
+// Check working-tree bytes on every read and build fresh, mutable reports.
+let replay;
 function readArchive() {
     for (const file of ['data/batch_results.json', 'data/dimensions.json', 'data/systems.json']) {
         const bytes = fs.readFileSync(path.join(root, file));
         assert.equal(createHash('sha256').update(bytes).digest('hex'), baseline.sha256[file], file + ' changed');
     }
+    if (replay) return replay;
     const archive = require('../data/batch_results.json');
     const earlySystems = JSON.parse(execFileSync('git',
         ['show', baseline.archive_revision + ':data/systems.json'], {cwd: root}));
@@ -65,7 +69,8 @@ function readArchive() {
             origin: 'reconstructed', questionnaire: source.questionnaire, catalogue: source.catalogue, runs,
         };
     });
-    return {input: {models: versions, series}, earlySystems, archive, recovered};
+    replay = {input: {models: versions, series}, earlySystems, archive, recovered};
+    return replay;
 }
 
 function verifyArchive(report, archive, recovered) {
@@ -116,7 +121,7 @@ function archiveReport({models = [], series = []} = {}) {
         models: [...input.models, ...models],
         series: [...input.series, ...series],
     }, earlySystems);
-    report.sources = sources;
+    report.sources = structuredClone(sources);
     report.archiveVerification = verifyArchive(report, archive, recovered);
     return report;
 }

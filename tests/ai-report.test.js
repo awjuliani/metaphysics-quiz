@@ -148,3 +148,11 @@ test('CSV has one row per replicate with separate results and no unreviewed text
     assert.ok(rows.every(row => row.split(',').length === header.split(',').length));
     assert.ok(!csv.includes(latest.runs[0].direct.explanation));
 });
+
+test('a mutated report cannot affect a later replay in the same worker', () => {
+    const copy = archiveReport();
+    copy.models[0].label = 'edited';
+    copy.series[0].runs[0].answers.ontology = 'edited';
+    copy.sources['archive-34'].revision = 'edited';
+    assert.deepEqual(archiveReport(), archive);
+});

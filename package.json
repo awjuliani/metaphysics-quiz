@@ -18,6 +18,8 @@
     "release:verify": "node scripts/release/live.js",
     "release:package": "npm run build && node scripts/run-python.js scripts/package-release.py",
     "dev": "node scripts/build.js --serve",
+    "test:fast": "node --test tests/scoring.test.js tests/catalogue.test.js tests/map.test.js && playwright test --grep @smoke",
+    "test:full": "npm run test:rules && npm test && npm run test:e2e && npm run release:rehearse",
     "test:e2e": "playwright test",
     "test:rules": "node --test tests/firestore.rules.js"
   },
