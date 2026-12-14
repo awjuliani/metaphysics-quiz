@@ -147,7 +147,7 @@ async function check(browser, width) {
     await page.click('[data-view=method]');
     await page.waitForSelector('#ai-method');
     const downloads = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
-    assert.deepEqual(downloads, [base + 'data/ai-v1.csv', base + 'data/ai-v1.json']);
+    assert.deepEqual(downloads, [base + 'data/ai-v1-original.csv', base + 'data/ai-v1-original.json']);
     await page.goto(comparisonUrl);
     await page.waitForSelector('.comparison-row[open]');
     assert.equal(await page.locator('.comparison-row[open]').count(), 2);

@@ -4,7 +4,7 @@
 
 Run `npm run ai:report` from a checkout containing both historical snapshots. Node.js 20+ and Python 3.9+ suffice. The [importer](../../scripts/ai-archive.js) checks the frozen input hashes and calls the [reconstruction script](audit.py). The [report generator](../../scripts/ai-report.js) scores each recovered profile using the site's v1 scorer. No API client, credentials or network access are needed.
 
-The command replaces two generated files under the ignored `release-artifacts/ai-v1/` directory. Starting with 1.5C, the preview and static build generate the same bytes independently as `data/ai-v1.json` and `data/ai-v1.csv`. Changes to either public export require digest review in [the packager](../../scripts/package-release.py).
+The command writes the combined report and two protocol-specific pairs of files under the ignored `release-artifacts/ai-v1/` directory. The preview and static build retain the combined `data/ai-v1.json` and `data/ai-v1.csv` URLs. The Method tab offers only the selected set’s `ai-v1-revised` or `ai-v1-original` JSON and CSV files. The revised files exclude historical sources and archive verification counts. Review all six digests in [the packager](../../scripts/package-release.py) before release.
 
 - `report.json` contains the model registry, source snapshots, individual runs, scores and summaries. Historical explanations come from the frozen public archive. Render them as text.
 - `runs.csv` has one row per replicate, including all eight answers, the independent direct selection, both sets of leaders and the common minimum distance. A pipe separates joint leaders. Empty cells represent unavailable data. Full distances and presentation order are in JSON.
@@ -18,18 +18,30 @@ Those dates identify repository snapshots. We do not know the request dates, exa
 
 ## Public views
 
-All views use `llm_results.html`. The model index, comparisons and history use the common 40-system scores. Earlier models also have an original-catalogue option in the score table. The [browser checks](../../tests/ai.spec.js) cover ties, quote attribution, both exports and five releases in a synthetic history.
+All views use `llm_results.html`. Revised is the default. The URL parameter `protocol=original` selects the archive. Navigation preserves the selection, including on refresh. Switching from a profile keeps the same model when available in both sets and otherwise opens the other index. Historical profile, comparison and family links without the parameter still resolve to their original data. The model index, comparisons and history use the common 40-system scores. Earlier models also have an original-catalogue option in the score table. The [browser checks](../../tests/ai.spec.js) cover ties, quote attribution, both exports and five releases in a synthetic history.
 
 | Query | What it opens |
 |---|---|
 | `?model=claude-opus-4.6&run=2` | Profile with the direct response from replicate 2. Without a run, the first available explanation for a leading direct choice appears first. |
 | `?view=scores&model=claude-opus-4.5&catalogue=original&sort=first&order=desc` | The earlier 34-system results ordered by first-place appearances. |
 | `?view=compare&a=claude-opus-4.6&b=qwen3-max` | Two model profiles and all eight answer distributions. |
+| `?view=families` | Cross-family quiz similarity, one representative per family in the active protocol. |
+| `?view=history&family=gpt` | Revised GPT-5.1, 5.2, 5.4 and 5.5. Switch to Original to browse the earlier GPT-5.1. The separate reference replication stays private. |
 | `?view=history&family=claude-opus` | Versions in release order. The two quiz tables follow the union of mean and first-place leaders. Direct choices have their own leaders. |
 | `?view=history&family=claude-opus&track=divinity` | All four answer frequencies with counts per version. Use a system ID in place of the dimension to follow all three measures for that system. |
 | `?view=method` | Definitions, archive limitations and downloads. |
 
 When one version has multiple studies, its links use the full `version/study/condition` identity. The original bare version link continues to select its archived study. Numbered columns distinguish repeated evaluations of the same release. A study with no valid quizzes can still report direct choices. Its corresponding quiz cells show a dash.
+
+### Similarity matrix
+
+Families includes single-version families. It uses the highest editorial release order per family under the selected protocol, breaking repeated releases by most recent evaluation date. Each representative contributes one evaluation. There is no pooling. On narrow screens the cross-family matrix rounds percentages to whole numbers. Selecting a pair opens the comparison with two decimals.
+
+History lists families with at least two versions under the selected protocol. The four GPT versions use the same 20 presentations each. Historical profiles retain their original URLs. The selected protocol determines which GPT-5.1 appears in the index and comparison selectors. Results from different protocols remain separate.
+
+Each off-diagonal cell averages v1 similarity over all pairs of valid answer profiles between the two columns. The diagonal compares all distinct pairs of runs within one column. Identical profiles from different runs still count. A cell with no eligible pair displays a dash. Direct choices and named-system matches have no bearing on these scores.
+
+Because distance is additive, [the matrix](../../js/ai-data.js) can multiply the option counts within each dimension and sum their weighted distances. On the diagonal each self-pair contributes zero distance and is excluded from the denominator. [The independent test](../../tests/ai-matrix.test.js) compares every cell with the full run-by-run calculation.
 
 ## Read and extend schema 1
 
@@ -43,7 +55,7 @@ When one version has multiple studies, its links use the full `version/study/con
 | Presentation | For recorded runs, `order.dimensions` lists the eight IDs, `order.options` maps each ID to its four option values in order, and `order.direct` lists the offered system IDs. Each list must be a permutation of its menu. |
 | Answers | Use the eight dimension IDs and canonical option values. A failed quiz has null answers. A partial or unrecognized profile stops generation. A direct result has `status` of `valid`, `missing` or `invalid` and a `system` ID only when valid, otherwise null. |
 
-Keep attempt IDs, private responses, timestamps, costs and retry logs in the collector. Export one final outcome per replicate. Duplicate identities fail validation. Review all publication metadata before release. The scorer excludes attempt records and new free-text explanations. The [reviewed publication layer](ai-publication.md) adds approved explanations by series and replicate after scoring. For recorded series, JSON also carries the configured route, generation limits and sampling policy in `collection` and the example system ID in each run’s `exampleSystem`.
+Keep attempt IDs, private responses, timestamps, costs and retry logs in the collector. Export one final outcome per replicate. Duplicate identities fail validation. Review all publication metadata before release. The scorer excludes attempt records and new free-text explanations. The [reviewed publication layer](ai-publication.md) adds approved explanations by series and replicate after scoring. For recorded series, JSON also carries the configured route, generation limits and sampling policy in `collection` and the example system ID in each run’s `exampleSystem` (null when the revised protocol omits examples).
 
 ## Interpret the results
 
@@ -55,6 +67,6 @@ Keep attempt IDs, private responses, timestamps, costs and retry logs in the col
 
 ## Reference protocol for v1.6
 
-The [v1.6A methodology and study guide](ai-methodology.md) defines the randomized candidate, historical control, matched experiments and comparison rules. The two Git snapshots contain the same [prompt implementation](https://github.com/awjuliani/metaphysics-quiz/blob/f2dba4809e819b953c266b18ee45e706fb053058/scripts/quiz_llm.py) (Git blob `7c9ddf264c3ab458e58e82e47d4ae3f61d937a0f`). Use it as the template reference. Keep the actual historical protocol IDs unknown.
+The [v1.6A methodology and study guide](ai-methodology.md) defines the revised standard, randomized and historical controls, matched experiments and comparison rules. The two Git snapshots contain the same [prompt implementation](https://github.com/awjuliani/metaphysics-quiz/blob/f2dba4809e819b953c266b18ee45e706fb053058/scripts/quiz_llm.py) (Git blob `7c9ddf264c3ab458e58e82e47d4ae3f61d937a0f`). Use it as the template reference. Keep the actual historical protocol IDs unknown.
 
 The offline planner does not authorize a paid study, pooling conditions or publication.

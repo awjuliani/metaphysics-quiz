@@ -628,6 +628,7 @@ test('desktop shortcuts highlight the section while the menu follows the scoring
 
 test('AI quiz results is a page shortcut on wider screens and stays under Research on phones', async ({page}) => {
     await page.goto('/');
+    const evaluations = require('../scripts/ai-publication').publicReport().series.filter(s => s.condition === 'revised').length;
     const shortcut = page.locator('header .wide[href="llm_results.html"]');
     for (const width of [1280, 865, 768, 721]) {
         await page.setViewportSize({width, height:800});
@@ -637,7 +638,7 @@ test('AI quiz results is a page shortcut on wider screens and stays under Resear
             [...el.querySelectorAll('.brand, .wide')].every(a => a.offsetHeight === 44))).toBe(true);
     }
     await shortcut.click();
-    await expect(page.locator('.ai-index-row')).toHaveCount(8);
+    await expect(page.locator('.ai-index-row')).toHaveCount(evaluations);
     await expect(shortcut).toHaveAttribute('aria-current', 'page');
     await page.locator('[data-view=history]').click();
     await expect(shortcut).toHaveAttribute('aria-current', 'page');
@@ -648,7 +649,7 @@ test('AI quiz results is a page shortcut on wider screens and stays under Resear
     await page.locator('#menu').click();
     await page.locator('#menu-links').getByRole('group', {name:'Research'})
         .getByRole('link', {name:'AI quiz results'}).click();
-    await expect(page.locator('.ai-index-row')).toHaveCount(8);
+    await expect(page.locator('.ai-index-row')).toHaveCount(evaluations);
 });
 
 test('back to top appears after a screen of scrolling and keeps the footer clear', async ({ page }) => {

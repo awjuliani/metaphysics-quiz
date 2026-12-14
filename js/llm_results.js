@@ -7,7 +7,11 @@
     const [report, {dimensions, systems}] = await Promise.all([
         fetchData('data/ai-v1.json'), loadQuizData(),
     ]);
-    const entries = AiData.prepare(report, dimensions, systems);
+    const all = AiData.prepare(report, dimensions, systems);
+    const protocol = AiData.protocolFor(all, params);
+    const revised = protocol === 'revised';
+    const entries = all.filter(e => AiData.protocolOf(e.series) === protocol);
+    const alternate = all.filter(e => AiData.protocolOf(e.series) !== protocol);
     const families = AiData.families(entries);
     const find = key => entries.find(e => e.id === key) || entries.find(e => e.version === key);
     const selected = find(params.get('model'));
@@ -23,9 +27,38 @@
         return node;
     }
 
-    function url(options = {}) {
-        const query = new URLSearchParams(options).toString();
-        return 'llm_results.html' + (query ? '?' + query : '');
+    function url(options = {}, dataset = protocol) {
+        return 'llm_results.html?' + new URLSearchParams({protocol: dataset, ...options});
+    }
+
+    function historyFamily() {
+        if (families.has(params.get('family'))) return params.get('family');
+        return families.has('gpt') ? 'gpt' : families.keys().next().value;
+    }
+
+    function switchLink() {
+        if (!alternate.length) return;
+        const next = revised ? 'original' : 'revised';
+        const state = new URLSearchParams(location.search);
+        const options = {};
+        if (active !== 'models') options.view = active;
+        if (selected) {
+            const other = alternate.find(e => e.version === selected.version);
+            if (other) {
+                options.model = other.id;
+                if (view === 'scores') options.view = view;
+            }
+        } else if (active === 'history') {
+            if (AiData.families(alternate).has(historyFamily())) options.family = historyFamily();
+            if (state.has('track')) options.track = state.get('track');
+        } else if (active === 'compare') {
+            for (const key of ['a', 'b']) {
+                const current = find(state.get(key));
+                const other = alternate.find(e => e.version === current?.version);
+                if (other) options[key] = other.id;
+            }
+        }
+        document.querySelector('[data-protocol="' + next + '"]').href = url(options, next);
     }
 
     function link(text, href, style = 'action-link') {
@@ -70,31 +103,35 @@
         if (!group) return '';
         const words = group[0].model.label.split(' ');
         while (words.length && !group.every(e => e.model.label.startsWith(words.join(' ')))) words.pop();
-        return words.join(' ') || id;
+        return words.join(' ') || id.toUpperCase();
     }
 
     function provenance(entry) {
         const {origin, runs, collection} = entry.series;
         if (origin === 'reconstructed') return 'Reconstructed from archived scores';
         const dates = runs.map(r => r.evaluatedOn).filter(Boolean).sort();
-        const range = dates.length ? ' · ' + dates[0] + (dates[0] === dates.at(-1) ? '' : ' to ' + dates.at(-1)) : '';
-        return 'Recorded answers' + range + (collection ? ' · Route ' + collection.provider : '');
+        const range = dates.length ? ' · ' + dates[0] + (dates[0] === dates.at(-1) ? '' : ' to ' + dates.at(-1)) + ' UTC' : '';
+        const route = collection ? ' · Route ' + collection.provider : '';
+        const limit = collection?.maxTokens ? ' · Output limit ' + collection.maxTokens.toLocaleString('en') + ' tokens' : '';
+        return 'Recorded answers' + range + route + limit;
     }
 
-    function methodNote(group) {
+    function methodNote(group, across = false) {
         const differs = field => new Set(group.map(e => JSON.stringify(e.series[field]))).size > 1;
         const changes = [];
         if (differs('questionnaire')) changes.push('question wording');
         if (differs('catalogue')) changes.push('direct-choice menus');
-        if (differs('protocol') || differs('condition') || differs('collection')) changes.push('collection method');
-        const text = note((changes.length ? 'These evaluations differ in ' + changes.join(' and ') + '. ' : '') +
-            'Quiz scores use the same 40 systems. Direct choices retain their original menus.');
+        if (differs('protocol') || differs('condition')) changes.push('collection method');
+        else if (new Set(group.map(e => e.series.collection?.maxTokens)).size > 1) changes.push('output limits');
+        const explanation = across ? 'Each score averages all pairs of valid quiz responses. Direct choices are excluded.' :
+            'Quiz scores use the same 40 systems. Direct choices retain their original menus.';
+        const text = note((changes.length ? 'These evaluations differ in ' + changes.join(' and ') + '. ' : '') + explanation);
         const details = el('details', 'ai-sources', el('summary', '', 'Evaluation details'));
-        if (changes.length) details.open = true;
+        if (changes.length && !across) details.open = true;
         for (const entry of group) {
             const {questionnaire, protocol} = entry.series;
-            details.append(el('p', 'small', el('strong', '', entry.version === entry.id ?
-                entry.label : versionLabel(entry) + ' · ' + entry.label), ' · Questionnaire ' + questionnaire +
+            details.append(el('p', 'small', el('strong', '', entry.numbered ?
+                versionLabel(entry) + ' · ' + entry.label : entry.label), ' · Questionnaire ' + questionnaire +
                 ' · ' + entry.size + ' choices · ' + (protocol ? 'Protocol ' + protocol : 'Protocol unknown') +
                 ' · ' + provenance(entry)));
         }
@@ -141,9 +178,12 @@
             list.append(el('li', '', row));
         }
         container.append(heading,
-            el('p', 'ai-description', 'We ask each model eight questions. In a separate request, we ask it to choose a system by name and explain why.'),
+            el('p', 'ai-description', revised ?
+                'Models judge which statements are most likely true without seeing the philosophical labels. Separately, they choose a system by name and explain why.' :
+                'The original quiz showed philosophical labels and asked for the model’s own view or the position it found most coherent.'),
             el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
-            note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses from the original menu of 34 or 40 systems.'));
+            note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses' +
+                (revised ? '.' : ' from the original menu of 34 or 40 systems.')));
     }
 
     function quotes(entry) {
@@ -271,9 +311,10 @@
                 entry.valid + ' valid direct picks' + unavailable)), actions), findings);
         if (entry.series.origin === 'recorded') {
             const omitted = entry.valid - entry.quotes.length;
-            const info = provenance(entry) + ' · Protocol ' + entry.series.protocol +
-                ' · ' + entry.total + ' of ' + entry.series.runs.length + ' quizzes completed';
-            const source = el('p', 'small ai-record', info);
+            const source = el('p', 'small ai-record', provenance(entry) + ' · Protocol ' + entry.series.protocol);
+            if (entry.total < entry.series.runs.length) {
+                source.append(' · ' + entry.total + ' of ' + entry.series.runs.length + ' quizzes completed');
+            }
             if (omitted) source.append(' · ' + entry.quotes.length + ' of ' + entry.valid + ' explanations published');
             container.insertBefore(source, findings);
         }
@@ -348,13 +389,15 @@
     }
 
     function comparisonPartner(entry) {
-        return families.get(entry.model.family)?.find(e => e.version !== entry.version) ||
+        const family = families.get(entry.model.family);
+        return family?.find(e => e.version !== entry.version && e.series.protocol === entry.series.protocol) ||
+            family?.find(e => e.version !== entry.version) ||
             entries.find(e => e !== entry);
     }
 
     function compare() {
-        const initial = find(params.get('a')) || entries[0];
         const other = find(params.get('b'));
+        const initial = find(params.get('a')) || entries.find(e => e !== other) || entries[0];
         const second = other && other !== initial ? other : entries.find(e => e !== initial);
         if (!second) return index();
         const controls = el('div', 'ai-pair ai-selectors', el('h2', '', 'Compare'));
@@ -379,14 +422,17 @@
                 input.nextElementSibling.textContent = pair[i].label;
             });
             history.replaceState(null, '', comparisonUrl(a, b));
+            switchLink();
             const open = new Set([...content.querySelectorAll('details[open]')].map(row => row.id));
             content.replaceChildren();
             const row = (label, field) => el('div', 'ai-pair ai-pair-row',
                 el('span', 'ai-term', label), ...pair.map(field));
             labels.forEach((label, metric) => content.append(row(label, entry => result(entry, metric))));
             content.append(row('Distinct answer profiles', e => el('span', '', e.total ? e.profiles + ' of ' + e.total : '—')));
+            const similarity = AiData.profileSimilarity(a, b, Scoring);
             const shared = a.answers.filter((answer, i) => answer.top.some(x => b.answers[i].top.includes(x))).length;
-            status.textContent = a.total && b.total ? 'Shared top answer on ' + shared + ' of ' + dimensions.length + ' dimensions' :
+            status.textContent = similarity ? percent(similarity.similarity) + ' profile similarity · Shared top answer on ' +
+                shared + ' of ' + dimensions.length + ' dimensions' :
                 'Both models need valid quizzes to compare top answers.';
             content.append(line(el('h3', '', 'Most frequent answers'), status),
                 el('p', 'small', 'Select a dimension for the full split. A shared answer can include a tie.'));
@@ -417,9 +463,9 @@
         return n == null || !total ? '—' : metric ? n + ' / ' + total : percent(n);
     }
 
-    function versionLabel(entry) {
-        const name = entry.model.label.replace(familyName(entry.model.family), '').trim() || entry.model.label;
-        const repeats = entries.filter(other => other.version === entry.version);
+    function versionLabel(entry, group = entries) {
+        const name = entry.model.label.replace(familyName(entry.model.family), '').replace(/^[- ]+/, '') || entry.model.label;
+        const repeats = group.filter(other => other.version === entry.version);
         return repeats.length === 1 ? name : name + '·' + (repeats.indexOf(entry) + 1);
     }
 
@@ -434,7 +480,7 @@
             const heads = table.createTHead().insertRow();
             heads.append(el('th', '', rowTitle));
             for (const entry of columns) {
-                const anchor = link(versionLabel(entry), url({model: entry.id}), '');
+                const anchor = link(versionLabel(entry, group), url({model: entry.id}), '');
                 anchor.setAttribute('aria-label', entry.label);
                 heads.append(el('th', '', anchor));
             }
@@ -499,6 +545,7 @@
                 display();
             }
             history.replaceState(null, '', url(state));
+            switchLink();
         }
         picker.onchange = update;
         details.ontoggle = update;
@@ -512,19 +559,96 @@
         return details;
     }
 
+    const familyLabels = {
+        'claude-opus': 'Opus', 'deepseek-chat': 'DeepSeek', 'gemini-pro': 'Gemini',
+        gpt: 'GPT', 'grok-fast': 'Grok', 'mistral-large': 'Mistral', 'qwen-max': 'Qwen',
+    };
+
+    function familyOverview() {
+        const group = AiData.representatives(entries);
+        container.append(el('h2', '', 'Across model families'),
+            el('p', 'ai-description', 'One model per family, using the latest version evaluated under this protocol.'),
+            similarityMatrix(group, true), methodNote(group, true));
+    }
+
+    function similarityMatrix(group, across = false) {
+        const section = el('section', across ? 'ai-matrix ai-across' : 'ai-matrix');
+        const description = el('div', 'ai-matrix-intro');
+        if (!across) description.append(el('h3', '', 'Profile similarity'),
+            el('p', '', 'Each percentage averages the similarity of two versions’ quiz answers across all pairs of runs.'));
+        description.append(el('p', 'small', across ?
+            'Select a shaded cell to compare models. Outlined cells show consistency across runs of one model and open its profile.' :
+            'Select a shaded cell to compare versions. Outlined cells compare runs of the same version and open its profile.'));
+        const short = entry => familyLabels[entry.model.family] || entry.model.label;
+
+        const table = el('table', 'ai-heatmap');
+        table.setAttribute('aria-label', 'Mean similarity between quiz profiles');
+        table.style.setProperty('--columns', group.length);
+        const header = table.createTHead().insertRow();
+        header.append(el('th', '', across ? 'Similarity' : el('span', 'sr-only', 'Version')));
+        const body = table.createTBody();
+        const headings = group.map(entry => {
+            const th = el('th', '', across ? el('span', 'ai-column', short(entry)) : versionLabel(entry, group));
+            th.scope = 'col';
+            header.append(th);
+            return th;
+        });
+        group.forEach((left, i) => {
+            const tr = body.insertRow();
+            const row = el('th', '', across ? left.model.label : versionLabel(left, group));
+            if (across) {
+                const suffix = left.model.label.split(short(left)).at(-1).replace(/^-/, '').trim();
+                row.replaceChildren(el('span', 'ai-long', left.model.label),
+                    el('span', 'ai-compact', short(left), el('small', '', suffix)));
+            }
+            row.scope = 'row';
+            tr.append(row);
+            group.forEach((right, j) => {
+                const td = tr.insertCell();
+                const same = i === j;
+                const value = AiData.profileSimilarity(left, right, Scoring);
+                if (!value) {
+                    td.append('—', el('span', 'sr-only', ' Insufficient valid runs'));
+                    return;
+                }
+                const {similarity, pairs} = value;
+                const text = percent(similarity);
+                const target = same ? url({model: left.id}) : comparisonUrl(left, right);
+                const anchor = link(text, target, same ? 'ai-within' : '');
+                if (across) anchor.replaceChildren(el('span', 'ai-long', text),
+                    el('span', 'ai-compact', Math.round(similarity) + '%'));
+                const subject = same ? 'Within ' + left.label : left.label + ' and ' + right.label;
+                const detail = subject + ' · ' + text + ' across ' + pairs.toLocaleString('en') + ' run pairs';
+                anchor.title = detail;
+                anchor.setAttribute('aria-label', detail + (same ? '. Open profile' : '. Compare versions'));
+                anchor.style.setProperty('--intensity', (5 + 35 * Math.pow(similarity / 100, 4)) + '%');
+                const highlight = () => {
+                    const active = anchor.matches(':hover, :focus-visible');
+                    for (const th of [row, headings[j]]) th.classList.toggle('active', active);
+                };
+                for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur']) anchor.addEventListener(type, highlight);
+                td.append(anchor);
+            });
+        });
+        const scroll = el('div', 'ai-matrix-grid', table);
+        section.append(description, scroll);
+        return section;
+    }
+
     function historyPage() {
         if (!families.size) return index();
-        const family = families.has(params.get('family')) ? params.get('family') : families.keys().next().value;
+        const family = historyFamily();
         const group = families.get(family);
-        const heading = line(el('h2', '', familyName(family)));
+        const title = el('h2', '', familyName(family));
+        const familyControl = el('div', 'ai-family', title);
         if (families.size > 1) {
             const picker = select('Model family', [...families.keys()].map(id => [id, familyName(id)]), family);
             picker.onchange = () => location.assign(url({view: 'history', family: picker.value}));
-            heading.append(picker);
+            familyControl.append(picker);
         }
         const [a, b] = group;
-        heading.append(link('Compare all dimensions', comparisonUrl(a, group.at(-1))));
-        container.append(heading);
+        const compare = link('Compare all dimensions', comparisonUrl(a, group.at(-1)));
+        container.append(line(familyControl, compare));
         if (group.length === 2 && a.valid && b.valid && leaders(a, 2).length === 1 &&
             [a, b].every(entry => entry.directCounts.get(leaders(a, 2)[0]) === entry.valid)) {
             container.append(el('p', 'ai-description', 'Both versions chose ', systemLink(leaders(a, 2)[0]),
@@ -533,10 +657,16 @@
                 container.lastChild.append(' The closest system on average and the most frequent first-place match both changed.');
             }
         }
-        container.append(el('p', 'small', 'Ordered by release. Highlighted values lead their column, including ties. Select a version to open its profile.'));
+        container.append(similarityMatrix(group));
+        container.append(el('p', 'small ai-reading', 'Ordered by release. Highlighted values lead their column, including ties. Select a version to open its profile.'));
         // A repeated study remains a separate column. Keep the same rows for both quiz measures.
         const quiz = new Set(group.flatMap(entry => [...leaders(entry, 0), ...leaders(entry, 1)]));
         const direct = new Set(group.flatMap(entry => leaders(entry, 2)));
+        if (revised) {
+            for (const entry of group) {
+                for (const [id, n] of entry.directCounts) if (n) direct.add(id);
+            }
+        }
         measures.forEach((title, metric) => {
             const ids = metric === 2 ? direct : quiz;
             if (!ids.size) return;
@@ -549,15 +679,29 @@
             container.append(el('section', 'ai-trend', el('h3', '', title),
                 historyTables(group, title, 'System', rows)));
         });
-        container.append(note('These tables follow systems that led at least one version. Tied first places count for each system. Release order does not establish evaluation dates.'),
+        const scope = revised ? 'Quiz tables show systems that led at least one version. Direct selections include every system chosen.' :
+            'These tables follow systems that led at least one version.';
+        container.append(note(scope + ' Tied first places count for each system. Release order does not establish evaluation dates.'),
             historyDetail(group, family), methodNote(group));
     }
 
     const view = params.get('view');
-    const active = ['compare', 'history', 'method'].includes(view) ? view : 'models';
-    document.getElementById('archive-size').textContent = report.models.length + ' models · ' +
+    const active = ['compare', 'families', 'history', 'method'].includes(view) ? view : 'models';
+    const switcher = document.querySelector('.ai-protocol');
+    switcher.hidden = !alternate.length;
+    const current = switcher.querySelector('[data-protocol="' + protocol + '"]');
+    current.setAttribute('aria-current', 'true');
+    current.removeAttribute('href');
+    switchLink();
+    for (const tab of document.querySelectorAll('.ai-nav [data-view]')) {
+        tab.href = url(tab.dataset.view === 'models' ? {} : {view: tab.dataset.view});
+    }
+    document.getElementById('archive-size').textContent = new Set(entries.map(e => e.version)).size + ' models · ' +
         entries.reduce((n, entry) => n + entry.total, 0) + ' quiz runs · ' + systems.length + ' systems';
     document.querySelector('[data-view="' + active + '"]').setAttribute('aria-current', 'page');
+    if (selected && families.has(selected.model.family)) {
+        document.querySelector('[data-view=history]').href = url({view: 'history', family: selected.model.family});
+    }
     if (active === 'models' && selected) {
         const other = comparisonPartner(selected);
         if (other) document.querySelector('[data-view=compare]').href = comparisonUrl(selected, other);
@@ -566,19 +710,27 @@
     if (active === 'method') {
         container.hidden = true;
         document.getElementById('ai-method').hidden = false;
+        document.getElementById('original-method').hidden = revised;
+        document.getElementById('original-comparison').hidden = revised;
+        document.getElementById('download-heading').textContent = 'Download the ' + protocol + ' results';
+        for (const link of document.querySelectorAll('#ai-method a[download]')) {
+            link.href = 'data/ai-v1-' + protocol + '.' + link.dataset.format;
+        }
         const recorded = entries.filter(e => e.series.origin === 'recorded');
         if (recorded.length) {
             document.getElementById('recorded-method').hidden = false;
+            if (revised) document.getElementById('recorded-heading').textContent = 'Revised protocol';
             const total = key => recorded.reduce((sum, entry) => sum + entry[key], 0);
             document.getElementById('recorded-size').textContent = total('total') +
                 (total('total') === 1 ? ' completed quiz · ' : ' completed quizzes · ') +
                 total('valid') + (total('valid') === 1 ? ' valid direct choice' : ' valid direct choices');
-            for (const condition of ['randomized', 'reference']) {
+            for (const condition of ['randomized', 'reference', 'revised']) {
                 document.getElementById('recorded-' + condition).hidden =
                     !recorded.some(e => e.series.condition === condition);
             }
         }
     } else if (active === 'compare') compare();
+    else if (active === 'families') familyOverview();
     else if (active === 'history') historyPage();
     else if (selected && view === 'scores') scoreTable(selected);
     else if (selected) profile(selected);

@@ -14,6 +14,33 @@
     margin-top: .4rem;
     font-size: clamp(2.2rem, 4.3vw, 3.25rem);
 }
+#archive-size { margin-top: .28rem; }
+.ai-protocol {
+    display: inline-flex;
+    gap: .2rem;
+    padding: .2rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--wash);
+}
+.ai-protocol a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-width: 6rem;
+    min-height: 40px;
+    padding-inline: 1.15rem;
+    border-radius: 2rem;
+    font-size: .93rem;
+    font-weight: 550;
+    color: var(--muted);
+    text-decoration: none;
+}
+.ai-protocol a:is(:hover, :focus-visible) { background: var(--panel); color: var(--tone); }
+.ai-protocol a[aria-current] { background: var(--solid); color: var(--on); }
+@media (prefers-reduced-motion: no-preference) {
+    .ai-protocol a { transition: color 160ms ease, background-color 160ms ease; }
+}
 .llm_results .ai-nav {
     justify-content: flex-start;
     gap: 1.8rem;
@@ -363,11 +390,12 @@
     .ai-history .ai-winner { box-shadow: inset 0 -2px var(--tone); }
 }
 @media (max-width: 44rem) {
-    .llm_results .ai-nav { gap: .6rem; justify-content: space-between; font-size: .9rem; margin-top: .6rem; }
+    .llm_results .ai-nav { gap: .6rem; justify-content: space-between; font-size: .9rem; margin-top: .45rem; }
     .ai-nav a:last-child { margin-left: 0; }
     .llm_results .action-link, .ai-toggle { font-size: .86rem; }
     .llm_results :is(#llm-container, #ai-method) { margin-top: 1rem; }
-    .ai-intro { gap: 0; flex-direction: column; align-items: start; }
+    .ai-intro { gap: .95rem; flex-direction: column; align-items: stretch; }
+    .ai-protocol a { min-height: 44px; }
     .ai-line { gap: .3rem .7rem; }
     .ai-line .links { gap: 1rem; }
     .ai-description, #ai-method p { font-size: .94rem; }
@@ -470,3 +498,127 @@
 .ai-follow select { width: min(100%, 22rem); margin-block: .35rem; }
 .ai-follow[open] { padding-bottom: 1.2rem; }
 .ai-ratio { display: block; font-size: .94em; color: var(--muted); font-weight: 400; }
+
+/* Profile similarity across versions, with within-version comparisons outlined. */
+.ai-family {
+    position: relative;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: .85rem;
+}
+.ai-family:has(select)::after {
+    content: '';
+    width: .52rem;
+    height: .52rem;
+    margin: 0 .35rem .25rem 0;
+    border: solid var(--tone);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.ai-family:has(select:hover) h2 { color: var(--tone); }
+.ai-family:focus-within { outline: 2px solid var(--tone); outline-offset: .2rem; border-radius: .25rem; }
+.llm_results .ai-family select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ai-matrix {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: clamp(1.25rem, 5vw, 4rem);
+    margin-block: 1.25rem;
+    padding: 1.15rem 0 1.5rem;
+    border-block: 1px solid var(--line);
+}
+.ai-matrix-intro p { margin-top: .6rem; max-width: 42ch; }
+.ai-matrix-intro p:not(.small) { font-size: .98rem; }
+.ai-matrix-grid { overflow-x: auto; }
+.llm_results .ai-heatmap {
+    border-collapse: separate;
+    border-spacing: .3rem;
+    margin: 0 auto;
+    min-width: calc((var(--columns) + 1) * 3.35rem);
+    max-width: calc((var(--columns) + 1) * 9.5rem);
+}
+.llm_results .ai-heatmap :is(th, td) {
+    padding: 0;
+    border: none;
+    text-align: center;
+    font-weight: 500;
+    color: var(--muted);
+}
+.llm_results .ai-heatmap th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+    width: 3.25rem;
+}
+.llm_results .ai-heatmap thead th { padding-bottom: .3rem; }
+.llm_results .ai-heatmap th.active { color: var(--tone); font-weight: 700; }
+.ai-heatmap a {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    padding: .35rem 0;
+    border-radius: .48rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--wash);
+    background: color-mix(in srgb, var(--tone) var(--intensity), var(--paper));
+}
+.ai-heatmap .ai-within {
+    background: color-mix(in srgb, var(--gold) 7%, var(--paper));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, var(--paper));
+    color: var(--gold);
+}
+.ai-heatmap a:is(:hover, :focus-visible) {
+    color: var(--on);
+    background: var(--solid);
+    outline-offset: -3px;
+}
+.ai-heatmap a:focus-visible { outline: 2px solid var(--on); }
+@media (prefers-reduced-motion: no-preference) {
+    .ai-heatmap a { transition: background-color 160ms ease, color 160ms ease; }
+}
+@media (max-width: 48rem) {
+    .ai-matrix { display: block; padding-block: 1rem; }
+    .ai-matrix-intro p { max-width: none; font-size: .87rem; }
+    .ai-matrix-grid { margin-top: .7rem; }
+    .llm_results .ai-heatmap { border-spacing: .2rem; }
+    .llm_results .ai-heatmap th:first-child { width: 2.4rem; }
+    .ai-heatmap a { font-size: clamp(.74rem, 3.4vw, .96rem); min-height: 44px; border-radius: .34rem; }
+}
+
+/* Across families the same matrix expands to the full reading width. */
+.ai-across.ai-matrix { display: block; margin-block: 1rem; padding-block: .8rem .6rem; }
+.ai-across .ai-matrix-intro p { max-width: none; margin: 0 0 1rem; }
+.llm_results .ai-across .ai-heatmap {
+    max-width: none;
+    min-width: calc(9rem + var(--columns) * 4.25rem);
+}
+.llm_results .ai-across .ai-heatmap th:first-child {
+    width: 19%;
+    text-align: left;
+    padding-right: .4rem;
+}
+.ai-across th span { color: inherit; font: inherit; margin: 0; }
+.ai-across .ai-compact { display: none; }
+.ai-across .ai-column { display: inline-block; }
+
+@media (max-width: 48rem) {
+    .llm_results .ai-across .ai-heatmap {
+        min-width: calc(4rem + var(--columns) * 1.85rem);
+        border-spacing: 2px 3px;
+    }
+    .llm_results .ai-across .ai-heatmap th:first-child {
+        width: 22%;
+        padding-right: .12rem;
+        font-size: clamp(.72rem, 3.1vw, .9rem);
+    }
+    .ai-across .ai-column { writing-mode: vertical-rl; transform: rotate(180deg); }
+    .ai-across .ai-long { display: none; }
+    .ai-across .ai-compact { display: block; }
+    .ai-across small { display: block; font-size: .9em; line-height: 1.25; }
+    .ai-across .ai-heatmap a { font-size: clamp(.7rem, 3vw, .92rem); min-height: 50px; }
+}
+@media (max-width: 24rem) {
+    .llm_results .ai-nav { gap: .25rem; font-size: .84rem; }
+}

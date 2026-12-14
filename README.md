@@ -10,7 +10,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **System Matching**: Compare your profile against 40 major philosophical systems, including Stoicism, Spinozism, Advaita Vedanta, Scientific Materialism, and more.
 -   **Detailed Breakdown**: See every system tied for closest, next closest or furthest. Select a name to compare all eight dimensions.
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
--   **AI quiz results** let you browse eight archived models, read their explanations, compare answer distributions and follow changes across versions of Claude Opus.
+-   **AI quiz results** open on 13 revised evaluations across seven model families. Switch to Original for the archived results. Families compares the latest evaluated version of each family. History shows changes within one family. Each protocol has its own profiles, comparisons and downloads.
 -   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
 -   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
 -   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
@@ -46,13 +46,13 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). The preview serves only the public files and disables live Firebase configuration. The quiz works without statistics. The leaderboard shows its unavailable state. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
-Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?view=compare) or [family history](http://127.0.0.1:8765/llm_results.html?view=history). The preview generates the report at startup. Restart it after changing report inputs or the generator.
+Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT history](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt) or [Claude Opus history](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
-Run `npm run build` to write the public site to `dist/` with the existing Firebase configuration. The Method tab links to the verified exports at `data/ai-v1.json` and `data/ai-v1.csv` in the build. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
+Run `npm run build` to write the public site to `dist/` with the existing Firebase configuration. The Method tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 ## Plan an AI study offline
 
-Run `npm run ai:plan` to preview 20 randomized evaluations of a placeholder model. Use `npm run ai:plan -- studies/pilot.json` for matched experiments on order, philosophical labels and example identity. Append `--save` for a private, reproducible prompt schedule. These commands send no requests. See the [evaluation methodology and study guide](docs/review-2026/ai-methodology.md) for the historical control and all nine comparisons.
+Run `npm run ai:plan` to preview 20 evaluations of a placeholder model under the revised protocol. It keeps the concise human wording, hides philosophical answer names and counterbalances the options. Use `npm run ai:plan -- studies/pilot.json` for matched experiments on order, philosophical labels and example identity. Append `--save` for a private, reproducible prompt schedule. These commands send no requests. See the [evaluation methodology and study guide](docs/review-2026/ai-methodology.md) for the historical control and all nine comparisons.
 
 ## Collect or simulate a study
 
@@ -64,7 +64,7 @@ After the pilot simulation, run `npm run ai:review -- studies/pilot.json --polic
 
 ## Rebuild the AI quiz report offline
 
-Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command verifies the 160 archived runs, adds any studies pinned in [the publication manifest](studies/published/manifest.json) and writes `report.json` and `runs.csv` to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
+Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git snapshots listed below. The command verifies the 160 archived runs, adds any studies pinned in [the publication manifest](studies/published/manifest.json) and writes combined and protocol-specific JSON and CSV files to `release-artifacts/ai-v1/`. It makes no model requests and leaves the public site and archive untouched. See the [report format and reference protocol](docs/review-2026/ai-report.md).
 
 ## Prepare a release
 

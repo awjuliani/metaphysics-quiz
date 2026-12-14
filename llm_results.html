@@ -16,29 +16,37 @@
                 <div>
                     <p class="eyebrow">Research</p>
                     <h1>AI quiz results</h1>
+                    <p id="archive-size" class="small"></p>
                 </div>
-                <p id="archive-size" class="small"></p>
+                <nav class="ai-protocol" aria-label="Evaluation protocol" hidden>
+                    <a data-protocol="revised" href="llm_results.html">Revised</a>
+                    <a data-protocol="original" href="llm_results.html?protocol=original">Original</a>
+                </nav>
             </div>
             <nav class="ai-nav" aria-label="AI quiz results">
                 <a href="llm_results.html" data-view="models">Models</a>
                 <a href="llm_results.html?view=compare" data-view="compare">Compare</a>
+                <a href="llm_results.html?view=families" data-view="families">Families</a>
                 <a href="llm_results.html?view=history" data-view="history">History</a>
                 <a href="llm_results.html?view=method" data-view="method">Method</a>
             </nav>
             <div id="llm-container"><p role="status">Loading results…</p></div>
             <section id="ai-method" hidden>
                 <h2>About these results</h2>
-                <p>We ask each model eight metaphysical questions. In a separate request, we ask it to choose one system by name and explain why. Both requests ask for the model’s own position, or the one it found most coherent if it had no personal views.</p>
+                <p>We ask each model eight metaphysical questions. In a separate request, we ask it to choose one system by name and explain why.</p>
                 <div id="recorded-method" hidden>
-                    <h3>Recorded evaluations</h3>
+                    <h3 id="recorded-heading">Recorded evaluations</h3>
                     <p id="recorded-size"></p>
                     <p>We save the eight answers directly and score them against the same 40 systems. Each evaluation has its own date and protocol. A repeated evaluation gets a separate profile. We count valid choices even when a quotation is withheld.</p>
+                    <p id="recorded-revised" hidden>The revised protocol asks which position the model judges most likely to be true. It uses the same concise questions and descriptions as the human quiz, without philosophical labels. Questions and answer orders vary. Each answer appears equally often in each position. The separate direct request lists the 40 systems in shuffled order, without books or examples. Qwen3.7 Max used an 8,192-token output limit after two preliminary quizzes reached the usual 2,048-token limit. The preliminary responses are excluded.</p>
                     <p id="recorded-randomized" hidden>The randomized protocol shuffles the questions and system menu. Each answer appears equally often in every position. The system named in the example also rotates.</p>
                     <p id="recorded-reference" hidden>The reference protocol shuffles the questions and system menu, keeps the original answer order and uses the Platonism example.</p>
                 </div>
-                <h3>What the original archive preserves</h3>
-                <p>Eight models completed 20 quizzes each. The archive contains 155 valid direct choices. Five are missing. The quotations are the models’ recorded explanations of those choices. The two requests did not share a conversation.</p>
-                <p>The original files stored 5,560 similarity scores. Each run’s scores identify one unique set of eight answers. We reconstructed those answers and verified that they reproduce every stored score.</p>
+                <div id="original-method" hidden>
+                    <h3>What the original archive preserves</h3>
+                    <p>The original prompts asked for the model’s own position or, if it had no personal views, the position it judged most coherent. Eight models completed 20 quizzes each. The archive contains 155 valid direct choices. Five are missing. The quotations are the models’ recorded explanations of those choices. The two requests did not share a conversation.</p>
+                    <p>The original files stored 5,560 similarity scores. Each run’s scores identify one unique set of eight answers. We reconstructed those answers and verified that they reproduce every stored score.</p>
+                </div>
                 <h3>Three ways to read a profile</h3>
                 <dl>
                     <dt>Closest on average</dt>
@@ -48,14 +56,20 @@
                     <dt>Top direct choice</dt>
                     <dd>The most frequently named system among valid direct responses. A dash in the scores table means a system was unavailable. Zero means it was offered but never selected.</dd>
                 </dl>
-                <h3>Comparing generations</h3>
-                <p>The first seven archived models had 34 systems to choose from. Claude Opus 4.6 had 40. Some wording and one system profile also changed. To compare quiz answers, we rescored the 160 archived runs against the same 40 systems. This changed the set of nearest matches in 13 earlier runs. The original catalogue is available in each earlier model’s scores.</p>
-                <p>Direct choices retain their original menus. Exact request dates, settings and prompt order are unknown for the original archive. Differences between versions may reflect the questions or the collection method as well as changes to the models.</p>
-                <h3>Download the results</h3>
-                <p>The CSV has one row per run. The JSON also includes explanations, distances, ties, summaries and the source revisions.</p>
+                <h3>Profile similarity</h3>
+                <p>Families shows the latest evaluated version of each model family for the selected protocol. A repeat of the same version uses its most recent evaluation. History shows individual versions and studies within a family.</p>
+                <p>Both matrices compare every valid quiz from one version with every valid quiz from the other, using the same eight-dimension scoring rule. The matrix shows the average similarity across those pairs. Direct selections play no part in this score.</p>
+                <p>The diagonal compares different runs of one version. For 20 quizzes there are 190 distinct pairs within a version and 400 pairs between two versions. A dash means there are too few valid quizzes to compare.</p>
+                <div id="original-comparison" hidden>
+                    <h3>Comparing generations</h3>
+                    <p>The first seven archived models had 34 systems to choose from. Claude Opus 4.6 had 40. Some wording and one system profile also changed. To compare quiz answers, we rescored the 160 archived runs against the same 40 systems. This changed the set of nearest matches in 13 earlier runs. The original catalogue is available in each earlier model’s scores.</p>
+                    <p>Direct choices retain their original menus. Exact request dates, settings and prompt order are unknown for the original archive. Differences between versions may reflect the questions or the collection method as well as changes to the models.</p>
+                </div>
+                <h3 id="download-heading">Download the results</h3>
+                <p>Both files cover the selected protocol. The CSV has one row per run. The JSON also includes explanations, distances, ties and summaries.</p>
                 <div class="links">
-                    <a class="outline" href="data/ai-v1.csv" download>Download CSV</a>
-                    <a class="outline" href="data/ai-v1.json" download>Download JSON</a>
+                    <a class="outline" data-format="csv" href="data/ai-v1-revised.csv" download>Download CSV</a>
+                    <a class="outline" data-format="json" href="data/ai-v1-revised.json" download>Download JSON</a>
                 </div>
             </section>
         </main>
