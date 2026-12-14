@@ -1,7 +1,6 @@
 'use strict';
 
-// The regular Pages build has no API address. Only the isolated preview
-// currently supplies one. No configuration is taken from links or storage.
+// Only the build supplies an API address. No configuration comes from links or storage.
 const communityApi = document.querySelector('meta[name="community-api"]')?.content;
 
 async function communityStats() {

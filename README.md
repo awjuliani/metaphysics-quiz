@@ -12,6 +12,7 @@ This interactive quiz maps your beliefs across fundamental metaphysical question
 -   **Commitment Selection**: Optional pre-quiz step to see how your results compare to a system you already identify with.
 -   **AI perspectives** shows 19 revised evaluations across seven model families. Switch to Original for the archived results. Families compares the latest evaluated version of each family. Lineage shows changes within one family. Each protocol has its own profiles, comparisons and downloads.
 -   **Community Contribution** lets readers review a classification and open an editable GitHub issue draft with the current public position, statement and site version.
+-   **Leaderboard** shows counts, ranks and shares across 40 systems. Participation defaults on for an eligible browser. You can switch it off before starting or at the last question. A submission sends only the closest system IDs, the series and a random receipt.
 -   **Explore** lets readers search by system, author or title in the recommended reading and copy a permanent link to any system.
 -   **Compare** puts two systems side by side. Filter to their differences, read both statements and copy a link that restores the same view.
 -   **Systems map** shows an approximate overview and highlights all exact nearest neighbors when you select a system. Search by name, follow connections, compare profiles or copy a neighborhood link.
@@ -44,7 +45,7 @@ Use Node.js 20+, npm and Python 3.9+ from the project root. Both preview and bui
 npm run dev
 ```
 
-Open [the local preview](http://127.0.0.1:8765/). The preview serves only public files, including the same historical leaderboard as the static build. The map, typography, illustrations and image downloads use local assets and browser APIs.
+Open [the local preview](http://127.0.0.1:8765/). This preview uses the 980-result archive and never contacts the hosted leaderboard. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
 Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt), [Claude Opus lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus), [DeepSeek lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=deepseek-chat) or [Grok lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=grok-fast). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
@@ -93,15 +94,15 @@ The shared scorer in `js/distance-calc.js` uses explicit option codes, ranks by 
 
 ## Community and historical leaderboards
 
-[The 1.8A methodology](docs/review-2026/leaderboard-1.8.md) describes the proposed growing leaderboard, voluntary participation and the future operator switch. Run `npm run leaderboard:audit` to reproduce the offline tie analysis, including a replay of the revised AI studies. This command reads public data only and writes nothing. The regular build keeps submissions disabled.
+[The 1.8A methodology](docs/review-2026/leaderboard-1.8.md) describes the proposed growing leaderboard, voluntary participation and the future operator switch. Run `npm run leaderboard:audit` to reproduce the offline tie analysis, including a replay of the revised AI studies. This command reads public data only and writes nothing. The Pages build uses the reviewed API in [release.json](release.json). Cloud Run controls write availability independently. Both development servers stay isolated from the hosted API.
 
-[The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. These counts cannot establish unique participation or tie rates. New quizzes stay local and never change the archive.
+[The frozen snapshot](data/first-matches-v1.json) contains 980 recorded first matches across 40 systems as of 13 December 2026. The earlier quiz chose the first alphabetical system in a tie and allowed repeat visits. These counts cannot establish unique participation or tie rates. New contributions go to a separate database. They never change the archive.
 
 Only [the leaderboard](leaderboard.html) loads the snapshot. Its [reader](js/stats.js) resolves permanent IDs through the catalogue, checks the file's integrity and displays an unavailable state with Retry if the snapshot fails. The [packager](scripts/package-release.py) pins the same SHA-256. The [migration notes](docs/review-2026/plan-1.7.0.md#historical-leaderboard-verification) record the checks against the frozen archive. Keep private backups outside this repository.
 
 Try the [local service, quiz and leaderboard](leaderboard/README.md) with `npm run dev:community` after configuring the local emulator below. This preview starts at 980 and uses only a disposable database. After contributing, switch between result breakdowns to see each system’s rank and share. “View on leaderboard” highlights the selected system.
 
-The static site runs without Firebase. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
+The quiz works locally if the service is unavailable. The [deployed rules](firestore.rules) still protect the original collection against writes from older clients. Building or publishing Pages never changes those rules.
 
 ### Test the Firestore rules
 
@@ -116,7 +117,7 @@ echo "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c  $FIRESTO
 
 The [access tests](tests/firestore.rules.js) run on loopback with demo projects and synthetic counts. The [1.8D recovery drill](tests/leaderboard-recovery.js) also checks the separate private rules, pauses contributions, exports the emulator, restores into a fresh instance, checks both counting methods and retries earlier receipts. Both tests stop their emulators on completion.
 
-The [1.8D review](leaderboard/README.md#local-release-rehearsal) keeps hosting, cost and public launch decisions open. The version in `release.json` identifies the local candidate. The public package still has no submission endpoint.
+See [hosted service operations](leaderboard/README.md#hosted-service) for the independent submission switch. To check the local candidate against the hosted public read endpoint, run `npm run build && node scripts/check-pages.js --hosted-leaderboard`. This optional check opts out before completing the quiz and blocks all submissions.
 
 ## Project Structure
 

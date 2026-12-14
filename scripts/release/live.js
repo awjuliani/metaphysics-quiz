@@ -40,7 +40,7 @@ async function verifyFiles(manifest, version, attempts = 8, get = fetch) {
 }
 
 // Keep cache-enabled tabs open across dispatch. The separate fresh sessions
-// block all traffic except GETs under the Pages project path.
+// allow site GETs and the configured public leaderboard read only.
 async function openSessions() {
     const {chromium} = require('@playwright/test');
     const browser = await chromium.launch({channel: process.platform === 'darwin' ? 'chrome' : undefined});

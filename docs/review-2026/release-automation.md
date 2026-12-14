@@ -7,14 +7,14 @@ Run from the repository root with Node 20+, Python 3.9+, full Git history and ta
 ## Rehearse without publishing
 
 1. Set the next version in [release.json](../../release.json). Pin the last accepted annotated tag's version, full revision and reviewed ZIP SHA-256 under `previous`. Review those pins against the tag and release record. Retain the previous package and manifest.
-2. Run `npm run release:rehearse` while editing. It builds the working tree, visits all pages under the Pages prefix with the frozen archive, rebuilds the previous release from its pinned tag in a temporary local clone and verifies its digest. It tests upgrade, rollback and upgrade again in a single cache per width. Append `-- --webkit` to include installed Playwright WebKit. For a single local check that also runs all data, browser and isolated rules tests, use `npm run test:full` after [setting up the emulator](../../README.md#test-the-firestore-rules). These checks use no production services.
+2. Run `npm run release:rehearse` while editing. It builds the working tree, visits all pages under the Pages prefix with a synthetic leaderboard, rebuilds the previous release from its pinned tag in a temporary local clone and verifies its digest. It tests upgrade, rollback and upgrade again in a single cache per width. Append `-- --webkit` to include installed Playwright WebKit. For a single local check that also runs all data, browser and isolated rules tests, use `npm run test:full` after [setting up the emulator](../../README.md#test-the-firestore-rules). These checks use no production services.
 3. After committing, run `npm run release -- 1.8.0 --prepare` to verify the packages offline. The candidate ZIP and manifest are in `release-artifacts/<first 12 commit characters>/`. The previous ZIP, manifest and extracted public site are in `release-artifacts/previous/`. Inspect the candidate digest, public file list and any changes to the frozen inputs, counting policy or export hashes. Never regenerate acceptance hashes merely to silence a failure.
 
 The preview and builder expand `__SITE_VERSION__` in the HTML and contribution script. The packager checks the same transformation independently against committed bytes. The combined AI request takes the version from its script URL. Changing the version requires restarting the preview.
 
 ## Publish an approved candidate
 
-The 1.8D work is local only. Revisit hosting, costs, endpoint configuration and acceptance checks before applying the publication steps below.
+For v1.8.0, check [the hosted service](../../leaderboard/README.md#hosted-service) first. Run `npm run build && node scripts/check-pages.js --hosted-leaderboard` to test the local build against the actual public board. Verify the endpoint and series in the release manifest. The manual Pages workflow cannot enable or pause submissions.
 
 First merge and push the reviewed revision to master. Keep the Pages source on GitHub Actions and the github-pages environment restricted to master. Full tests run on PRs and master pushes. The manual test trigger is for diagnosis. A successful **push** run for this exact revision is required by both the operator command and the release workflow.
 
@@ -36,7 +36,7 @@ If no CLI login or token is available, use the signed-in GitHub website. After `
 
 For an interrupted command, inspect Actions before retrying. The normal command reuses a matching in-progress or successful run. If GitHub reports failure, inspect the logs, resolve the cause and explicitly retry the workflow before resuming. A new commit needs new CI and a new digest. A failed live check leaves the version untagged. A local tag left by a failed push may be reused only when it matches the verified revision, digest and workflow. Never force a tag.
 
-For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. The current build and local rehearsal both verify every leaderboard row against the pinned public snapshot. The [local cache rehearsal](../../leaderboard/README.md#local-release-rehearsal) additionally uses a synthetic growing total. Public verification only permits GET requests within the Pages project.
+For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. Candidate checks compare every displayed row with the same response the browser received. Recovery to v1.7.1 checks the 980 archived results. The local rehearsal substitutes synthetic counts. Live verification permits GET requests under the Pages project and the one pinned leaderboard read. It turns off quiz participation before finishing and rejects any other API requests.
 
 ## Recover the previous verified site
 

@@ -6,7 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {once} = require('node:events');
-const {version, previous} = require('../../release.json');
+const {version, previous, communityApi} = require('../../release.json');
 const {checkBoard, rehearsalBoard} = require('./board');
 
 async function returningVisitor(page, base, expected) {
@@ -45,8 +45,7 @@ async function rehearse(browser) {
         res.setHeader('Cache-Control', ext === '.html' ? 'no-store' : 'public, max-age=3600');
         res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
         if (preview && ext === '.html') {
-            return res.end(fs.readFileSync(file,'utf8').replace('</head>',
-                '<meta name="community-api" content="/v1"></head>'));
+            return res.end(fs.readFileSync(file,'utf8').replace('content="' + communityApi + '"', 'content="/v1"'));
         }
         res.end(fs.readFileSync(file));
     });

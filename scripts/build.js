@@ -3,8 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
-const {version} = require('../release.json');
+const {version, communityApi} = require('../release.json');
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid site version');
+if (communityApi !== 'https://leaderboard-736259782868.us-central1.run.app/v1') throw new Error('Unexpected community endpoint');
+// Local servers never target the hosted service. Only the Pages build uses it.
+const serve = process.argv.includes('--serve');
+const preview = serve && process.argv.includes('--community');
+const api = serve ? (preview ? 'http://127.0.0.1:8787/v1' : null) : communityApi;
 const generated = require('./ai-publication').publicFiles();
 const files = [
     ...Object.keys(generated), 'css/ai-results.css',
@@ -21,14 +26,16 @@ function contents(file) {
     if (Object.hasOwn(generated, file)) return generated[file];
     const source = path.join(root, file);
     if (file.endsWith('.html') || file === 'js/contribute.js') {
-        return fs.readFileSync(source, 'utf8').replaceAll('__SITE_VERSION__', version);
+        const text = fs.readFileSync(source, 'utf8').replaceAll('__SITE_VERSION__', version);
+        return api && file.endsWith('.html')
+            ? text.replace('</head>', '<meta name="community-api" content="' + api + '"></head>')
+            : text;
     }
     return fs.readFileSync(source);
 }
 
-if (process.argv.includes('--serve')) {
+if (serve) {
     const http = require('node:http');
-    const preview = process.argv.includes('--community');
     const port = preview ? 8767 : process.argv.includes('--test') ? 8766 : 8765;
     const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv' };
     const site = http.createServer((req, res) => {
@@ -36,11 +43,7 @@ if (process.argv.includes('--serve')) {
         if (!files.includes(file)) return res.writeHead(404).end();
         res.setHeader('Content-Type', types[path.extname(file)] + '; charset=utf-8');
         try {
-            let data = contents(file);
-            if (preview && file.endsWith('.html')) {
-                data = data.replace('</head>', '<meta name="community-api" content="http://127.0.0.1:8787/v1"></head>');
-            }
-            res.end(data);
+            res.end(contents(file));
         } catch {
             res.writeHead(404).end();
         }

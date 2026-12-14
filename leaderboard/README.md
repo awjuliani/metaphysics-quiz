@@ -2,7 +2,7 @@
 
 [Counting and participation](../docs/review-2026/leaderboard-1.8.md) · [Quiz client](../js/community-client.js) · [Service](service.js) · [Firestore adapter](firestore.js) · [Integration checks](../tests/firestore.rules.js)
 
-**Local preview only.** The ordinary Pages build has no API address. Production, billing, Firestore rules and the 980 historical records are unchanged.
+**Provisioned 14 December 2026.** The new service started with public reads and submissions paused. The v1.8.0 candidate uses the [reviewed endpoint](../release.json). The published v1.7.1 archive and its original database are independent.
 
 ## Try it
 
@@ -49,19 +49,22 @@ Before production, rehearse a consistent backup and restore of the entire new da
 
 ## Local release rehearsal
 
-**14 December 2026.** Hosting and cost decisions are deferred. This phase runs only on loopback. The ordinary build and release checks require an archive-only package. No hosted service, billing setup or production simulation is necessary.
+The default tests run offline. The local preview and tests cannot submit to the hosted service.
 
 1. Run `npm run test:rules` after the local setup above. The existing [historical rules](../firestore.rules) and the [private database rules](firestore.rules) are checked separately. Keep them separate. The private rules deny browser access even to the historical path.
 2. The [recovery drill](../tests/leaderboard-recovery.js) creates a December tie, a January sole match and a cancelled receipt. It switches to the default paused service, checks that reads and earlier confirmations still work and that new decisions cannot be created, then takes a local export. It stops the source emulator before loading the export in a fresh one. The temporary directory is removed after the test.
 3. Compare all three receipt decisions, the counters, both monthly blocks and the snapshot. Alphabetical and split views should each total 982. The historical estimate in the test is synthetic and lives only in the temporary directory. Reverting the method must reproduce the original rankings. A service clock behind the latest stored day must leave counters untouched. Retrying an accepted and a cancelled receipt must leave all seven documents unchanged. A fresh result then takes both views to 983.
-4. Run `npm run release:rehearse` to rebuild the [pinned v1.7.1 recovery package](../release.json) and check the working tree at desktop and phone widths. The loopback server alternates between the actual previous build and an in-memory preview of the candidate. The previous build shows 980. A synthetic preview response shows 981, with one additional Deism result. Returning to v1.7.1 and back must preserve an opt-out. Any attempted POST fails this check. The preview marker and synthetic result never enter the static package.
+4. Run `npm run release:rehearse` to rebuild the [pinned v1.7.1 recovery package](../release.json) and check the working tree at desktop and phone widths. The loopback server alternates between the actual previous build and an in-memory preview of the candidate. The previous build shows 980. A synthetic preview response shows 981, with one additional Deism result. Returning to v1.7.1 and back must preserve an opt-out. Any attempted POST fails this check. The rehearsal substitutes a loopback address for the pinned public API. The fixture and the local address never enter the static package.
 5. Run `npm run test:full` to include both drills, the data tests and browser tests. With WebKit installed, use `npm run release:rehearse -- --webkit` for the additional cache checks.
 
-**Before any public release**, decide whether to proceed with hosting, choose the cost and retention policy, and verify the selected platform's access, backups, restoration, logs and shutdown controls. A local export checks application recovery only. It cannot establish that a provider backup works. A public release also needs a reviewed endpoint and corresponding package metadata, read-only verification and an explicit launch decision. The historical estimate remains a separate later decision.
+## Hosted service
 
-## Deferred hosting option
+- [Firebase project](https://console.firebase.google.com/project/metaphysics-leaderboard/overview) and [Cloud Run service](https://console.cloud.google.com/run/detail/us-central1/leaderboard/metrics?project=metaphysics-leaderboard) in `us-central1`. The [public endpoint](https://leaderboard-736259782868.us-central1.run.app/v1/leaderboard) initially returned all 40 systems and 980 alphabetical records.
+- The default database uses Firestore Standard in Native mode with deletion protection, private [rules](firestore.rules) and seven days of daily backups. The runtime service account has a custom role for document reads, creates and updates. The builder uses a separate account with read access to the private staging bucket, image upload access to the quiz repository and permission to write logs. The bucket has a one-day lifecycle rule on the staged sources.
+- Initial Cloud Run revision `leaderboard-00001-6db` serves the image built from Git revision `408cbca` at digest `sha256:784267bd4d0818a6e232aa35ab94bbbc0eed1691cb7258c33c79a3383a8d367c`. A temporary job using that image and runtime identity confirmed acceptance, duplicate suppression, cancellation, persistence and pausing in a separate named database. Both temporary resources were removed. The default database received no test contributions.
+- The default logging bucket retains logs for 30 days. Platform request logs can contain network metadata. Never add result data to request URLs or application logs. The local recovery test verifies application behavior. Check the first successful managed backup before relying on it and rehearse [restoration to a separate database](https://docs.cloud.google.com/firestore/native/docs/backups) with writes paused before changing the target.
 
-One possible setup keeps GitHub Pages for delivery and runs this dependency-free Node service on Cloud Run with a dedicated Firestore project and service account isolated from the historical database. [Service account requests use IAM](https://firebase.google.com/docs/firestore/use-rest-api), so browser rules alone cannot protect the old collection from a privileged service. Deny direct client reads and writes to the new database. Grant only the service permissions needed to read, create and update documents. Use [Cloud Run service identity](https://docs.cloud.google.com/run/docs/securing/service-identity) and never ship a service key. The local adapter accepts only a loopback emulator, with a fixed demo project.
+[Service account requests use IAM](https://firebase.google.com/docs/firestore/use-rest-api), so browser rules alone cannot protect the old collection from a privileged service. Deny direct client reads and writes to the new database. Grant only the service permissions needed to read, create and update documents. Use [Cloud Run service identity](https://docs.cloud.google.com/run/docs/securing/service-identity) and never ship a service key. The local adapter accepts only a loopback emulator, with a fixed demo project.
 
 Build from a clean checkout using `docker build -f leaderboard/Dockerfile -t quiz-leaderboard .`. Use the Dockerfile-specific allowlist and inspect the image before deploying. Never upload the whole development checkout as a source bundle. The production container listens on `PORT`, default 8080. It allows browser submissions only from the site's exact origin. No administrative routes are exposed.
 
@@ -73,6 +76,22 @@ Build from a clean checkout using `docker build -f leaderboard/Dockerfile -t qui
 | `LEADERBOARD_DAILY_LIMIT` | 500 new receipt decisions per UTC day across all instances, including cancellations. 0 blocks new decisions. HTTP POSTs also have a per-process limit of 60 per minute. |
 | `LEADERBOARD_ESTIMATE_FILE` and `LEADERBOARD_ESTIMATE_SHA256` | Leave unset for alphabetical credit. Supply a reviewed, read-only JSON file and pinned digest together for split credit. Check `id`, `asOf` and `creditUnits` against the methodology. Removing both reverts the view. No estimate is included. |
 
-**Operating budget proposal.** Start with request billing, minimum zero instances and maximum one, and a low billing alert such as $5 per month. Neither the alert nor the submission limit caps the bill. A normal acceptance uses four document writes and roughly four document reads. A leaderboard visit usually reads one document. A confirmed result also reads the public board once to show the selected system’s rank. At the proposed daily admission ceiling, 500 acceptances would write 2,000 documents, before retries or other workloads. Compare with the [Firestore free quota](https://firebase.google.com/docs/firestore/pricing) and [Cloud Run pricing](https://cloud.google.com/run/pricing) for the chosen account and region. Storage, networking, image builds, logs, backups and traffic can incur charges. No paid resources have been provisioned.
+**Operating budget.** Request billing, minimum zero instances, maximum one. The project-only $5 monthly budget emails billing administrators and users at 50%, 90% and 100% of actual spend. Neither the alert nor the submission limit caps the bill. A normal acceptance uses four document writes and roughly four document reads. A leaderboard visit usually reads one document. A confirmed result also reads the public board once to show the selected system’s rank. At the configured daily admission ceiling, 500 acceptances would write 2,000 documents, before retries or other workloads. Compare with the [Firestore free quota](https://firebase.google.com/docs/firestore/pricing) and [Cloud Run pricing](https://cloud.google.com/run/pricing) for the chosen account and region. Storage, networking, image builds, logs, backups and traffic can incur charges.
 
-**Before enabling the public site** confirm project, billing, retention, operating owner and alert destination. Test the disabled and enabled revisions against isolated data, persistence after restart, concurrent writes, backup recovery and the service's public origin. Then configure the reviewed API address in the site build and update release acceptance checks. Keep the frozen fallback and test disabling writes separately from rolling back Pages.
+## Launch and pause
+
+With an authorized operator session, check the public read and the revision serving traffic. Confirm that the `LEADERBOARD_PROJECT` value is `metaphysics-leaderboard`, the active database is the default one, and the historical estimate variables are absent. Keep writes paused until the public launch is authorized. The server gate and Pages deployment are independent.
+
+```sh
+npm run build
+node scripts/check-pages.js --hosted-leaderboard
+gcloud run services describe leaderboard --project=metaphysics-leaderboard --region=us-central1
+```
+
+After launch approval, set the write flag using the command below. For an emergency stop or before rolling Pages back, use the same command with `LEADERBOARD_WRITES=paused`. Verify that the new revision receives all traffic and old requests have drained. A pause keeps leaderboard reads and existing receipt checks available. Never send a valid test contribution to the real board while it is enabled.
+
+```sh
+gcloud run services update leaderboard --project=metaphysics-leaderboard --region=us-central1 --update-env-vars=LEADERBOARD_WRITES=enabled
+```
+
+Recheck the public board and confirm the site's submission setting after each change. A website rollback must preserve the database, daily backup schedule and browser receipts.

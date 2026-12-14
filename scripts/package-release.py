@@ -34,7 +34,11 @@ def package():
     parser.add_argument("--expected-sha256", help="Require the exact reviewed ZIP digest")
     args = parser.parse_args()
     revision = git("rev-parse", "HEAD").decode().strip()
-    version = json.loads(git("show", "HEAD:release.json"))["version"]
+    release = json.loads(git("show", "HEAD:release.json"))
+    version = release["version"]
+    api = release["communityApi"]
+    if api != "https://leaderboard-736259782868.us-central1.run.app/v1":
+        raise SystemExit("Unreviewed community service.")
     baseline = json.loads(git("show", "HEAD:docs/review-2026/v1-baseline.json"))
     dist = Path("dist")
     if dist.is_symlink() or not dist.is_dir():
@@ -64,6 +68,11 @@ def package():
             source = git("show", f"HEAD:{name}")
             if name.endswith(".html") or name == "js/contribute.js":
                 source = source.replace(b"__SITE_VERSION__", version.encode("ascii"))
+            if name.endswith(".html"):
+                marker = f'<meta name="community-api" content="{api}">'.encode("ascii")
+                source = source.replace(b"</head>", marker + b"</head>")
+                if data.count(b'name="community-api"') != 1:
+                    raise SystemExit(f"Missing or ambiguous community endpoint: {name}")
             if data != source:
                 raise SystemExit(f"Build differs from HEAD: {name}")
         files[name] = data
@@ -97,8 +106,9 @@ def package():
         "scoring": {"version": "v1", "distance_sha256": baseline["distance_bytes_sha256"],
                     "ties": "All systems at equal distance share rank. Round only for display."},
         "presentation": "Emanation",
-        "statistics": {"source": FIRST_MATCHES, "series": "legacy first matches", "historicalAsOf": FROZEN_DATE,
-                       "submissionsEnabled": False, "recordedFirstMatches": 980},
+        "statistics": {"fallback": FIRST_MATCHES, "series": "community-v1", "historicalAsOf": FROZEN_DATE,
+                       "api": api, "participation": "default-on, opt-out", "writeControl": "service",
+                       "recordedFirstMatches": 980},
         "map": {"source": "data/map-v1.3.json", "points": 40,
                 "layout": "neighborhood-stress-v1", "scoring": "v1"},
         "models": {"source": "data/batch_results.json",

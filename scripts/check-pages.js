@@ -1,7 +1,7 @@
 // Same user journeys for the offline build and read-only live acceptance checks.
 const assert = require('node:assert/strict');
 const {forVersion} = require('../tests/roster');
-const {checkBoard} = require('./release/board');
+const {checkBoard, rehearsalBoard} = require('./release/board');
 const fs = require('node:fs');
 const path = require('node:path');
 const release = require('../release.json');
@@ -23,9 +23,11 @@ const pages = {
     'leaderboard.html': '#rankings .system-chip',
 };
 
-async function check(browser, width, live = false, version = release.version) {
+async function check(browser, width, live = false, version = release.version, hosted = false) {
     const roster = forVersion(version);
-    const base = live ? liveSite : 'https://pages.invalid/metaphysics-quiz/';
+    // In the prelaunch check, fulfill every Pages request from dist/ under
+    // its eventual origin. Only the public board read reaches the network.
+    const base = live || hosted ? liveSite : 'https://pages.invalid/metaphysics-quiz/';
     const page = await browser.newPage({
         viewport: { width, height: 850 },
         hasTouch: width < 600,
@@ -33,14 +35,26 @@ async function check(browser, width, live = false, version = release.version) {
         reducedMotion: 'reduce',
         serviceWorkers: 'block',
     });
-    page.setDefaultTimeout(live ? 15000 : 5000);
+    page.setDefaultTimeout(live || hosted ? 15000 : 5000);
     const failures = [];
+    const api = (version === release.version ? release : release.previous).communityApi;
+    const boardURL = api && api + '/leaderboard';
+    let boardResponse;
+    page.on('response', response => {
+        if (response.url() === boardURL) boardResponse = response;
+    });
     let comparisonUrl, correctionUrl;
     const links = new Set();
     const ids = new Map();
     page.on('pageerror', (error) => failures.push(error.message));
     await page.route('**/*', (route) => {
         const url = route.request().url();
+        // No submission, retry or other API request is permitted from a release check.
+        if (url === boardURL && page.url() === base + 'leaderboard.html' && route.request().method() === 'GET') {
+            return live || hosted ? route.continue() : route.fulfill({
+                json:rehearsalBoard(), headers:{'Access-Control-Allow-Origin':new URL(base).origin},
+            });
+        }
         const name = url.slice(base.length).split('?')[0] || 'index.html';
         if ((/\.(js|css)$/.test(name) || name === 'data/ai-v1.json') && new URL(url).search !== '?v=' + version) {
             failures.push('Unversioned release asset: ' + url);
@@ -61,8 +75,9 @@ async function check(browser, width, live = false, version = release.version) {
         await page.goto(name === 'index.html' ? base : base + name);
         await page.waitForSelector(selector, { state: 'attached' });
         await page.waitForSelector('header .brand');
-        // Public packages stay archive-only until the separate launch decision.
-        assert.equal(await page.locator('meta[name="community-api"]').count(), 0);
+        const endpoint = page.locator('meta[name="community-api"]');
+        assert.equal(await endpoint.count(), api ? 1 : 0);
+        if (api) assert.equal(await endpoint.getAttribute('content'), api);
         if (name === 'index.html') {
             const shortcuts = await page.locator('main nav a').evaluateAll(nodes =>
                 nodes.map(node => [node.textContent.trim(), node.href])
@@ -82,12 +97,18 @@ async function check(browser, width, live = false, version = release.version) {
             await page.keyboard.press('Escape');
         }
         if (name === 'quiz.html') {
+            if (api) {
+                const participation = page.locator('#participation input');
+                assert.ok(await participation.isChecked());
+                await participation.uncheck();
+            }
             await page.click('#skip-commitment-btn');
             for (const answer of Object.values(fixture.answers)) {
                 await page.click('[data-value="' + answer + '"]');
                 await page.click('#next-btn');
             }
             assert.equal(await page.textContent('#result-score'), '94% similarity');
+            if (api) assert.match(await page.textContent('#contribution-status'), /stays on this device/);
             assert.equal(await page.locator('#result-choices button').count(), 2);
             comparisonUrl = await page.locator('#result-compare').evaluate(link => link.href);
             correctionUrl = await page.locator('#result-breakdown a[href*="dimension=ontology"]').evaluate(link => link.href);
@@ -104,7 +125,10 @@ async function check(browser, width, live = false, version = release.version) {
             await page.press('#locate', 'Enter');
             assert.equal(await page.locator('#map-detail li').count(), 3);
         }
-        if (name === 'leaderboard.html') await checkBoard(page);
+        if (name === 'leaderboard.html') {
+            if (api) assert.ok(boardResponse?.ok(), 'Community leaderboard unavailable');
+            await checkBoard(page, api ? await boardResponse.json() : null);
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
         ids.set(name, new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id))));
         const urls = await page.locator('a[href]:not([download])').evaluateAll((nodes) => nodes.map((node) => node.href));
@@ -158,7 +182,8 @@ async function check(browser, width, live = false, version = release.version) {
     await page.waitForURL(base + 'explore.html#asharism-occasionalism');
     assert.deepEqual(failures, []);
     await page.close();
-    console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, ${live ? "live read-only" : "offline"}`);
+    const mode = live ? 'live read-only' : hosted ? 'local build with hosted leaderboard read' : 'offline';
+    console.log(`${width}px: ${ids.size} pages, ${links.size} unique local destinations, ${mode}`);
 }
 
 async function main() {
@@ -170,7 +195,8 @@ async function main() {
     }
     const browser = await chromium.launch({ channel: process.platform === 'darwin' ? 'chrome' : undefined });
     try {
-        for (const width of [1280, 390]) await check(browser, width);
+        const hosted = process.argv.includes('--hosted-leaderboard');
+        for (const width of [1280, 390]) await check(browser, width, false, release.version, hosted);
         if (process.argv.includes('--rehearse')) {
             require('node:child_process').execFileSync(process.execPath,
                 ['scripts/run-python.js', 'scripts/restore-release.py'], {stdio: 'inherit'});

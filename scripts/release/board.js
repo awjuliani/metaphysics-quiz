@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const archive = require('../../data/first-matches-v1.json');
 const {emptyTotals, publicLeaderboard, summarize, units} = require('../community');
 
-// Only the local upgrade rehearsal serves this fixture. Deliberately change
+// Only the offline rehearsals serve this fixture. Deliberately change
 // the count so a silent fallback to the historical file cannot pass.
 function rehearsalBoard() {
     const totals = emptyTotals();
