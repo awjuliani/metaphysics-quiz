@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.32,
+  "maxAttempts": 5,
+  "maxTokens": 8192,
+  "routes": {
+    "deepseek-v3.2": {
+      "provider": "siliconflow/fp8",
+      "prompt": 0.259,
+      "completion": 0.8,
+      "request": 0
+    }
+  }
+}

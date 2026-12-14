@@ -1,0 +1,14 @@
+{
+  "study": "deepseek-v3.2-revised-4",
+  "base": "revised",
+  "seed": "v1-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "deepseek-v3.2",
+      "model": "deepseek/deepseek-v3.2",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

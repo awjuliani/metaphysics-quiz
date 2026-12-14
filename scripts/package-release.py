@@ -14,10 +14,10 @@ FROZEN_DATE = "2026-12-13"
 AI_FILES = {
     "data/ai-v1-original.json": "50ed185fdbe8efd38cacd12ebc60f5aed91c461bc979e7e25135ed469e92e225",
     "data/ai-v1-original.csv": "5161a5362a73a185b230508dbd0e9e921c186684c54a314a79b63db30fa42093",
-    "data/ai-v1-revised.json": "e2fc1848e8cf11b6bdf7f326c8dd006fd2c3039fbe3c6aa3f20aa0e8a9723ce7",
-    "data/ai-v1-revised.csv": "3c9a4842f383ff1142a67d1d915d6dfabb96ec71cd4ae860a334c494908ce87c",
-    "data/ai-v1.json": "e017b30377885a6688e998f9993500baf3ba8f3e964aed6f06f8b1a8bba29fde",
-    "data/ai-v1.csv": "19ddd8d53539e997564c14267acfd9800eac10680964201324d6cfefaaa51fb2",
+    "data/ai-v1-revised.json": "921763f3fff4d417eae06e1caa9ba7ce923dc8bdfe5868c7981ede930546a609",
+    "data/ai-v1-revised.csv": "82119350fc35cee17492b2218457b2b991e2bdaffdcec6f831ce787a0940bdb3",
+    "data/ai-v1.json": "1769ab394b663368bb7b08ed8290d84e951958447e68fa05ca29d1bc0b315e09",
+    "data/ai-v1.csv": "3a4174969e907cab901099d8cb6ceefbd107a86bc8c0074a1e2803df51fb8e86",
 }
 
 

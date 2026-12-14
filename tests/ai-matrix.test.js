@@ -50,17 +50,21 @@ test('one run cannot measure consistency and a missing profile has no similarity
     assert.equal(profileSimilarity(single,{...single},scoring).similarity, 100);
 });
 
-test('revised GPT history has matched presentations and excludes the private replication', () => {
-    const gpt = report.series.filter(s => s.version.startsWith('gpt-') && s.origin === 'recorded');
+test('every revised evaluation shares the same 20 presentations and excludes private studies', () => {
+    const studies = report.series.filter(s => s.condition === 'revised');
+    const gpt = studies.filter(s => s.version.startsWith('gpt-'));
     assert.deepEqual(gpt.map(s => s.version), revised.histories.gpt.map(v => 'gpt-' + v));
     assert.equal(report.series.filter(s => s.version === 'gpt-5.1').length, 2);
-    for (const series of gpt) {
+    for (const series of studies) {
         assert.equal(series.protocol,'revised-1');
         assert.equal(series.runs.length,20);
+        assert.deepEqual(series.runs.map(r => r.order), gpt[0].runs.map(r => r.order));
+        assert.ok(series.runs.every(r => r.exampleSystem === null));
+    }
+    for (const series of gpt) {
         assert.equal(series.summary.direct.valid,20);
         assert.equal(series.summary.validQuizzes,20);
-        assert.deepEqual(series.runs.map(r => r.order), gpt[0].runs.map(r => r.order));
-        assert.ok(series.runs.every(r => r.direct.explanation && r.exampleSystem === null));
+        assert.ok(series.runs.every(r => r.direct.explanation));
     }
 });
 

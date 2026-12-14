@@ -142,7 +142,7 @@ async function check(browser, width, live = false, version = release.version) {
     await page.waitForSelector('#ai-method');
     const revised = await page.locator('#ai-method a[download]').evaluateAll(nodes => nodes.map(node => node.href));
     assert.deepEqual(revised, [base + 'data/ai-v1-revised.csv', base + 'data/ai-v1-revised.json']);
-    for (const family of ['gpt', 'claude-opus']) {
+    for (const family of Object.keys(roster.histories)) {
         await page.goto(archive + '?view=history&family=' + family);
         await page.waitForSelector('.ai-heatmap td a');
         assert.equal(await page.locator('.ai-heatmap td a').count(), roster.histories[family].length ** 2);
