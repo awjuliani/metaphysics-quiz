@@ -22,6 +22,19 @@ PROFILE = SYSTEMS[0]["profile"]
 
 
 class ScoringTests(unittest.TestCase):
+    def test_t5_requires_explicit_edition_and_preserves_thomism_identity(self):
+        dims = scoring.load_json(ROOT / "data/v2/dimensions.json")
+        systems = scoring.load_json(ROOT / "data/v2/systems.json")
+        answers = [next(s["profile"] for s in systems if s["name"] == "Thomism")]
+        result, = scoring.evaluate("score", dims, systems, answers, edition="v2")
+        self.assertEqual(result[0], {"name": "Thomism", "distance": 0, "percentage": 100})
+        self.assertEqual(result[1]["distance"], 1)
+        self.assertEqual(scoring.evaluate("system-ids", dims, systems, edition="v2")["Thomism"], "classical-theism")
+        with self.assertRaises(ValueError):
+            scoring.evaluate("score", dims, systems, answers)
+        with self.assertRaises(ValueError):
+            scoring.evaluate("score", DIMS, SYSTEMS, [PROFILE], edition="v2")
+
     def test_invalid_profiles_never_receive_a_score(self):
         for bad in [None, {}, [], {"ontology": "bad"}, dict(PROFILE, more=True),
                     dict(PROFILE, ontology=["Dualism"]), dict(PROFILE, ontology="Dualism: text")]:

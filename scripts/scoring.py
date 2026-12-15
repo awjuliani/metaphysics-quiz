@@ -18,8 +18,8 @@ def load_json(filename):
         return json.load(stream, object_pairs_hook=unique_keys)
 
 
-def evaluate(action, dimensions, systems, responses=None):
-    request = dict(action=action, dimensions=dimensions, systems=systems, responses=responses)
+def evaluate(action, dimensions, systems, responses=None, *, edition="v1"):
+    request = dict(action=action, dimensions=dimensions, systems=systems, responses=responses, edition=edition)
     result = subprocess.run(
         ["node", str(Path(__file__).with_name("score.js"))],
         input=json.dumps(request, allow_nan=False), text=True, capture_output=True, check=False,

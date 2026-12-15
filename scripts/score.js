@@ -1,10 +1,15 @@
 // JSON over stdin keeps the Python tools and browser on the same scoring engine.
 const fs = require('node:fs');
-const scoring = require('../js/distance-calc');
+const v1 = require('../js/distance-calc');
+const createV2Scoring = require('../js/scoring-v2');
 
-function run({ dimensions, systems, action, responses }) {
-    scoring.validateCatalogue(dimensions, systems);
+function run({ dimensions, systems, action, responses, edition = 'v1' }) {
+    if (edition !== 'v1' && edition !== 'v2') throw new Error('Unknown quiz edition');
+    const scoring = edition === 'v2' ? createV2Scoring(dimensions) : v1;
+    if (edition === 'v2') scoring.validateCatalogue(systems);
+    else scoring.validateCatalogue(dimensions, systems);
     if (action === 'system-ids') {
+        if (edition === 'v2') return Object.fromEntries(systems.map(s => [s.name, s.id]));
         const {id} = require('../js/catalogue');
         return Object.fromEntries(systems.map(s => [s.name, id(s.name)]));
     }
@@ -15,7 +20,7 @@ function run({ dimensions, systems, action, responses }) {
             }))
         ));
     }
-    if (action === 'tetralemma' || action === 'onehot') {
+    if (edition === 'v1' && (action === 'tetralemma' || action === 'onehot')) {
         return systems.map(a => systems.map(b => {
             const { distance, differences } = scoring.compare(a.profile, b.profile);
             // Preserve the original map's Euclidean geometry. Each unequal

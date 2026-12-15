@@ -27,11 +27,11 @@ Use Aristotle’s own mature metaphysics, with [*Metaphysics* XII](https://class
 | Character | Impersonal · partial | Distinguish divine contemplation from intending an outcome. |
 | Value | Goodness | In XII.10 the good belongs to the ordering principle and the order of the whole. Revisit under the eventual tenth question. |
 
-## Where to resume after v1.9.1
+## Second edition
 
 The published v1.9.1 map uses eight dimensions and Hamming distance. The research draft uses eleven questions and **mean per-dimension Jaccard distance**.
 
-The next step is to inspect the Jaccard neighborhoods and map using the [completed research catalogue](classification-t5/catalogue.json). The original review register remains a record of the votes before adjudication.
+The [release plan and editorial guide](../plan-2.0.md) tracks implementation. The [completed research catalogue](classification-t5/catalogue.json) and original review register preserve the decisions and the votes before adjudication separately.
 
 Leave the live quiz, leaderboard and AI series on the published catalogue during this work.
 
