@@ -1,0 +1,67 @@
+{
+  "questions": [
+    {
+      "id": "goodness",
+      "question": "Where does goodness reside?",
+      "options": [
+        {"label": "Foundation", "meaning": "Goodness belongs to the underlying nature of reality."},
+        {"label": "Order", "meaning": "Goodness belongs to the way things fit together."},
+        {"label": "Both", "meaning": "Goodness belongs to reality's foundation and its order."},
+        {"label": "Neither", "meaning": "Neither reality's foundation nor its order is inherently good."}
+      ],
+      "context": "Consider the world as a whole. A foundation can be the world's own basic nature. Order concerns the goodness of how the parts fit together, beyond the mere existence of regularities.",
+      "boundary": "Could the basis be good even if the arrangement were flawed? Could the arrangement itself be good even if its ingredients were neutral? Count each claim the reading affirms, even when one depends on the other. Local benefits alone do not establish a good cosmic order."
+    },
+    {
+      "id": "harmony",
+      "question": "What lies at the heart of reality?",
+      "options": [
+        {"label": "Harmony", "meaning": "Things are fundamentally in accord with one another."},
+        {"label": "Conflict", "meaning": "Things are fundamentally in opposition to one another."},
+        {"label": "Both", "meaning": "Harmony and conflict are both fundamental to reality."},
+        {"label": "Neither", "meaning": "Harmony and conflict are patterns that arise within reality."}
+      ],
+      "context": "Ask whether mutual accord or active opposition is basic to how reality works. Mere regularity, mere difference and isolated struggles do not settle this. Answer independently of whether any of it is good.",
+      "boundary": "If tension sustains a whole, is the accord itself fundamental or only a temporary result? Both requires both to be basic. Neither treats both as derivative. If the view rejects the question more radically, say so."
+    }
+  ],
+  "excluded": ["animism", "transcendental-idealism"],
+  "additions": [
+    {
+      "id": "aristotelianism",
+      "name": "Aristotelianism",
+      "description": "Aristotle’s own mature account of substance, change and the cosmos. Read the Metaphysics alongside Aristotle’s natural philosophy. Distinguish this reading from later theological adaptations.",
+      "primary_source": "Aristotle, Metaphysics, especially Book XII, and Physics, especially Book II"
+    },
+    {
+      "id": "jainism",
+      "name": "Jainism",
+      "description": "Classical Jain metaphysics as presented in the Tattvartha Sutra. Take its account of the cosmos, living beings, karma and liberation together. Identify any consequential dependence on a sectarian commentary.",
+      "primary_source": "Umasvati, Tattvartha Sutra, especially chapters 1, 5, 8 and 10"
+    },
+    {
+      "id": "neo-confucianism",
+      "name": "Neo-Confucianism",
+      "description": "Zhu Xi’s account of the cosmos and human nature, including his understanding of li, qi and the Great Ultimate. Use Zhu Xi’s own explanations to distinguish his positions from other thinkers in the tradition.",
+      "primary_source": "Zhu Xi, Classified Conversations (Zhuzi yulei), especially the opening books. See also Reflections on Things at Hand, compiled by Zhu Xi and Lü Zuqian"
+    },
+    {
+      "id": "avicennism",
+      "name": "Avicennism",
+      "description": "Ibn Sina’s own mature metaphysics. Read his treatment of existence, causation and the cosmos in The Healing. Keep later reinterpretations of his work separate.",
+      "primary_source": "Avicenna, The Metaphysics of The Healing, especially books I, VIII and IX"
+    },
+    {
+      "id": "dvaita-vedanta",
+      "name": "Dvaita Vedanta",
+      "description": "Madhva’s formulation of Dvaita Vedanta. Consider his account of Vishnu, individual selves and the material world. Identify any consequential inference from later Dvaita commentators.",
+      "primary_source": "Madhva, Brahma Sutra Bhashya and Tattva-sankhyana"
+    },
+    {
+      "id": "heracliteanism",
+      "name": "Heracliteanism",
+      "description": "Heraclitus of Ephesus as reconstructed from the surviving fragments. Distinguish the fragments from later reports, translations and interpretive reconstructions. Use one consistent reading and flag material textual uncertainties.",
+      "primary_source": "Heraclitus, Fragments. Cite DK numbers or identify the edition and numbering used. A suggested edition is Charles H. Kahn, The Art and Thought of Heraclitus"
+    }
+  ]
+}

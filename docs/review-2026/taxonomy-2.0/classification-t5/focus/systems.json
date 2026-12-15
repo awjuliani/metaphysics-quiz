@@ -1,0 +1,16 @@
+[
+  {
+    "id": "classical-theism",
+    "name": "Thomism",
+    "description": "For Thomas Aquinas, God freely creates the world from nothing. Creatures depend on God for their existence at every moment, yet they have their own natures and powers. Aquinas holds that God has no parts and that the Father, Son and Holy Spirit are three distinct persons in one divine essence.",
+    "primary_source": "Thomas Aquinas, Summa Theologiae, Part I",
+    "scope": "Consider Aquinas’s mature Christian metaphysics as a whole, including his accounts of the one God, the Trinity, creation, creatures and divine governance. Distinguish what he claims through natural reason from what he accepts through revelation, and include both in the account."
+  },
+  {
+    "id": "hermeticism",
+    "name": "Hermeticism",
+    "description": "In the Poimandres, the opening treatise of the Corpus Hermeticum, a divine Mind of light and life reveals how the cosmos came to be. Through its Word and a second, creative Mind, the heavens and the natural world take form. Human beings share in divine life while inhabiting mortal bodies. Through self-knowledge they can return to their divine origin.",
+    "primary_source": "Poimandres, Corpus Hermeticum I, translated by Brian P. Copenhaver in Hermetica",
+    "scope": "Use the creation vision, account of humanity and return to the divine in the Poimandres as the controlling text. Other treatises and later interpretations may clarify terminology. Do not import commitments absent from this treatise."
+  }
+]

@@ -1,0 +1,886 @@
+[
+  {
+    "id": "abhidharma",
+    "name": "Abhidharma",
+    "description": "Abhidharma is a family of Buddhist traditions that analyze experience into basic factors. In the Theravāda account, consciousness, mental factors such as attention, and material phenomena all arise and pass away as conditions change. A fourth category stands apart. It contains only nibbāna, the unconditioned freedom from suffering.",
+    "primary_source": "Abhidhammattha Sangaha",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Both",
+      "manifestation": "Neither",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "absolute-idealism",
+    "name": "Absolute Idealism",
+    "description": "For G. W. F. Hegel, reality forms an intelligible whole. We come to understand it by discovering how a seemingly complete idea depends on something it leaves out. Consider freedom. Choosing for yourself matters, yet exercising that freedom also depends on recognition from others. Hegel traces how Spirit comes to understand itself through social life, art, religion and philosophy.",
+    "primary_source": "Phenomenology of Spirit by G.W.F. Hegel",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Intrinsic nature",
+      "divinity": "Both",
+      "character": "Both",
+      "goodness": "Both",
+      "harmony": "Both"
+    }
+  },
+  {
+    "id": "advaita-vedanta",
+    "name": "Advaita Vedanta",
+    "description": "Advaita means “nonduality.” For Śaṅkara, the awareness at the heart of each person (ātman) is identical with ultimate reality (Brahman). The distinctions we rely on in everyday life have practical force. We go wrong when we take separate selves and objects to exist independently of Brahman. Liberation comes through recognizing that identity.",
+    "primary_source": "A Thousand Teachings by Śaṅkara, translated by Sengaku Mayeda",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "One",
+      "structure": "Neither",
+      "manifestation": "Ground",
+      "dynamics": "Being",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Impersonal",
+      "goodness": "Foundation",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "analytic-panpsychism",
+    "name": "Analytic Panpsychism",
+    "description": "A contemporary naturalistic form of panpsychism and Russellian monism in analytic philosophy. It holds that the intrinsic nature of the physical is constituted by experiential or proto-experiential properties, so that consciousness is fundamental yet fully continuous with the physical world, without appealing to a theistic or soteriological framework.",
+    "primary_source": "Panpsychism and Panprotopsychism by David J. Chalmers",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Contingency",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "aristotelianism",
+    "name": "Aristotelianism",
+    "description": "Aristotle’s own mature account of substance, change and the cosmos. Read the Metaphysics alongside Aristotle’s natural philosophy. Distinguish this reading from later theological adaptations.",
+    "primary_source": "Aristotle, Metaphysics, especially Book XII, and Physics, especially Book II",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Intrinsic nature",
+      "divinity": "Both",
+      "character": "Impersonal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "asharism-occasionalism",
+    "name": "Ash’arite Occasionalism",
+    "description": "When fire touches dry cotton, what makes the cotton burn? On a strong occasionalist reading of the Islamic school founded by al-Ashʿarī, God creates the burning each time fire meets cotton. The regularity we observe reflects divine custom. Al-Ghazālī famously used this example to question whether the connection is necessary. Scholars debate how fully he endorsed occasionalism.",
+    "primary_source": "The Incoherence of the Philosophers by Al-Ghazali",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Beyond",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "avicennism",
+    "name": "Avicennism",
+    "description": "Ibn Sina’s own mature metaphysics. Read his treatment of existence, causation and the cosmos in The Healing. Keep later reinterpretations of his work separate.",
+    "primary_source": "Avicenna, The Metaphysics of The Healing, especially books I, VIII and IX",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Necessity",
+      "purpose": "Both",
+      "divinity": "Beyond",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "holographic-monism",
+    "name": "Bohm’s Implicate Order",
+    "description": "Physicist David Bohm proposed that apparently separate things unfold from a deeper, undivided order. He illustrated this with a hologram. A fragment can still reveal the whole image, though in less detail. Bohm called the hidden order “implicate” and the patterns that emerge from it “explicate.” He suggested that mind and matter are aspects of the same underlying movement.",
+    "primary_source": "Wholeness and the Implicate Order by David Bohm",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Neither",
+      "manifestation": "Both",
+      "dynamics": "Becoming",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "cartesian-dualism",
+    "name": "Cartesian Dualism",
+    "description": "The metaphysical system of René Descartes, often called 'Substance Dualism'. It posits two distinct fundamental substances: Res Extensa (extended matter, acting mechanistically) and Res Cogitans (thinking mind, possessing free will). Humans are the unique union of these two. God is the perfect, non-deceiving creator who guarantees the reliability of reason and the reality of the external world.",
+    "primary_source": "Meditations on First Philosophy by René Descartes",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "taoism",
+    "name": "Classical Daoism",
+    "description": "In the Dao De Jing, the Dao (the Way) is the elusive source of the many things in the world. The text draws lessons from water, which yields to obstacles yet wears away stone. It invites us to practice wu wei, a way of acting that works with the tendencies of a situation without forcing an outcome.",
+    "primary_source": "Tao Te Ching by Laozi",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Neither",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Order",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "deism",
+    "name": "Deism",
+    "description": "Deists hold that people can discover a creator through reason and observation of nature. For Thomas Paine, the order of the heavens offered evidence anyone could examine, while reports of private revelations depended on someone else’s testimony. Deists differed over whether God intervenes in the world and how closely God attends to human affairs.",
+    "primary_source": "The Age of Reason by Thomas Paine",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Beyond",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "dialectical-materialism",
+    "name": "Dialectical Materialism",
+    "description": "In Friedrich Engels’s account, nature exists independently of our thoughts, and thinking itself arises from material life. Nature and society change through tensions within them. Gradual changes can also produce a sudden change in kind, as when heating water brings it to a boil. Engels applies this way of understanding change to both natural processes and human history.",
+    "primary_source": "Anti-Dühring by Friedrich Engels, Part I (Philosophy)",
+    "aliases": [],
+    "profile": {
+      "ontology": "Matter",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "World",
+      "dynamics": "Becoming",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Conflict"
+    }
+  },
+  {
+    "id": "dvaita-vedanta",
+    "name": "Dvaita Vedanta",
+    "description": "Madhva’s formulation of Dvaita Vedanta. Consider his account of Vishnu, individual selves and the material world. Identify any consequential inference from later Dvaita commentators.",
+    "primary_source": "Madhva, Brahma Sutra Bhashya and Tattva-sankhyana",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "eleatic-monism",
+    "name": "Eleatic Monism",
+    "description": "Based on the Eleatic school, especially Parmenides, this view claims that true reality is a single, ungenerated, imperishable, changeless Being. Time, motion, plurality, and becoming belong only to the deceptive realm of appearance, while the One Being is timeless, complete, and logically necessary.",
+    "primary_source": "On Nature (Poem of Parmenides)",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "One",
+      "structure": "Neither",
+      "manifestation": "Ground",
+      "dynamics": "Being",
+      "modality": "Necessity",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "epicureanism",
+    "name": "Epicureanism",
+    "description": "Founded by Epicurus, this philosophy posits a materialist universe composed of atoms moving in a void. It teaches that the senses are the ultimate source of truth and that the goal of life is the absence of pain (aponia) and tranquility (ataraxia). It rejects divine intervention, viewing the gods as blissful beings unconcerned with human affairs.",
+    "primary_source": "The Nature of Things by Lucretius",
+    "aliases": [],
+    "profile": {
+      "ontology": "Matter",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "evolutionary-theism",
+    "name": "Evolutionary Theism",
+    "description": "Pierre Teilhard de Chardin saw the history of the cosmos as a movement toward greater complexity and consciousness. As human beings share knowledge, they form a growing sphere of thought he called the noosphere. Teilhard believed that evolution converges on Omega, a personal center of union he identified with Christ. In that union, each person becomes more fully individual.",
+    "primary_source": "The Phenomenon of Man by Pierre Teilhard de Chardin",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "gnosticism",
+    "name": "Gnosticism",
+    "description": "Gnosticism is a modern label for several ancient religious movements. In the Secret Book of John, a lesser creator called the Demiurge mistakes himself for the highest God. Human beings carry a divine light whose origin lies beyond the world he made. Liberation begins with gnosis, a recognition of who we are and where we come from.",
+    "primary_source": "The Nag Hammadi Scriptures",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Beyond",
+      "character": "Neither",
+      "goodness": "Foundation",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "heracliteanism",
+    "name": "Heracliteanism",
+    "description": "Heraclitus of Ephesus as reconstructed from the surviving fragments. Distinguish the fragments from later reports, translations and interpretive reconstructions. Use one consistent reading and flag material textual uncertainties.",
+    "primary_source": "Heraclitus, Fragments. Cite DK numbers or identify the edition and numbering used. A suggested edition is Charles H. Kahn, The Art and Thought of Heraclitus",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Necessity",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Order",
+      "harmony": "Both"
+    }
+  },
+  {
+    "id": "hermeticism",
+    "name": "Hermeticism",
+    "description": "In the Poimandres, the opening treatise of the Corpus Hermeticum, a divine Mind of light and life reveals how the cosmos came to be. Through its Word and a second, creative Mind, the heavens and the natural world take form. Human beings share in divine life while inhabiting mortal bodies. Through self-knowledge they can return to their divine origin.",
+    "primary_source": "Poimandres, Corpus Hermeticum I, translated by Brian P. Copenhaver in Hermetica",
+    "scope": "Use the creation vision, account of humanity and return to the divine in the Poimandres as the controlling text. Other treatises and later interpretations may clarify terminology. Do not import commitments absent from this treatise.",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "huayan",
+    "name": "Huayan",
+    "description": "A major school of East Asian Buddhism famous for its metaphysics of total interpenetration (Indra's Net). It teaches that every phenomenon contains every other phenomenon; the part contains the whole. The universe is a harmonious, infinite interplay of events without obstruction.",
+    "primary_source": "Avatamsaka Sutra",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "Neither",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "jainism",
+    "name": "Jainism",
+    "description": "Classical Jain metaphysics as presented in the Tattvartha Sutra. Take its account of the cosmos, living beings, karma and liberation together. Identify any consequential dependence on a sectarian commentary.",
+    "primary_source": "Umasvati, Tattvartha Sutra, especially chapters 1, 5, 8 and 10",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Both",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "kashmir-shaivism",
+    "name": "Kashmir Shaivism",
+    "description": "A Tantric non-dual tradition that views reality as the dynamic vibration (Spanda) of a single, supreme Consciousness (Shiva). Unlike Advaita, it regards the world not as an illusion, but as the real and creative expression of the Divine. The universe is the \"dance\" or \"play\" (Lila) of God, meant to be experienced and enjoyed.",
+    "primary_source": "The Shiva Sutras",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Neither",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Foundation",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "lurianic-kabbalah",
+    "name": "Lurianic Kabbalah",
+    "description": "In a school of Jewish mysticism taught by Isaac Luria and recorded by Ḥayyim Vital, the Infinite contracts to make room for creation. Some vessels meant to hold divine light shatter, scattering sparks of holiness throughout the world. People participate in cosmic repair (tikkun) by observing the commandments with spiritual intention, helping to release those sparks.",
+    "primary_source": "Etz Chaim (Tree of Life) by Chaim Vital",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Both",
+      "goodness": "Foundation",
+      "harmony": "Both"
+    }
+  },
+  {
+    "id": "madhyamaka",
+    "name": "Madhyamaka",
+    "description": "Founded by Nagarjuna, this \"Middle Way\" school of Mahayana Buddhism teaches the \"Emptiness\" (Sunyata) of all phenomena. Nothing possesses intrinsic, independent existence; all things arise dependently (Pratityasamutpada). It avoids the extremes of Eternalism (things exist permanently) and Nihilism (nothing exists). Samsara and Nirvana are ultimately non-different.",
+    "primary_source": "Mulamadhyamakakarika by Nagarjuna",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Neither",
+      "structure": "Neither",
+      "manifestation": "Neither",
+      "dynamics": "Neither",
+      "modality": "Neither",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Neither",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "metaphysical-pessimism",
+    "name": "Metaphysical Pessimism",
+    "description": "Arthur Schopenhauer observed that we know our bodies in two ways. We see a hand move, and we also experience willing that movement from within. Beneath the world as it appears to us, which he called representation, he discerned a blind striving he called Will. Each satisfaction gives way to fresh desire or boredom, making suffering a persistent feature of life.",
+    "primary_source": "The World as Will and Representation by Arthur Schopenhauer",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "One",
+      "structure": "Neither",
+      "manifestation": "Ground",
+      "dynamics": "Neither",
+      "modality": "Neither",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Conflict"
+    }
+  },
+  {
+    "id": "monadology",
+    "name": "Monadology",
+    "description": "The metaphysical system of G.W. Leibniz. It posits that the universe is composed of infinite, indivisible, immaterial substances called 'Monads' (spiritual atoms). Monads do not interact ('they have no windows'); instead, each Monad reflects the entire universe from its own perspective. The apparent interaction between mind and matter is actually a 'Pre-established Harmony' orchestrated by God, like clocks synchronized to strike the same hour without touching.",
+    "primary_source": "The Monadology by G.W. Leibniz",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Beyond",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "neo-confucianism",
+    "name": "Neo-Confucianism",
+    "description": "Zhu Xi’s account of the cosmos and human nature, including his understanding of li, qi and the Great Ultimate. Use Zhu Xi’s own explanations to distinguish his positions from other thinkers in the tradition.",
+    "primary_source": "Zhu Xi, Classified Conversations (Zhuzi yulei), especially the opening books. See also Reflections on Things at Hand, compiled by Zhu Xi and Lü Zuqian",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Intrinsic nature",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "neoplatonism",
+    "name": "Neoplatonism",
+    "description": "Founded by Plotinus, this philosophy posits a single, ineffable source of all reality called 'The One'. All things emanate from The One in a hierarchy of being (Intellect, Soul, Nature) and strive to return to it. Evil is merely the absence of good (privation). It bridges Greek rationalism with mysticism.",
+    "primary_source": "The Enneads by Plotinus",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Intrinsic nature",
+      "divinity": "Both",
+      "character": "Neither",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "new-materialism",
+    "name": "New Materialism",
+    "description": "Jane Bennett’s vital materialism asks us to look at what things can do. In a power outage, electricity, tree branches, transmission lines and human decisions all help determine what happens. Bennett calls such a shifting combination an assemblage. Agency can be distributed across its members even when only some of them act with conscious intent.",
+    "primary_source": "Vibrant Matter by Jane Bennett",
+    "aliases": [],
+    "profile": {
+      "ontology": "Matter",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "World",
+      "dynamics": "Becoming",
+      "modality": "Contingency",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "platonism",
+    "name": "Platonism",
+    "description": "Founded by Plato, this philosophy posits that the changing physical world is merely a shadow of a higher, eternal reality: the World of Forms. These abstract Forms (like Beauty, Justice, and the Good) are the true objects of knowledge. The soul's goal is to transcend the material realm and ascend to the contemplation of these divine perfections.",
+    "primary_source": "The Republic by Plato",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Being",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Beyond",
+      "character": "Impersonal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "process-philosophy",
+    "name": "Process Philosophy",
+    "description": "Developed by A.N. Whitehead, this system views reality not as static \"things\" but as a flow of \"actual occasions\" or events. It is a philosophy of becoming rather than being. God is not an unmoved mover, but the \"poet of the world\" who participates in the unfolding process, luring the universe toward novelty and harmony.",
+    "primary_source": "Process and Reality by Alfred North Whitehead",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "Neither",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Both",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "pure-land-buddhism",
+    "name": "Pure Land Buddhism",
+    "description": "Pure Land Buddhist traditions center on Amitābha Buddha and his vow to bring beings to a realm where they can attain awakening. In the Japanese tradition of Shinran, liberation depends on entrusting oneself to the working of this vow, called Other Power. Saying the Buddha’s name expresses gratitude for a liberation that personal effort alone cannot secure.",
+    "primary_source": "The Three Pure Land Sutras",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Neither",
+      "manifestation": "Neither",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Both",
+      "character": "Both",
+      "goodness": "Foundation",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "samkhya",
+    "name": "Samkhya",
+    "description": "Classical Samkhya distinguishes many conscious witnesses (purushas) from a shared, changing nature (prakriti). The things we see and the mental processes by which we see them both belong to nature. Even the thought “I am doing this” is one of its activities. Liberation comes from recognizing the difference between these changing processes and the awareness that witnesses them.",
+    "primary_source": "The Samkhyakarika by Ishvarakrishna",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Intrinsic nature",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Both"
+    }
+  },
+  {
+    "id": "sartrean-existentialism",
+    "name": "Sartrean Existentialism",
+    "description": "Associated with Jean-Paul Sartre, this philosophy focuses on the radical freedom of the individual in a meaningless universe. It posits a fundamental split between 'Being-in-itself' (inert, solid matter) and 'Being-for-itself' (consciousness, which is a 'nothingness' or lack). Because there is no God to design human nature, 'existence precedes essence'—we must create our own values and meaning through action, bearing the weight of total responsibility.",
+    "primary_source": "Being and Nothingness by Jean-Paul Sartre",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Many",
+      "structure": "Both",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Contingency",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Both",
+      "goodness": "Neither",
+      "harmony": "Conflict"
+    }
+  },
+  {
+    "id": "scientific-materialism",
+    "name": "Scientific Materialism",
+    "description": "Scientific materialism is the philosophical view that everything that exists is ultimately physical. On this account, the activity of the brain gives rise to conscious experience. The same laws of nature apply to stars, living cells and human bodies. The universe has no built-in purpose, though people can form purposes and pursue them together.",
+    "primary_source": "The Big Picture by Sean Carroll",
+    "aliases": [],
+    "profile": {
+      "ontology": "Matter",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Contingency",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "spinozism",
+    "name": "Spinozism",
+    "description": "Based on the philosophy of Baruch Spinoza, this system argues that God and Nature are one and the same (Deus sive Natura). There is only one infinite substance, and everything we see—mind and matter—are simply attributes or modes of this single reality. It is a vision of profound unity where everything follows from the necessity of the divine nature, leaving no room for chance or miracles.",
+    "primary_source": "Ethics by Baruch Spinoza",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Necessity",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "stoicism",
+    "name": "Stoicism",
+    "description": "An ancient philosophy that views the universe as a living, rational organism. The cosmos is permeated by the Logos (Divine Reason), which orders all things for the best. For the Stoic, wisdom consists in aligning one's own will with this cosmic order, accepting what cannot be changed, and cultivating inner virtue. It is a materialist but deeply spiritual worldview.",
+    "primary_source": "Meditations by Marcus Aurelius",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Necessity",
+      "purpose": "Both",
+      "divinity": "Within",
+      "character": "Both",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "subjective-idealism",
+    "name": "Subjective Idealism",
+    "description": "Associated with Bishop Berkeley, this view argues that 'to be is to be perceived' (esse est percipi). There is no mind-independent matter. Reality consists entirely of finite minds (us) and the Infinite Mind (God) who perceives and sustains all things. The physical world is real, but it is a mental reality coordinated by God.",
+    "primary_source": "A Treatise Concerning the Principles of Human Knowledge by George Berkeley",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "classical-theism",
+    "name": "Thomism",
+    "description": "For Thomas Aquinas, God freely creates the world from nothing. Creatures depend on God for their existence at every moment, yet they have their own natures and powers. Aquinas holds that God has no parts and that the Father, Son and Holy Spirit are three distinct persons in one divine essence.",
+    "primary_source": "Thomas Aquinas, Summa Theologiae, Part I",
+    "scope": "Consider Aquinas’s mature Christian metaphysics as a whole, including his accounts of the one God, the Trinity, creation, creatures and divine governance. Distinguish what he claims through natural reason from what he accepts through revelation, and include both in the account.",
+    "aliases": [
+      "Classical Theism"
+    ],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Both",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "transcendental-empiricism",
+    "name": "Transcendental Empiricism",
+    "description": "Gilles Deleuze asks how distinct things and experiences come into being. Consider a layer of liquid heated from below. A difference in temperature can give rise to an orderly pattern of circulating currents. For Deleuze, the relations that shape what can emerge are real even before a particular pattern forms. He calls this dimension of reality the virtual.",
+    "primary_source": "Difference and Repetition by Gilles Deleuze",
+    "aliases": [],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Neither",
+      "structure": "Relations",
+      "manifestation": "World",
+      "dynamics": "Becoming",
+      "modality": "Contingency",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "theistic-vedanta",
+    "name": "Vishishtadvaita Vedanta",
+    "description": "Represents the Vishishtadvaita (Qualified Non-Dualism) school of Hindu philosophy, primarily associated with Ramanuja. It teaches that the Supreme Reality (Brahman/Vishnu) is a Personal God who possesses the souls and the material world as His 'body'. While God is the only independent reality, the world and souls are real, distinct attributes that exist in an organic, inseparable unity with Him. It emphasizes Bhakti (loving devotion) as the means to liberation.",
+    "primary_source": "Sri Bhashya by Ramanuja",
+    "aliases": [],
+    "profile": {
+      "ontology": "Both",
+      "unity": "Both",
+      "structure": "Both",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Harmony"
+    }
+  },
+  {
+    "id": "yogacara",
+    "name": "Yogacara",
+    "description": "Also known as the \"Mind-Only\" or \"Consciousness-Only\" school of Buddhism. It asserts that the external world we perceive is actually a projection of our own consciousness, similar to a dream. There is no independent material reality; there is only the stream of momentary perceptions arising from the storehouse consciousness (Alaya-vijnana).",
+    "primary_source": "The Lankavatara Sutra",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Many",
+      "structure": "Neither",
+      "manifestation": "Ground",
+      "dynamics": "Becoming",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "zero-ontology",
+    "name": "Zero Ontology",
+    "description": "Why is there something rather than nothing? David Pearce speculates that reality as a whole might contain zero net information. In his reading of many-worlds quantum mechanics, observers can experience a richly detailed world even if the total state singles out no particular outcome. This conjecture is distinct from his further proposal that physical reality is intrinsically experiential.",
+    "primary_source": "“Why Is There Something Rather Than Nothing?” by David Pearce",
+    "aliases": [],
+    "profile": {
+      "ontology": "Matter",
+      "unity": "Both",
+      "structure": "Neither",
+      "manifestation": "World",
+      "dynamics": "Both",
+      "modality": "Necessity",
+      "purpose": "Neither",
+      "divinity": "Neither",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Neither"
+    }
+  },
+  {
+    "id": "zoroastrianism",
+    "name": "Zoroastrianism",
+    "description": "Zoroastrianism gives human choices a place in a cosmic struggle. In later accounts, Ahura Mazda, the Wise Lord, creates a good world that the destructive spirit Angra Mainyu attacks. People can uphold truth and order through good thoughts, words and deeds. The struggle has an end, when creation is renewed and evil loses its power.",
+    "primary_source": "The Avesta",
+    "aliases": [],
+    "profile": {
+      "ontology": "Mind",
+      "unity": "Many",
+      "structure": "Things",
+      "manifestation": "Both",
+      "dynamics": "Both",
+      "modality": "Both",
+      "purpose": "Design",
+      "divinity": "Both",
+      "character": "Personal",
+      "goodness": "Both",
+      "harmony": "Both"
+    }
+  }
+]

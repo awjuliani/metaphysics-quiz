@@ -12,12 +12,20 @@ const original = require('../data/systems_map.json');
 function forCatalogue(bytes, {seed = 19, spread = 1.65} = {}) {
     const systems = JSON.parse(bytes);
     Scoring.validateCatalogue(dimensions, systems);
-    const n = systems.length;
     const matrix = systems.map((a) => systems.map((b) => Scoring.compare(a.profile, b.profile).distance));
     const old = systems.flatMap((s) => {
         const { x, y } = original.find((p) => p.name === s.name);
         return [x, y];
     });
+    return {
+        ...forMatrix(matrix, {seed, spread, old}),
+        artifact: xy => artifact(xy, systems, seed, sha256(bytes), matrix, spread),
+    };
+}
+
+// Research projections can reuse the same optimizer without producing a release artifact.
+function forMatrix(matrix, {seed, spread, old = []}) {
+    const n = matrix.length;
     const rows = matrix.map((row) => {
         const order = row
             .map((_, i) => i)
@@ -35,7 +43,6 @@ function forCatalogue(bytes, {seed = 19, spread = 1.65} = {}) {
     return {
         candidates: () => candidates(geometry, old, seed),
         measure: xy => measure(xy, geometry),
-        artifact: xy => artifact(xy, systems, seed, sha256(bytes), matrix, spread),
     };
 }
 
@@ -159,8 +166,8 @@ function fit({matrix, pairs, rows, spread}, start, kind, weight = 22, margin = 0
     }
     return Array.from(xy);
 }
-function randomStart(old, seed) {
-    return old.map(() => {
+function randomStart(n, seed) {
+    return Array.from({length: 2 * n}, () => {
         seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
         return (seed / 2 ** 32 - 0.5) * 12;
     });
@@ -182,10 +189,10 @@ function layout(xy) {
 }
 
 function candidates(geometry, old, seed) {
-    const start = randomStart(old, seed);
+    const start = randomStart(geometry.matrix.length, seed);
     const direct = fit(geometry, start, 'direct');
     return {
-        original: old,
+        ...(old.length ? {original: old} : {}),
         sqrt: layout(fit(geometry, start, 'sqrt')),
         direct: layout(direct),
         local: layout(fit(geometry, direct, 'local')),
@@ -215,4 +222,4 @@ if (require.main === module) {
         fs.writeFileSync(output, JSON.stringify(artifact(layouts.local), null, 2) + '\n');
     }
 }
-module.exports = { ...published, forCatalogue };
+module.exports = { ...published, forCatalogue, forMatrix };
