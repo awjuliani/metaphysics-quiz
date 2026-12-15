@@ -150,8 +150,45 @@ function describeMatches(matches, neighbors) {
     return subject + ' has a closer match just ' + steps(minima[0]) + ' away.';
 }
 
+// Decorative sky stays still during pan and zoom. Only the large stars represent systems.
+function paintMapSky(canvas) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const ctx = canvas.getContext('2d');
+    if (!w || !h || !ctx) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.scale(ratio, ratio);
+    const style = getComputedStyle(canvas);
+    const ink = style.getPropertyValue('--ink'), gold = style.getPropertyValue('--gold');
+    let seed = 91;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    // A small repeated grain texture softens banding without a full-screen pixel buffer.
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 192;
+    const brush = tile.getContext('2d');
+    const noise = brush.createImageData(tile.width, tile.height);
+    for (let i = 0; i < noise.data.length; i += 4) {
+        const v = random();
+        noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = v < 0.5 ? 0 : 255;
+        noise.data[i + 3] = Math.abs(v - 0.5) * 13;
+    }
+    brush.putImageData(noise, 0, 0);
+    ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h * 0.0028; i++) {
+        const x = random() * w, y = random() * h, r = random();
+        ctx.fillStyle = i % 5 ? ink : gold;
+        ctx.globalAlpha = 0.12 + r * 0.35;
+        ctx.beginPath();
+        ctx.arc(x, y, 0.18 + r * r * 0.68, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+}
+
 // Store each connection once, oriented from a system to its closest match.
-// Center the chevrons along the line so they stay clear of the endpoint dots.
+// Center the chevrons along the line so they stay clear of the endpoint stars.
 function createEdge(svg, a, b, mutual) {
     const group = document.createElementNS(svg.namespaceURI, 'g');
     const line = document.createElementNS(svg.namespaceURI, 'line');
@@ -170,7 +207,7 @@ function drawEdge({ a, b, group, line, arrows, mutual }, active) {
     line.setAttribute('x2', b.x);
     line.setAttribute('y1', a.y);
     line.setAttribute('y2', b.y);
-    if (!highlighted) return null;
+    if (active && !highlighted) return null;
 
     const dx = b.x - a.x,
         dy = b.y - a.y;
@@ -178,7 +215,7 @@ function drawEdge({ a, b, group, line, arrows, mutual }, active) {
         y = (a.y + b.y) / 2;
     const length = Math.max(1, Math.hypot(dx, dy));
     const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-    const scale = Math.min(1, Math.max(0.55, (length - 20) / 24));
+    const scale = Math.min(1, Math.max(0.55, (length - 20) / 24)) * (highlighted ? 1 : 0.7);
     arrows.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
 
     // Reserve the rotated chevrons' bounds without forcing a layout read during pan or zoom.
@@ -233,6 +270,8 @@ function setupFullscreen(chart) {
 function renderMap(container, data, neighbors) {
     const chart = container.closest('.map-chart');
     setupFullscreen(chart);
+    const sky = container.querySelector('.map-sky');
+    document.addEventListener('themechange', () => paintMapSky(sky));
     const detail = document.getElementById('map-detail');
     const status = document.getElementById('map-status');
     const hint = document.getElementById('map-hint');
@@ -414,6 +453,7 @@ function renderMap(container, data, neighbors) {
     const inside = (p) =>
         p.x >= 16 && p.y >= 16 && p.x <= container.clientWidth - 16 && p.y <= container.clientHeight - 16;
     function resize() {
+        paintMapSky(sky);
         pinnedLabel = null;
         const width = container.clientWidth,
             height = container.clientHeight;
@@ -624,7 +664,7 @@ function renderMap(container, data, neighbors) {
     new ResizeObserver(resize).observe(container);
 }
 
-// Prefer labels clear of the highlighted connections. Never cover another dot
+// Prefer labels clear of the visible connections. Never cover another star
 // or label, and keep the index available even when the overview is crowded.
 function crosses([a, b], left, top, w, h) {
     let start = 0,
@@ -647,7 +687,12 @@ function crosses([a, b], left, top, w, h) {
 }
 
 function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
-    const occupied = nodes.map(({ x, y }) => [x - 11, y - 11, x + 11, y + 11]);
+    const overview = !nodes.some(p => p.priority === 4);
+    const gap = overview ? 10 : 15;
+    const occupied = nodes.map(({ x, y, priority }) => {
+        const r = priority === 4 ? 12 : 8;
+        return [x - r, y - r, x + r, y + r];
+    });
     occupied.push(...arrowBoxes);
     const order = [...nodes].sort((a, b) => b.priority - a.priority || (width < 500 ? a.w - b.w : b.w - a.w));
     for (const p of order) {
@@ -663,22 +708,22 @@ function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
         if (x < 0 || y < 0 || x > width || y > height) continue;
         const middle = Math.max(5, Math.min(width - w - 5, x - w / 2));
         const candidates = [
-            [middle, y + 15],
-            [middle, y - h - 15],
-            [x + 15, y - h / 2],
-            [x - w - 15, y - h / 2],
+            [middle, y + gap],
+            [middle, y - h - gap],
+            [x + gap, y - h / 2],
+            [x - w - gap, y - h / 2],
             [x + 11, y + 11],
             [x - w - 11, y + 11],
             [x + 11, y - h - 11],
             [x - w - 11, y - h - 11],
         ];
-        // In tight neighborhoods let a long name slide along the dot's top or bottom edge.
-        if (priority > 1) {
+        // In tight neighborhoods let a long name slide along the star's top or bottom edge.
+        if (priority > 1 || overview) {
             for (const fraction of [0.25, 0.75, 0, 1]) {
                 const left = x - w * fraction;
-                candidates.push([left, y + 15], [left, y - h - 15]);
+                candidates.push([left, y + gap], [left, y - h - gap]);
             }
-            candidates.push([middle, y + 26], [middle, y - h - 26]);
+            if (!overview) candidates.push([middle, y + 26], [middle, y - h - 26]);
         }
         const options = candidates.filter(
             ([left, top]) =>
@@ -691,7 +736,7 @@ function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
         if (!options.length) continue;
         const clear = options.filter(([l, t]) => !segments.some((line) => crosses(line, l, t, w, h)));
         if (priority === 1 && !clear.length) continue;
-        // Favor a label centered on its own dot. Avoid placing a long name
+        // Favor a label centered on its own star. Avoid placing a long name
         // directly under a different system in dense parts of the overview.
         const choices = clear.length ? clear : options;
         const aligned = choices.find(([l, t]) =>
@@ -703,7 +748,7 @@ function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
         if (
             !aligned &&
             priority === 1 &&
-            !segments.length &&
+            overview &&
             choices.every(([l]) => Math.abs(l + w / 2 - x) > w * 0.4)
         )
             continue;

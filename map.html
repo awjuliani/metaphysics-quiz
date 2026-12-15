@@ -15,8 +15,8 @@
                 <p class="eyebrow">Systems</p>
                 <h1>Systems map</h1>
                 <p class="deck">
-                    Positions are approximate. Lines show closest matches, which can be one-way.
-                    Select a system to see its matches in gold.
+                    Each star represents a system. Positions are approximate. Arrows point to the closest
+                    matches. Select a star to see its matches in gold.
                 </p>
             </div>
             <div class="map-workspace">
@@ -53,6 +53,7 @@
                 </div>
                 <div class="map-chart">
                     <div id="map-container" aria-label="Systems map" role="group" aria-describedby="map-hint">
+                        <canvas class="map-sky" width="0" height="0" aria-hidden="true"></canvas>
                         <svg aria-hidden="true" width="100%" height="100%"></svg>
                     </div>
                     <div class="map-tools">

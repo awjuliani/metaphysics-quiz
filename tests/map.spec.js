@@ -384,14 +384,34 @@ test.describe('map background gestures', () => {
     });
 });
 
-test('hover and selection reveal arrows and retain the surrounding network', async ({ page }) => {
+test('the sky ignores input and theme changes preserve the selected constellation', async ({page}) => {
+    await page.goto('/map.html?system=huayan');
+    const sky = page.locator('.map-sky');
+    const anchor = page.locator('.system-node.anchor');
+    await expect(anchor).toHaveText('Huayan');
+    await expect(sky).toHaveCSS('pointer-events', 'none');
+    await expect(sky).toHaveAttribute('aria-hidden', 'true');
+    const star = () => anchor.evaluate(button => {
+        const shape = getComputedStyle(button, '::before');
+        return [shape.width, shape.height, shape.clipPath, shape.backgroundColor];
+    });
+    const [width, height, path, color] = await star();
+    expect(width).toBe(height);
+    expect(path).toMatch(/^path\(/);
+    await page.locator('#theme-toggle').click();
+    await expect(anchor).toHaveText('Huayan');
+    expect((await star())[3]).not.toBe(color);
+    await expect(page.locator('.map-edge.highlighted')).toHaveCount(3);
+});
+
+test('hover and selection isolate outgoing arrows and retain the surrounding network', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto('/map.html');
     const chart = page.locator('#map-container');
     const point = chart.locator('[aria-label="Huayan"]');
     const arrows = chart.locator('.map-edge path:visible');
     await expect(point).toBeVisible();
-    await expect(arrows).toHaveCount(0);
+    await expect(arrows).toHaveCount(55);
     await expect(page.locator('.map-key span')).toHaveText(['Mutual', 'One-way']);
     await point.hover();
     for (const selected of [false, true]) {
@@ -415,15 +435,15 @@ test('hover and selection reveal arrows and retain the surrounding network', asy
         expect(background).toEqual({ lines: true, labels: true, animated: 0 });
         if (!selected) {
             await page.mouse.move(1, 1);
-            await expect(arrows).toHaveCount(0);
+            await expect(arrows).toHaveCount(55);
         }
     }
     await page.locator('#zoom-reset').click();
-    await expect(arrows).toHaveCount(0);
+    await expect(arrows).toHaveCount(55);
     await page.keyboard.press('Shift+Tab'); // Zoom in
     await page.keyboard.press('Shift+Tab'); // Zoom out is disabled at overview scale.
     await expect(chart.locator('.system-node').first()).toBeFocused();
     await expect(arrows).toHaveCount(3);
     await page.keyboard.press('Tab');
-    await expect(arrows).toHaveCount(0);
+    await expect(arrows).toHaveCount(55);
 });

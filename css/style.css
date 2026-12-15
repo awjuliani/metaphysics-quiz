@@ -1891,34 +1891,42 @@ th span {
     }
 }
 #map-container {
+    --sky-depth: #e8d9f2;
+    --sky-line: #806b9a;
+    --star: #4e326f;
     position: relative;
     scroll-margin-top: 0.75rem;
     overflow: clip;
     height: var(--chart-height);
-    background: radial-gradient(
-        ellipse at center,
-        var(--panel) 10%,
-        color-mix(in srgb, var(--wash) 64%, var(--panel))
-    );
+    background: radial-gradient(ellipse at 54% 53%, var(--sky-depth), var(--paper) 73%);
     border: 1px solid var(--line);
     border-radius: 1.2rem;
     cursor: grab;
     touch-action: none;
     user-select: none;
 }
+.dark-mode #map-container {
+    --sky-depth: #382e55;
+    --sky-line: #b5a1d3;
+    --star: #fff4dc;
+}
 #map-container:active {
     cursor: grabbing;
 }
-#map-container svg {
+#map-container svg,
+.map-sky {
     position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
 }
 .map-edge {
-    stroke: var(--edge);
-    opacity: 0.44;
+    stroke: var(--sky-line);
+    opacity: 0.9;
 }
 .focused .map-edge:not(.highlighted) {
-    opacity: 0.18;
+    opacity: 0.28;
 }
 .map-edge.highlighted {
     stroke: var(--gold);
@@ -1926,6 +1934,10 @@ th span {
     opacity: 1;
 }
 .map-edge:not(.highlighted) path {
+    stroke: inherit;
+    stroke-width: 1.4;
+}
+.focused .map-edge:not(.highlighted) path {
     display: none;
 }
 .system-node {
@@ -1939,49 +1951,43 @@ th span {
 }
 .system-node::before {
     content: '';
-    width: 11px;
-    height: 11px;
-    background: var(--tone);
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px var(--panel);
+    width: 14px;
+    height: 14px;
+    background: var(--star);
+    clip-path: path('M7 0 Q7.85 6.15 14 7 Q7.85 7.85 7 14 Q6.15 7.85 0 7 Q6.15 6.15 7 0Z');
 }
 .system-node span {
     position: absolute;
     width: max-content;
-    max-width: 8.2rem;
-    font: 500 0.82rem/1.2 var(--body);
+    max-width: 7rem;
+    font: 400 0.84rem/1.15 var(--display);
     text-align: center;
     text-wrap: balance;
     color: var(--ink);
-    text-shadow:
-        0 0 3px var(--panel),
-        0 0 6px var(--panel),
-        0 0 8px var(--panel);
+    text-shadow: 0 0 2px var(--paper), 0 0 4px var(--paper);
 }
 .focused .system-node:not(.anchor, .neighbor, :hover, :focus-visible) {
-    opacity: 0.36;
+    opacity: 0.46;
 }
 .system-node:is(.anchor, .neighbor, :focus-visible, :hover) {
     z-index: 1;
 }
-.system-node.neighbor::before {
+.system-node:is(.anchor, .neighbor)::before {
     background: var(--gold);
-    box-shadow:
-        0 0 0 3px var(--panel),
-        0 0 0 4px var(--gold);
 }
-.system-node.anchor::before {
-    background: var(--tone);
-    box-shadow:
-        0 0 0 3px var(--panel),
-        0 0 0 4px var(--tone),
-        0 0 0 9px var(--wash);
+.system-node.anchor::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 22px;
+    height: 22px;
+    background: var(--paper);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
 }
 .system-node:is(.anchor, .neighbor) span {
     color: var(--gold);
-}
-.system-node.anchor span {
-    color: var(--tone);
+    -webkit-text-stroke: 0.3px;
 }
 #map-detail {
     grid-area: 2 / 2;
