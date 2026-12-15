@@ -1,8 +1,8 @@
 # Taxonomy research for v2
 
-**T5 · All 44 profiles complete.** [Eleven questions](t5.md) · [Editorial decisions](classification-t5/decisions.md) · [Working catalogue](classification-t5/catalogue.json)
+**T5 · All 44 profiles complete.** [Eleven questions](t5.md) · [Editorial decisions](classification-t5/decisions.md) · [2.0B Divinity decisions](divinity-review.md) · [Current catalogue](../../../data/v2/systems.json)
 
-**System map · [Layout B](classification-t5/README.md#t5-reference-map)** uses the T5 Jaccard distances. The overview and each selected neighborhood have zero line crossings. The public site still uses the v1 catalogue.
+**System map · [Revised projection](divinity-review.md#projection-for-review)** uses the updated Jaccard distances. The overview and each selected neighborhood have zero line crossings. [Layout B](classification-t5/README.md#t5-reference-map) preserves the earlier catalogue for comparison. The public site still uses v1.
 
 ## Catalogue decisions for v2
 

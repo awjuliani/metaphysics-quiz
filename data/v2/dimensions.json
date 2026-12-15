@@ -4,7 +4,7 @@
     "label": "Ontology",
     "theme": "Matter and mind",
     "question": "What lies at the root of reality?",
-    "help": "Imagine a world with no minds at all. Could physical things still exist? Now imagine the reverse. Here, matter includes energy and fields as well as solid objects.",
+    "help": "Imagine a world with no minds. Could matter still exist? Could minds exist without matter? Here, matter includes energy and fields as well as solid objects.",
     "options": [
       {
         "value": "Matter",
@@ -28,7 +28,7 @@
         "value": "Neither",
         "code": "00",
         "label": "Reality goes deeper than the mind–matter divide.",
-        "example": "A neutral reality takes on mental and physical forms."
+        "example": "The same underlying reality can appear as a thought or as a physical event."
       }
     ]
   },
@@ -37,13 +37,13 @@
     "label": "Unity",
     "theme": "One and many",
     "question": "Is reality one or many?",
-    "help": "Think of the ocean and its waves. Does the ocean alone have a reality of its own? Do the individual waves? The question is whether the whole, the parts, or both are real in their own right.",
+    "help": "Think of the ocean and its waves. Is each wave real in its own right? Is the ocean a real whole? You might accept either idea, both or neither.",
     "options": [
       {
         "value": "One",
         "code": "10",
         "label": "Reality is one. Divisions are only apparent.",
-        "example": "All apparent boundaries divide a seamless whole only in thought."
+        "example": "There is one seamless reality. We draw the dividing lines in our minds."
       },
       {
         "value": "Many",
@@ -55,13 +55,13 @@
         "value": "Both",
         "code": "11",
         "label": "Reality is one whole with genuinely distinct parts.",
-        "example": "One reality genuinely differentiates into many forms."
+        "example": "An ocean is one body of water, and its waves are real parts of it."
       },
       {
         "value": "Neither",
         "code": "00",
         "label": "Reality goes beyond the distinction between one and many.",
-        "example": "Counting requires boundaries that have no ultimate standing, even around a single whole."
+        "example": "To count things, we have to decide where they begin and end. Even calling everything one whole depends on how we draw those boundaries."
       }
     ]
   },
@@ -121,7 +121,7 @@
         "value": "Both",
         "code": "11",
         "label": "The world is real and depends on a deeper foundation.",
-        "example": "A creator sustains a genuinely real world. The world depends on its creator for its existence."
+        "example": "A tree is real, yet it depends on a creator to keep it in existence."
       },
       {
         "value": "Neither",
@@ -148,19 +148,19 @@
         "value": "Becoming",
         "code": "01",
         "label": "Everything changes. Stability is a passing pattern.",
-        "example": "The river is an ongoing flow. Its apparent identity is a pattern in that flow."
+        "example": "A river keeps its shape for a while even as the water flows through it."
       },
       {
         "value": "Both",
         "code": "11",
         "label": "Permanence and change are both fundamental.",
-        "example": "An enduring reality expresses itself in real transformations."
+        "example": "The laws of nature stay the same while the world they describe changes."
       },
       {
         "value": "Neither",
         "code": "00",
         "label": "At this level, neither permanence nor change applies.",
-        "example": "Time applies only to appearances. At the deepest level it makes no sense even to speak of staying the same."
+        "example": "If time itself only appears to pass, speaking of change or of staying the same may make no sense at the deepest level."
       }
     ]
   },
@@ -175,25 +175,25 @@
         "value": "Necessity",
         "code": "10",
         "label": "Every detail had to be this way.",
-        "example": "Every event follows inevitably from a reality that could only have been this way."
+        "example": "Even the exact path of a falling leaf was inevitable."
       },
       {
         "value": "Contingency",
         "code": "01",
         "label": "Any detail could have been different.",
-        "example": "For each particular fact, there is a possible world in which that fact differs."
+        "example": "Pick any fact about the world, even a law of nature. You could have had a world in which that fact was different."
       },
       {
         "value": "Both",
         "code": "11",
         "label": "Some things had to be this way. Others could differ.",
-        "example": "Some features of the universe are necessary, but its starting conditions could have differed."
+        "example": "The laws of nature had to be as they are, but the universe could have started out differently."
       },
       {
         "value": "Neither",
         "code": "00",
         "label": "The world simply is. We add the “must” and “could.”",
-        "example": "Possibility is a tool for imagining alternatives. The world itself contains only what happens, without a stamp of inevitability."
+        "example": "We can imagine a different past. Calling the actual past inevitable or just one possibility adds our own way of thinking to what happened."
       }
     ]
   },
@@ -202,7 +202,7 @@
     "label": "Purpose",
     "theme": "Design and intrinsic nature",
     "question": "Where does purpose in nature come from?",
-    "help": "An acorn usually grows into an oak. Is becoming an oak a goal built into the acorn, a goal given to it, or simply what usually happens? Set aside the uses people find for things.",
+    "help": "Think of an acorn growing into an oak. Is that a goal built into the acorn? Did someone give it that goal? Both could be true, or growth could happen without a goal.",
     "options": [
       {
         "value": "Design",
@@ -220,7 +220,7 @@
         "value": "Both",
         "code": "11",
         "label": "Purpose comes from design and from within things themselves.",
-        "example": "A designer gives living things natures with ends of their own."
+        "example": "A creator gives an acorn the inner drive to grow into an oak."
       },
       {
         "value": "Neither",
@@ -235,13 +235,13 @@
     "label": "Divinity",
     "theme": "Within and beyond",
     "question": "Where, if anywhere, is the divine?",
-    "help": "Include divine beings and divine principles. Something can be present throughout nature and also extend beyond it. Decide first whether you think anything divine exists.",
+    "help": "Count gods as well as divine principles. By nature we mean the whole cosmos, including any unseen realms within it. A god can be part of that world even if it had no role in creating it.",
     "options": [
       {
         "value": "Within",
         "code": "10",
         "label": "The divine exists entirely within nature.",
-        "example": "Nature itself is divine."
+        "example": "The gods live within the cosmos and nothing divine lies beyond it."
       },
       {
         "value": "Beyond",
@@ -253,13 +253,13 @@
         "value": "Both",
         "code": "11",
         "label": "The divine is present in nature and extends beyond it.",
-        "example": "The world exists within a greater divine reality."
+        "example": "The world itself is divine, and so is its source beyond it."
       },
       {
         "value": "Neither",
         "code": "00",
         "label": "There are no gods or divine principles.",
-        "example": "The physical universe contains no divinity and nothing divine lies beyond it."
+        "example": "A universe can contain conscious beings without anything in it or beyond it being divine."
       }
     ]
   },
@@ -286,7 +286,7 @@
         "value": "Both",
         "code": "11",
         "label": "Personal and impersonal aspects are both fundamental.",
-        "example": "The same ultimate reality is genuinely personal in one aspect and impersonal in another."
+        "example": "A divine mind and an impersonal force are equally basic to the universe."
       },
       {
         "value": "Neither",
@@ -334,7 +334,7 @@
     "label": "Harmony",
     "theme": "Harmony and conflict",
     "question": "What lies at the heart of reality?",
-    "help": "Think of two forces pulling in opposite directions to keep a structure upright. Is opposition basic, is accord basic, or does each depend on the other? Set aside whether the result is good.",
+    "help": "Think of the tension that keeps a bow strung. Do the opposing pulls explain why the parts work together? Does their fit explain the tension? Both could be basic, or both could arise from something deeper. Set aside whether the result is good.",
     "options": [
       {
         "value": "Harmony",

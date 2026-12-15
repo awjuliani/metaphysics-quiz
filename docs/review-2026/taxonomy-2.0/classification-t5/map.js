@@ -1,10 +1,8 @@
 // T5 research preview. Coordinates only illustrate the distances. Arrow sets are exact.
 'use strict';
 const assert = require('node:assert/strict');
-const {createHash} = require('node:crypto');
 const reference = require('./map-b.json');
-const {crossings,angularResolution,clearance,visibleLinks} = require('./map-geometry');
-const {forMatrix} = require('../../../../scripts/map-layout');
+const {projectMatrix,visibleLinks} = require('../../../../scripts/map-v2');
 const {sumDistance} = require('./register');
 const {validateCatalogue} = require('./focus/catalogue');
 const catalogue = require('./catalogue.json');
@@ -15,36 +13,11 @@ const vectors = catalogue.map(s=>axes.map(key=>s.profile[key]));
 // Two integer steps per dimension. The diagram optimizer uses units of 1/16.
 const steps = vectors.map(x=>vectors.map(y=>2*sumDistance(x,y)));
 const max = 2*axes.length;
-const nearest = steps.map((row,i)=>{
-    const best = Math.min(...row.filter((_,j)=>i!==j));
-    return row.flatMap((d,j)=>d===best ? [j] : []);
-});
-const links = nearest.flatMap((ns,i)=>ns.flatMap(j=>{
-    const mutual=nearest[j].includes(i);
-    return mutual&&i>j ? [] : [{from:i,to:j,mutual}];
-}));
-const config = {seed:reference.seed,spread:reference.spread};
 function project(){
-    // B includes a final spacing pass. Refitting the seed alone loses those edits.
-    assert.equal(createHash('sha256').update(JSON.stringify(steps)).digest('hex'),
-        reference.distanceSha256,'Distance matrix changed. Review the T5 reference layout.');
-    const points=systems.map(({id})=>reference.points[id]);
-    const fit = forMatrix(steps.map(row=>row.map(d=>d*16/max)),config);
-    const metrics=fit.measure(points.flat());
-    const focusOnly=reference.focusOnly.map(([a,b])=>{
-        const index=links.findIndex(({from,to,mutual})=>
-            !mutual&&systems[from].id===a&&systems[to].id===b&&nearest[from].length>1);
-        assert(index>=0,'Expected a tied one-way link from '+a+' to '+b);
-        return index;
-    });
-    const display={focusOnly,crossings:crossings(points,links)};
-    const overview=visibleLinks({links,display});
-    assert.equal(crossings(points,overview).length,0,'Review T5 overview crossings');
-    display.overviewAngles=angularResolution(points,overview);
-    display.minimumClearance=clearance(points,links);
-    return {systems,axes,vectors,steps,max,nearest,links,config,metrics,points,display};
+    return {...projectMatrix(systems,steps,max,reference),axes,vectors};
 }
 function verify(){
+    const {links,nearest}=project();
     // Cross-check every pair with direct set arithmetic, independent of sumDistance.
     const {questions}=require('./classify');
     const sets=catalogue.map(s=>questions.map(q=>{
@@ -67,6 +40,7 @@ module.exports={project,verify,visibleLinks};
 if(require.main===module){
     verify();
     const data=project();
+    const {links,nearest}=data;
     assert.equal(data.metrics.misses,0,'Review projection after changing a system');
     if(process.argv.includes('--json'))console.log(JSON.stringify(data));
     else {

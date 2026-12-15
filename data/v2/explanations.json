@@ -29,8 +29,8 @@
       "why": "Conditions bring about events without directing the whole process toward a goal."
     },
     "divinity": {
-      "value": "Neither",
-      "why": "Even heavenly beings arise and pass away. This reading reserves divinity for an ultimate sacred power, a narrower sense than the quiz allows."
+      "value": "Within",
+      "why": "In this Theravāda account even the gods have finite lifespans. Their heavens belong to the same cycle of rebirth as human life."
     },
     "character": {
       "value": "Impersonal",
@@ -554,7 +554,7 @@
   "dvaita-vedanta": {
     "ontology": {
       "value": "Both",
-      "why": "Madhva treats conscious selves and unconscious matter as irreducibly real, even though only Vishnu is independent."
+      "why": "For Madhva, conscious selves and unconscious matter are both real. Each depends on Vishnu, and neither can be explained away in terms of the other."
     },
     "unity": {
       "value": "Many",
@@ -692,7 +692,7 @@
   "evolutionary-theism": {
     "ontology": {
       "value": "Both",
-      "why": "For Teilhard de Chardin, everything has an outer physical side and an inner side that develops toward consciousness."
+      "why": "For Teilhard, the stuff of the universe has a physical outside and a simple inner side from the beginning. As matter grows more complex, that inner side develops into recognizable consciousness."
     },
     "unity": {
       "value": "Both",
@@ -716,7 +716,7 @@
     },
     "purpose": {
       "value": "Both",
-      "why": "Christ draws creation toward union, and nature has an inner tendency toward greater consciousness."
+      "why": "Teilhard sees a tendency toward greater consciousness within evolution itself. He also believes that Christ draws creation toward a final union."
     },
     "divinity": {
       "value": "Both",
@@ -765,8 +765,8 @@
       "why": "The lower rulers deliberately shape human bodies and impose limits on them, even when their plans fail."
     },
     "divinity": {
-      "value": "Beyond",
-      "why": "We give priority to the supreme God beyond the cosmos. The presence of divine light in human beings complicates this choice."
+      "value": "Both",
+      "why": "In the Secret Book of John, the highest God is beyond the cosmos. We count the power from the divine realm that enters Adam as a divine presence within the world."
     },
     "character": {
       "value": "Neither",
@@ -838,7 +838,7 @@
     },
     "structure": {
       "value": "Things",
-      "why": "Mind brings other powers into being. We take these beings as the starting point for understanding how they relate to one another."
+      "why": "In the Poimandres, a divine Mind forms seven powers that govern the heavens. We understand their work together through the powers each has in its own right."
     },
     "manifestation": {
       "value": "Both",
@@ -1087,8 +1087,8 @@
       "why": "A goal can matter to someone pursuing it. Dependent events carry no ultimate purpose of their own."
     },
     "divinity": {
-      "value": "Neither",
-      "why": "This reading denies any ultimate divine substance. Even a Buddha is empty of independent existence."
+      "value": "Within",
+      "why": "In the traditional Buddhist world Nāgārjuna describes, gods live and die. Like humans, they depend on conditions for their existence."
     },
     "character": {
       "value": "Neither",
@@ -1306,7 +1306,7 @@
     },
     "dynamics": {
       "value": "Becoming",
-      "why": "Groups of things come together, change and disperse as their members follow different paths."
+      "why": "Think of how a meal becomes part of your body. For Jane Bennett, even a body that looks stable is a temporary pattern in the ongoing activity of matter."
     },
     "modality": {
       "value": "Contingency",
@@ -1363,8 +1363,8 @@
       "why": "In the Timaeus a divine craftsman looks to an eternal model and deliberately orders the world for the best."
     },
     "divinity": {
-      "value": "Beyond",
-      "why": "We give priority to the Good and the eternal Forms beyond the visible world. Plato also describes the cosmos itself as divine."
+      "value": "Both",
+      "why": "In the Timaeus, a divine craftsman orders the world after an eternal model. Plato also calls the visible cosmos itself a god."
     },
     "character": {
       "value": "Impersonal",
@@ -1486,7 +1486,7 @@
     },
     "manifestation": {
       "value": "Both",
-      "why": "The visible world really develops from an underlying, unmanifest nature in the presence of awareness."
+      "why": "The world we experience is real. It develops from a deeper potential in nature when awareness is present."
     },
     "dynamics": {
       "value": "Both",
@@ -1494,15 +1494,15 @@
     },
     "modality": {
       "value": "Both",
-      "why": "We take the basic principles and limits on causation to be fixed. Different dispositions allow individual lives to unfold differently."
+      "why": "We take the basic principles of nature to be fixed. Individual lives can unfold differently as people develop different habits and inclinations."
     },
     "purpose": {
       "value": "Intrinsic nature",
       "why": "Nature spontaneously provides experiences that can eventually help each witness become free, even though nature itself is unconscious."
     },
     "divinity": {
-      "value": "Neither",
-      "why": "This reading of classical Samkhya explains the world without a divine ruler or creative principle."
+      "value": "Within",
+      "why": "The Samkhya Karika places divine beings alongside animals and humans in its account of how nature unfolds. Gods can live within this world even though it needs no creator."
     },
     "character": {
       "value": "Impersonal",
@@ -1552,7 +1552,7 @@
     },
     "character": {
       "value": "Both",
-      "why": "Impersonal existence and the free intentions of conscious individuals are both irreducible."
+      "why": "Sartre gives a basic role to things that simply exist and to conscious individuals who can choose how to act."
     },
     "goodness": {
       "value": "Neither",
@@ -1582,7 +1582,7 @@
     },
     "dynamics": {
       "value": "Both",
-      "why": "We count enduring laws of nature alongside the real changes they describe. Materialists can disagree about the status of those laws."
+      "why": "In Sean Carroll’s picture, yesterday and today are both real parts of one spacetime history. We count that history as fixed and the differences between its moments as real change."
     },
     "modality": {
       "value": "Contingency",
@@ -1744,13 +1744,13 @@
     },
     "harmony": {
       "value": "Harmony",
-      "why": "God coordinates our experiences so that even very different sensations fit together into a coherent world."
+      "why": "What we see, hear and touch fits together because one divine mind coordinates our experiences. Even painful experiences belong to that same order."
     }
   },
   "classical-theism": {
     "ontology": {
       "value": "Mind",
-      "why": "Aquinas holds that matter depends on an immaterial God who knows and wills. Mind is our closest fit, though created matter is fully real."
+      "why": "For Aquinas, the source of everything is an immaterial God who understands and wills. Matter is real and depends on that source. Mind is our closest fit."
     },
     "unity": {
       "value": "Both",
@@ -1758,7 +1758,7 @@
     },
     "structure": {
       "value": "Both",
-      "why": "A tree exists in its own right. Yet in the Trinity, what distinguishes the Father from the Son is their relationship. Aquinas gives both things and relations a basic role."
+      "why": "A tree has a nature of its own. In the Trinity, the Father’s relationship to the Son is essential to who the Father is. Aquinas gives both things and relationships a basic role."
     },
     "manifestation": {
       "value": "Both",
@@ -1866,7 +1866,7 @@
     },
     "purpose": {
       "value": "Design",
-      "why": "The Lord directs nature from within. We give that divine direction priority while recognizing that individual souls can act for themselves."
+      "why": "Rāmānuja asks how the same rain nourishes different plants. He credits the divine intelligence at work within nature. We read that intelligence as the source of the direction these processes take."
     },
     "divinity": {
       "value": "Both",
@@ -1915,8 +1915,8 @@
       "why": "Past actions shape what we experience without steering the whole universe toward a goal."
     },
     "divinity": {
-      "value": "Neither",
-      "why": "This reading treats awakening as a transformation of understanding and gives no divine creator a role in the process."
+      "value": "Within",
+      "why": "The Lankavatara Sutra describes rebirth among gods. Their heavens arise through karma, so we count them within the world of conditioned experience."
     },
     "character": {
       "value": "Impersonal",
@@ -2020,7 +2020,7 @@
     },
     "harmony": {
       "value": "Both",
-      "why": "The conflict between the powers goes back to the beginning. So does the harmony of the creation that comes under attack."
+      "why": "The Wise Lord’s creation has an order of its own. A destructive spirit actively opposes it. In this account the struggle is basic even though it will end."
     }
   }
 }
