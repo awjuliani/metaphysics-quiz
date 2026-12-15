@@ -60,7 +60,8 @@ async function rehearse(browser) {
             try {
                 for (const [step,old] of [true, false, true, false].entries()) {
                     root = path.resolve(old ? 'release-artifacts/previous/site' : 'dist');
-                    await returningVisitor(page, base, old ? previous.version : version);
+                    const expected = old ? previous.version : version;
+                    await returningVisitor(page, base, expected);
                     await page.goto(base + 'leaderboard.html');
                     await checkBoard(page, board);
                     await page.goto(base + 'quiz.html');
@@ -75,7 +76,7 @@ async function rehearse(browser) {
                     }
                     await page.goto(base + 'compare.html?a=deism&b=classical-theism');
                     await page.waitForSelector('#comparison-distance');
-                    assert.match(await page.textContent('#comparison-distance'), old ? /15 of 16/ : /14 of 16/);
+                    assert.match(await page.textContent('#comparison-distance'), expected === '1.8.0' ? /15 of 16/ : /14 of 16/);
                 }
                 assert.deepEqual(errors, []);
                 console.log(browser.browserType().name(), width, 'cached upgrade, recovery and upgrade passed');
