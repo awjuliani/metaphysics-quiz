@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const dimensions = require('../../../data/v2/dimensions.json');
-const systems = require('../../../data/v2/systems.json');
+const systems = require('../../../studies/v2/original/systems.json');
 const v2 = require('../../../js/scoring-v2')(dimensions);
 const v1 = require('../../../js/distance-calc');
 const original = require('../../../data/dimensions.json')[0];

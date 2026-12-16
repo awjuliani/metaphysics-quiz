@@ -1,0 +1,2026 @@
+{
+  "abhidharma": {
+    "ontology": {
+      "value": "Both",
+      "why": "This Theravāda account treats acts of awareness and physical phenomena as distinct basic kinds of reality."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Experience breaks down into many individual factors. No single self or cosmic whole holds them all together."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Each factor has a character of its own, and the conditions linking factors help explain when they arise."
+    },
+    "manifestation": {
+      "value": "Neither",
+      "why": "Conditioned events depend on further conditions. Nibbāna is unconditioned, yet it does not produce the world."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Thoughts and sensations come and go. Nibbāna stands outside this cycle of arising and passing away."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We read the patterns of dependence as fixed while allowing particular choices and their consequences to vary."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Conditions bring about events without directing the whole process toward a goal."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "In this Theravāda account even the gods have finite lifespans. Their heavens belong to the same cycle of rebirth as human life."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Individual events of awareness occur without an enduring self or a creator behind them."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Helpful and harmful states both arise. The possibility of liberation gives us little reason to call the whole arrangement good."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Factors can support or hinder one another depending on the circumstances. Neither pattern governs them all."
+    }
+  },
+  "absolute-idealism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "For Hegel, nature belongs to the development of a mind larger than any individual thinker."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "People come to know themselves through one another. Their differences help make a single shared life possible."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "Consider recognition. Who I am as a person depends in part on how other people recognize me."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Nature and history are real ways in which a deeper rational whole, which Hegel calls Spirit, expresses itself."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The logical structure of reality endures while Spirit comes to understand itself through history."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Some ideas follow necessarily from others, yet particular arrangements in nature could have turned out differently."
+    },
+    "purpose": {
+      "value": "Intrinsic nature",
+      "why": "Spirit develops toward self-understanding through a drive internal to its own development."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Divine Spirit finds expression in nature and human life, yet its rational character extends beyond nature."
+    },
+    "character": {
+      "value": "Both",
+      "why": "The same whole has an impersonal logical structure and comes to know and will things through persons."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Goodness belongs to the underlying Idea and to the way it finds expression in a rational whole."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "Opposition drives development. The possibility of bringing opposing sides together is just as basic."
+    }
+  },
+  "advaita-vedanta": {
+    "ontology": {
+      "value": "Mind",
+      "why": "Śaṅkara identifies ultimate reality, Brahman, with pure consciousness."
+    },
+    "unity": {
+      "value": "One",
+      "why": "The apparent multitude of separate selves conceals a single Self."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "Dividing the world into objects and then connecting them happens within experience. Brahman itself has no parts."
+    },
+    "manifestation": {
+      "value": "Ground",
+      "why": "The world appears to us as a separate reality until we recognize Brahman as its sole ground."
+    },
+    "dynamics": {
+      "value": "Being",
+      "why": "All visible change belongs to appearances. Brahman remains unchanged throughout."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take Brahman to be necessary while allowing particular appearances to vary. This interpretation draws on two levels of reality."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "At the level of everyday experience, Śaṅkara appeals to an intelligent Lord to explain nature’s order. Ultimately even creation is an appearance."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "The sacred Self is present in every being and exceeds every particular form it takes."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Pure awareness witnesses experience. Choosing and acting belong to the world of apparent distinctions."
+    },
+    "goodness": {
+      "value": "Foundation",
+      "why": "We read the bliss of Brahman as a basic good. Extending that judgment to the apparent arrangement of the world is harder."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Accord and conflict both require separate participants. Ultimately there is only one Self."
+    }
+  },
+  "analytic-panpsychism": {
+    "ontology": {
+      "value": "Both",
+      "why": "The very things physics describes also have an inner, experiential side."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "This version starts with many tiny centers of experience. It makes no assumption of a single cosmic mind."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "What physical things do in relation to one another depends on the qualities they have in themselves."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "Experience belongs to nature from the start. It requires no foundation outside the natural world."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "We treat the basic kinds of experience as stable while their particular instances change."
+    },
+    "modality": {
+      "value": "Contingency",
+      "why": "On this reading, even the underlying qualities and the laws connecting them could have been different."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Having some form of experience need not give a particle a goal."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This secular version treats experience as a natural feature of matter without giving it divine status."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Even the simplest experience can occur without a plan, a decision or a sense of self."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "The mere presence of experience guarantees neither pleasure nor a good arrangement of the whole."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Cooperation and opposition emerge from particular combinations of the things that have experiences."
+    }
+  },
+  "aristotelianism": {
+    "ontology": {
+      "value": "Both",
+      "why": "Aristotle gives a basic role both to physical things, such as living organisms, and to intellect that can exist apart from matter."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Individual beings have their own natures and belong to one ordered cosmos."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Two trees can stand beside one another because each is already a tree. The relationship depends on the things related."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The cosmos is real and eternal. We count its dependence on an unmoved mover for motion and order as a form of grounding."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Living things grow and die, while the source of cosmic motion remains unchanged."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Aristotle takes the movement of the heavens to be necessary while leaving open whether a particular battle will happen tomorrow."
+    },
+    "purpose": {
+      "value": "Intrinsic nature",
+      "why": "An acorn develops toward an oak because of the kind of living thing it is. It needs no plan of its own."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "We count both the divine intellect beyond the physical world and the divine status Aristotle gives the heavens."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The unmoved mover contemplates itself. It draws things toward it without making plans for them."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Aristotle compares the good of the cosmos to that of an army. It lies both in the leader and in the arrangement of the ranks."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Plants, animals and the movements of the heavens each contribute in different ways to a common order."
+    }
+  },
+  "asharism-occasionalism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "Matter is real but depends at every instant on a God who knows and wills it."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "God and the many distinct events God creates remain separate realities under one rule."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "When fire touches cotton, God creates the burning. The connection between contact and flame has no independent power."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Even the briefest event is real and depends directly on God for its existence."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "An eternal God brings about a genuinely changing succession of events."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "God exists necessarily and could have chosen a different pattern of events."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "God gives natural events whatever ends they serve. Created things lack independent powers to direct themselves."
+    },
+    "divinity": {
+      "value": "Beyond",
+      "why": "God acts in every event while remaining distinct from the created world."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Every particular event depends on a choice made by God."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "We follow al-Ghazālī in connecting divine goodness with the goodness of the whole created order. Other Ash’arites may draw the line differently."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Events fit together because God repeatedly brings them about that way. Their agreement has no independent standing."
+    }
+  },
+  "avicennism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "For Avicenna, only the first cause exists independently. It knows itself, while matter depends on it."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Many distinct minds, souls and bodies belong to one order flowing from a single source."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Things have natures of their own that allow us to describe their relationships, including their dependence on causes."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The world can have existed forever and still depend entirely on the first cause for its existence."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "An unchanging source sustains a world in which matter takes on different forms."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "Taken alone, a thing might never exist. We follow the full chain of causes back to its necessary source, where this openness disappears."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "The first cause knows and wills the good order, while the souls of the heavens pursue ends of their own."
+    },
+    "divinity": {
+      "value": "Beyond",
+      "why": "We reserve divinity for the first cause beyond the cosmos. The heavenly intellects themselves depend on it."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "We count the first cause’s knowledge and will as personal even though it never pauses to deliberate."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The first cause is good in itself. The order that flows from it makes greater goods possible despite local losses."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The coordinated movements of the heavens and the forms that arise on earth belong to one providential order."
+    }
+  },
+  "holographic-monism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Bohm, the observer and the physical world emerge from a deeper, undivided order."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The whole comes first, yet particular patterns within it have real independence to some degree."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "The same underlying movement gives rise to recognizable objects and to the connections between them."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The patterns we observe are real expressions of a deeper order folded into nature itself."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "What looks like a stable object is continually unfolding and folding back into the whole."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "In Bohm’s broader philosophy, lawful processes can coexist with genuine novelty. His narrower physical equations suggest a more fixed picture."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "The movement that unfolds into the visible world has no prescribed destination."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This reading takes Bohm’s underlying order as a feature of nature without attributing divinity to it."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Observers emerge within the underlying movement. The movement itself needs no intention."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "The way patterns unfold explains their origin without assigning goodness to the source or its arrangement."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "One movement can produce patterns that reinforce or disrupt one another. Unity alone leaves that question open."
+    }
+  },
+  "cartesian-dualism": {
+    "ontology": {
+      "value": "Both",
+      "why": "Descartes distinguishes minds, which think, from bodies, which take up space. Neither can be reduced to the other."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Individual minds really are distinct, even though physical matter forms a continuous expanse."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "A mind has thoughts and a body has size and shape. Their relationships depend on these more basic features."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Bodies and minds exist in their own right as creatures. They depend on God to keep them in existence at every moment."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "God remains unchanged while bodies really do move from place to place."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "God must exist, yet a person can choose whether to accept a particular judgment."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "Any purpose behind the physical world belongs to its maker. Descartes thinks we can rarely know what that purpose is."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "God’s power is present everywhere, while God exceeds anything that occupies space."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "The creator understands and chooses what to bring into existence."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "God is perfect. Something that seems flawed in isolation may also contribute to the perfection of creation as a whole."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "God establishes the coordination between mind and body. We take both accord and conflict to depend on that prior arrangement."
+    }
+  },
+  "taoism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "The Way gives rise to the distinction between minds and bodies. Either description would narrow it too far."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Countless distinct things grow and flourish through one shared Way."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "Naming things draws boundaries and establishes contrasts within a more basic unity."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The many things of nature are real, and the Way continually gives them life."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The Way abides through the transformations and reversals of everything that follows it."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We read return to the root as a constant pattern while leaving each particular course of events open."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "A plant returns to the soil spontaneously. We take such cycles to follow a pattern without aiming at a goal."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "The spirits described in the Dao De Jing act within the world. We understand the Way itself as the way of nature."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The Way nourishes things without planning their lives or claiming authority over them."
+    },
+    "goodness": {
+      "value": "Order",
+      "why": "The Way of Heaven nourishes and restores balance. The nameless source itself precedes our distinction between good and bad."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Contrasting forces complement one another. Their differences help bring about balance."
+    }
+  },
+  "deism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "On Thomas Paine’s account, an intelligence explains the existence of matter. Its precise nature remains open."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Distinct worlds, bodies and living beings belong to a single cosmos governed by common laws."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Planets are distinct bodies whose movements exhibit relationships established by their maker."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The world is a real creation. Paine takes its very existence as evidence of its maker."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The principles of nature endure while planets move and living things develop."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the first cause to be necessary while allowing that the creator could have made a different world."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "Paine traces the useful arrangements we find in nature to the wisdom of their designer."
+    },
+    "divinity": {
+      "value": "Beyond",
+      "why": "The world reveals the work of a maker who remains distinct from creation."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Choosing an orderly arrangement for the benefit of creatures expresses intelligence and intention."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The maker is generous, and the arrangement of the planets makes life and its benefits possible."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Paine pictures the planets as a society of worlds whose movements fit together."
+    }
+  },
+  "dialectical-materialism": {
+    "ontology": {
+      "value": "Matter",
+      "why": "Thought develops within a material world that already exists independently of anyone thinking about it."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The many forms of nature are real. What unites them is their common material character."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Bodies have properties of their own, yet their interactions help make them what they become."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The material universe needs no outside power to bring it into being or sustain it."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "For Engels, matter is always in motion. Even an apparent balance is temporary."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Motion belongs necessarily to matter. Which particular events occur depends on circumstances that can vary."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Natural development follows patterns without pursuing a predetermined goal."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This account explains nature through material processes alone and gives matter no divine status."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Matter in motion precedes living beings capable of forming intentions."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Judgments of goodness arise in particular societies and times. Matter and its development carry no built-in moral value."
+    },
+    "harmony": {
+      "value": "Conflict",
+      "why": "Opposing tendencies within things drive their development. Each resolution opens the way to new tensions."
+    }
+  },
+  "dvaita-vedanta": {
+    "ontology": {
+      "value": "Both",
+      "why": "For Madhva, conscious selves and unconscious matter are both real. Each depends on Vishnu, and neither can be explained away in terms of the other."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "The differences between God, individual souls and matter remain real even when a soul reaches liberation."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "On this reading, what sets each being apart belongs to its own nature. Its relationships depend on that distinctive identity."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The world and individual souls are real and depend continually on Vishnu for their existence."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Vishnu remains perfect and unchanged while material forms come into being and pass away."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Vishnu’s existence and each soul’s nature are fixed. We take the course of creation to depend on divine choice."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "Vishnu directs creation while each soul develops according to its own inherent nature."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Vishnu governs the world from within and also exceeds it. Lesser gods belong to the dependent world."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Vishnu knows individual souls and deliberately directs their lives."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "This reading counts both Vishnu’s perfection and the justice of divine rule, a difficult claim given the different fates of souls."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "We give priority to the way all beings fit into one divine order, even where individual souls oppose it."
+    }
+  },
+  "eleatic-monism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "In the strict reading of Parmenides, dividing what exists into thought and matter already assumes too much."
+    },
+    "unity": {
+      "value": "One",
+      "why": "What exists is a single continuous whole with no real divisions."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "Picking out distinct objects and relating them requires divisions that ultimately disappear."
+    },
+    "manifestation": {
+      "value": "Ground",
+      "why": "Only undivided being is fully real. The changing world of many things belongs to ordinary human opinion."
+    },
+    "dynamics": {
+      "value": "Being",
+      "why": "What exists can neither come into being nor pass away. It remains unmoved."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "Parmenides argues that what is must be. There is no alternative way it might have been."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "A reality that is already complete has no goal left to reach."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "A goddess delivers the poem’s argument. We read the account of being itself as making no claim of divinity."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Necessity holds reality fixed without anyone choosing that it should be so."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "We read completeness as a claim about existence. It implies no inherent goodness, and there are no parts to arrange well."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "For things to agree or clash there would have to be at least two of them. On this reading there is only one."
+    }
+  },
+  "epicureanism": {
+    "ontology": {
+      "value": "Matter",
+      "why": "Even the soul consists of especially fine atoms moving in empty space."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Countless atoms form countless worlds. Their collection has no further organizing unity of its own."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Atoms have their own shapes and sizes before they enter any particular arrangement."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "Atoms and empty space supply everything the natural world needs to exist."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Atoms endure while the bodies they form come together and break apart."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "The nature of atoms sets limits on what can happen. A spontaneous swerve leaves their paths open."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "An organ can serve a purpose today even though it arose without that purpose guiding its formation."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "The gods live in bliss within the natural universe, even if their homes lie between worlds."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Atoms move and combine without any divine plan for the results."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Pleasure is good for beings capable of feeling it. That tells us little about the goodness of atoms or the cosmos as a whole."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Atoms collide and combine in many ways. Neither rivalry nor cooperation is a basic law of their motion."
+    }
+  },
+  "evolutionary-theism": {
+    "ontology": {
+      "value": "Both",
+      "why": "For Teilhard, the stuff of the universe has a physical outside and a simple inner side from the beginning. As matter grows more complex, that inner side develops into recognizable consciousness."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The closer persons come to their ultimate union, which Teilhard calls Omega, the more fully individual they become."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Individual centers of experience retain their identity, yet their connections help shape who they become."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Evolution is real and depends on a deeper source of attraction that draws creation together."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Omega already exists while complexity and self-awareness develop through time."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "On this reading, Omega is necessary for the whole process, while particular evolutionary paths and personal responses remain open."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "Teilhard sees a tendency toward greater consciousness within evolution itself. He also believes that Christ draws creation toward a final union."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Christ works through evolution and already exceeds everything evolution has achieved."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "The source of attraction is itself personal and draws other persons into union."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Love belongs to the divine source. The union it brings about also helps each person flourish."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Competition occurs along the way, but the deeper attraction toward union gives the process its direction."
+    }
+  },
+  "gnosticism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "The Secret Book of John describes the source of everything as pure mind, while warning how hard it is to describe."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The single source contains many divine powers whose differences have real consequences for the world."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "The original Spirit and the powers it brings forth explain the later relationships among them."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The lower world draws its power from a higher reality. Even a deeply flawed world can have real effects."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The highest source remains at rest while Sophia’s action brings about a genuine break in the divine order."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the source to exist necessarily. Sophia’s decision to act alone suggests that events could have gone differently."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "The lower rulers deliberately shape human bodies and impose limits on them, even when their plans fail."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "In the Secret Book of John, the highest God is beyond the cosmos. We count the power from the divine realm that enters Adam as a divine presence within the world."
+    },
+    "character": {
+      "value": "Neither",
+      "why": "The opening description of the highest Spirit challenges even the distinction between a person and an impersonal power."
+    },
+    "goodness": {
+      "value": "Foundation",
+      "why": "Goodness belongs to the highest source. The world fashioned in ignorance falls short of that goodness."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The divine powers originally work in pairs. Conflict follows a break in their deeper accord."
+    }
+  },
+  "heracliteanism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "We read fire and the common order of change as two ways of describing something deeper than the split between matter and mind."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The many contrasting things of the world form a single whole precisely through their differences."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "A road is uphill or downhill depending on the direction of travel. Such contrasts help make things what they are."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The cosmos is an ever-living fire that no one created. Its changes take place within it."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Fire keeps its identity through the very process of flaring up and dying down in measure."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "We give most weight to the fragments describing change as governed by necessity. The images of play leave room for doubt."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "The measures governing fire constrain how change happens without specifying a destination for the cosmos."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "Heraclitus describes the divine through contrasts within the world, such as day and night."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "We read the thunderbolt that steers everything as an image of cosmic order. It need not imply a decision maker."
+    },
+    "goodness": {
+      "value": "Order",
+      "why": "What looks bad from one perspective can belong to a good whole. We locate that goodness in how things fit together."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "A bow works because opposing pulls hold it together. The tension and the unity it sustains are equally basic."
+    }
+  },
+  "hermeticism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "In the Poimandres, divine Mind and its Word come before the elements they bring into order."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "One divine source gives rise to distinct cosmic powers, living things and human beings."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "In the Poimandres, a divine Mind forms seven powers that govern the heavens. We understand their work together through the powers each has in its own right."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The cosmos has a real life and order of its own, sustained by the divine intelligence that formed it."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Divine light and life endure while the heavens turn and mortal things change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Fate governs bodily life, yet people can come to know their divine origin and gain freedom from its hold."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "Mind deliberately orders the world. Human beings also carry within themselves a desire to return to their divine source."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "The divine exceeds the visible cosmos and is present within it through human understanding and the powers of the heavens."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Mind chooses to create and to reveal its purposes to the human listener."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The source is good and the cosmos reflects the beauty of its divine model, even though bodily life can bind us."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The powers governing the heavens work together to sustain an ordered cycle of generation."
+    }
+  },
+  "huayan": {
+    "ontology": {
+      "value": "Mind",
+      "why": "The whole world of experience belongs to what this tradition calls One Mind, which extends beyond any individual’s thoughts."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Each distinct thing expresses the whole without losing what makes it distinct."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "Like a jewel reflecting every other jewel in Indra’s net, each thing takes its identity from all the others."
+    },
+    "manifestation": {
+      "value": "Neither",
+      "why": "A rafter helps make a building, and the building makes it a rafter. Dependence runs both ways, leaving no independent ground."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The enduring nature of reality is present in the very things that come and go."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take mutual dependence to be unavoidable while allowing the particular things that arise to vary with conditions."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Seeing how things depend on one another can help us awaken. The process itself has no predetermined destination."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "Heavenly beings belong to the same all-embracing realm as everything else."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "We give priority to the principle that pervades all things. It holds them together without making decisions."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "On this reading, the nature of reality has worth in itself, and the way each being includes others gives compassion a basis."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Each part makes room for all the others and helps sustain the whole."
+    }
+  },
+  "jainism": {
+    "ontology": {
+      "value": "Both",
+      "why": "Souls capable of awareness and particles of matter are distinct, basic kinds of reality."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "The cosmos contains countless individual souls and atoms. They retain their separate identities."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "A substance endures through changes in its qualities and in its dealings with other substances."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The universe has always existed. It needs no creator or outside support."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "A substance persists even when one of its states ends and another begins."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the conditions of embodied life to be fixed while each soul can change the course of its own bondage."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "A soul can aim at freedom. The process by which karma binds a soul operates without a goal of its own."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "Gods live within the cosmos, and even liberated souls remain at its summit."
+    },
+    "character": {
+      "value": "Both",
+      "why": "Souls can act intentionally. Matter and the conditions that allow motion and rest are equally basic and impersonal."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Liberation perfects a soul, yet even good deeds can bind it through karma. The cosmos as a whole carries no guarantee of goodness."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Living beings affect one another through help as well as harm. The kind of interaction depends on their circumstances."
+    }
+  },
+  "kashmir-shaivism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "Consciousness has the power to reveal the entire world within itself."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "One consciousness takes on many genuinely different forms while remaining one."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "Objects and their connections arise together as expressions of a deeper activity of consciousness."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The world is a real expression of the conscious power that sustains it."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The same awareness endures through real cycles in which forms emerge and withdraw."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Awareness is indispensable. Its creative freedom suggests that it could reveal a different world."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "Shiva freely chooses to create. That same creative power unfolds from within everything that exists."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Shiva acts within every finite experience and exceeds the limits of any one experience."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Shiva’s ability to will and act extends even to changes in things that seem lifeless."
+    },
+    "goodness": {
+      "value": "Foundation",
+      "why": "We count the bliss of consciousness as a basic good. Whether every pattern it creates is itself good is a separate question."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "We read the many interactions of the world as coordinated expressions of a single creative act."
+    }
+  },
+  "lurianic-kabbalah": {
+    "ontology": {
+      "value": "Neither",
+      "why": "Infinite light precedes the division into spiritual and material realms. Even the idea of a mind gives it too definite a form."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "One divine life unfolds into distinct worlds whose differences and fractures have real consequences."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Both the vessels that receive divine light and the ways they connect shape the world that emerges."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Finite worlds have real existence through the divine light that continually reaches them."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The infinite source endures through real changes in the way its light is distributed."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "The unfolding of creation follows a definite pattern while people can participate in its repair in different ways."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "The divine intention to reveal perfection gives creation its direction and humanity its task of repair."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "The Infinite exceeds every world while sparks of divine light remain scattered within them."
+    },
+    "character": {
+      "value": "Both",
+      "why": "The same divinity appears as the undivided Infinite and in forms capable of personal relationship."
+    },
+    "goodness": {
+      "value": "Foundation",
+      "why": "Goodness belongs to the infinite light. The shattering of the vessels leaves the arrangement of the world in need of repair."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "Judgment and mercy pull in different directions. Both their tension and the possibility of bringing them into balance reach deep into divine life."
+    }
+  },
+  "madhyamaka": {
+    "ontology": {
+      "value": "Neither",
+      "why": "A thought and a physical object both depend on conditions. Neither has an independent nature that could make it the ultimate basis of the other."
+    },
+    "unity": {
+      "value": "Neither",
+      "why": "Counting one thing or many requires deciding where things begin and end. No such boundary stands on its own."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "A relationship depends on the things it connects, and those things depend in turn on relationships. Neither side comes first."
+    },
+    "manifestation": {
+      "value": "Neither",
+      "why": "Everything depends on further conditions. Even emptiness names this lack of a final foundation."
+    },
+    "dynamics": {
+      "value": "Neither",
+      "why": "Permanence and change both seem to require something with a fixed identity. Nāgārjuna questions that assumption."
+    },
+    "modality": {
+      "value": "Neither",
+      "why": "What counts as possible or necessary depends on how we describe the conditions. These categories have no independent standing."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "A goal can matter to someone pursuing it. Dependent events carry no ultimate purpose of their own."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "In the traditional Buddhist world Nāgārjuna describes, gods live and die. Like humans, they depend on conditions for their existence."
+    },
+    "character": {
+      "value": "Neither",
+      "why": "Describing ultimate reality as a person or an impersonal principle gives it a fixed identity either way."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Goodness can matter in everyday life while lacking an independent existence in either a foundation or an arrangement."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Accord and conflict each depend on circumstances. Interdependence alone implies no universal harmony."
+    }
+  },
+  "metaphysical-pessimism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Schopenhauer, blind striving lies beneath both the intellect and the material world it perceives."
+    },
+    "unity": {
+      "value": "One",
+      "why": "The same undivided Will appears to us as countless separate beings."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "We experience separate objects and causal connections because of the way our minds organize the world."
+    },
+    "manifestation": {
+      "value": "Ground",
+      "why": "Individual beings in space and time are appearances of a deeper reality that Schopenhauer calls Will."
+    },
+    "dynamics": {
+      "value": "Neither",
+      "why": "Time belongs to the world as we experience it. Even saying the Will stays the same over time assumes too much."
+    },
+    "modality": {
+      "value": "Neither",
+      "why": "We explain events through causes and imagine alternatives within experience. The Will itself falls outside that framework."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Each desire has an object, but satisfying it gives rise to further striving. The process as a whole has no final goal."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "The blind drive behind appearances has no divine wisdom or sacred authority."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The Will is an urge that operates without anyone choosing its direction."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Striving repeatedly brings suffering. Neither the drive itself nor the way the world sustains it guarantees goodness."
+    },
+    "harmony": {
+      "value": "Conflict",
+      "why": "Living things struggle against other expressions of the very same Will. Schopenhauer sees this self-opposition as basic."
+    }
+  },
+  "monadology": {
+    "ontology": {
+      "value": "Mind",
+      "why": "For Leibniz, the bodies we see depend on simple beings that perceive, even when their perceptions fall below awareness."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Each of these beings, called monads, has a unity of its own. Even perfect agreement leaves them distinct."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "How monads relate to one another follows from the individual states of each."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Monads are real beings whose continued existence depends on God."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Each monad endures through a continuous succession of changing perceptions."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Some truths could never be otherwise. The facts of this world depend on God’s choice among possible worlds."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "God coordinates the whole, and each monad has an inner drive that leads it from one state to the next."
+    },
+    "divinity": {
+      "value": "Beyond",
+      "why": "God continually sustains the world while remaining distinct from it. Leibniz rejects the idea that God is the world’s soul."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "An intelligent God considers the possible worlds and chooses which one to create."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "God’s own goodness leads to the choice of the best arrangement of things that can exist together."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Each monad follows its own course, yet its perceptions agree with every other monad’s from the start."
+    }
+  },
+  "neo-confucianism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Zhu Xi, the same vital activity, called qi, takes form in both physical bodies and mental life."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "A single pattern runs through the world while taking genuinely different forms in particular beings."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "Patterns of interaction and transformation help constitute each thing. The vital activity of qi gives those patterns concrete form."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Things depend on an organizing pattern called li. We count this as a deeper ground even though the pattern never occurs separately from things."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The underlying pattern endures through real changes in the way qi gathers and disperses."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We read the basic pattern as necessary while allowing that particular chains of events could have met differently."
+    },
+    "purpose": {
+      "value": "Intrinsic nature",
+      "why": "A being develops toward fulfillment through its own inherent pattern. It needs no planner to direct each step."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "Zhu Xi explains the activity of the spirits honored in rituals through movements of qi within the cosmos."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Heaven guides events through the pattern inherent in things. We see no separate agent deciding what should happen."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The original nature of things is good, and the way their interaction continually generates life is good as well."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Yin and yang work together to generate things. Their contrasting roles express a deeper accord."
+    }
+  },
+  "neoplatonism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Plotinus, the One comes before even the divine Intellect, as well as before the physical world."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Individual souls really differ while belonging to one living cosmos."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "The One, Intellect and Soul give rise to an order of dependence. Calling the One a thing is itself an imperfect fit."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The visible cosmos is a real, though less perfect, expression of higher levels of reality."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The life of Intellect is eternal while the natural world moves through real cycles of change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Reality flows necessarily from the Good, yet individual souls retain some responsibility for how they act."
+    },
+    "purpose": {
+      "value": "Intrinsic nature",
+      "why": "Each level of reality turns back toward its source through a drive of its own."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Divine Soul brings the cosmos to life while its source lies beyond the natural world."
+    },
+    "character": {
+      "value": "Neither",
+      "why": "Even calling the One impersonal would place it on one side of a distinction that it exceeds."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The One is itself the Good. The visible cosmos has a beauty of its own because it reflects a higher order."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The kinship of souls lets even contrary activities contribute to the unity of a living universe."
+    }
+  },
+  "new-materialism": {
+    "ontology": {
+      "value": "Matter",
+      "why": "For Jane Bennett, matter itself has powers that can give rise to thought and action."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The many distinct forms that material things take belong to one continuous field of matter and energy."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Parts have powers of their own. A group of parts working together can also do things none could do alone."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The powers of material things and their combinations explain how effects arise within nature."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "Think of how a meal becomes part of your body. For Jane Bennett, even a body that looks stable is a temporary pattern in the ongoing activity of matter."
+    },
+    "modality": {
+      "value": "Contingency",
+      "why": "We emphasize how easily different encounters can change what happens. Whether the laws themselves could vary is less clear."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Material tendencies combine to produce outcomes that no one planned and that no fixed goal required."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "Bennett invites wonder at ordinary matter without making it divine."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "A power grid can produce effects through the combined activity of its parts without a single directing intention."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "The same material powers can light a city or bring about a blackout. They carry no guarantee of goodness."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Whether things reinforce or interfere with one another depends on the particular combination."
+    }
+  },
+  "platonism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Plato, a standard such as Beauty itself exists independently of both beautiful objects and the minds that recognize them."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The Timaeus pictures the cosmos as one living whole with many distinct members."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Particular things can share in the same Form because the Form has an identity of its own."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The visible world borrows its reality from the Forms it reflects. Even an imperfect copy has some reality."
+    },
+    "dynamics": {
+      "value": "Being",
+      "why": "The things we see change. The Forms that make them intelligible have the fullest reality and never change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "The eternal models are fixed. We read the compromises involved in giving them physical form as leaving room for different outcomes."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "In the Timaeus a divine craftsman looks to an eternal model and deliberately orders the world for the best."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "In the Timaeus, a divine craftsman orders the world after an eternal model. Plato also calls the visible cosmos itself a god."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Even the divine craftsman takes guidance from the Good and the Forms. These standards have no intentions of their own."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The Good gives the Forms their being. Goodness also appears in how well the parts of the cosmos fit together."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The different parts of the world fit into one proportioned living whole, even within the limits of physical matter."
+    }
+  },
+  "process-philosophy": {
+    "ontology": {
+      "value": "Both",
+      "why": "For Whitehead, even the simplest event has a physical side and a mental side. Only some events reach conscious awareness."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Each event draws many earlier events into a new unity while preserving their distinct contributions."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "An event becomes what it is by taking account of other events. Even an enduring object is a pattern of such connections."
+    },
+    "manifestation": {
+      "value": "Neither",
+      "why": "God and the world each depend on the other. Neither supplies an independent foundation for everything else."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Events continually come into being while the possibilities open to them have an enduring order."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "An ordered range of possibilities limits what can happen while leaving the particular outcome open."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "God offers each event an initial aim. The event itself helps determine how that aim is realized."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "God responds to the changing world and also orders possibilities that reach beyond everything that has actually happened."
+    },
+    "character": {
+      "value": "Both",
+      "why": "God responds to events, while creativity itself is an impersonal feature of every process."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "God gives possibilities their value and gathers actual events into a meaningful whole, even when events themselves end badly."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Discord is real, yet the drive to bring different experiences into a richer whole runs deeper."
+    }
+  },
+  "pure-land-buddhism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "On Shinran’s account, the deepest nature of things pervades both conscious beings and their surroundings."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "One reality reaches through countless worlds, while the differences between the beings who live in them still matter."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "At the deepest level the distinction between separate beings and their relationships falls away."
+    },
+    "manifestation": {
+      "value": "Neither",
+      "why": "We read the shared nature of all things as present in dependent events without making it an independent power that sustains them."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The uncreated nature of reality abides while compassion reaches beings whose lives continually change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "Amida’s fulfilled vow assures awakening under its conditions. Each being can arrive there through a different history."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Amida’s vow gives direction to liberation. We find no comparable goal built into every process of nature."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Counting Buddhahood as divine, Amida reaches into everyday life and exceeds the limits of conditioned existence."
+    },
+    "character": {
+      "value": "Both",
+      "why": "Formless reality and the personal compassion of Amida are two ways the same Buddhahood becomes known."
+    },
+    "goodness": {
+      "value": "Foundation",
+      "why": "Compassion belongs to the deepest nature of reality. That leaves open the goodness of a world in which beings suffer."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Shinran’s formless oneness comes before the distinctions that allow beings to cooperate or come into conflict."
+    }
+  },
+  "samkhya": {
+    "ontology": {
+      "value": "Both",
+      "why": "Pure awareness and material nature are independent principles. Even everyday thinking belongs to the activity of nature."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Many distinct witnesses experience a shared natural world. They never merge into one larger self."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Awareness and nature each have a character of their own that explains what happens when they come together."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The world we experience is real. It develops from a deeper potential in nature when awareness is present."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The witnesses remain unchanged throughout all the real transformations of nature."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the basic principles of nature to be fixed. Individual lives can unfold differently as people develop different habits and inclinations."
+    },
+    "purpose": {
+      "value": "Intrinsic nature",
+      "why": "Nature spontaneously provides experiences that can eventually help each witness become free, even though nature itself is unconscious."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "The Samkhya Karika places divine beings alongside animals and humans in its account of how nature unfolds. Gods can live within this world even though it needs no creator."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Awareness simply witnesses. Nature does the work without consciously deciding what to do."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Nature can help bring about liberation, yet the world also binds us to suffering. We find no inherent goodness in the whole arrangement."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "The three tendencies of nature, called gunas, compete for dominance and also need one another to function."
+    }
+  },
+  "sartrean-existentialism": {
+    "ontology": {
+      "value": "Both",
+      "why": "Sartre distinguishes things that simply exist from consciousness, which can imagine them otherwise. Both are basic, though the former category reaches beyond matter."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Separate beings and individual freedoms resist being gathered into a single, complete whole."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Things can exist independently. Consciousness, by contrast, always reaches beyond itself toward something else."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "Existence is simply there. It requires no further reason or supporting reality."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "A thing simply is what it is, while consciousness continually reaches beyond what it has already become."
+    },
+    "modality": {
+      "value": "Contingency",
+      "why": "Even the existence of consciousness is a fact that might have been otherwise. Freedom follows once consciousness exists."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "People give themselves projects. Nature supplies no prior goal that those projects must fulfill."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "Sartre’s account leaves no place for a God who determines what things are meant to be."
+    },
+    "character": {
+      "value": "Both",
+      "why": "Sartre gives a basic role to things that simply exist and to conscious individuals who can choose how to act."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Value enters the world through the projects we choose. We find no prior standard of goodness written into existence."
+    },
+    "harmony": {
+      "value": "Conflict",
+      "why": "Another person can see me as an object even as I experience myself as free. Sartre locates a basic conflict here between freedoms."
+    }
+  },
+  "scientific-materialism": {
+    "ontology": {
+      "value": "Matter",
+      "why": "Every mental event, including conscious experience, has a fully physical basis."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "One physical order gives rise to genuinely distinct systems, from atoms to living organisms."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "This reading gives equal weight to the physical features of things and to the interactions that connect them."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The physical universe supplies the complete basis of existence."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "In Sean Carroll’s picture, yesterday and today are both real parts of one spacetime history. We count that history as fixed and the differences between its moments as real change."
+    },
+    "modality": {
+      "value": "Contingency",
+      "why": "This version leaves open whether even the laws and starting conditions of the universe could have been different."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Physical processes can produce complex structures without working toward a goal."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This naturalistic reading recognizes no divine beings or principles within or beyond nature."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "Agents capable of making plans emerge from physical processes that have no plans of their own."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Beings within the universe make judgments of value. The physical ingredients and their overall arrangement carry no inherent goodness."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "The same physical laws allow cooperation and competition. Which occurs depends on the systems involved."
+    }
+  },
+  "spinozism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Spinoza, thought and physical extension are two of the infinitely many attributes of one substance, God or Nature. We read that substance as more fundamental than the distinction between mind and matter."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Everything belongs to one substance, yet the particular ways it takes form are genuinely different."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "We give priority to the one substance in which all particular things and their connections exist."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Individual things are real expressions of a substance on which they depend. The source remains within nature itself."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The one substance is eternal and unchanging, while its particular expressions come and go."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "Everything follows from the nature of God with the same necessity. The whole order could never have been different."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "We see purposes in nature because we judge things by their usefulness to us. Nature itself proceeds through causes."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "God and Nature are two names for the same all-inclusive reality. Nothing divine lies outside it."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "God acts through the necessity of divine nature, without deliberating among possible goals."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "We call things good or well ordered by comparing them with our own standards. Nature carries no such judgment in itself."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Particular beings can strengthen or obstruct one another. The necessity connecting all events leaves either outcome possible in different circumstances."
+    }
+  },
+  "stoicism": {
+    "ontology": {
+      "value": "Both",
+      "why": "The Stoics recognize both active divine reason and passive matter. They regard even reason as bodily, which makes this a qualified fit."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The cosmos is a single living being whose many organs have distinct roles."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Bodies have their own properties, and a web of causes binds every part to what happens elsewhere."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "Divine reason and matter together make up a nature that sustains itself."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The basic principles endure through the transformations of each cosmic cycle."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "Every event follows from an unbroken chain of causes. We take this sense of fate as the closest match to necessity."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "Divine providence guides the whole while each living thing develops according to its own nature."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "Divine reason, called Logos, runs through the cosmos and organizes it from within."
+    },
+    "character": {
+      "value": "Both",
+      "why": "The Stoics give basic roles to both the providential will of Zeus and impersonal matter."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Divine reason is good in itself and orders events for the good of the whole, even when individuals suffer."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "The parts work together like the organs of a single living body."
+    }
+  },
+  "subjective-idealism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "For Berkeley, reality consists of minds and the ideas they perceive. No material substance behind those ideas is needed."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Many distinct minds experience a coherent world while retaining their own identities."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "Minds exist in their own right and recognize relationships by comparing ideas."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The things we see and touch are real. Their existence depends on perception and ultimately on God."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "An eternal mind sustains the changing sequence of sights, sounds and other sensations we experience."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "God exists necessarily and freely chooses the regularities we call laws of nature."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "Ideas cannot act on their own. The purposeful order we experience comes from God’s will."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "God exceeds every finite mind while continually sustaining each part of the world we perceive."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "A mind with a will of its own causes the sensations that appear to us independently of our choices."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "The creator is perfectly good, and the arrangement of the world displays beauty and goodness of its own."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "What we see, hear and touch fits together because one divine mind coordinates our experiences. Even painful experiences belong to that same order."
+    }
+  },
+  "classical-theism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "For Aquinas, the source of everything is an immaterial God who understands and wills. Matter is real and depends on that source. Mind is our closest fit."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "A tree and a person are genuinely distinct beings. For Aquinas, the order connecting such beings makes the world one whole."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "A tree has a nature of its own. In the Trinity, the Father’s relationship to the Son is essential to who the Father is. Aquinas gives both things and relationships a basic role."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "Creatures are real and depend on God for their existence at every moment. Creation means more here than a beginning in time."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "God remains unchanged while creatures genuinely grow, move and pass away."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "God necessarily exists and freely chooses to create. A particular creature could therefore have failed to exist."
+    },
+    "purpose": {
+      "value": "Both",
+      "why": "God gives the acorn its nature, and that nature directs it toward becoming an oak. The same end comes from both sources."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "God exceeds the whole created world and is intimately present wherever anything receives its existence."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Aquinas describes God as knowing and willing what comes into being. Creation is a free act."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "God is good in essence. Together, many different creatures express that goodness more fully than any one could alone."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Creatures with different powers and needs contribute to the order of one universe. Their differences help make that order possible."
+    }
+  },
+  "transcendental-empiricism": {
+    "ontology": {
+      "value": "Neither",
+      "why": "For Deleuze, the processes that produce differences give rise to both experiencing minds and physical objects."
+    },
+    "unity": {
+      "value": "Neither",
+      "why": "Before we can count one thing or many, differences must take shape. Deleuze starts with that process of differentiation."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "What each element is depends on how it differs from and varies with the others."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The potential for new forms belongs to nature itself. It needs no separate reality behind it."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "Even a stable identity is an effect of continuing change."
+    },
+    "modality": {
+      "value": "Contingency",
+      "why": "New forms can develop along genuinely different paths. Treating every detail as open to variation stretches this idea beyond what it establishes directly."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "New forms emerge as processes diverge, without a final destination guiding their development."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This account locates the power to generate new forms entirely within nature and gives it no divine status."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The processes that produce individual persons operate without a prior personal center."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "The ability to produce differences supplies no standard by which the whole process or its results must be good."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Differences can give rise to coordination or antagonism. Being different alone implies neither."
+    }
+  },
+  "theistic-vedanta": {
+    "ontology": {
+      "value": "Both",
+      "why": "For Rāmānuja, conscious selves and unconscious matter are both real, even though both depend on the divine."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "Many distinct selves and things belong to a single living whole, Brahman."
+    },
+    "structure": {
+      "value": "Both",
+      "why": "Each being retains its own identity. Its dependence on the divine also helps make it what it is."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The universe is real and depends on Brahman as a body depends on the self that animates it."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "Brahman retains divine perfection while the universe that forms its body undergoes real change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the existence of Brahman, souls and basic matter to be fixed while leaving room for different individual choices."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "Rāmānuja asks how the same rain nourishes different plants. He credits the divine intelligence at work within nature. We read that intelligence as the source of the direction these processes take."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "The divine pervades the cosmos as its inner ruler and exceeds every finite member of it."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "The self within the cosmic body knows and wills what happens in it."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Goodness belongs to the Lord and also to the coordinated service of the whole cosmic body."
+    },
+    "harmony": {
+      "value": "Harmony",
+      "why": "Conscious beings and material things belong together as members of the same divine body."
+    }
+  },
+  "yogacara": {
+    "ontology": {
+      "value": "Mind",
+      "why": "In this reading of Yogacara, the objects we perceive arise within consciousness. They need no independently existing matter."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "Different streams of experience can agree about the world without belonging to one universal mind."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "We construct both separate objects and their connections within a more basic flow of experience."
+    },
+    "manifestation": {
+      "value": "Ground",
+      "why": "The world of apparently independent objects is projected from underlying patterns of consciousness. Even that consciousness depends on conditions."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "The deep continuity of consciousness consists of changing tendencies and momentary experiences."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We take the way tendencies ripen under conditions to be constant, while choices can change which tendencies accumulate."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Past actions shape what we experience without steering the whole universe toward a goal."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "The Lankavatara Sutra describes rebirth among gods. Their heavens arise through karma, so we count them within the world of conditioned experience."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The sense of being a separate person takes shape within a stream of awareness that already operates without it."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "The mind carries tendencies of many kinds. Their coming to fruition gives no assurance that the whole arrangement is good."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Patterns built up through experience can bring different minds into agreement or conflict. Neither outcome is inherent in awareness."
+    }
+  },
+  "zero-ontology": {
+    "ontology": {
+      "value": "Matter",
+      "why": "We read David Pearce’s proposed total quantum state as physical. The conjecture leaves its inner nature open."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "A single total state can contain real local differences even if its net information is zero."
+    },
+    "structure": {
+      "value": "Neither",
+      "why": "On this reading, objects and their connections are patterns picked out from particular perspectives within the total state."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "Zero describes the physical universe taken as a whole. It needs no separate foundation outside it."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The total balance remains fixed while events unfold differently within individual histories."
+    },
+    "modality": {
+      "value": "Necessity",
+      "why": "If the zero condition uniquely fixes the whole, the different histories are all parts of it. That uniqueness remains conjectural."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "The proposed cancellation of information requires no goal toward which events must work."
+    },
+    "divinity": {
+      "value": "Neither",
+      "why": "This reading gives the zero total a physical meaning without treating it as divine."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "The account needs no one to select a favored history or point of view."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "A claim about how information balances across the whole leaves the value of that whole open."
+    },
+    "harmony": {
+      "value": "Neither",
+      "why": "Mathematical cancellation says how quantities add up. Cooperation and conflict occur only within particular histories."
+    }
+  },
+  "zoroastrianism": {
+    "ontology": {
+      "value": "Mind",
+      "why": "In this reading, spiritual powers come first. The Wise Lord brings the physical creation into being."
+    },
+    "unity": {
+      "value": "Many",
+      "why": "An independent hostile power stands apart from the ordered creation it attacks. The two resist being counted as one living whole."
+    },
+    "structure": {
+      "value": "Things",
+      "why": "The opposing powers already have distinct characters before they encounter one another."
+    },
+    "manifestation": {
+      "value": "Both",
+      "why": "The physical creation is real and owes its existence to the Wise Lord."
+    },
+    "dynamics": {
+      "value": "Both",
+      "why": "The Wise Lord endures while creation passes through a real struggle and eventual renewal."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "The final victory of truth is assured, yet individual spirits and people can choose between truth and falsehood."
+    },
+    "purpose": {
+      "value": "Design",
+      "why": "The Wise Lord deliberately shapes the material world as part of a plan to overcome evil."
+    },
+    "divinity": {
+      "value": "Both",
+      "why": "Divine powers work within the created world while the Wise Lord exceeds its physical limits."
+    },
+    "character": {
+      "value": "Personal",
+      "why": "Both the creator and the attacking spirit pursue goals of their own."
+    },
+    "goodness": {
+      "value": "Both",
+      "why": "Goodness belongs to the creator and to the original and restored order of creation. The opposing spirit complicates any claim that everything is good."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "The Wise Lord’s creation has an order of its own. A destructive spirit actively opposes it. In this account the struggle is basic even though it will end."
+    }
+  }
+}
