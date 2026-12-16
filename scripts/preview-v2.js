@@ -10,12 +10,14 @@ const files = [
     'js/theme.js', 'js/emanation.js', 'js/data-loader.js', 'js/catalogue.js', 'js/scoring-v2.js',
     'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
-    'data/v2/explanations.json', 'data/v2/map.json'
+    'data/v2/explanations.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
+    'js/community-client.js', 'js/community-v2.js', 'data/example-board.json'
 ];
-const templates = new Set(['improve.html', 'quiz.html', 'js/guide.js']);
+const templates = new Set(['improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
 
 function contents(file) {
     if (!files.includes(file)) throw new Error('Unknown preview path');
+    if (file === 'data/example-board.json') return JSON.stringify(require('../leaderboard/preview').example());
     if (file === 'data/v2/map.json') {
         projection ??= require('./map-v2').project();
         const {systems, points, display, links} = projection;
@@ -29,6 +31,12 @@ function contents(file) {
     const source = path.join(root, templates.has(file) ? 'v2' : '', file);
     if (!file.endsWith('.html') && file !== 'js/contribute.js') return fs.readFileSync(source);
     let template = fs.readFileSync(source, 'utf8');
+    if (file === 'quiz.html' || file === 'leaderboard.html') {
+        template = template.replace('</head>', '<meta name="community-api" content="."></head>');
+    }
+    if (file === 'leaderboard.html') {
+        template = template.replace('</head>', '<meta name="example-board" content="data/example-board.json"></head>');
+    }
     if (file === 'map.html') {
         template = template.replace(/<details class="map-notes reading">[\s\S]*?<\/details>/,
             fs.readFileSync(path.join(root, 'v2/map-notes.html'), 'utf8'));

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Human perspectives · What’s Your Metaphysics?</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js?v=__SITE_VERSION__"></script>
+        <link rel="stylesheet" href="css/style.css?v=__SITE_VERSION__" />
+    </head>
+    <body class="community-board">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">Second edition · Community</p>
+                <h1>Human perspectives</h1>
+                <p class="deck">Which systems do we match, and which do we identify with?</p>
+                <p class="small" id="preview-note" hidden></p>
+            </div>
+            <div id="loading" role="status">Loading results…</div>
+            <section id="community-results" hidden>
+                <div class="board-summary">
+                    <div class="board-counts">
+                        <p><strong id="total-count"></strong> <span id="count-label"></span></p>
+                        <p><strong id="identified-count"></strong> <span id="identified-label"></span></p>
+                    </div>
+                    <p class="small" id="through"></p>
+                </div>
+                <div id="findings"></div>
+                <details id="counting-method">
+                    <summary>How to read these numbers</summary>
+                    <p><strong>Match rate</strong> is the percentage of shared results where a system came first.
+                        Every tied system counts once, so rates can add up to more than 100%.</p>
+                    <p><strong>When matched</strong> averages similarity only when the system came first, including ties.
+                        A dash means it has no matches. The headline requires at least <span id="minimum"></span> matches.</p>
+                    <p><strong>Overall similarity</strong> averages the system’s similarity to every shared result,
+                        even when another system came closer. <a href="improve.html#scoring">How scoring works</a></p>
+                    <p><strong>Identification rate</strong> is the percentage of people who chose this system
+                        among those who shared a commitment. The choice is optional and independent of the quiz score.
+                        A dash means nobody has shared a commitment yet.</p>
+                    <p>We count the first shared completion per browser for this edition. One person can use multiple browsers.
+                        Equal values share a rank. We rank before rounding.</p>
+                </details>
+                <div class="board-sort">
+                    <label for="sort-metric">Rank by</label>
+                    <select id="sort-metric">
+                        <option value="rate">Match rate</option>
+                        <option value="matched">When matched</option>
+                        <option value="overall">Overall similarity</option>
+                        <option value="identification">Identification rate</option>
+                    </select>
+                    <button class="outline" id="sort-direction" type="button"></button>
+                </div>
+                <p id="sort-status" class="sr-only" role="status"></p>
+                <table id="community-table" aria-label="Second-edition community rankings">
+                    <thead>
+                        <tr>
+                            <th scope="col">Rank</th>
+                            <th scope="col">System</th>
+                            <th scope="col"><button type="button" data-sort="rate">Match rate</button></th>
+                            <th scope="col"><button type="button" data-sort="matched">When matched</button></th>
+                            <th scope="col"><button type="button" data-sort="overall">Overall similarity</button></th>
+                            <th scope="col"><button type="button" data-sort="identification">Identification rate</button></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+            <div class="reading center" id="empty-board" hidden>
+                <h2>Be the first to share a result</h2>
+                <p>The second edition starts fresh. Every system tied for first receives a match.</p>
+                <a class="primary-btn forward" href="quiz.html">Take the quiz</a>
+            </div>
+            <p class="small center">Looking for earlier results?
+                <a href="../v1/leaderboard.html">View the historical leaderboard</a></p>
+        </main>
+        <footer></footer>
+        <script src="js/scoring-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
+        <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/utils.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-client.js?v=__SITE_VERSION__"></script>
+        <script src="js/leaderboard.js?v=__SITE_VERSION__"></script>
+    </body>
+</html>

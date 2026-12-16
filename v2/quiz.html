@@ -18,13 +18,31 @@
                 <div class="setting">
                     <label for="commitment-select">Your commitment <small>Optional</small></label>
                     <p id="commitment-hint">
-                        Already identify with a system? Pick it to compare with your result. Your choice stays
-                        in this tab and has no effect on your score.
+                        Already identify with a system? Choose it to compare with your result. Your choice
+                        is private by default and never affects your score.
                     </p>
                     <select id="commitment-select" aria-describedby="commitment-hint">
                         <option value="">No commitment</option>
                     </select>
                 </div>
+                <div class="setting" id="participation" hidden>
+                    <label class="contribution-choice">
+                        Share my quiz result
+                        <input type="checkbox" role="switch" checked aria-describedby="contribution-note" />
+                    </label>
+                    <p id="contribution-note">When you finish, we send your eleven answers and a random receipt to Human perspectives.
+                        We keep only totals and the receipt status. You can contribute once per browser for this edition.</p>
+                    <p class="small">Local preview · Results stay on this computer.</p>
+                </div>
+                <div class="setting" id="commitment-sharing" hidden>
+                    <label class="contribution-choice">
+                        Also share my commitment
+                        <input type="checkbox" role="switch" autocomplete="off" aria-describedby="commitment-sharing-note" />
+                    </label>
+                    <p id="commitment-sharing-note">We’ll send your chosen system with your answers. We publish how many people chose each system
+                        and privately tally answers, matches and similarity by commitment.</p>
+                </div>
+                <p class="small" id="participation-reminder" hidden></p>
                 <div class="actions">
                     <a class="action-link back" href="index.html">Back</a>
                     <button class="primary-btn forward" id="skip-commitment-btn">Start quiz</button>
@@ -45,7 +63,14 @@
                     aria-labelledby="question-text"
                     aria-describedby="guidance"
                 ></fieldset>
-
+                <label class="contribution-choice" id="participation-final" hidden>
+                    Share my quiz result
+                    <input type="checkbox" role="switch" checked />
+                </label>
+                <label class="contribution-choice" id="commitment-sharing-final" hidden>
+                    <span>Also share my commitment to <strong></strong></span>
+                    <input type="checkbox" role="switch" autocomplete="off" aria-describedby="commitment-sharing-note" />
+                </label>
                 <div class="actions">
                     <button class="action-link back" id="back-btn">Back</button>
                     <button class="primary-btn forward" id="next-btn" disabled>Next</button>
@@ -61,6 +86,7 @@
                         <button data-view="commitment" id="show-commitment-btn" hidden>Your commitment</button>
                     </div>
                 </div>
+                <p class="small" role="status" id="contribution-status" hidden></p>
                 <div class="result-header">
                     <div aria-live="polite" aria-atomic="true">
                         <p id="result-score"></p>
@@ -85,6 +111,10 @@
                         <p id="result-description"></p>
                         <p id="result-source">Recommended reading · <em></em></p>
 
+                        <aside id="result-community" hidden aria-label="Community results">
+                            <p class="small" id="community-standing" aria-live="polite"></p>
+                            <a class="action-link" id="community-link" target="_blank" rel="noopener noreferrer">View Human perspectives</a>
+                        </aside>
                         <div class="catalogue-actions">
                             <a class="action-link" id="result-profile" target="_blank" rel="noopener noreferrer">View profile</a>
                             <a class="action-link" id="result-map" target="_blank" rel="noopener noreferrer">View on map</a>
@@ -161,6 +191,8 @@
         <script src="js/utils.js?v=__SITE_VERSION__"></script>
         <script src="js/emanation.js?v=__SITE_VERSION__"></script>
         <script src="js/share.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-client.js?v=__SITE_VERSION__"></script>
         <script src="js/quiz.js?v=__SITE_VERSION__"></script>
     </body>
 </html>

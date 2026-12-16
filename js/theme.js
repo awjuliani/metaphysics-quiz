@@ -77,12 +77,9 @@
             },
         ];
         if (v2) {
-            const archive = groups.find(g => g.name === 'Research');
-            archive.name = 'First edition';
-            archive.pages = [
-                ['../llm_results.html', 'AI perspectives · v1'],
-                ['../leaderboard.html', 'Leaderboard · v1'],
-                ['../index.html', 'Original quiz site'],
+            groups.find(g => g.name === 'Research').pages = [
+                ['leaderboard.html', 'Human perspectives'],
+                ['../v1/llm_results.html', 'AI perspectives · v1'],
             ];
         }
         const page = location.pathname.split('/').pop();
@@ -100,11 +97,12 @@
             return `<a href="${path}"${className ? ` class="${className}"` : ''}>${label}</a>`;
         }
         const quiz = link(['quiz.html', 'Take the quiz', 'forward']);
-        const directory = groups
+        const directory = (footer = false) => groups
             .map(({ name, pages }) => `
                 <div role="group" aria-label="${name}">
                     <p class="eyebrow" aria-hidden="true">${name}</p>
                     ${pages.map(link).join('')}
+                    ${footer && v2 && name === 'Project' ? link(['../v1/', 'First edition']) : ''}
                 </div>`)
             .join('');
         const header = document.querySelector('header');
@@ -119,8 +117,8 @@
         <path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/>
     </svg>
   </button>
-  <nav id="menu-links" aria-label="Main" hidden>${quiz}${directory}</nav>`;
-        document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${directory}</nav>
+  <nav id="menu-links" aria-label="Main" hidden>${quiz}${directory()}</nav>`;
+        document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${directory(true)}</nav>
     <div class="credits"><p>Developed by Arthur Juliani${v2 ? ' · Second edition preview' : ''}</p>${quiz}</div>`;
         const destinations = document.querySelectorAll('#menu-links a, footer a');
         function markDestination() {

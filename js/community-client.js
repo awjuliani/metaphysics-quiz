@@ -2,12 +2,15 @@
 
 // Only the build supplies an API address. No configuration comes from links or storage.
 const communityApi = document.querySelector('meta[name="community-api"]')?.content;
+const secondBoard = typeof CommunityV2 !== 'undefined';
+const communityEdition = secondBoard ? CommunityV2 : Catalogue.current;
 
-async function communityStats() {
+async function communityStats(url = communityApi + '/leaderboard') {
     try {
-        const response = await fetch(communityApi + '/leaderboard', {credentials:'omit', redirect:'error',
+        const response = await fetch(url, {credentials:'omit', redirect:'error',
             referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5000)});
         if (!response.ok) throw new Error();
+        if (secondBoard) return {...CommunityV2.validate(await response.json(), systems), status:'ready'};
         const {series, mode, estimateId, total, historicalTotal, historicalAsOf, communityTotal, catalogueTotals, ranked, updatedThrough} =
             await response.json();
         const units = 720720;
@@ -37,12 +40,25 @@ async function communityStats() {
 
 function setupParticipation() {
     if (!communityApi) return;
-    const marker = 'metaphysics:leaderboard:' + Catalogue.current.catalogue;
+    const marker = 'metaphysics:leaderboard:' + communityEdition.catalogue;
     const preference = 'metaphysics:leaderboard:off';
     const settings = document.getElementById('participation');
     const final = document.getElementById('participation-final');
     if (!settings || !final) return;
     const controls = [settings, final].map(el => el.querySelector('input'));
+    const choice = document.getElementById('commitment-select');
+    const sharing = secondBoard ? ['commitment-sharing','commitment-sharing-final'].map(id => document.getElementById(id)) : [];
+    let sharedId = '';
+    // Consent belongs only to this choice and attempt. Never restore it from browser storage.
+    function syncCommitment() {
+        if (!secondBoard) return;
+        const available = !settings.hidden && controls.every(input => input.checked) && choice.value;
+        if (!available || sharedId !== choice.value) sharedId = '';
+        sharing[0].hidden = !available;
+        sharing[1].hidden = !available || final.hidden;
+        sharing[1].querySelector('strong').textContent = choice.selectedOptions[0]?.textContent ?? '';
+        for (const el of sharing) el.querySelector('input').checked = Boolean(sharedId);
+    }
     const reminder = document.getElementById('participation-reminder');
     const status = document.getElementById('contribution-status');
     const already = 'You’ve already contributed to this edition in this browser. Retakes stay private.';
@@ -52,18 +68,20 @@ function setupParticipation() {
     const show = text => { status.hidden = false; status.textContent = text; };
     function disable(text) {
         settings.hidden = final.hidden = true;
+        syncCommitment();
         reminder.hidden = false;
         reminder.textContent = text;
     }
     function sync(on) {
         for (const input of controls) input.checked = on;
+        syncCommitment();
     }
 
     async function post(route, data) {
         const response = await fetch(communityApi + route, {
             method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
             headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(10000),
-            body:JSON.stringify({series:Catalogue.current.series, ...data}),
+            body:JSON.stringify({series:communityEdition.series, ...data}),
         });
         const {status} = await response.json();
         if (response.ok && ['accepted','cancelled'].includes(status)) return status;
@@ -84,10 +102,11 @@ function setupParticipation() {
         else localStorage.removeItem(marker);
     }
 
-    async function finish(leaders) {
+    async function finish(payload) {
         try {
             if (!enabled()) return show(local);
-            show('Updating the leaderboard…');
+            const destination = secondBoard ? 'Human perspectives' : 'the leaderboard';
+            show('Updating ' + destination + '…');
             return await navigator.locks.request(marker, async () => {
                 if (!enabled()) return show(local);
                 const prior = localStorage.getItem(marker);
@@ -96,22 +115,25 @@ function setupParticipation() {
                 localStorage.setItem(marker,receipt);
                 let result;
                 try {
-                    result = await post('/contributions', {receipt, leaders});
+                    const submission = {receipt, ...payload};
+                    if (sharedId && sharedId === choice.value) submission.commitment = sharedId;
+                    result = await post('/contributions', submission);
                 } catch {
                     result = await post('/resolve', {receipt});
                 }
                 remember(result);
                 if (result === 'accepted') {
-                    show('Your result was added to the leaderboard.');
+                    show('Your result was added to ' + destination + '.');
                     return true;
                 } else if (result === 'paused') {
-                    show('Leaderboard submissions are paused. This result was not added.');
+                    show((secondBoard ? 'Submissions' : 'Leaderboard submissions') + ' are paused. This result was not added.');
                 } else {
-                    show('Your result was not added to the leaderboard.');
+                    show('Your result was not added to ' + destination + '.');
                 }
             });
         } catch {
-            show('Couldn’t confirm a leaderboard update. Your quiz result is still available.');
+            show(secondBoard ? 'Couldn’t confirm your contribution. Your quiz result is still available.'
+                : 'Couldn’t confirm a leaderboard update. Your quiz result is still available.');
         }
     }
 
@@ -131,8 +153,15 @@ function setupParticipation() {
             }
             return;
         }
-        sync(!localStorage.getItem(preference));
         settings.hidden = false;
+        sync(!localStorage.getItem(preference));
+        if (secondBoard) {
+            choice.addEventListener('change', syncCommitment);
+            for (const el of sharing) el.querySelector('input').onchange = event => {
+                sharedId = event.target.checked ? choice.value : '';
+                syncCommitment();
+            };
+        }
         for (const input of controls) input.onchange = () => {
             sync(input.checked);
             try {
@@ -148,8 +177,8 @@ function setupParticipation() {
             if (event.key === marker && event.newValue) disable(event.newValue === 'accepted' ? already : pending);
         });
         return {
-            lastQuestion: last => { final.hidden = !last || settings.hidden; },
-            finish: leaders => { if (!settings.hidden && !final.hidden) return finish(leaders); },
+            lastQuestion: last => { final.hidden = !last || settings.hidden; syncCommitment(); },
+            finish: payload => { if (!settings.hidden && !final.hidden) return finish(payload); },
         };
     } catch {
         disable(local);
@@ -168,6 +197,15 @@ function setupResultCommunity() {
         panel.hidden = false;
         document.getElementById('community-link').href = 'leaderboard.html#' + Catalogue.id(name);
         if (!rows) return;
+        if (secondBoard) {
+            const row = rows.find(r => r.id === Catalogue.id(name));
+            const total = board.total.toLocaleString('en');
+            standing.textContent = board.total
+                ? 'Closest match for ' + row.matches.toLocaleString('en') + ' of ' + total +
+                    (board.total === 1 ? ' shared result.' : ' shared results.')
+                : '';
+            return;
+        }
         const {rank, tied, value, percent} = rows.find(row => row.name === name);
         const place = (tied ? 'Tied for #' : '#') + rank + ' of ' + rows.length;
         const total = board.total.toLocaleString('en');
@@ -179,7 +217,7 @@ function setupResultCommunity() {
     async function load() {
         board = await communityStats();
         if (board.status !== 'ready') return;
-        rows = leaderboardRows(board);
+        rows = secondBoard ? board.rows : leaderboardRows(board);
         select(selected);
     }
     return {select, load};

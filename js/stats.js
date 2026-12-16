@@ -34,7 +34,8 @@ async function renderLeaderboard() {
         title.textContent = 'Leaderboard';
         document.title = 'Leaderboard · What’s Your Metaphysics?';
     }
-    const live = communityApi && await communityStats();
+    const snapshot = document.querySelector('meta[name="archive-board"]')?.content;
+    const live = snapshot ? await communityStats(snapshot) : communityApi && await communityStats();
     const board = live?.status === 'ready' ? live : await getSystemStats();
     if (board.status !== 'ready') {
         loading.textContent = 'Leaderboard unavailable. ';
@@ -54,14 +55,15 @@ async function renderLeaderboard() {
             ? 'When closest matches tie, the system that comes first alphabetically gets the point. We use the original names to keep that order consistent.'
             : 'Tied matches split one point equally. Shares for the first 980 results are estimates.';
         const recent = board.catalogueTotals[Catalogue.current.catalogue];
-        note.textContent = 'This board combines editions. Earlier results keep their original matches. ' + note.textContent;
+        note.textContent = (snapshot ? 'The first-edition leaderboard is frozen. ' :
+            'This board combines editions. Earlier results keep their original matches. ') + note.textContent;
         baseline.textContent = 'The first 980 results were recorded through December 13, 2026. Since then, we count the first result shared from each browser for this edition. The same person can use more than one browser. ' +
             'The v1.9 catalogue updated five placements. Results by catalogue — earlier editions ' +
             (total - recent).toLocaleString('en') + ' · v1.9 ' + recent.toLocaleString('en') + '.';
     } else {
         title.textContent = 'Historical leaderboard';
         document.title = 'Historical leaderboard · What’s Your Metaphysics?';
-        note.textContent = (communityApi ? 'Community results are unavailable. Showing the archive. ' : '') +
+        note.textContent = (snapshot || communityApi ? 'Community results are unavailable. Showing the archive. ' : '') +
             'The earlier quiz recorded only the first system alphabetically by its original name when matches tied.';
         baseline.textContent = 'This archive may include repeat visitors. New results do not change the historical counts.';
     }

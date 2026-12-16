@@ -169,7 +169,9 @@ function calculateResult() {
     commitmentMatch = resultGroups
         .flatMap((group) => group.matches)
         .find((match) => match.system.name === commitmentName);
-    const contribution = participation?.finish(resultGroups[0].matches.map(m => Catalogue.id(m.system.name)));
+    const contribution = participation?.finish(secondEdition
+        ? {answers: {...userAnswers}}
+        : {leaders: resultGroups[0].matches.map(m => Catalogue.id(m.system.name))});
     contribution?.then(accepted => { if (accepted) resultCommunity?.load(); });
     switchView('results');
     document.getElementById('show-commitment-btn').hidden = !commitmentMatch;

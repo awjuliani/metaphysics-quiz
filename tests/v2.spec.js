@@ -21,7 +21,9 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await page.setViewportSize({width:390, height:844});
     await page.goto('/v2/quiz.html');
     await expect(page.locator('#commitment-select option')).toHaveCount(45);
-    await expect(page.locator('meta[name="community-api"], [data-mode], script[src*="community"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="community-api"]')).toHaveAttribute('content','.');
+    await expect(page.locator('[data-mode]')).toHaveCount(0);
+    await page.locator('#participation input').uncheck();
     await page.locator('#commitment-select').selectOption('evolutionary-theism');
     await page.locator('#confirm-commitment-btn').click();
     const labels = page.locator('.answer label');
@@ -59,6 +61,7 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
 test('v2 handles all 18 leaders on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:320, height:820});
     await page.goto('/v2/quiz.html');
+    await page.locator('#participation input').uncheck();
     await page.locator('#skip-commitment-btn').click();
     await answerQuiz(page, {
         ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
@@ -79,6 +82,7 @@ test('Purpose keeps its scoring keys and shows the revised names across the site
     const deism = systems.find(s => s.id === 'deism');
     expect(deism.profile.purpose).toBe('Design');
     await page.goto('/v2/quiz.html');
+    await page.locator('#participation input').uncheck();
     await page.locator('#skip-commitment-btn').click();
     await answerQuiz(page, deism.profile);
     await expect(page.locator('#result-name')).toHaveText('Deism');
@@ -196,14 +200,14 @@ test('v2 guide scores all four corners using the v1.9 square', async ({page}) =>
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('v2 keeps original profiles reachable and isolates the preview from submissions', async ({page}) => {
+test('v2 keeps archived profiles reachable and isolates first edition data', async ({page}) => {
     for (const path of ['explore.html#animism', 'map.html?system=animism', 'compare.html?a=animism&b=deism']) {
         await page.goto('/v2/' + path);
-        await expect(page.locator('#archive-notice a')).toHaveAttribute('href', '../explore.html#animism');
+        await expect(page.locator('#archive-notice a')).toHaveAttribute('href', '../v1/explore.html#animism');
     }
     await page.locator('#archive-notice a').click();
     await expect(page.locator('#animism h2')).toHaveText('Animism');
-    for (const path of ['js/community-client.js', 'js/firebase-config.js', 'data/systems.json', 'data/ai-v1.json']) {
+    for (const path of ['js/firebase-config.js', 'data/systems.json', 'data/ai-v1.json']) {
         expect((await page.request.get('/v2/' + path)).status()).toBe(404);
     }
 });

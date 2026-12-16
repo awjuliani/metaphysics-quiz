@@ -153,3 +153,72 @@ test('two catalogue series share a public board and daily allowance across backu
         assert.deepEqual(await api.leaderboard(),board);
     } finally {await copy.stop();}
 });
+
+test('v2 launch, lost responses, snapshot recovery and rollback keep each edition isolated', async t => {
+    const second = require('../leaderboard/second');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quiz-v2-'));
+    t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+    const groups = enumerate();
+    const open = (db, writes) => configuredService({FIRESTORE_EMULATOR_HOST:db.address,
+        LEADERBOARD_WRITES:writes},groups,()=>new Date('2026-12-15'));
+    const old = {...attempt('deism','zoroastrianism'),series:require('../scripts/community').current.series};
+    const submission = {series:second.series,receipt:old.receipt,commitment:'deism',answers:require('../data/v2/systems.json')[0].profile};
+    const abandoned = {...submission,receipt:randomUUID()};
+    const first = await emulator({rules});
+    let seed, v1, v2;
+    try {
+        const legacy = open(first,'enabled');
+        assert.equal(await legacy.submit(old),'accepted');
+        assert.equal(await legacy.v2.submit(submission),'paused');
+        v1 = await legacy.leaderboard();
+        const next = open(first,'v2');
+        assert.equal(await next.submit({...old,receipt:randomUUID()}),'paused');
+        assert.equal(await next.submit(attempt('deism')),'paused');
+        assert.equal(await next.submit(lookup(old),true),'accepted');
+        assert.equal(await next.v2.submit(old),'invalid');
+        assert.equal(await next.submit(submission),'invalid');
+        assert.equal((await next.v2.leaderboard()).total,0);
+        const origin = 'http://127.0.0.1:8767';
+        const app = server(next,origin).listen(0,'127.0.0.1');
+        await once(app,'listening');
+        try {
+            const base = 'http://127.0.0.1:' + app.address().port + '/v2/';
+            const post = async body => fetch(base+'contributions',{method:'POST',
+                headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+            assert.equal((await post({...submission,commitment:'invalid'})).status,400);
+            const concurrent = await Promise.all([post(submission),post(submission)]);
+            for (const res of concurrent) assert.deepEqual(await res.json(),{status:'accepted'});
+            assert.equal(await next.v2.submit(lookup(abandoned),true),'cancelled');
+            v2 = await (await fetch(base+'leaderboard')).json();
+            assert.equal(v2.total,1);
+            assert.equal(v2.rows.length,44);
+            assert.equal(v2.identificationTotal,1);
+            assert.equal(v2.rows.find(r=>r.id==='deism').identifications,1);
+            assert.doesNotMatch(JSON.stringify(v2),/receipt|frequencies|answers|creditUnits|sole|commitments|ownBits|closest/);
+        } finally { app.close(); }
+        const root = 'http://' + first.address + '/v1/projects/' + first.project + '/databases/(default)/documents/';
+        for (const key of ['totals','snapshot']) assert.equal((await fetch(root+second.series+'/'+key)).status,403);
+        assert.deepEqual(await next.leaderboard(),v1);
+        seed = await first.backup(dir);
+    } finally { await first.stop(); }
+    const restored = await emulator({rules,seed});
+    try {
+        const paused = open(restored,'paused');
+        assert.deepEqual(await paused.leaderboard(),v1);
+        assert.deepEqual(await paused.v2.leaderboard(),v2);
+        assert.equal(await paused.v2.submit(lookup(submission),true),'accepted');
+        assert.equal(await paused.v2.submit(lookup(abandoned),true),'cancelled');
+        const rollback = open(restored,'enabled');
+        assert.equal(await rollback.v2.submit({...submission,receipt:randomUUID()}),'paused');
+        assert.equal(await rollback.submit(old),'accepted');
+        assert.deepEqual(await rollback.leaderboard(),v1);
+        const resumed = open(restored,'v2');
+        assert.equal(await resumed.v2.submit(abandoned),'cancelled');
+        assert.equal(await resumed.v2.submit(submission),'accepted');
+        assert.deepEqual(await resumed.v2.leaderboard(),v2);
+        assert.equal(await resumed.v2.submit({...submission,receipt:randomUUID()}),'accepted');
+        assert.equal((await resumed.v2.leaderboard()).total,2);
+        assert.equal((await resumed.v2.leaderboard()).identificationTotal,2);
+        assert.deepEqual(await resumed.leaderboard(),v1);
+    } finally {await restored.stop();}
+});

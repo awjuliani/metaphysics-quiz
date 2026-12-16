@@ -3,6 +3,7 @@
 // All paths are constructed by the service. The emulator can only target a
 // loopback demo project. Cloud Run uses its own service identity, never a key.
 const {edition, current} = require('../scripts/community');
+const second = require('../js/community-v2');
 
 function firestore(env = process.env) {
     const emulator = env.FIRESTORE_EMULATOR_HOST;
@@ -46,7 +47,7 @@ function firestore(env = process.env) {
 
     // Each bounded document holds one JSON value. No queries or field indexes needed.
     function path(key, series = edition.series) {
-        if (![edition.series, current.series].includes(series) ||
+        if (![edition.series, current.series, second.series].includes(series) ||
             !/^(totals|snapshot|receipts\/items\/[a-f0-9]{64}|research\/blocks\/\d{4}-\d\d)$/.test(key)) {
             throw new Error('Unknown community document');
         }

@@ -1,5 +1,7 @@
 # Community leaderboard service and interface · v1.9
 
+For the separate v2 service, full credit for ties, optional commitment sharing, archive and transition procedure see [Human perspectives](../docs/review-2026/community-2.0.md). The instructions below describe the first edition. The `enabled` setting continues to accept only first-edition submissions.
+
 [Counting and participation](../docs/review-2026/leaderboard-1.8.md) · [Quiz client](../js/community-client.js) · [Service](service.js) · [Firestore adapter](firestore.js) · [Integration checks](../tests/firestore.rules.js)
 
 **Provisioned 14 December 2026.** The v1.8.0 release enabled submissions. The [v1.9 rollout](../docs/review-2026/release-1.9.0.md) keeps the same endpoint and adds a separately validated series. The published v1.7.1 archive and its original database are independent.
