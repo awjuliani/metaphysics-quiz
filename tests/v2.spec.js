@@ -361,6 +361,9 @@ test('catalog, guide and dimensions mark the same 132 cornerstone placements', a
     await page.goto('/v2/explore.html');
     const marks = page.locator('.placement [aria-label=Cornerstone]');
     await expect(marks).toHaveCount(132);
+    await expect(page.locator('.page-heading .cornerstone-key')).toHaveCount(1);
+    await expect(page.locator('.cornerstone-key a')).toHaveAttribute('href', 'improve.html#cornerstones');
+    await expect(page.locator('#systems-grid .cornerstone-star')).toHaveCount(132);
     const positions = await marks.evaluateAll(nodes => nodes.map(n => [
         n.closest('article').id, n.parentElement.textContent.trim(), n.closest('summary').querySelector('strong').textContent
     ]));

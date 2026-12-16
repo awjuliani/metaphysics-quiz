@@ -4,6 +4,11 @@ initDataLoader(({ systems, dimensions }) => {
     const search = document.getElementById('system-search');
     const clear = document.getElementById('clear-search');
     const status = document.getElementById('search-status');
+    if (secondEdition) {
+        const legend = 'Stars mark each system’s <a href="improve.html#cornerstones">three cornerstones</a>.';
+        document.querySelector('.catalogue-search').insertAdjacentHTML('beforebegin',
+            `<p class="small">${cornerstoneKey(legend)}</p>`);
+    }
     const entries = [];
     let lastLetter;
     for (const system of Catalogue.alphabetical(systems)) {
@@ -33,8 +38,7 @@ initDataLoader(({ systems, dimensions }) => {
                 ${systemDescription(system)}
             </div>
             <div>
-                ${secondEdition ? `<div class="profile-key">${cornerstoneKey('Cornerstone')}
-                    <a href="improve.html#cornerstones">How we choose them</a></div>${profile}` : `<dl>${profile}</dl>`}
+                ${secondEdition ? profile : `<dl>${profile}</dl>`}
                 <div class="catalogue-actions">
                     <a class="action-link" href="${Catalogue.comparison(system.name)}">Compare</a>
                     <a class="action-link" href="${Catalogue.mapLink(system.name)}">View on map</a>

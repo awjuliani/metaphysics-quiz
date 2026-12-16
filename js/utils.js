@@ -53,10 +53,10 @@ function scoreExplanation(result, pair = false) {
     const exact = differences.filter(d => d.cornerstone && !d.distance).length;
     const label = pair ? 'Cornerstones and scoring' : `Exact on ${exact} of 3 cornerstones`;
     const description = pair
-        ? 'A star marks one of a system’s three central answers. Each step costs an extra ⅙ when one side is starred, or an extra ⅓ when both are.'
-        : 'Stars mark this system’s three central answers. Each step away from a starred answer adds an extra ⅓ step.';
+        ? `A star&nbsp;${cornerstoneStar()} marks one of a system’s three central answers. Each step costs an extra ⅙ when one side is starred, or an extra ⅓ when both are.`
+        : `Stars&nbsp;${cornerstoneStar()} mark this system’s three central answers. Each step away from a starred answer adds an extra ⅓ step.`;
     return `<details class="score-explanation">
-        <summary>${cornerstoneKey(label)}</summary>
+        <summary>${label}</summary>
         <p>${description}</p>
         <dl>
             <div><dt>Steps across all answers</dt><dd>${base}</dd></div>

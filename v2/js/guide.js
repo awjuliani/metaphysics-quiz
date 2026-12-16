@@ -23,7 +23,7 @@ initDataLoader(({ dimensions, systems }) => {
     const catalogue = Catalogue.alphabetical(systems);
     const reference = catalogue.find((s) => s.name === 'Scientific Materialism');
     const picker = document.getElementById('guide-system');
-    document.getElementById('guide-key').innerHTML = cornerstoneKey('Cornerstone');
+    document.getElementById('guide-star').innerHTML = cornerstoneStar();
     const profile = document.getElementById('guide-profile');
     const link = document.getElementById('guide-system-link');
     const examples = document.getElementById('position-examples');
