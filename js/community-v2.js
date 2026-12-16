@@ -1,11 +1,11 @@
 'use strict';
 
-// A point of agreement is one of the 22 bits in the second-edition profile.
+// The *Bits totals store agreement in integer thirds of a weighted step.
 const CommunityV2 = (() => {
-    const series = 'community-v2';
+    const series = 'community-v2-cornerstones';
     const catalogue = 'v2-44-nahua';
-    const maxTie = 17;
-    const maximum = 22;
+    const maxTie = 9;
+    const maximum = 72;
     const minimumMatches = 10; // Headline only. Include smaller samples in the table.
     const metrics = ['rate', 'matched', 'overall', 'identification'];
     const count = n => Number.isSafeInteger(n) && n >= 0;

@@ -35,13 +35,18 @@ function projectMatrix(systems, steps, max, reference) {
     return {systems,steps,max,nearest,links,config,metrics,points,display};
 }
 
-function project() {
+function project({equal = false} = {}) {
     const catalogue = require('../data/v2/systems.json');
     const scoring = require('../js/scoring-v2')(require('../data/v2/dimensions.json'));
     scoring.validateCatalogue(catalogue);
     const systems = catalogue.map(({id, name}) => ({id, name}));
-    const steps = catalogue.map(a => catalogue.map(b => scoring.compare(a.profile, b.profile).distance));
-    return projectMatrix(systems, steps, scoring.maximum, require('../data/v2/map.json'));
+    if (equal) {
+        const steps = catalogue.map(a => catalogue.map(b => scoring.compare(a.profile, b.profile).distance));
+        return projectMatrix(systems, steps, scoring.maximum, require('../docs/review-2026/taxonomy-2.0/map-equal.json'));
+    }
+    const quiz = scoring.forQuiz(catalogue, require('../data/v2/cornerstones.json'));
+    const steps = systems.map(a => systems.map(b => quiz.compareSystems(a.id, b.id).distance));
+    return projectMatrix(systems, steps, 2 * quiz.maximum, require('../data/v2/map.json'));
 }
 
 module.exports = {project, projectMatrix, visibleLinks};

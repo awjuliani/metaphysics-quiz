@@ -6,7 +6,7 @@
 
 The entry describes James Maffie’s reconstruction of historical Mexica thought in [Aztec Philosophy: Understanding a World in Motion](https://www.jstor.org/stable/j.ctt9qhkh2). His [2014 interview](https://dailynous.com/pip-1-huebner-interviews-maffie/) supports the account of weaving, impersonal sacred activity, complementary struggle and the absence of a final goal. This is one interpretation. See also [Robert Eli Sanchez Jr.’s review](https://ndpr.nd.edu/reviews/aztec-philosophy-understanding-a-world-in-motion/).
 
-The [approved cornerstones](cornerstone-decisions.md) are **Dynamics · Becoming**, **Harmony · Both** and **Unity · Both**. These are editorial choices. The original [council](cornerstone-review/findings.md) reviewed Zero Ontology in this slot. No extra weights are active.
+The [approved cornerstones](cornerstone-decisions.md) are **Dynamics · Becoming**, **Harmony · Both** and **Unity · Both**. These are editorial choices. The original [council](cornerstone-review/findings.md) reviewed Zero Ontology in this slot. F4 applies the same 1⅓× weight as for the other systems.
 
 | Question | Placement | Editorial basis |
 |---|---|---|
@@ -26,4 +26,4 @@ The [approved cornerstones](cornerstone-decisions.md) are **Dynamics · Becoming
 
 The ordinary 22-step distance to Heracliteanism is three. They differ on Dynamics, Modality and Goodness. Each is the other’s sole closest match. Both map views preserve the zero-crossing requirement. The [updated totals](../plan-2.0.md#scoring-and-verification) cover all 4,194,304 profiles.
 
-The [AI study protocol](../ai-2.0.md#change-of-catalog) preserves the earlier direct choices. Of 535 valid saved quizzes, Nahua leads in 176, including 80 sole wins. It leads on average for seven versions outright and four in ties. These are retrospective quiz scores. None of the 27 versions received this name as a direct option.
+The [AI study protocol](../ai-2.0.md#change-of-catalog) preserves the earlier direct choices. Of 535 valid saved quizzes, Nahua leads in 179 under cornerstone weighting, including 174 sole wins. It leads on average for eleven versions outright. The [equal-weight comparison](cornerstone-weighting.md) records the earlier results. These are retrospective quiz scores. None of the 27 versions received this name as a direct option.

@@ -103,7 +103,7 @@ function transition(a, b) {
 // actual menu presented to each model, including the retired Zero Ontology.
 function compareRuns() {
     const {published, analyze} = require('./ai-v2');
-    const {models, series, commonCatalogue} = published();
+    const {models, series, commonCatalogue} = published(undefined, undefined, 'equal');
     const mask = ids => systems.reduce((n, s, i) => ids.includes(s.id) ? n + flags[i] : n, 0);
     const changes = counts(), replacements = [];
     const rows = new Map(systems.map(({id}) => [id, {id, equal:0, weighted:0, equalSole:0, weightedSole:0}]));

@@ -35,7 +35,7 @@
                 <p>We score all quiz answers against the current catalog. Earlier lists of names included Zero Ontology in place of Nahua Process Metaphysics. No model chose Zero Ontology. “Not offered” means the model never saw that name as a choice.</p>
                 <p>We count a quiz only when all eleven answers are valid. We count a valid direct choice independently, even if its quotation is withheld. These results describe responses to these prompts. Provider settings and output limits can affect completion rates.</p>
                 <h3>How to read the scores</h3>
-                <p>The quiz uses the <a href="improve.html#scoring">same scoring rule</a> as <a href="leaderboard.html">Human perspectives</a>. The answers can agree on up to 22 points, two per dimension.</p>
+                <p>The quiz uses the <a href="improve.html#scoring">same scoring rule</a> as <a href="leaderboard.html">Human perspectives</a>. Each system’s three cornerstones carry one third more weight. Profile similarity between models counts all questions equally.</p>
                 <dl>
                     <dt>Match rate</dt>
                     <dd>The share of valid quizzes where the system came first. All systems tied for first count.</dd>
@@ -50,7 +50,7 @@
                 <p>Families compares the latest evaluated version of each family. Lineage compares versions within a family when multiple versions are available. The matrix averages every pair of valid quizzes across versions. The diagonal compares different quizzes from the same evaluation. Direct choices play no part.</p>
                 <p>Version 1 used different questions and a different catalog, so we keep its results separate.</p>
                 <h3>Download the results</h3>
-                <p>The CSV has one row per round. The JSON includes the order of questions and choices, scores, ties and approved explanations.</p>
+                <p>The CSV has one row per round. The JSON includes the order of questions and choices, scores, ties and approved explanations. Current distances are in thirds of a step, up to 72. Original distances are in whole steps, up to 22.</p>
                 <div class="links">
                     <a class="outline" href="data/ai-v2.csv" download>Download CSV</a>
                     <a class="outline" href="data/ai-v2.json" download>Download JSON</a>

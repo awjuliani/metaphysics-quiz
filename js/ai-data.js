@@ -31,7 +31,7 @@ const AiData = (() => {
             check(count(row.distanceSum, total * maximum) && Number.isFinite(row.deviation) && row.deviation >= 0);
             const bits = total * maximum;
             check(row.mean === 100 * (bits - row.distanceSum) / bits);
-            if (maximum === 22) {
+            if (maximum !== 16) {
                 check(count(row.matchedBits, maximum * row.first));
                 check(count(bits - row.distanceSum - row.matchedBits, maximum * (total - row.first)));
             }
@@ -44,7 +44,9 @@ const AiData = (() => {
     function prepare(report, dimensions, systems, v2 = false) {
         const rescored = report.commonCatalogue === Catalogue.current.catalogue && report.rescoredFrom === 'v1-40';
         if (v2) {
-            check(report.schema === 2 && report.scoring === 'v2-hamming' && report.commonCatalogue === 'v2-44-nahua');
+            check(report.schema === 2 && report.scoring === 'v2-cornerstones' && report.commonCatalogue === 'v2-44-nahua');
+            check(report.maximum === 72 && report.unitsPerStep === 3 &&
+                report.originalScoring === 'v2-hamming' && report.originalMaximum === 22);
             check(dimensions.length === 11 && systems.length === 44);
         } else check(report.schema === 1 && report.scoring === 'v1' && (rescored || report.commonCatalogue === 'v1-40'));
         const validId = id => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]*$/.test(id);
@@ -94,8 +96,8 @@ const AiData = (() => {
             for (const [status, n] of Object.entries(statuses)) check(direct[status] === n);
             for (const [id, n] of directCounts) check((catalogue.has(id) ||
                 (originalMenu && id === 'zero-ontology')) && direct.counts[id] === n);
-            const common = scores(summary.common, catalogue, total, v2 ? 22 : 16);
-            const original = originalMenu || rescored || menu.size === 34 ? scores(summary.original, menu, total, v2 ? 22 : 16) : common;
+            const common = scores(summary.common, catalogue, total, v2 ? report.maximum : 16);
+            const original = originalMenu || rescored || menu.size === 34 ? scores(summary.original, menu, total, v2 ? report.originalMaximum : 16) : common;
             const previous = rescored && menu.size === 34 ? scores(summary.previous, catalogue, total) : null;
             const answers = dimensions.map(dim => {
                 const counts = summary.answers[dim.id];

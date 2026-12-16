@@ -3,6 +3,7 @@ const questions = require('../data/v2/dimensions.json');
 const systems = require('../data/v2/systems.json');
 const notes = require('../data/v2/explanations.json');
 const scoring = require('../js/scoring-v2')(questions);
+const quiz = scoring.forQuiz(systems, require('../data/v2/cornerstones.json'));
 const thomism = systems.find(s => s.id === 'classical-theism');
 
 test.beforeEach(async ({page}) => {
@@ -53,29 +54,29 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await expect(page.locator('#result-breakdown details[open]')).toContainText('Shared answer');
     await expect(page.locator('#result-breakdown .reason').first()).toHaveText(notes[thomism.id].ontology.why);
     await page.locator('#show-commitment-btn').click();
-    await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 22');
+    await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 24');
     await expect(page.locator('#result-breakdown .position-relation').first()).toContainText('Adjacent');
     await checkRelationColumn(page, '#result-breakdown', 11);
 });
 
-test('v2 handles all 17 leaders on a narrow screen', async ({page}) => {
+test('v2 handles all nine leaders on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:320, height:820});
     await page.goto('/v2/quiz.html');
     await page.locator('#participation input').uncheck();
     await page.locator('#skip-commitment-btn').click();
     await answerQuiz(page, {
-        ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
-        modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'
+        ontology:'Mind', unity:'Many', structure:'Things', manifestation:'Both', dynamics:'Becoming',
+        modality:'Necessity', purpose:'Intrinsic nature', divinity:'Both', character:'Both', goodness:'Foundation', harmony:'Neither'
     });
     const choices = page.locator('#result-choices button');
-    await expect(choices).toHaveCount(17);
+    await expect(choices).toHaveCount(9);
     await choices.last().click();
     await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
-    await expect(page.locator('#share-text')).toContainText('17 systems tied');
+    await expect(page.locator('#share-text')).toContainText('9 systems tied');
     await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    // The last leader (Stoicism) has no opposite answer in this tie.
-    await choices.filter({hasText:'Spinozism'}).click();
+    // The last leader (Yogacara) has no opposite answer in this tie.
+    await choices.filter({hasText:'Cartesian Dualism'}).click();
     await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite']);
 });
 
@@ -193,8 +194,8 @@ test('v2 guide scores all four corners using the v1.9 square', async ({page}) =>
     await page.goto('/v2/improve.html');
     await expect(page.locator('#guide-dimensions details')).toHaveCount(11);
     await expect(page.locator('#guide-profile dd')).toHaveCount(11);
-    await expect(page.locator('#trial-score')).toHaveText('95% similarity');
-    for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',95,'Adjacent'],['Matter',91,'Opposite'],['Both',95,'Adjacent']]) {
+    await expect(page.locator('#trial-score')).toHaveText('96% similarity');
+    for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',96,'Adjacent'],['Matter',92,'Opposite'],['Both',96,'Adjacent']]) {
         await page.locator('[name="trial"][value="'+value+'"]').check();
         await expect(page.locator('#trial-score')).toHaveText(score+'% similarity');
         await expect(page.locator('#trial-relation')).toContainText(relation);
@@ -245,8 +246,8 @@ for (const width of [320, 390, 1280]) {
         await page.goto('/v2/map.html');
         const nodes = page.locator('.system-node');
         await expect(nodes).toHaveCount(44);
-        await expect(page.locator('.map-edge')).toHaveCount(70);
-        await expect(page.locator('.map-edge:visible')).toHaveCount(51);
+        await expect(page.locator('.map-edge')).toHaveCount(38);
+        await expect(page.locator('.map-edge:visible')).toHaveCount(38);
         const views = await nodes.evaluateAll(nodes => nodes.map(node => {
             node.click();
             const summary = document.getElementById('map-summary');
@@ -263,7 +264,7 @@ for (const width of [320, 390, 1280]) {
             const selected = systems.find(s => s.name === view.name);
             expect(view.summary).toBe(selected.summary);
             expect(view.summary.length).toBeLessThan(selected.description.length);
-            const nearest = scoring.rank(selected.profile, systems.filter(s => s !== selected))[0].matches;
+            const nearest = quiz.rankPeers(selected.id, systems)[0].matches;
             expect(view.labels, view.name).toEqual(nearest.map(m => m.system.name).sort());
             expect(view.links).toBe(nearest.length);
         }
@@ -299,4 +300,30 @@ test('Nahua replaces Zero Ontology across the current quiz, catalog, map and AI 
     await expect(page.locator('#community-table tbody tr').last()).toHaveId(nahua.id);
     await expect(page.locator('tbody #zero-ontology')).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('the map and comparison agree on fractional distances in both directions', async ({page}) => {
+    for (const [id,other] of [['new-materialism','scientific-materialism'],['scientific-materialism','new-materialism']]) {
+        await page.goto('/v2/map.html?system='+id);
+        await expect(page.locator('#map-score')).toHaveText('95% similar · 1⅙ steps apart');
+        await page.locator('#map-detail li a[href*="'+other+'"]').click();
+        await expect(page.locator('.similarity-score')).toHaveText('95% Similar');
+        await expect(page.locator('#comparison-distance')).toContainText('Distance 1⅙ of 24');
+    }
+});
+
+test('a quiz commitment uses the target system’s cornerstones and shows thirds', async ({page}) => {
+    await page.goto('/v2/quiz.html');
+    await page.locator('#participation input').uncheck();
+    await page.locator('#commitment-select').selectOption('new-materialism');
+    await page.locator('#confirm-commitment-btn').click();
+    await answerQuiz(page, systems.find(s => s.id === 'scientific-materialism').profile);
+    await expect(page.locator('#result-name')).toHaveText('Scientific Materialism');
+    await page.locator('#show-commitment-btn').click();
+    await expect(page.locator('#result-score')).toHaveText('94% similarity');
+    await expect(page.locator('#result-distance')).toHaveText('Distance 1⅓ of 24');
+    await expect(page.locator('#result-gap')).toContainText('1⅓ steps');
+    const rows = page.locator('#result-breakdown details');
+    await expect(rows.filter({hasText:'Cornerstone ·'})).toHaveCount(3);
+    await expect(rows.filter({hasText:'Dynamics'})).toContainText('Cornerstone · Distance 1⅓');
 });

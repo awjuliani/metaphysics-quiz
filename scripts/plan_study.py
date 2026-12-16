@@ -67,6 +67,8 @@ def catalogue(edition="v1", *, original=False):
         questions = ROOT / "data/v2/dimensions.json"
         inputs = {"data/v2/dimensions.json": hashlib.sha256(questions.read_bytes()).hexdigest(),
                   "data/v2/systems.json": hashlib.sha256((source / "systems.json").read_bytes()).hexdigest()}
+        if not original:
+            inputs["data/v2/cornerstones.json"] = hashlib.sha256((source / "cornerstones.json").read_bytes()).hexdigest()
         if inputs != scoring.load_json((frozen if original else ROOT / "studies/v2") / "inputs.json"):
             raise ValueError("Second-edition inputs changed since the protocol was frozen")
         dimensions = scoring.load_json(questions)
@@ -243,7 +245,7 @@ def plan(config):
         "schedule": runs,
     }
     if edition == "v2":
-        body.update(questionnaire="v2", catalogue="v2-44" if original else "v2-44-nahua", scoring="v2-hamming")
+        body.update(questionnaire="v2", catalogue="v2-44" if original else "v2-44-nahua", scoring="v2-hamming" if original else "v2-cornerstones")
         body["conditions"]["revised"]["protocol"] = "revised-2"
     return dict(body, planHash=digest(body))
 

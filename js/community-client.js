@@ -40,7 +40,7 @@ async function communityStats(url = communityApi + '/leaderboard') {
 
 function setupParticipation() {
     if (!communityApi) return;
-    const marker = 'metaphysics:leaderboard:' + communityEdition.catalogue;
+    const marker = 'metaphysics:leaderboard:' + (secondBoard ? communityEdition.series : communityEdition.catalogue);
     const preference = 'metaphysics:leaderboard:off';
     const settings = document.getElementById('participation');
     const final = document.getElementById('participation-final');

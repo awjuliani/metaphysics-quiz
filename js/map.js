@@ -15,10 +15,8 @@ Promise.all([loadQuizData(), fetchData(secondEdition ? 'data/v2/map.json' : 'dat
         const neighbors = new Map(
             data.map((system) => [
                 system,
-                Scoring.rank(
-                    system.profile,
-                    data.filter((s) => s !== system),
-                )[0].matches,
+                secondEdition ? QuizScoring.rankPeers(system.id, data)[0].matches :
+                    Scoring.rank(system.profile, data.filter(s => s !== system))[0].matches,
             ]),
         );
         renderMap(document.getElementById('map-container'), data, neighbors, projection);
@@ -135,7 +133,9 @@ function setupPicker(data, choose) {
 }
 
 function steps(distance) {
-    return distance + (distance === 1 ? ' step' : ' steps');
+    const units = secondEdition ? QuizScoring.pairUnits : 1;
+    const value = secondEdition ? formatSteps(distance, units) : distance;
+    return value + (distance === units ? ' step' : ' steps');
 }
 
 // A pair's distance is symmetric. Each endpoint has its own minimum over its peers.

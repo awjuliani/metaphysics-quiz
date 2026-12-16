@@ -17,13 +17,12 @@ test('GPT lineage keeps the base version and the full decimal versions', async (
     await page.goto(url+'?view=history&family=gpt');
     await expect(page.locator('.ai-family h2')).toHaveText('GPT lineage');
     const keys = page.locator('.ai-chart-key');
-    // The simulated versions give Avicennism and Monadology the same fifth-highest peak.
-    await expect(keys).toHaveCount(6);
+    await expect(keys).toHaveCount(5);
     const names = await page.locator('.ai-history').first().locator('tbody th').allTextContents();
-    expect(names.slice(4)).toEqual(['Avicennism','Monadology']);
+    expect(names.slice(4)).toEqual(['Avicennism']);
     await expect(keys.locator('span:nth-child(2)')).toHaveText(names);
     await keys.last().click();
-    await expect(page.locator('.ai-trace.ai-muted')).toHaveCount(5);
+    await expect(page.locator('.ai-trace.ai-muted')).toHaveCount(4);
     await expect(keys.last()).toHaveAttribute('aria-pressed','true');
     await keys.last().press('Enter');
     await expect(page.locator('.ai-trace.ai-muted')).toHaveCount(0);
@@ -123,9 +122,9 @@ test('AI table ranks exact match rates, matched and overall similarity and indep
     const table=page.locator('#community-table');
     await expect(table.locator('tbody tr')).toHaveCount(44);
     const row=table.locator('#platonism');
-    await expect(row).toContainText('95.00%');
-    await expect(row).toContainText('79.67%');
-    await expect(row).toContainText('79.55%');
+    await expect(row).toContainText('85.00%');
+    await expect(row).toContainText('81.05%');
+    await expect(row).toContainText('80.00%');
     await expect(row).toContainText('70.00%');
     await table.getByRole('button',{name:'Direct selection'}).click();
     await expect(page).toHaveURL(/sort=direct/);

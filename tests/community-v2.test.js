@@ -7,26 +7,26 @@ const {service} = require('../leaderboard/service');
 const {ranked, validate} = require('../js/community-v2');
 const systems = require('../data/v2/systems.json');
 const dimensions = require('../data/v2/dimensions.json');
-const scorer = require('../js/scoring-v2')(dimensions);
+const scorer = require('../js/scoring-v2')(dimensions).forQuiz(systems, require('../data/v2/cornerstones.json'));
 const day = '2026-12-15';
-const maxTie = {ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
-    modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'};
+const maxTie = {ontology:'Mind', unity:'Many', structure:'Things', manifestation:'Both', dynamics:'Becoming',
+    modality:'Necessity', purpose:'Intrinsic nature', divinity:'Both', character:'Both', goodness:'Foundation', harmony:'Neither'};
 
 test('every tied leader earns one match, every completion exactly one unit of private split credit', () => {
     const state = second.empty();
-    for (let i=1; i<=17; i++) assert.equal(second.units % i,0);
+    for (let i=1; i<=9; i++) assert.equal(second.units % i,0);
     second.add(state,maxTie,day);
     const board = second.project(state);
     assert.equal(board.total,1);
     const leaders = board.rows.filter(r=>r.matches);
-    assert.equal(leaders.length,17);
+    assert.equal(leaders.length,9);
     for (const {id, matches, matchedBits} of leaders) {
         assert.equal(matches,1);
-        assert.equal(matchedBits,14);
-        assert.equal(state.rows[id].creditUnits,second.units / 17);
+        assert.equal(matchedBits,50);
+        assert.equal(state.rows[id].creditUnits,second.units / 9);
         assert.equal(state.rows[id].sole,0);
     }
-    assert.deepEqual(ranked(board,'rate').map(r=>r.rank),Array(17).fill(1).concat(Array(27).fill(18)));
+    assert.deepEqual(ranked(board,'rate').map(r=>r.rank),Array(9).fill(1).concat(Array(35).fill(10)));
     for (const asc of [true,false]) assert.equal(ranked(board,'matched',asc).at(-1).rank,null);
     assert.equal(state.tied,1);
     assert.throws(()=>second.project({...state,total:2}));
@@ -41,13 +41,13 @@ test('all three aggregate statistics equal direct scoring across 44 systems and 
         {...systems[0].profile, ontology:'Matter'}, {...systems[1].profile, harmony:'Neither'}];
     for (const profile of profiles) second.add(state,profile,day);
     const board = second.project(state);
-    const runs = profiles.map(p=>scorer.rank(p,systems));
+    const runs = profiles.map(p=>scorer.rank(p));
     for (const s of systems) {
         const row = board.rows.find(r=>r.id===s.id);
         const top = runs.map(g=>g[0]).filter(g=>g.matches.some(m=>m.system===s));
         assert.equal(row.matches,top.length);
-        assert.equal(row.matchedBits,top.reduce((sum,g)=>sum+22-g.distance,0));
-        assert.equal(row.overallBits,profiles.reduce((sum,p)=>sum+22-scorer.compare(p,s.profile).distance,0));
+        assert.equal(row.matchedBits,top.reduce((sum,g)=>sum+72-g.distance,0));
+        assert.equal(row.overallBits,profiles.reduce((sum,p)=>sum+72-scorer.match(p,s.id).distance,0));
         assert.equal(state.rows[s.id].sole,top.filter(g=>g.matches.length===1).length);
     }
     for (const d of dimensions) for (const o of d.options) {
@@ -62,7 +62,7 @@ test('all three aggregate statistics equal direct scoring across 44 systems and 
 
 test('identifications use only volunteered choices and the private group includes every closest match', () => {
     const state = second.empty();
-    const tied = scorer.rank(maxTie,systems)[0].matches.map(m=>m.system);
+    const tied = scorer.rank(maxTie)[0].matches.map(m=>m.system);
     const chosen = tied[0];
     const other = systems.find(s=>!tied.includes(s));
     second.add(state,maxTie,day,chosen.id);
@@ -72,7 +72,7 @@ test('identifications use only volunteered choices and the private group include
     const group = state.commitments[chosen.id];
     assert.equal(group.total,2);
     assert.equal(group.ownMatches,1);
-    assert.equal(group.ownBits,14+22-scorer.compare(other.profile,chosen.profile).distance);
+    assert.equal(group.ownBits,50+72-scorer.match(other.profile,chosen.id).distance);
     assert.deepEqual(group.closest,Object.fromEntries([...tied,other].map(s=>[s.id,1])));
     for (const dim of dimensions) for (const option of dim.options) {
         assert.equal(group.frequencies[dim.id][option.code],
@@ -111,7 +111,7 @@ test('validate every v2 input, deduplicate competing requests and resolve receip
     const api = service({store,v2Enabled:true,dailyLimit:2}).v2;
     const data = {series:second.series,receipt:randomUUID(),answers:maxTie};
     for (const bad of [{answers:null},{answers:{}},{answers:{...maxTie,goodness:'bad'}},
-        {answers:{...maxTie,extra:'Mind'}},{series:'community-v1'},{receipt:'bad'},
+        {answers:{...maxTie,extra:'Mind'}},{series:'community-v1'},{series:'community-v2'},{receipt:'bad'},
         {leaders:['deism']},{commitment:'deism',extra:true},{commitment:undefined},
         {commitment:'Deism'},{commitment:'__proto__'},{commitment:''},{commitment:null},{commitment:['deism']}]) {
         assert.equal(await api.submit({...data,...bad}),'invalid');

@@ -7,12 +7,12 @@ const scoring = require('../../../js/scoring-v2')(require('../../../data/v2/dime
 const matcher = scoring.forQuiz(systems, require('../../../data/v2/cornerstones.json'));
 
 function compareMaps() {
-    const equal = project();
+    const equal = project({equal:true});
     // Each directed score is in thirds of a step. Their sum represents
     // their mean in sixths of a step, with no rounding before finding ties.
     const fit = systems.map(a => systems.map(b => matcher.match(a.profile, b.id).distance));
     const matrix = fit.map((row,i) => row.map((d,j) => d + fit[j][i]));
-    const weighted = projectMatrix(equal.systems, matrix, matcher.maximum * 2, require('./cornerstone-map.json'));
+    const weighted = projectMatrix(equal.systems, matrix, matcher.maximum * 2, require('../../../data/v2/map.json'));
     const changed = [];
     for (const [i, row] of weighted.nearest.entries()) {
         assert(row.every(j => equal.nearest[i].includes(j)));

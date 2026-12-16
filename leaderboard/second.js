@@ -4,9 +4,9 @@ const systems = require('../data/v2/systems.json');
 const dimensions = require('../data/v2/dimensions.json');
 const scoring = require('../js/scoring-v2')(dimensions);
 const {series, catalogue, maximum, maxTie} = community;
-const units = 12252240; // lcm(1, …, 17). The v1 units never change.
-scoring.validateCatalogue(systems);
-if (scoring.maximum !== maximum) throw Error('Unexpected scoring scale');
+const units = 2520; // lcm(1, …, 9) for this series only.
+const quiz = scoring.forQuiz(systems, require('../data/v2/cornerstones.json'));
+if (quiz.maximum !== maximum) throw Error('Unexpected scoring scale');
 
 const byId = new Map(systems.map(system => [system.id, system]));
 const validCommitment = id => byId.has(id);
@@ -39,11 +39,12 @@ function checkFrequencies(frequencies, total) {
 }
 
 // Marginal answer counts suffice to recover the exact sum of similarities.
-function agreementSum(profile, frequencies) {
+function agreementSum(id, frequencies) {
+    const {profile} = byId.get(id);
     let bits = 0;
     for (const dim of dimensions) for (const option of dim.options) {
         const distance = scoring.dimensionDistance(dim.id, profile[dim.id], option.value);
-        bits += (2 - distance) * frequencies[dim.id][option.code];
+        bits += (2 - distance) * quiz.weight(id, dim.id) * frequencies[dim.id][option.code];
     }
     return bits;
 }
@@ -60,7 +61,7 @@ function checkCommitments(commitments) {
             matches += n;
         }
         if (matches < total || matches > maxTie * total || ownMatches !== (closest[id] ?? 0) ||
-            ownBits !== agreementSum(byId.get(id).profile, frequencies)) throw Error('Invalid commitment totals');
+            ownBits !== agreementSum(id, frequencies)) throw Error('Invalid commitment totals');
         identified += total;
     }
     return identified;
@@ -74,7 +75,7 @@ function project(state) {
     checkFrequencies(frequencies, total);
     const identificationTotal = checkCommitments(commitments);
     let soleTotal = 0, credits = 0, matchesTotal = 0;
-    const rows = systems.map(({id, profile}) => {
+    const rows = systems.map(({id}) => {
         const {matches, sole, creditUnits, matchedBits} = state.rows[id];
         const shared = matches - sole;
         if (!count(sole) || !count(creditUnits) || shared < 0 || shared > tied ||
@@ -83,17 +84,18 @@ function project(state) {
         soleTotal += sole;
         credits += creditUnits;
         matchesTotal += matches;
-        const overallBits = agreementSum(profile, frequencies);
+        const overallBits = agreementSum(id, frequencies);
         return {id, matches, matchedBits, overallBits, identifications:commitments[id]?.total ?? 0};
     });
     if (soleTotal + tied !== total || credits !== total * units ||
-        matchesTotal < total + tied || matchesTotal > total + 17 * tied) throw Error('Unbalanced v2 totals');
+        matchesTotal < total + tied || matchesTotal > total + (maxTie - 1) * tied) throw Error('Unbalanced v2 totals');
     return community.validate({series,catalogue,total,identificationTotal,updatedThrough,rows}, systems);
 }
 
 function add(state, answers, day, commitment) {
     if (commitment !== undefined && !validCommitment(commitment)) throw Error('Unknown commitment');
-    const {matches, distance} = scoring.rank(answers, systems)[0];
+    if (state.series !== series || state.catalogue !== catalogue) throw Error('Invalid v2 counters');
+    const {matches, distance} = quiz.rank(answers)[0];
     if (matches.length > maxTie || units % matches.length) throw Error('Unsupported tie size');
     // Never infer an identification from the quiz score. Only explicit choices enter a group.
     let group;
@@ -102,7 +104,7 @@ function add(state, answers, day, commitment) {
             total:0, ownMatches:0, ownBits:0, closest:{}, frequencies:emptyFrequencies(),
         };
         group.total++;
-        group.ownBits += maximum - scoring.compare(answers, byId.get(commitment).profile).distance;
+        group.ownBits += maximum - quiz.match(answers, commitment).distance;
     }
     for (const {id} of dimensions) {
         const code = scoring.code(id, answers[id]);

@@ -65,7 +65,7 @@ initDataLoader(({ dimensions, systems }) => {
     const second = systems.find(s => s.id === 'evolutionary-theism');
     function scoreTrial() {
         const value = trial.querySelector(':checked').value;
-        const result = Scoring.compare(first.profile, {...second.profile, ontology:value});
+        const result = QuizScoring.match({...second.profile, ontology:value}, first.id);
         const original = value === second.profile.ontology;
         reset.disabled = original;
         document.getElementById('trial-name').textContent = original ? second.name : 'Hypothetical profile';
@@ -73,7 +73,7 @@ initDataLoader(({ dimensions, systems }) => {
             first.profile.ontology + ' vs. ' + value + ' · ' + positionRelation('ontology', first.profile.ontology, value);
         document.getElementById('trial-score').textContent = Math.round(result.percentage) + '% similarity';
         document.getElementById('trial-distance').textContent =
-            (result.maximum - result.distance) / 2 + ' of 11 points · Distance ' + result.distance + ' of 22';
+            'Distance ' + formatSteps(result.distance, QuizScoring.unitsPerStep) + ' of 24 · Ontology has ordinary weight here.';
         revealChange(document.getElementById('trial-result'));
     }
     trial.onchange = scoreTrial;

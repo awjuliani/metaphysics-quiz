@@ -1,7 +1,7 @@
 const {test,expect,twoWay} = require('./browser');
 const dimensions = require('../data/v2/dimensions.json');
 const target = require('../data/v2/systems.json').find(s=>s.id==='spinozism');
-const marker = 'metaphysics:leaderboard:v2-44-nahua';
+const marker = 'metaphysics:leaderboard:community-v2-cornerstones';
 
 async function answer(page) {
     await page.locator('#commitment-select').selectOption('deism');
@@ -27,7 +27,7 @@ test('first shared completion reaches the local board and the first edition rece
     await page.locator('#next-btn').click();
     await expect(page.locator('#contribution-status')).toContainText('was added');
     await expect(page.locator('#community-standing')).toContainText('Closest match for');
-    expect(posts).toEqual([{series:'community-v2',answers:target.profile,receipt:expect.any(String)}]);
+    expect(posts).toEqual([{series:'community-v2-cornerstones',answers:target.profile,receipt:expect.any(String)}]);
     expect(await page.evaluate(k=>localStorage.getItem(k),marker)).toBe('accepted');
     expect(await page.evaluate(()=>localStorage.getItem('metaphysics:leaderboard:v1.9-40'))).toBe('accepted');
     await expect(page.locator('#community-link')).toHaveAttribute('href','leaderboard.html#spinozism');
@@ -79,7 +79,7 @@ test('sharing a commitment requires a separate choice for the selected system',a
     expect(posts).toHaveLength(0);
     await page.locator('#next-btn').click();
     await expect(page.locator('#contribution-status')).toContainText('Human perspectives');
-    expect(posts).toEqual([{series:'community-v2',answers:target.profile,receipt:expect.any(String),commitment:'deism'}]);
+    expect(posts).toEqual([{series:'community-v2-cornerstones',answers:target.profile,receipt:expect.any(String),commitment:'deism'}]);
     expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('deism');
     await expect(page.locator('#result-name')).toHaveText(target.name);
 });

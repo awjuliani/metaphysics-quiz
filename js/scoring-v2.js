@@ -4,7 +4,14 @@
 'use strict';
 
 // On v2 pages the loader binds this after validating the questionnaire.
-let Scoring;
+let Scoring, QuizScoring;
+
+// Format exact thirds (quiz) and sixths (system pairs) only at the display boundary.
+function formatSteps(distance, units) {
+    const whole = Math.floor(distance / units);
+    const fraction = ['', '⅙', '⅓', '½', '⅔', '⅚'][distance % units * 6 / units];
+    return (whole || !fraction ? String(whole) : '') + fraction;
+}
 
 function createV2Scoring(dimensions) {
     const axes = ['ontology', 'unity', 'structure', 'manifestation', 'dynamics', 'modality',
@@ -149,7 +156,24 @@ function createV2Scoring(dimensions) {
             }
             return {distance, maximum:limit, percentage:percent(distance, limit), differences:result.differences};
         }
+        // Average the two directional distances. Summing the two integer
+        // weights expresses this mean in sixths without losing exact ties.
+        function compareSystems(leftId, rightId) {
+            const left = targets.get(leftId), right = targets.get(rightId);
+            if (!left || !right) throw new TypeError('Unknown system');
+            const result = compare(left.profile, right.profile);
+            let distance = 0;
+            for (const row of result.differences) {
+                const units = weight(leftId, row.id) + weight(rightId, row.id);
+                row.weightedDistance = units * row.distance;
+                distance += row.weightedDistance;
+            }
+            return {distance, maximum:2 * limit, percentage:percent(distance, 2 * limit),
+                differences:result.differences};
+        }
         return {
+            compareSystems, pairUnits:2 * unitsPerStep,
+            rankPeers:(id, peers) => grouped(peers.filter(s => s.id !== id), s => compareSystems(id, s.id)),
             maximum:limit, unitsPerStep, similarity:distance => percent(distance, limit), weight, match,
             rank:profile => grouped(systems, system => match(profile, system.id))
         };

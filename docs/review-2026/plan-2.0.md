@@ -26,7 +26,7 @@ Use separate controls for choosing an answer and opening its example. Expanding 
 | 2.0F1 · Catalogue baseline · complete | Preserve the [council review](taxonomy-2.0/cornerstone-review/findings.md) and replace Zero Ontology with [Nahua Process Metaphysics](taxonomy-2.0/nahua.md). | Keep the original AI menus and review inputs reproducible. |
 | 2.0F2 · Cornerstones · complete | Record [three central answers per system](taxonomy-2.0/cornerstone-decisions.md) in the [cornerstone data](../../data/v2/cornerstones.json). | Validate all 132 selections against the profiles and check that all 44 unordered trios differ. Scoring remains at 22 steps. |
 | 2.0F3 · Weighting · complete offline | [Evaluate 1⅓× cornerstone weighting](taxonomy-2.0/cornerstone-weighting.md) for quiz matching. | Verify all 4,194,304 answer patterns, replay 535 saved quizzes and cross-check community aggregates. |
-| 2.0F4 · Preview integration | Switch quiz matching, AI reporting and community scoring together. Keep peer comparisons symmetric. | Isolate weighted counters, preserve historical scores and check exact ties, percentages and explanations across the preview. |
+| 2.0F4 · Preview integration · complete | Switch quiz matching, AI reporting and community scoring together. Keep peer comparisons symmetric. | Isolate weighted counters, preserve historical scores and check exact ties, percentages and explanations across the preview. |
 | 2.0G · Presentation | Explain cornerstones and the scoring rule throughout the site. | Verify the examples and results on mobile and desktop. |
 | 2.0H · Release | Prepare methodology, change log, versioned assets, CI, deployment and rollback. | Rehearse from a clean checkout. Verify the compatible service before switching Pages. Check both editions and preserve their separate results through recovery. |
 
@@ -50,30 +50,32 @@ The draft draws on the three existing classification reviews and the final edito
 4. **Stopping point.** The 2.0B pass closes the classification discussion. If a final proofread is useful, give each reader a separate set of text, ask only for specific confusing phrases and short replacements, and keep the meaning fixed. No reclassification or new research round is planned.
 5. **Quiz read-through.** Reader feedback in 2.0C led to changes to five questions and 20 statements. The [original classification wording](taxonomy-2.0/t5.md) and stored answer values remain available for the research record.
 6. **Spinozism.** The [Both and Neither review](taxonomy-2.0/spinoza-review.md) changes only Spinozism on Ontology.
-7. **Scoring.** After [comparing three rules](taxonomy-2.0/scoring-comparison.md), we chose the v1.9 Hamming rule. Each step around the tetralemma changes one of the two commitments. The original 2.0D catalogue reached 18 co-leaders. The current maximum is 17, using the same split-credit units.
-8. **Catalogue update.** [Nahua Process Metaphysics](taxonomy-2.0/nahua.md) replaces Zero Ontology in the preview. The questionnaire and equal-weight rule are unchanged.
+7. **Scoring.** After [comparing three rules](taxonomy-2.0/scoring-comparison.md), we chose the v1.9 Hamming rule. Each step around the tetralemma changes one of the two commitments. The original 2.0D catalogue reached 18 co-leaders. The Nahua catalogue under equal weights reached 17.
+8. **Catalogue update.** [Nahua Process Metaphysics](taxonomy-2.0/nahua.md) replaces Zero Ontology in the preview. This roster change preserved the questionnaire and used equal weights until F4.
 
 ## Scoring and verification
 
-**F3 comparison.** The [weighted matcher and findings](taxonomy-2.0/cornerstone-weighting.md) use 24 steps for quiz matching. The figures below describe the equal-weight baseline still used by the preview.
+The [F3 study](taxonomy-2.0/cornerstone-weighting.md) compares all possible responses and 535 recorded AI quizzes. F4 applies the following rules in the preview.
 
-Use [the v2 scorer](../../js/scoring-v2.js) with the v2 dimensions. Each answer has two bits, one for each pole. Count differing bits. Exact answers cost zero steps, adjacent answers one and opposite answers two. Both and Neither are each adjacent to either single pole and opposite each other. Similarity is the percentage of the 22 bits that agree. Group by exact distance before rounding. Optional explanations never enter the calculation.
+- **Human and AI quiz matching.** Call `forQuiz(systems, cornerstones).rank(answers)` on the [v2 scorer](../../js/scoring-v2.js). A differing bit costs four units on a target system’s three cornerstones and three units otherwise. The maximum is 72 thirds of a step. Similarity is the percentage of agreement. Rank on exact integer distance before rounding.
+- **Compare Systems and map.** Use `compareSystems` or `rankPeers` on the same matcher. Sum both directional distances in sixths of a step out of 144, equivalent to averaging both scores. Both quiz and system distances display in steps out of 24.
+- **Model profile matrices.** Compare the answers on equal terms with ordinary 22-bit Hamming distance. The optional commitment never influences a score.
 
-The [Python adapter](../../scripts/scoring.py) accepts `edition="v2"` for scoring and ID lookups. Existing calls default to v1. The v1 projection helpers remain v1-only. The public build still serves v1.9.1.
+The [Python adapter](../../scripts/scoring.py) defaults to v1. With `edition="v2"`, `score` uses the current weighted rule and `score-equal` reproduces the baseline. The public build still serves v1.9.1.
 
-Run `node scripts/audit-v2.js` for the complete outcome count and `npm test` for the regression suite. We independently verified the distance hash by packing profiles into 22-bit integers and counting the set bits of their XOR. Serialize distances as one byte per system in catalogue order, varying the last question fastest.
+Run `node scripts/audit-v2.js` for both sets of outcomes and `npm test` for regression checks. The distance digests cover one byte per system in catalogue order, varying the last question fastest.
 
-| Measure | T5 |
-|---|---:|
-| Complete profiles | 4,194,304 |
-| Profile-to-system distances | 184,549,376 |
-| Profiles with tied leaders | 1,824,073 |
-| Largest tie | 17 |
-| Distinct sets of winners | 24,592 |
-| Fewest sole wins for any one system | 4,602 |
+| Measure | Equal | Weighted |
+|---|---:|---:|
+| Complete profiles | 4,194,304 | 4,194,304 |
+| Profile-to-system distances | 184,549,376 | 184,549,376 |
+| Profiles with tied leaders | 1,824,073 | 731,168 |
+| Largest tie | 17 | 9 |
+| Distinct sets of winners | 24,592 | 8,437 |
+| Fewest sole wins for any one system | 4,602 | 16,702 |
 
-These counts give each possible profile equal weight. They do not estimate the distribution of visitors. If classifications change, review the explanation, distinctness, distance matrix, map and leaderboard outcomes before accepting a new baseline.
+These counts give each possible profile equal weight. They do not estimate the distribution of visitors. Recheck the map, AI report and community counters whenever the profiles or trios change.
 
-## Hamming map
+## System map
 
-The [saved coordinates](../../data/v2/map.json) start from the Hamming comparison layout (seed 10, spread 2.3), with a final spacing pass to separate stars from unrelated lines and widen narrow angles. Use `node scripts/map-v2.js` to check the saved layout. Distances and neighbors come from the scorer. The Nahua update preserves the coordinates of 42 returning stars and places the new star beside Heracliteanism. The 93 directed matches form 23 mutual pairs and 47 one-way links. The overview shows 51 lines, with 19 additional tied links available on focus. Each system’s visually closest star is a genuine closest match. The overview and all 44 focused views have zero crossings. The minimum overview angle is 41.6°.
+The [approved layout](../../data/v2/map.json) shows all 38 lines, including 11 mutual pairs, with no crossings. The eight connected groups emerge from the nearest matches. The minimum angle is 54.3°. Run `node scripts/map-v2.js` to check the layout. The [map comparison](taxonomy-2.0/cornerstone-map.md) includes the previous layout and the limitations of symmetric weighting.

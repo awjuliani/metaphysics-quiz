@@ -2,11 +2,11 @@
 
 **T5 · All 44 profiles complete.** [Quiz wording](quiz-wording-review.md) · [Classification wording](t5.md) · [Editorial decisions](classification-t5/decisions.md) · [2.0B Divinity decisions](divinity-review.md) · [Current catalogue](../../../data/v2/systems.json)
 
-**System map · [Hamming projection](../plan-2.0.md#hamming-map)** uses the revised [Spinozism placement](spinoza-review.md). The overview and each selected neighborhood have zero line crossings. The [Divinity review](divinity-review.md#projection-for-review) and [Layout B](classification-t5/README.md#t5-reference-map) document earlier projections. The public site still uses v1.
+**System map · [Symmetric cornerstone projection](cornerstone-map.md)** uses the revised [Spinozism placement](spinoza-review.md). The overview and each selected neighborhood have zero line crossings. The [Divinity review](divinity-review.md#projection-for-review) and [Layout B](classification-t5/README.md#t5-reference-map) document earlier projections. The public site still uses v1.
 
 ## Catalogue decisions for v2
 
-**[Approved cornerstones · all 44 trios](cornerstone-decisions.md)** · [Council findings](cornerstone-review/findings.md) · [Voting register](cornerstone-review/register.md) · [Weighting results and AI replay](cornerstone-weighting.md). The preview still scores all eleven questions equally.
+**[Approved cornerstones · all 44 trios](cornerstone-decisions.md)** · [Council findings](cornerstone-review/findings.md) · [Voting register](cornerstone-review/register.md) · [Weighting results and AI replay](cornerstone-weighting.md). The preview uses the target system’s three cornerstones for quiz scoring and averages both directions for system comparisons.
 
 **Roster review after the cornerstone ballots.** [Coverage of the original 44 entries](catalogue-coverage.md) · [System-by-system findings](coverage-register.md) · [Nahua selection and other candidates](catalogue-breadth.md) · [Three candidate profiles](candidate-coverage.md). [Nahua Process Metaphysics](nahua.md) replaces Zero Ontology in the current v2 preview. Earlier research uses the [original v2 roster](../../../studies/v2/original/systems.json).
 
@@ -33,7 +33,7 @@ Use Aristotle’s own mature metaphysics, with [*Metaphysics* XII](https://class
 
 ## Second edition
 
-The published v1.9.1 map and second edition preview both use **Hamming distance**. The preview compares 22 bits across eleven dimensions. See the [three-rule comparison](scoring-comparison.md) for the decision.
+The published v1.9.1 map uses Hamming distance. The second edition weights those same square steps according to each system’s cornerstones. Model profile matrices keep equal weights. See the [three-rule comparison](scoring-comparison.md) for the decision.
 
 The [release plan and editorial guide](../plan-2.0.md) tracks implementation. The [completed research catalogue](classification-t5/catalogue.json) and original review register preserve the decisions and the votes before adjudication separately.
 

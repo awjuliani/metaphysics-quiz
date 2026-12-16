@@ -17,7 +17,7 @@ initDataLoader(({ systems, dimensions }) => {
         return Catalogue.comparison(a?.name, b?.name, only.checked);
     }
 
-    function dimensionRow({ id, distance }, pair) {
+    function dimensionRow({ id, distance, weightedDistance }, pair) {
         const dim = dimensions.find(d => d.id === id);
         const positions = pair.map(system => dim.options.find(option => option.value === system.profile[id]));
         const row = document.createElement('details');
@@ -38,7 +38,7 @@ initDataLoader(({ systems, dimensions }) => {
                 </span>
             </summary>
             <div class="comparison-question">
-                <span>${dim.question}</span>
+                <span>${dim.question}${secondEdition ? ' · Distance ' + formatSteps(weightedDistance, QuizScoring.pairUnits) : ''}</span>
                 <a class="action-link" href="dimensions.html#${id}">Explore ${dim.label}</a>
             </div>
             <div class="pair statements">
@@ -46,7 +46,7 @@ initDataLoader(({ systems, dimensions }) => {
                     <a class="system-label permalink" href="${Catalogue.profile(system.name)}">${system.name}</a>
                     <h3>${positionName(positions[i])}</h3>
                     <p>${positions[i].label}</p>
-                    ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>` : ''}
+                    ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>${QuizScoring.weight(system.id, id) > QuizScoring.unitsPerStep ? '<p class="small">Cornerstone</p>' : ''}` : ''}
                 </section>`).join('')}
             </div>`;
         return row;
@@ -70,11 +70,12 @@ initDataLoader(({ systems, dimensions }) => {
         if (view.hidden) only.checked = false;
         history.replaceState(null, '', destination());
         if (view.hidden) return;
-        const { percentage, differences, distance, maximum } = Scoring.compare(a.profile, b.profile);
+        const { percentage, differences, distance, maximum } = secondEdition
+            ? QuizScoring.compareSystems(a.id, b.id) : Scoring.compare(a.profile, b.profile);
         view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
         document.getElementById('similarity-breakdown').innerHTML = alignmentSummary(differences);
         document.getElementById('comparison-distance').textContent = secondEdition
-            ? `Distance ${distance} of ${maximum} · Similarity across eleven answers`
+            ? `Distance ${formatSteps(distance, QuizScoring.pairUnits)} of ${maximum / QuizScoring.pairUnits} · Both systems’ cornerstones count`
             : `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
         document.getElementById('comparison-details').innerHTML = [a, b].map(system =>
             `<article class="prose">

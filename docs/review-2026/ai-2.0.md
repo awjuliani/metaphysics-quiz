@@ -4,7 +4,7 @@ The [second-edition preview](http://127.0.0.1:8768/v2/llm_results.html) reads 26
 
 ## Protocol
 
-Use the [revised reflective prompts](../../scripts/ai_protocol.py) with the [approved eleven questions](../../data/v2/dimensions.json) and [44 systems](../../data/v2/systems.json). The [planner](../../scripts/plan_study.py) checks the [input digests](../../studies/v2/inputs.json). Use edition `v2`, protocol `revised-2`, catalog `v2-44-nahua`, scoring `v2-hamming` and seed `v2-matched-orders`. Omitting the edition still produces the original v1 plan.
+Use the [revised reflective prompts](../../scripts/ai_protocol.py) with the [approved eleven questions](../../data/v2/dimensions.json) and [44 systems](../../data/v2/systems.json). The [planner](../../scripts/plan_study.py) checks the [input digests](../../studies/v2/inputs.json). Use edition `v2`, protocol `revised-2`, catalog `v2-44-nahua`, scoring `v2-cornerstones` and seed `v2-matched-orders`. Omitting the edition still produces the original v1 plan.
 
 Each model gets the same 20 rounds. Each round contains two independent requests with no shared history.
 
@@ -15,7 +15,7 @@ Count a quiz only when all eleven choices are valid. Count a valid direct choice
 
 ### Change of catalog
 
-The [original 26 studies](../../studies/v2/original/studies.json) used `v2-44`, including Zero Ontology. Replaying those study IDs uses the [frozen input](../../studies/v2/original/systems.json) and original hashes. Give new studies new IDs. The planner offers Nahua Process Metaphysics in the randomized slot previously occupied by Zero Ontology. The other 43 names retain their order within each round.
+The [original 26 studies](../../studies/v2/original/studies.json) used `v2-44`, including Zero Ontology. Replaying those study IDs uses the [frozen input](../../studies/v2/original/systems.json) and original hashes and the original `v2-hamming` scoring identifier. Current plans also pin the cornerstone data. Give new studies new IDs. The planner offers Nahua Process Metaphysics in the randomized slot previously occupied by Zero Ontology. The other 43 names retain their order within each round.
 
 The quiz request contains no menu. The public report scores those answers against `v2-44-nahua`. CSV records the administered menu in `catalogue` and the scoring catalog in `common_catalogue`, with original and current leaders. JSON preserves the original direct lists, picks, quotes and original quiz distances. “Not offered” excludes an unavailable direct choice from ranking. None of the original 531 valid choices selected Zero Ontology.
 
@@ -27,7 +27,7 @@ The [Opus 4.1 policy](../../studies/v2/claude-opus-4.1-policy.json) sets `respon
 
 ## Reading the results
 
-The [report](../../scripts/ai-v2.js) scores each valid quiz against all systems using the same [22-bit rule](../../js/scoring-v2.js) as the site. Every tied leader receives one match. The model index retains closest on average, most frequent match and most frequent direct selection. The full score table parallels [Human perspectives](community-2.0.md).
+The [report](../../scripts/ai-v2.js) scores each valid quiz against all systems using the same [cornerstone rule](../../js/scoring-v2.js) as the site. Current distances in both downloads use integer thirds of a step with a maximum of 72. The JSON preserves original distances out of 22 for the original studies. The CSV records `common_maximum` and `units_per_step`. Every tied leader receives one match. The model index retains closest on average, most frequent match and most frequent direct selection. The full score table parallels [Human perspectives](community-2.0.md).
 
 | Column | Denominator |
 | --- | --- |
@@ -40,7 +40,7 @@ A model is asked to choose in every round. A person volunteers a commitment. The
 
 The Lineage chart and its average similarity table track the same systems across releases. Keep every version’s highest average similarity match, including ties. Fill any remaining places up to five by each other system’s highest unrounded average similarity on a single version. Keep ties at the cutoff and all leaders even if this takes the chart past five. A version without valid quizzes leaves a gap.
 
-The Families and Lineage matrices average similarity over pairs of complete quizzes. Exclude self-pairs on the diagonal. With 20 valid quizzes per model there are 190 distinct pairs within a model and 400 across two models. No matrix crosses editions.
+The Families and Lineage matrices average similarity over pairs of complete quizzes. With no target system, all eleven dimensions have equal weight and the maximum Hamming distance is 22. Exclude self-pairs on the diagonal. With 20 valid quizzes per model there are 190 distinct pairs within a model and 400 across two models. No matrix crosses editions.
 
 ## Rehearse offline
 

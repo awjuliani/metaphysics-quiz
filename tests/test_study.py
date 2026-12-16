@@ -40,6 +40,8 @@ class StudyTests(unittest.TestCase):
         old = planner.plan(config("v2/pilot"))
         self.assertEqual(old["planHash"], "4bbf8662dfe97f58a89a08e0955729115dc5ff534d0527fb6d6abb2f101e1900")
         self.assertEqual(plan["catalogue"], "v2-44-nahua")
+        self.assertEqual(plan["scoring"], "v2-cornerstones")
+        self.assertIn("data/v2/cornerstones.json", plan["inputs"])
         for original, current in zip(old["schedule"], plan["schedule"]):
             self.assertEqual(original["requests"][1], current["requests"][1])
             self.assertEqual(current["order"]["direct"], [

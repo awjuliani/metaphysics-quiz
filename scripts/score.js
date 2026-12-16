@@ -13,8 +13,8 @@ function run({ dimensions, systems, action, responses, edition = 'v1' }) {
         const {id} = require('../js/catalogue');
         return Object.fromEntries(systems.map(s => [s.name, id(s.name)]));
     }
-    if (action === 'score' || (edition === 'v2' && action === 'score-cornerstones')) {
-        const weighted = action === 'score-cornerstones';
+    if (action === 'score' || (edition === 'v2' && ['score-equal', 'score-cornerstones'].includes(action))) {
+        const weighted = edition === 'v2' && action !== 'score-equal';
         const matcher = weighted ? scoring.forQuiz(systems, require('../data/v2/cornerstones.json')) : scoring;
         const rank = weighted ? matcher.rank : profile => scoring.rank(profile, systems);
         return responses.map(profile => rank(profile).flatMap(group =>

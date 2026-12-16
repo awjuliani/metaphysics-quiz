@@ -2,7 +2,7 @@
 
 **Recommendation.** Take the 1⅓× rule forward to the local preview. For 534 of 535 recorded quizzes, at least one former winner stays in first place. The most common change is that a tie narrows. The rule also lets a system lose a narrow lead when a respondent disagrees with its central commitments. That was the reason for introducing [cornerstones](cornerstone-decisions.md).
 
-This is an offline comparison. Both columns use the same current catalogue including Nahua Process Metaphysics. The original AI responses, direct selections, public website and local preview remain unchanged.
+This is the F3 offline comparison. F4 subsequently adopted weighted quiz matching and [symmetric system comparisons](cornerstone-map.md) in the local preview. Both columns use the same current catalogue including Nahua Process Metaphysics. The original AI responses, direct selections, public website and local preview remain unchanged.
 
 ## Scoring one quiz
 
@@ -18,7 +18,7 @@ The maximum is **24 steps**. Eight ordinary questions contribute up to 16 steps 
 
 The largest possible extra penalty is two steps. A system that trails by two steps can at most tie the leader. A system one step behind can overtake the leader if it has at least four fewer cornerstone disagreements measured in steps.
 
-The question “How closely do my answers fit this system?” has a target. A comparison between two peers has no privileged target. The system map, Compare Systems and model profile matrices retain symmetric 22-step Hamming distance.
+The question “How closely do my answers fit this system?” has a target. A comparison between two peers has no privileged target. The F3 baseline kept all peer comparisons at 22 steps. F4 adopted the average of both directional scores for pairs of systems. Model profile matrices retain symmetric 22-step Hamming distance.
 
 ## A change of winner
 

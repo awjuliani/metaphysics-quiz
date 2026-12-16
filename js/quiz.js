@@ -161,7 +161,7 @@ let commitmentMatch;
 
 function calculateResult() {
     try {
-        resultGroups = Scoring.rank(userAnswers, systems);
+        resultGroups = secondEdition ? QuizScoring.rank(userAnswers) : Scoring.rank(userAnswers, systems);
     } catch (error) {
         showLoadError(error);
         return;
@@ -182,7 +182,8 @@ function calculateResult() {
 }
 
 function steps(n) {
-    return `${n} step${n === 1 ? '' : 's'}`;
+    const units = secondEdition ? QuizScoring.unitsPerStep : 1;
+    return `${secondEdition ? formatSteps(n, units) : n} step${n === units ? '' : 's'}`;
 }
 
 function toggleResultView(view) {
@@ -206,7 +207,9 @@ function toggleResultView(view) {
               ? `${matches.length} systems tied for ${label}`
               : `Your ${label} match`;
     document.getElementById('result-score').textContent = `${Math.round(first.percentage)}% similarity`;
-    document.getElementById('result-distance').textContent = `Distance ${first.distance} of ${first.maximum}`;
+    document.getElementById('result-distance').textContent = secondEdition
+        ? `Distance ${formatSteps(first.distance, QuizScoring.unitsPerStep)} of ${first.maximum / QuizScoring.unitsPerStep}`
+        : `Distance ${first.distance} of ${first.maximum}`;
 
     let note = '';
     if (view === 'closest' && next) {
@@ -288,7 +291,7 @@ function showBreakdown(match, view, matches) {
     document.getElementById('result-alignment').innerHTML = alignmentSummary(differences);
     const list = document.getElementById('result-breakdown');
     list.replaceChildren();
-    for (const { id, distance } of differences) {
+    for (const { id, distance, cornerstone, weightedDistance } of differences) {
         const dim = dimensions.find((d) => d.id === id);
         const position = system.profile[id];
         const option = dim.options.find((o) => o.value === position);
@@ -301,7 +304,8 @@ function showBreakdown(match, view, matches) {
             explanation = distance === 0
                 ? `<p><strong>Shared answer</strong> · ${statement}</p>`
                 : `<p><strong>You</strong> · ${answer}</p><p><strong>${system.name}</strong> · ${statement}</p>`;
-            explanation += `<p class="reason">${system.reasons[id]}</p>`;
+            explanation += `<p class="reason">${system.reasons[id]}</p>
+                <p class="small">${cornerstone ? 'Cornerstone · ' : ''}Distance ${formatSteps(weightedDistance, QuizScoring.unitsPerStep)}</p>`;
         }
         li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${positionName(option)}</strong>
           ${positionRelation(id, userAnswers[id], position)}</summary>

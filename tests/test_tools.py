@@ -26,10 +26,10 @@ class ScoringTests(unittest.TestCase):
         dims = scoring.load_json(ROOT / "data/v2/dimensions.json")
         systems = scoring.load_json(ROOT / "data/v2/systems.json")
         answers = [next(s["profile"] for s in systems if s["name"] == "Thomism")]
-        result, = scoring.evaluate("score", dims, systems, answers, edition="v2")
+        result, = scoring.evaluate("score-equal", dims, systems, answers, edition="v2")
         self.assertEqual(result[0], {"name": "Thomism", "distance": 0, "percentage": 100})
         self.assertEqual(result[1]["distance"], 1)
-        weighted, = scoring.evaluate("score-cornerstones", dims, systems, answers, edition="v2")
+        weighted, = scoring.evaluate("score", dims, systems, answers, edition="v2")
         self.assertEqual(weighted[0], {"name": "Thomism", "distance": 0, "percentage": 100,
                                       "maximum": 72, "unitsPerStep": 3})
         self.assertEqual({row["name"] for row in weighted if row["distance"] == 3},

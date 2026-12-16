@@ -52,8 +52,8 @@ test('AI and human aggregates agree across 44 systems, including full match cred
         const score = common.systems.find(s=>s.system===row.id);
         assert.equal(score.first,row.matches);
         assert.equal(score.matchedBits,row.matchedBits);
-        assert.equal(score.distanceSum,80*22-row.overallBits);
-        assert.equal(score.mean,100*row.overallBits/(80*22));
+        assert.equal(score.distanceSum,80*72-row.overallBits);
+        assert.equal(score.mean,100*row.overallBits/(80*72));
     }
     const onlyPick = analyze([{...runs[0],answers:null}]);
     assert.equal(onlyPick.common,null);
@@ -64,24 +64,16 @@ test('AI and human aggregates agree across 44 systems, including full match cred
 test('cornerstone replay agrees with community answer frequencies and preserves the recorded menus', () => {
     const {series, commonCatalogue} = published();
     const trios = require('../data/v2/cornerstones.json');
-    const matcher = scoring.forQuiz(systems, trios);
     for (const {runs, catalogue, summary} of series) {
         const weighted = analyze(runs, catalogue, commonCatalogue, 'cornerstones');
         assert.deepEqual(weighted.direct, summary.direct);
         assert.deepEqual(weighted.answers, summary.answers);
         const state = community.empty();
-        const totals = new Map(systems.map(s => [s.id, {matches:0, matched:0}]));
+        assert.deepEqual(weighted.common, summary.common);
         for (const {answers, evaluatedOn} of runs) {
-            if (!answers) continue;
-            // Only the community frequency table is independent of the matching rule.
-            community.add(state, answers, evaluatedOn);
-            const [top] = matcher.rank(answers);
-            for (const {system} of top.matches) {
-                const row = totals.get(system.id);
-                row.matches++;
-                row.matched += matcher.maximum - top.distance;
-            }
+            if (answers) community.add(state, answers, evaluatedOn);
         }
+        const totals = new Map(community.project(state).rows.map(row => [row.id, row]));
         for (const {id, profile} of systems) {
             let overall = 0;
             for (const d of dimensions) for (const option of d.options) {
@@ -93,7 +85,8 @@ test('cornerstone replay agrees with community answer frequencies and preserves 
             assert.equal(row.distanceSum, state.total * 72 - overall);
             assert.equal(row.mean, 100 * overall / (state.total * 72));
             assert.equal(row.first, totals.get(id).matches);
-            assert.equal(row.matchedBits, totals.get(id).matched);
+            assert.equal(row.matchedBits, totals.get(id).matchedBits);
+            assert.equal(totals.get(id).overallBits, overall);
         }
     }
     assert.throws(() => analyze([], 'v2-44', 'v2-44', 'cornerstones'));
@@ -147,6 +140,8 @@ test('v2 candidates require live review, keep selections independent and omit wi
     assert.doesNotMatch(files['data/ai-v2.json'],/quote-2!|policy|attempts|reviewHash/);
     assert.match(files['data/ai-v2.json'],/quote-1!/);
     assert.match(files['data/ai-v2.csv'],/"goodness","harmony"/);
+    assert.match(files['data/ai-v2.csv'],/"common_distance","common_maximum","units_per_step"/);
+    assert.match(files['data/ai-v2.csv'],/"v2-cornerstones".*,"72","3"/);
     assert.equal(files['data/ai-v2.csv'].trim().split('\n').length,21);
     const series = report.series[0];
     assert.equal(series.collection.responseFormat,'prompt-only');
@@ -168,6 +163,10 @@ test('v2 candidates require live review, keep selections independent and omit wi
 test('Nahua receives quiz scores without inventing direct choices on the original menu', () => {
     const {originalReport} = require('../scripts/ai-v2');
     const report = published(), archived = originalReport();
+    const matcher = scoring.forQuiz(systems, require('../data/v2/cornerstones.json'));
+    assert.equal(report.scoring,'v2-cornerstones');
+    assert.equal(archived.scoring,'v2-hamming');
+    assert.equal(report.series.reduce((n,s)=>n+s.summary.common.tiedRuns,0),71);
     const nahua = systems.find(s=>s.id==='nahua-process-metaphysics');
     global.Catalogue = require('../js/catalogue');
     Catalogue.useSecondEdition(systems);
@@ -186,7 +185,7 @@ test('Nahua receives quiz scores without inventing direct choices on the origina
             assert.deepEqual(r.original,original.runs[i].common);
             if (!r.common) continue;
             assert(!Object.hasOwn(r.common.distances,'zero-ontology'));
-            assert.equal(r.common.distances[nahua.id],scoring.compare(r.answers,nahua.profile).distance);
+            assert.equal(r.common.distances[nahua.id],matcher.match(r.answers,nahua.id).distance);
         }
     }
     const old=published([require('../studies/v2/published/v2-pilot-1.json')]);

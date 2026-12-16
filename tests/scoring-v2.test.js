@@ -82,7 +82,7 @@ test('all 176 pairs follow the v1.9 square, independent of question and answer o
     }
 });
 
-test('the distance matrix matches the refitted map and every system wins its own quiz', () => {
+test('the equal-weight distance matrix matches the archived map and every system wins its own quiz', () => {
     const matrix = systems.map(a => {
         const groups = scoring.rank(a.profile, systems);
         assert.deepEqual(groups[0].matches.map(m => m.system.id), [a.id]);
@@ -92,7 +92,7 @@ test('the distance matrix matches the refitted map and every system wins its own
         return systems.map(b => scoring.compare(a.profile, b.profile).distance);
     });
     assert.equal(createHash('sha256').update(JSON.stringify(matrix)).digest('hex'),
-        require('../data/v2/map.json').distanceSha256);
+        require('../docs/review-2026/taxonomy-2.0/map-equal.json').distanceSha256);
     const a = systems.find(s => s.name === 'Thomism'), b = systems.find(s => s.name === 'Hermeticism');
     const match = scoring.compare(a.profile, b.profile);
     assert.equal(match.percentage, 2100 / 22);

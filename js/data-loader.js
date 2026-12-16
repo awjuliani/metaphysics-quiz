@@ -32,11 +32,11 @@ function showLoadError(error) {
  */
 async function loadQuizData() {
     if (secondEdition) {
-        const [questions, catalogue, notes] = await Promise.all(
-            ['dimensions', 'systems', 'explanations'].map(file => fetchData('data/v2/' + file + '.json'))
+        const [questions, catalogue, notes, trios] = await Promise.all(
+            ['dimensions', 'systems', 'explanations', 'cornerstones'].map(file => fetchData('data/v2/' + file + '.json'))
         );
         const scorer = createV2Scoring(questions);
-        scorer.validateCatalogue(catalogue);
+        QuizScoring = scorer.forQuiz(catalogue, trios);
         if (catalogue.length !== 44) throw new Error('Incomplete v2 catalogue');
         for (const s of catalogue) {
             s.reasons = {};

@@ -1,6 +1,6 @@
 # Comparing the two T5 system maps
 
-Both maps use the same 44 profiles, including Nahua Process Metaphysics. This [candidate layout](cornerstone-map.json) is separate from the [current preview](../../../data/v2/map.json). The [quiz weighting study](cornerstone-weighting.md) addresses matching a respondent to one system.
+Both maps use the same 44 profiles, including Nahua Process Metaphysics. The [approved layout](../../../data/v2/map.json) is active in the local preview. The [equal-weight layout](map-equal.json) remains available for comparison. The [quiz weighting study](cornerstone-weighting.md) addresses matching a respondent to one system.
 
 ## What changes
 

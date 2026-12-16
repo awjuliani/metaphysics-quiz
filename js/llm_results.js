@@ -351,7 +351,7 @@
                 total:entry.total, identificationTotal:entry.valid,
                 rows:[...entry.common.values()].map(row => ({
                     id:row.system, matches:row.first ?? 0, matchedBits:row.matchedBits ?? 0,
-                    overallBits:entry.total * Scoring.maximum - (row.distanceSum ?? 0),
+                    overallBits:entry.total * QuizScoring.maximum - (row.distanceSum ?? 0),
                     deviation:row.deviation, identifications:entry.directCounts.get(row.system),
                 })),
             }, true);

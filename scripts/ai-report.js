@@ -208,11 +208,12 @@ function history(report, family) {
 }
 
 function toCsv(report) {
-    const columns = report.scoring === 'v2-hamming' ? require('../data/v2/dimensions.json').map(d => d.id) : axes;
+    const columns = report.schema === 2 ? require('../data/v2/dimensions.json').map(d => d.id) : axes;
     const rows = [[
         'schema', 'scoring', 'common_catalogue', 'family', 'version', 'release_order', 'released_on',
         'study', 'condition', 'protocol', 'questionnaire', 'catalogue', 'origin', 'archived_on', 'replicate', 'evaluated_on',
         'direct_status', 'direct_system', ...columns, 'original_leaders', 'common_leaders', 'common_distance',
+        ...(report.unitsPerStep ? ['common_maximum', 'units_per_step'] : []),
     ]];
     for (const s of report.series) {
         const m = report.models.find(model => model.version === s.version);
@@ -222,6 +223,7 @@ function toCsv(report) {
             report.sources?.[s.study]?.archivedOn, r.replicate, r.evaluatedOn,
             r.direct.status, r.direct.system, ...columns.map(k => r.answers?.[k]),
             original(r)?.leaders.join('|'), r.common?.leaders.join('|'), r.common?.distances[r.common.leaders[0]],
+            ...(report.unitsPerStep ? [report.maximum, report.unitsPerStep] : []),
         ]);
     }
     // Limit CSV to validated IDs, dates, numbers and validated option labels. Free text stays out.

@@ -127,9 +127,9 @@
                         <p>Each corner of the square represents an answer. Count how many steps along
                             the edges it takes to get from one answer to the other.</p>
                         <ul class="steps">
-                            <li><span><strong>Exact</strong> · The same corner earns one point.</span></li>
-                            <li><span><strong>Adjacent</strong> · Corners one step apart earn half a point. For example, <em>Mind alone</em> and <em>Neither</em> agree that matter is not fundamental.</span></li>
-                            <li><span><strong>Opposite</strong> · Corners two steps apart earn zero points. <em>Mind alone</em> and <em>Matter alone</em> are opposites, as are <em>Both</em> and <em>Neither</em>.</span></li>
+                            <li><span><strong>Exact</strong> · The same corner adds no distance.</span></li>
+                            <li><span><strong>Adjacent</strong> · Adjacent corners are one step apart. For example, <em>Mind alone</em> and <em>Neither</em> agree that matter is not fundamental.</span></li>
+                            <li><span><strong>Opposite</strong> · Opposite corners are two steps apart. <em>Mind alone</em> and <em>Matter alone</em> are opposites, as are <em>Both</em> and <em>Neither</em>.</span></li>
                         </ul>
                     </div>
                     <div class="example prose">
@@ -170,16 +170,23 @@
                     </div>
                 </div>
                 <div class="reading prose">
-                    <h2>How do the points add up?</h2>
-                    <p>Each question counts equally. Divide the points earned by eleven and multiply by 100.
-                        Ten exact answers and one adjacent match give 10½ points out of 11, or about 95% similarity.</p>
+                    <h2>How much does each answer count?</h2>
+                    <p>Each system has three <strong>cornerstones</strong>, the answers that best express its central commitments.
+                        When you take the quiz, each step away from one of those answers counts as 1⅓ steps.
+                        Each other step counts as one.</p>
+                    <p>The greatest possible distance is 24 steps. If you agree everywhere except for one
+                        adjacent answer, your similarity is about 96%. If that answer is a cornerstone, it’s about 94%.</p>
+                    <p>When comparing two systems, we give them equal say. A step counts as 1 when neither
+                        treats the question as a cornerstone, 1⅙ when only one does, and 1⅓ when both do.
+                        The system map uses the same comparison.</p>
                     <details id="mathematics">
                         <summary>The mathematics of the score</summary>
                         <p>Each answer records two yes-or-no choices. For ontology, is matter fundamental?
                             Is mind fundamental? <em>Both</em> means yes to each. <em>Neither</em> means no to each.</p>
-                        <p>Across eleven questions there are 22 choices. The number that differ is the
-                            <em>Hamming distance</em>. The percentage that agree is the similarity score.
-                            We rank profiles by their exact distances and round percentages only for display.</p>
+                        <p>Count one step for each differing choice. Eight ordinary questions contribute up to
+                            16 steps. The three cornerstones contribute up to 8 more. Divide the weighted distance by
+                            24 and subtract that fraction from 1 to get similarity. We rank by exact distances
+                            and round percentages only for display.</p>
                     </details>
                 </div>
             </section>

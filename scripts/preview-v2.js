@@ -10,7 +10,7 @@ const files = [
     'js/theme.js', 'js/emanation.js', 'js/data-loader.js', 'js/catalogue.js', 'js/scoring-v2.js',
     'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
-    'data/v2/explanations.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
+    'data/v2/explanations.json', 'data/v2/cornerstones.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
     'llm_results.html', 'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
     'data/ai-v2.json', 'data/ai-v2.csv',
     'js/community-client.js', 'js/community-v2.js', 'data/example-board.json'

@@ -22,7 +22,8 @@ const options = Object.fromEntries(dimensions.map(d => [d.id, d.options.map(o =>
 const folder = path.join(__dirname, '../studies/v2/published');
 
 // Questionnaire responses are independent of which names were offered.
-function analyze(runs, offered = current, target = current, rule = 'equal') {
+const ruleFor = target => target === current ? 'cornerstones' : 'equal';
+function analyze(runs, offered = current, target = current, rule = ruleFor(target)) {
     const systems = catalogue(target);
     assert(rule === 'equal' || (rule === 'cornerstones' && target === current),
         'Unknown scoring rule or missing cornerstones for this catalogue');
@@ -69,13 +70,13 @@ function analyze(runs, offered = current, target = current, rule = 'equal') {
     };
 }
 
-function build(models, series, target = current) {
+function build(models, series, target = current, rule = ruleFor(target)) {
     const registry = modelRegistry(models);
     const results = series.map(input => {
         const {study, condition, version} = input;
         assert.ok(registry.has(version));
         const menu = catalogue(input.catalogue).map(s=>s.id);
-        const {scores, ...summary} = analyze(input.runs, input.catalogue, target);
+        const {scores, ...summary} = analyze(input.runs, input.catalogue, target, rule);
         const prior = input.catalogue === target ? null : analyze(input.runs, input.catalogue, input.catalogue);
         if (prior) summary.original = prior.common;
         const runs = input.runs.map((run, i) => {
@@ -85,10 +86,13 @@ function build(models, series, target = current) {
         });
         return {...input, key:[study,condition,version].join('/'), runs, summary};
     });
-    return {schema:2, scoring:'v2-hamming', commonCatalogue:target, models:[...registry.values()], series:results};
+    const scale = rule === 'cornerstones'
+        ? {scoring:'v2-cornerstones', maximum:72, unitsPerStep:3, originalScoring:'v2-hamming', originalMaximum:22}
+        : {scoring:'v2-hamming'};
+    return {schema:2, ...scale, commonCatalogue:target, models:[...registry.values()], series:results};
 }
 
-function published(bundles = readBundles(folder), target = current) {
+function published(bundles = readBundles(folder), target = current, rule = ruleFor(target)) {
     for (const [pin, systemFile] of [
         [require('../studies/v2/original/inputs.json'), '../studies/v2/original/systems.json'],
         [require('../studies/v2/inputs.json'), '../data/v2/systems.json']
@@ -96,8 +100,12 @@ function published(bundles = readBundles(folder), target = current) {
         assert.equal(hash(fs.readFileSync(require.resolve('../data/v2/dimensions.json'))), pin['data/v2/dimensions.json']);
         assert.equal(hash(fs.readFileSync(require.resolve(systemFile))), pin['data/v2/systems.json']);
     }
+    if (rule === 'cornerstones') {
+        assert.equal(hash(fs.readFileSync(require.resolve('../data/v2/cornerstones.json'))),
+            require('../studies/v2/inputs.json')['data/v2/cornerstones.json']);
+    }
     const {models, series} = validateBundles(bundles, true);
-    const report = build([...models.values()], series, target);
+    const report = build([...models.values()], series, target, rule);
     // Only the name occupying the replaced slot may differ across study menus.
     // Preserve the unmodified presentation in every returned run.
     const orders = report.series.map(s => s.runs.map(({order}) => ({...order,
