@@ -148,7 +148,7 @@ test('first edition preserves its quiz, reports, data and links without posting'
     page.on('request',r=>{if(r.method()==='POST')writes.push(r.url())});
     await page.goto('/v2/');
     await expect(page.locator('main a[href*="/v1/"]')).toHaveCount(0);
-    await page.locator('footer').getByText('First edition',{exact:true}).click();
+    await page.locator('footer').getByText('Quiz archive (v1)',{exact:true}).click();
     await expect(page).toHaveURL(/\/v1\/$/);
     for(const path of ['','quiz','improve','dimensions','explore','compare','contribute','map','leaderboard','llm_results']){
         if(path)await page.goto('/v1/'+path+'.html');

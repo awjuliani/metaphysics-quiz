@@ -5,6 +5,9 @@ initDataLoader(({ systems, dimensions }) => {
     const clear = document.getElementById('clear-search');
     const status = document.getElementById('search-status');
     if (secondEdition) {
+        document.querySelector('.page-heading .deck').innerHTML =
+            `Explore <span class="system-count">${systems.length}</span> systems. Open a position to see why we chose it.
+            Follow the dimension link to find other systems that share it.`;
         const legend = 'Stars mark each system’s <a href="improve.html#cornerstones">three cornerstones</a>.';
         document.querySelector('.catalogue-search').insertAdjacentHTML('beforebegin',
             `<p class="small">${cornerstoneKey(legend)}</p>`);

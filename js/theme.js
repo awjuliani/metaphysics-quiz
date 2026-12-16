@@ -102,7 +102,7 @@
                 <div role="group" aria-label="${name}">
                     <p class="eyebrow" aria-hidden="true">${name}</p>
                     ${pages.map(link).join('')}
-                    ${footer && v2 && name === 'Project' ? link(['../v1/', 'First edition']) : ''}
+                    ${footer && v2 && name === 'Project' ? link(['../v1/', 'Quiz archive (v1)']) : ''}
                 </div>`)
             .join('');
         const header = document.querySelector('header');

@@ -14,12 +14,12 @@
             <section id="commitment-view" class="reading" hidden>
                 <p class="eyebrow">Second edition · 11 questions</p>
                 <h1 id="setup-title" tabindex="-1">Before you begin</h1>
-                <p class="deck">Choose the answer closest to your view. You can open an explanation or example without changing your answer.</p>
+                <p class="deck">For each question, choose the statement closest to your view. You can read explanations and examples as you go.</p>
                 <div class="setting">
                     <label for="commitment-select">Your commitment <small>Optional</small></label>
                     <p id="commitment-hint">
-                        Already identify with a system? Choose it to compare with your result. Your choice
-                        is private by default and never affects your score.
+                        If you already identify with a system, select it to see how closely your answers match it.
+                        This choice stays private unless you share it. It never affects your score.
                     </p>
                     <select id="commitment-select" aria-describedby="commitment-hint">
                         <option value="">No commitment</option>
@@ -27,11 +27,11 @@
                 </div>
                 <div class="setting" id="participation" hidden>
                     <label class="contribution-choice">
-                        Share my quiz result
+                        Include my result in Human perspectives
                         <input type="checkbox" role="switch" checked aria-describedby="contribution-note" />
                     </label>
-                    <p id="contribution-note">When you finish, we send your eleven answers and a random receipt to Human perspectives.
-                        We keep only totals and the receipt status. You can contribute once per browser for this edition.</p>
+                    <p id="contribution-note">If this is on when you select “See results,” we send your eleven answers with a random receipt.
+                        We keep only totals and the receipt status. Only your first shared result in this browser counts for this edition.</p>
                     <p class="small">Local preview · Results stay on this computer.</p>
                 </div>
                 <div class="setting" id="commitment-sharing" hidden>
@@ -39,8 +39,8 @@
                         Also share my commitment
                         <input type="checkbox" role="switch" autocomplete="off" aria-describedby="commitment-sharing-note" />
                     </label>
-                    <p id="commitment-sharing-note">We’ll send your chosen system with your answers. We publish how many people chose each system
-                        and privately tally answers, matches and similarity by commitment.</p>
+                    <p id="commitment-sharing-note">We’ll send your chosen system with your answers. We publish how often each system was chosen.
+                        We also keep private totals for answers, matches and similarity grouped by commitment.</p>
                 </div>
                 <p class="small" id="participation-reminder" hidden></p>
                 <div class="actions">
@@ -64,8 +64,8 @@
                     aria-describedby="guidance"
                 ></fieldset>
                 <label class="contribution-choice" id="participation-final" hidden>
-                    Share my quiz result
-                    <input type="checkbox" role="switch" checked />
+                    Include my result in Human perspectives
+                    <input type="checkbox" role="switch" checked aria-describedby="contribution-note" />
                 </label>
                 <label class="contribution-choice" id="commitment-sharing-final" hidden>
                     <span>Also share my commitment to <strong></strong></span>

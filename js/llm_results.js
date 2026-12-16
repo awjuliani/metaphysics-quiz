@@ -3,7 +3,8 @@
 (async () => {
     const container = document.getElementById('llm-container');
     const params = new URLSearchParams(location.search);
-    const {labels, leaders, value} = AiData;
+    const {leaders, value} = AiData;
+    const labels = secondEdition ? [...AiData.labels.slice(0, 2), 'Top direct selection'] : AiData.labels;
     const [report, {dimensions, systems}] = await Promise.all([
         fetchData((secondEdition ? 'data/ai-v2.json' : 'data/ai-v1.9.json') + new URL(document.currentScript.src).search), loadQuizData(),
     ]);
@@ -186,11 +187,13 @@
         }
         container.append(heading,
             el('p', 'ai-description', secondEdition ?
-                'Compare how models answer the eleven quiz questions with the systems they choose by name in a separate request.' : revised ?
+                'We asked each model to take the eleven-question quiz and, separately, to choose a system by name. How closely do the two results agree?' : revised ?
                 'Explore how AI models answer the same eight metaphysical questions. Compare their closest quiz matches with the systems they choose by name in a separate question.' :
                 'The original quiz showed philosophical labels and asked for the model’s own view or the position it found most coherent.'),
             el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
-            note('Quiz averages use all ' + systems.length + ' systems. First places include ties. Direct choices are shown as a share of valid responses' +
+            note(secondEdition
+                ? 'We average each system’s similarity across valid quizzes. Every system tied for first gets a match. Direct selections count only valid choices by name.'
+                : 'Quiz averages use all ' + systems.length + ' systems. First places include ties. Direct choices are shown as a share of valid responses' +
                 (revised ? '.' : ' from the original menu of 34 or 40 systems.')));
     }
 
@@ -251,9 +254,14 @@
         return svg;
     }
 
+    // Keep recorded keys for counts and diagrams. Display the quiz’s short labels.
+    function answerName(answer, key) {
+        return secondEdition ? positionName(answer.dim.options.find(o => o.value === key)) : key;
+    }
+
     function topAnswer(answer) {
         if (!answer.total) return [el('span', 'ai-choice', 'No valid quizzes')];
-        return [diagram(answer), el('span', 'ai-choice', answer.top.join(' & ')),
+        return [diagram(answer), el('span', 'ai-choice', answer.top.map(key => answerName(answer, key)).join(' & ')),
             el('span', 'ai-share', frequency(answer.max, answer.total) + (answer.top.length > 1 ? ' each' : ''))];
     }
 
@@ -261,7 +269,7 @@
         const list = el('span', 'ai-splits');
         for (const option of answer.values) {
             const count = answer.counts[option];
-            const label = el('span', 'ai-option-label', diagram(answer, option), el('span', '', option));
+            const label = el('span', 'ai-option-label', diagram(answer, option), el('span', '', answerName(answer, option)));
             const row = el('span', 'ai-option', label, el('span', '', frequency(count, answer.total)));
             if (other) row.append(el('span', '', frequency(other.counts[option], other.total)));
             else row.classList.toggle('ai-top', count === answer.max);
@@ -289,8 +297,8 @@
                 sync();
             });
             tile.setAttribute('aria-pressed', 'false');
-            const detail = answer.values.map(v => v + ' ' + frequency(answer.counts[v], answer.total));
-            tile.setAttribute('aria-label', answer.dim.label + '. ' + detail.join(', ') + '. Pin breakdown');
+            const detail = answer.values.map(v => answerName(answer, v) + ' ' + frequency(answer.counts[v], answer.total));
+            tile.setAttribute('aria-label', answer.dim.label + '. ' + detail.join(', ') + '. Toggle breakdown');
             tile.append(el('span', 'ai-axis', answer.dim.label),
                 el('span', 'ai-face', ...topAnswer(answer)), splits(answer));
             tile.onpointerenter = e => { if (e.pointerType === 'mouse') tile.classList.add('preview'); };
@@ -299,7 +307,7 @@
         }
         sync();
         container.append(line(el('h3', '', secondEdition ? 'Eleven dimensions' : 'Eight dimensions'), all),
-            el('p', 'small', 'Most frequent answers across ' + entry.total + ' runs. Hover or tap a square to see all four percentages.'), grid);
+            el('p', 'small', 'Most frequent answers across ' + entry.total + ' runs. Select a square to see all four percentages.'), grid);
     }
 
     function profile(entry) {
@@ -487,7 +495,9 @@
                 shared + ' of ' + dimensions.length + ' dimensions' :
                 'Both models need valid quizzes to compare top answers.';
             content.append(line(el('h3', '', 'Most frequent answers'), status),
-                el('p', 'small', 'Select a dimension for the full split. A shared answer can include a tie.'));
+                el('p', 'small', secondEdition
+                    ? 'Profile similarity compares every pair of valid quizzes, weighting all eleven questions equally. Open a dimension to see all four answers. A shared top answer can include a tie.'
+                    : 'Select a dimension for the full split. A shared answer can include a tie.'));
             dimensions.forEach((dim, i) => {
                 const preview = pair.map(entry => el('span', 'ai-answer', ...topAnswer(entry.answers[i])));
                 const summary = el('summary', 'ai-pair', el('span', 'ai-term', dim.label), ...preview);
@@ -660,7 +670,7 @@
             const rows = index < 0 ? measures.map((name, metric) => ({
                 label: () => name, display: entry => historyValue(entry, metric, id),
             })) : group[0].answers[index].values.map(option => ({
-                label: () => option,
+                label: () => answerName(group[0].answers[index], option),
                 display(entry) {
                     if (!entry.total) return '—';
                     const n = entry.answers[index].counts[option];
@@ -704,7 +714,8 @@
     function familyOverview() {
         const group = AiData.representatives(entries);
         container.append(el('h2', '', 'Across model families'),
-            el('p', 'ai-description', 'Compare the latest evaluated version of each model family under this protocol.'),
+            el('p', 'ai-description', secondEdition ? 'Compare the newest version we’ve tested in each family. Each question carries equal weight when we compare models.' :
+                'Compare the latest evaluated version of each model family under this protocol.'),
             similarityMatrix(group, true), methodNote(group, true));
     }
 
@@ -788,7 +799,7 @@
             comparisonUrl(a, latest));
         container.append(line(familyControl, compare),
             el('p', 'ai-description', secondEdition
-                ? 'Hover or tap the chart for scores. Select a system in the legend to highlight its line, or a version in the table to open its profile.'
+                ? 'Hover, tap or focus on a version to see its scores. Select a system in the legend to highlight its line or a version in the table to open its profile.'
                 : 'See how quiz matches and direct selections vary across versions of this model family.'));
         if (group.length === 2 && a.valid && b.valid && leaders(a, 2).length === 1 &&
             [a, b].every(entry => entry.directCounts.get(leaders(a, 2)[0]) === entry.valid)) {
@@ -821,7 +832,7 @@
             const heading = el('h3', '', title);
             const section = el('section', 'ai-trend', heading);
             if (secondEdition && metric === 0) {
-                section.append(el('p', 'small', 'Each version’s closest match is included. We fill the remaining places in the top five with the highest scores reached on any version, including ties.'),
+                section.append(el('p', 'small', 'We include every version’s closest system on average. If fewer than five systems qualify, we fill the remaining places by each system’s best average across versions. Ties can add extra lines.'),
                     similarityChart(group, ids));
             }
             section.append(historyTables(group, title, 'System', rows));
@@ -834,8 +845,10 @@
         const scope = secondEdition ? 'First-place appearances include systems that led in average similarity or match count for any version. Direct selections include every system chosen.' :
             revised ? 'Quiz tables show systems that led at least one version. Direct selections include every system chosen.' :
             'These tables follow systems that led at least one version.';
-        const reading = secondEdition ? ' Highlights include ties for first place.' : ' Tied first places count for each system.';
-        container.append(note(scope + reading + ' Release order does not establish evaluation dates.'),
+        const reading = secondEdition
+            ? ' Highlights include ties. Versions appear in release order. See evaluation details for quiz dates.'
+            : ' Tied first places count for each system. Release order does not establish evaluation dates.';
+        container.append(note(scope + reading),
             historyDetail(group, family));
         if (secondEdition) container.append(similarityMatrix(group));
         container.append(methodNote(group));
@@ -855,8 +868,11 @@
     for (const tab of document.querySelectorAll('.ai-nav [data-view]')) {
         tab.href = url(tab.dataset.view === 'models' ? {} : {view: tab.dataset.view});
     }
-    document.getElementById('archive-size').textContent = new Set(entries.map(e => e.version)).size + ' models · ' +
-        entries.reduce((n, entry) => n + entry.total, 0) + ' quiz runs · ' + systems.length + ' systems';
+    const versions = new Set(entries.map(e => e.version)).size;
+    const validQuizzes = entries.reduce((n, entry) => n + entry.total, 0);
+    document.getElementById('archive-size').textContent = secondEdition
+        ? `${versions} model versions · ${validQuizzes} valid quizzes · ${systems.length} systems`
+        : `${versions} models · ${validQuizzes} quiz runs · ${systems.length} systems`;
     document.querySelector('[data-view="' + active + '"]').setAttribute('aria-current', 'page');
     if (selected && families.has(selected.model.family)) {
         document.querySelector('[data-view=history]').href = url({view: 'history', family: selected.model.family});
@@ -869,7 +885,10 @@
     if (active === 'method') {
         container.hidden = true;
         document.getElementById('ai-method').hidden = false;
-        if (secondEdition) return;
+        if (secondEdition) {
+            document.title = 'Methodology · ' + document.title;
+            return;
+        }
         document.getElementById('original-method').hidden = revised;
         document.getElementById('original-comparison').hidden = revised;
         document.getElementById('download-heading').textContent = 'Download the ' + protocol + ' results';
@@ -895,6 +914,7 @@
     else if (selected && view === 'scores') scoreTable(selected);
     else if (selected) profile(selected);
     else index();
-    const title = document.querySelector('main h2')?.textContent;
+    const title = secondEdition && selected && view === 'scores' ? selected.label + ' · System scores'
+        : document.querySelector('main h2')?.textContent;
     if (title && title !== 'All models') document.title = title + ' · ' + document.title;
 })().catch(showLoadError);

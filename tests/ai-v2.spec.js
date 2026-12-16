@@ -139,3 +139,26 @@ test('AI table ranks exact match rates, matched and overall similarity and indep
     await page.locator('#sort-direction').click();
     await expect(table.locator('tbody tr').last().locator('td').first()).toHaveText('—');
 });
+
+test('AI profile, comparison and lineage use the public answer labels with the recorded counts', async ({page}) => {
+    await page.setViewportSize({width:320,height:844});
+    const purpose = ['Guiding intention','Inner purpose','Both','Neither'];
+    await page.goto(url+'?model=atlas-1');
+    const tile = page.locator('.ai-tile').filter({hasText:'Purpose'});
+    await tile.click();
+    await expect(tile.locator('.ai-option-label')).toHaveText(purpose);
+    await expect(tile).toHaveAccessibleName(/Guiding intention.*Inner purpose/);
+    const counts = data.series[0].summary.answers.purpose;
+    await expect(tile.locator('.ai-option > span:last-child')).toHaveText(
+        ['Design','Intrinsic nature','Both','Neither'].map(key => counts[key]*5+'%'));
+    await page.goto(url+'?view=compare');
+    await page.locator('#purpose summary').click();
+    await expect(page.locator('#purpose .ai-option-label')).toHaveText(purpose);
+    await page.goto(url+'?view=history&family=atlas&track=purpose');
+    await expect(page.locator('.ai-follow tbody th')).toHaveText(purpose);
+    await page.locator('.ai-follow select').selectOption('structure');
+    await expect(page.locator('.ai-follow tbody th')).toHaveText(['Things','Relationships','Both','Neither']);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+    await page.goto(url+'?view=method');
+    await expect(page).toHaveTitle(/^Methodology · AI perspectives/);
+});

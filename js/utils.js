@@ -55,6 +55,10 @@ function scoreExplanation(result, pair = false) {
     const description = pair
         ? `A star&nbsp;${cornerstoneStar()} marks one of a system’s three central answers. Each step costs an extra ⅙ when one side is starred, or an extra ⅓ when both are.`
         : `Stars&nbsp;${cornerstoneStar()} mark this system’s three central answers. Each step away from a starred answer adds an extra ⅓ step.`;
+    const agreement = formatSteps(maximum - distance, units);
+    const summary = distance === 0 ? 'Every answer matches, giving 100% similarity.'
+        : distance === maximum ? 'Every answer is opposite, giving 0% similarity.'
+        : `Subtracting the distance from ${maximum / units} leaves ${agreement} out of ${maximum / units}, or ${Math.round(result.percentage)}% similarity.`;
     return `<details class="score-explanation">
         <summary>${label}</summary>
         <p>${description}</p>
@@ -63,8 +67,7 @@ function scoreExplanation(result, pair = false) {
             <div><dt>Extra for cornerstones</dt><dd>+ ${formatSteps(extra, units)}</dd></div>
             <div><dt>Total distance</dt><dd>${formatSteps(distance, units)} of ${maximum / units}</dd></div>
         </dl>
-        <p>Subtract the distance from ${maximum / units} to get ${formatSteps(maximum - distance, units)}.
-            That’s ${Math.round(result.percentage)}% of ${maximum / units}, rounded to the nearest percent.</p>
+        <p>${summary}</p>
     </details>`;
 }
 

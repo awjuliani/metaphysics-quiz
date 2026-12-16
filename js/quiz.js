@@ -183,7 +183,9 @@ function calculateResult() {
 
 function steps(n) {
     const units = secondEdition ? QuizScoring.unitsPerStep : 1;
-    return `${secondEdition ? formatSteps(n, units) : n} step${n === units ? '' : 's'}`;
+    const value = secondEdition ? formatSteps(n, units) : n;
+    if (n < units) return value + ' of a step';
+    return `${value} step${n === units ? '' : 's'}`;
 }
 
 function toggleResultView(view) {

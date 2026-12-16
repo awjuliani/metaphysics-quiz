@@ -30,10 +30,11 @@
             <div id="llm-container"><p role="status">Loading results…</p></div>
             <section id="ai-method" hidden>
                 <h2>How we ask</h2>
-                <p>Each model gets 20 rounds of two independent requests. In one, the model answers the same eleven questions as a person taking the quiz. In the other, it chooses one of the 44 systems by name and briefly explains why. Neither request includes the other response.</p>
-                <p>We ask which position the model judges most likely to be true. The quiz uses the short answer statements without optional examples or philosophical labels. The direct request lists names only. We shuffle questions, answer options and system names. Each answer appears once in each position over four rounds. Models receive the same question and answer schedule.</p>
+                <p>Each model gets 20 rounds. In each round we ask it to choose one of 44 systems by name and explain why. In a separate request it answers the same eleven questions as a human participant. Each request is independent.</p>
+                <p>We ask which position the model judges most likely to be true and require the closest available choice. The quiz presents the answer statements without examples or philosophical labels. The direct request lists only system names.</p>
+                <p>We shuffle questions, answer options and system names. In each block of four rounds, every answer appears once in each position. All models receive the same sequence of quiz questions and options.</p>
                 <p>We score all quiz answers against the current catalog. Earlier lists of names included Zero Ontology in place of Nahua Process Metaphysics. No model chose Zero Ontology. “Not offered” means the model never saw that name as a choice.</p>
-                <p>We count a quiz only when all eleven answers are valid. We count a valid direct choice independently, even if its quotation is withheld. These results describe responses to these prompts. Provider settings and output limits can affect completion rates.</p>
+                <p>We count a quiz only when all eleven answers are valid. We count a valid direct choice independently, even if its quotation is withheld. These results describe how models respond to these prompts. A close quiz match does not imply that a model endorses a tradition. Provider settings and output limits can affect completion rates.</p>
                 <h3>How to read the scores</h3>
                 <p>The quiz uses the <a href="improve.html#scoring">same scoring rule</a> as <a href="leaderboard.html">Human perspectives</a>. Each system’s three central answers, its <a href="improve.html#cornerstones">cornerstones</a>, carry one third more weight. Profile similarity between models counts all questions equally.</p>
                 <dl>
@@ -42,16 +43,17 @@
                     <dt>When matched</dt>
                     <dd>Average similarity on those first-place quizzes. A dash means there were no matches.</dd>
                     <dt>Overall similarity</dt>
-                    <dd>Average similarity across all valid quizzes. The spread is one population standard deviation in percentage points.</dd>
+                    <dd>For each system, we average its similarity scores across all valid quizzes. The ± figure shows how much scores vary from run to run, measured as one population standard deviation in percentage points.</dd>
                     <dt>Direct selection</dt>
                     <dd>The share of valid choices by name. A person’s identification rate comes from an optional commitment. Models are asked to choose in every round.</dd>
                 </dl>
+                <p>The cornerstone breakdown shows how often the model matched each central answer of the system closest on average. Those matches can occur on different runs.</p>
                 <h3>Profile similarity</h3>
-                <p>On each model page, the cornerstone breakdown counts exact answers for the system closest on average. An adjacent answer still earns partial credit in the full score.</p>
-                <p>Families compares the latest evaluated version of each family. Lineage compares versions within a family when multiple versions are available. The matrix averages every pair of valid quizzes across versions. The diagonal compares different quizzes from the same evaluation. Direct choices play no part.</p>
+                <p>The Families tab shows the newest version we’ve tested in each family. The Lineage tab shows how results vary across versions of one family.</p>
+                <p>For each pair of models, we compare every valid quiz from one with every valid quiz from the other and average the similarities. The diagonal shows how consistently one model answered across different runs. All eleven questions count equally here. Direct selections play no part.</p>
                 <p>Version 1 used different questions and a different catalog, so we keep its results separate.</p>
                 <h3>Download the results</h3>
-                <p>The CSV has one row per round. The JSON includes the order of questions and choices, scores, ties and approved explanations. Current distances are in thirds of a step, up to 72. Original distances are in whole steps, up to 22.</p>
+                <p>The CSV has one row per round. The JSON includes the order of questions and choices, scores, ties and approved explanations. In both files, current distances are measured in thirds of a step. Divide by 3 to get steps out of 24. The JSON also preserves the original unweighted distances in whole steps out of 22.</p>
                 <div class="links">
                     <a class="outline" href="data/ai-v2.csv" download>Download CSV</a>
                     <a class="outline" href="data/ai-v2.json" download>Download JSON</a>

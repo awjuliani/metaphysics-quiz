@@ -407,3 +407,33 @@ test('the selected map star and model breakdown use the target system’s trios'
         runs.filter(r=>r.answers[d.id]===trio[d.id]).length + ' / ' + runs.length));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('the second edition keeps its public language and internal links consistent', async ({page}) => {
+    const routes = ['index','quiz','improve','dimensions','explore','compare','map','contribute','leaderboard','llm_results'];
+    const ids = new Map(), destinations = new Set();
+    for (const route of routes) {
+        await page.goto('/v2/'+route+'.html');
+        await expect(page.locator('footer nav')).toBeVisible();
+        if (route === 'explore') await expect(page.locator('.placement')).toHaveCount(484);
+        if (route === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(44);
+        if (route === 'improve') await expect(page.locator('#guide-profile dd')).toHaveCount(11);
+        if (route === 'llm_results') {
+            await expect(page.locator('#archive-size')).toHaveText('27 model versions · 535 valid quizzes · 44 systems');
+            await expect(page.locator('.ai-index-head')).toContainText('Top direct selection');
+        }
+        const snapshot = await page.evaluate(() => ({
+            ids:[...document.querySelectorAll('[id]')].map(node=>node.id),
+            links:[...document.querySelectorAll('a[href]')].map(node=>node.href),
+            text:document.querySelector('main').innerText,
+        }));
+        expect(snapshot.text).not.toMatch(/\b(eight questions|eight dimensions|40 systems|catalogue|undefined|NaN)\b/i);
+        ids.set('/v2/'+route+'.html', new Set(snapshot.ids));
+        for (const href of snapshot.links) destinations.add(href);
+    }
+    for (const href of destinations) {
+        const {pathname,hash,origin} = new URL(href);
+        if (origin !== new URL(page.url()).origin || !pathname.startsWith('/v2/') || pathname.startsWith('/v2/data/')) continue;
+        expect(ids.has(pathname),href).toBe(true);
+        if (hash) expect(ids.get(pathname).has(decodeURIComponent(hash.slice(1))),href).toBe(true);
+    }
+});

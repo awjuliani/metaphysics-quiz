@@ -135,6 +135,7 @@
 #findings h2 { color: var(--tone); font: 550 .87rem/1.4 var(--body); letter-spacing: 0; }
 #findings > div > div { margin: .6rem 0 .4rem; font: 1.42rem/1.2 var(--display); }
 #findings a { display: block; color: var(--ink); text-decoration: none; }
+#findings a + a { margin-top: .4rem; }
 #findings a:hover { text-decoration: underline; }
 #findings summary { display: list-item; }
 #findings details a { margin-top: .35rem; font-size: 1.1rem; }
@@ -172,6 +173,7 @@
     #findings > div + div { border-left: none; border-top: 1px solid var(--line); }
     #findings h2 { grid-column: 1/-1; }
     #findings > div > div { margin: 0; font-size: 1.21rem; }
+    #findings a { padding-block: .35rem; }
     #findings p { max-width: 18ch; text-align: right; text-wrap: balance; }
     .board-sort { display: flex; align-items: center; gap: .55rem; margin-bottom: .7rem; }
     .board-sort label { flex: none; font-size: .9rem; }
