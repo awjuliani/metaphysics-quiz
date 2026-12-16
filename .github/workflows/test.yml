@@ -25,11 +25,16 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npm run release:package
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
-      - name: Verify built site under the Pages project path
-        run: node scripts/check-pages.js
+      - name: Check both editions, cached upgrades and rollback offline
+        run: npm run release:rehearse
+      - name: Verify the committed production package once the v1 board is frozen
+        run: |
+          if [ "$(node -p "require('./release.json').archive.snapshotSha256")" != null ] || [ -e data/final-board-v1.json ]; then
+            npm run release:package
+            node scripts/check-pages.js
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
