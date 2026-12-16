@@ -23,6 +23,7 @@ initDataLoader(({ dimensions, systems }) => {
     const catalogue = Catalogue.alphabetical(systems);
     const reference = catalogue.find((s) => s.name === 'Scientific Materialism');
     const picker = document.getElementById('guide-system');
+    document.getElementById('guide-key').innerHTML = cornerstoneKey('Cornerstone');
     const profile = document.getElementById('guide-profile');
     const link = document.getElementById('guide-system-link');
     const examples = document.getElementById('position-examples');
@@ -33,7 +34,7 @@ initDataLoader(({ dimensions, systems }) => {
         profile.innerHTML = dimensions
             .map(({ id, label, options }) => {
                 const position = options.find(o => o.value === selected.profile[id]);
-                return `<div><dt>${label}</dt><dd>${position.profile_label}</dd></div>`;
+                return `<div><dt class="axis-name">${label}${cornerstoneMark(selected, id)}</dt><dd>${position.profile_label}</dd></div>`;
             })
             .join('');
         link.href = Catalogue.profile(selected.name);
@@ -48,6 +49,7 @@ initDataLoader(({ dimensions, systems }) => {
                 a.href = Catalogue.profile(system.name);
                 a.className = 'dim-system-link';
                 a.textContent = system.name;
+                a.insertAdjacentHTML('beforeend', cornerstoneMark(system, ontology.id));
                 return a;
             })
         );
@@ -62,18 +64,23 @@ initDataLoader(({ dimensions, systems }) => {
     const trial = document.querySelector('#scoring .plain-diamond');
     const reset = document.getElementById('restore-example');
     const first = systems.find(s => s.id === 'classical-theism');
-    const second = systems.find(s => s.id === 'evolutionary-theism');
+    const second = systems.find(s => s.id === 'subjective-idealism');
+    const examplesBySystem = [[first, 'trial'], [second, 'trial-core']];
+    for (const [system, prefix] of examplesBySystem) {
+        document.getElementById(prefix + '-name').innerHTML = system.name + cornerstoneMark(system, ontology.id);
+    }
     function scoreTrial() {
         const value = trial.querySelector(':checked').value;
-        const result = QuizScoring.match({...second.profile, ontology:value}, first.id);
-        const original = value === second.profile.ontology;
-        reset.disabled = original;
-        document.getElementById('trial-name').textContent = original ? second.name : 'Hypothetical profile';
+        reset.disabled = value === 'Both';
         document.getElementById('trial-relation').innerHTML =
-            first.profile.ontology + ' vs. ' + value + ' · ' + positionRelation('ontology', first.profile.ontology, value);
-        document.getElementById('trial-score').textContent = Math.round(result.percentage) + '% similarity';
-        document.getElementById('trial-distance').textContent =
-            'Distance ' + formatSteps(result.distance, QuizScoring.unitsPerStep) + ' of 24 · Ontology has ordinary weight here.';
+            'Your answer · ' + positionName(ontology.options.find(o => o.value === value)) +
+            ' · ' + positionRelation(ontology.id, first.profile.ontology, value);
+        for (const [system, prefix] of examplesBySystem) {
+            const result = QuizScoring.match({...system.profile, ontology:value}, system.id);
+            document.getElementById(prefix + '-score').textContent = Math.round(result.percentage) + '% similarity';
+            document.getElementById(prefix + '-distance').textContent =
+                'Distance ' + formatSteps(result.distance, QuizScoring.unitsPerStep) + ' of 24';
+        }
         revealChange(document.getElementById('trial-result'));
     }
     trial.onchange = scoreTrial;

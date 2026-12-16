@@ -32,7 +32,7 @@ initDataLoader(({ systems, dimensions }) => {
                 </span>
                 <span class="pair pair-preview">
                     ${pair.map((system, i) => `<span>
-                        <span class="system-label">${system.name}</span>
+                        <span class="system-label">${system.name}${cornerstoneMark(system, id)}</span>
                         <strong>${positionName(positions[i])}</strong>
                     </span>`).join('')}
                 </span>
@@ -43,10 +43,10 @@ initDataLoader(({ systems, dimensions }) => {
             </div>
             <div class="pair statements">
                 ${pair.map((system, i) => `<section>
-                    <a class="system-label permalink" href="${Catalogue.profile(system.name)}">${system.name}</a>
+                    <a class="system-label permalink" href="${Catalogue.profile(system.name)}">${system.name}${cornerstoneMark(system, id)}</a>
                     <h3>${positionName(positions[i])}</h3>
                     <p>${positions[i].label}</p>
-                    ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>${QuizScoring.weight(system.id, id) > QuizScoring.unitsPerStep ? '<p class="small">Cornerstone</p>' : ''}` : ''}
+                    ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>` : ''}
                 </section>`).join('')}
             </div>`;
         return row;
@@ -70,12 +70,19 @@ initDataLoader(({ systems, dimensions }) => {
         if (view.hidden) only.checked = false;
         history.replaceState(null, '', destination());
         if (view.hidden) return;
-        const { percentage, differences, distance, maximum } = secondEdition
+        const comparison = secondEdition
             ? QuizScoring.compareSystems(a.id, b.id) : Scoring.compare(a.profile, b.profile);
+        const { percentage, differences, distance, maximum } = comparison;
+        if (secondEdition) {
+            const previous = view.querySelector('.score-explanation');
+            previous?.remove();
+            view.querySelector('.result-header').insertAdjacentHTML('afterend', scoreExplanation(comparison, true));
+            if (previous?.open) view.querySelector('.score-explanation').open = true;
+        }
         view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
         document.getElementById('similarity-breakdown').innerHTML = alignmentSummary(differences);
         document.getElementById('comparison-distance').textContent = secondEdition
-            ? `Distance ${formatSteps(distance, QuizScoring.pairUnits)} of ${maximum / QuizScoring.pairUnits} · Both systems’ cornerstones count`
+            ? `Distance ${formatSteps(distance, QuizScoring.pairUnits)} of ${maximum / QuizScoring.pairUnits}`
             : `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
         document.getElementById('comparison-details').innerHTML = [a, b].map(system =>
             `<article class="prose">

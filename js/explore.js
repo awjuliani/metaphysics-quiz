@@ -24,7 +24,7 @@ initDataLoader(({ systems, dimensions }) => {
                 return `<div><dt>${label}</dt><dd><a href="dimensions.html#${id}">${value}</a></dd></div>`;
             }
             const position = options.find(option => option.value === value);
-            return `<details class="placement"><summary><span>${label}</span><strong>${position.profile_label}</strong></summary>
+            return `<details class="placement"><summary><span class="axis-name">${label}${cornerstoneMark(system, id)}</span><strong>${position.profile_label}</strong></summary>
                 <p>${system.reasons[id]}</p><a href="dimensions.html#${id}">Explore ${label.toLowerCase()}</a></details>`;
         }).join('');
         article.innerHTML = `
@@ -33,7 +33,8 @@ initDataLoader(({ systems, dimensions }) => {
                 ${systemDescription(system)}
             </div>
             <div>
-                ${secondEdition ? profile : `<dl>${profile}</dl>`}
+                ${secondEdition ? `<div class="profile-key">${cornerstoneKey('Cornerstone')}
+                    <a href="improve.html#cornerstones">How we choose them</a></div>${profile}` : `<dl>${profile}</dl>`}
                 <div class="catalogue-actions">
                     <a class="action-link" href="${Catalogue.comparison(system.name)}">Compare</a>
                     <a class="action-link" href="${Catalogue.mapLink(system.name)}">View on map</a>

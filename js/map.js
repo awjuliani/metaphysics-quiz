@@ -403,6 +403,16 @@ function renderMap(container, data, neighbors, projection) {
             heading.textContent = system.name;
             summary.textContent = system.summary ?? system.description;
             document.getElementById('map-profile').href = Catalogue.profile(system.name);
+            if (secondEdition) {
+                let trios = detail.querySelector('.map-cornerstones');
+                if (!trios) {
+                    trios = document.createElement('details');
+                    trios.className = 'map-cornerstones';
+                    trios.innerHTML = `<summary>${cornerstoneKey('Three cornerstones')}</summary>`;
+                    detail.querySelector('.catalogue-actions').after(trios);
+                }
+                trios.replaceChildren(trios.firstElementChild, cornerstoneList(system));
+            }
             const title = matches.length === 1 ? 'Closest neighbor' : matches.length + ' closest neighbors';
             const score = Math.round(percentage) + '% similar · ' + steps(distance) + ' apart';
             const explanation = describeMatches(matches, neighbors);

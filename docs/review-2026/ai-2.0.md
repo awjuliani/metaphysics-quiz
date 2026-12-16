@@ -38,6 +38,8 @@ The [report](../../scripts/ai-v2.js) scores each valid quiz against all systems 
 
 A model is asked to choose in every round. A person volunteers a commitment. These measures describe different tasks. A direct explanation accompanies the system named in that request, even if the closest quiz match was different.
 
+On each model profile, the optional cornerstone breakdown shows the three positions of the closest system by average similarity. Include every joint leader. Each count uses runs with that exact answer divided by all complete quizzes for the version. The answers can match on different runs. Adjacent answers still contribute to similarity, and direct selections are independent of this breakdown.
+
 The Lineage chart and its average similarity table track the same systems across releases. Keep every version’s highest average similarity match, including ties. Fill any remaining places up to five by each other system’s highest unrounded average similarity on a single version. Keep ties at the cutoff and all leaders even if this takes the chart past five. A version without valid quizzes leaves a gap.
 
 The Families and Lineage matrices average similarity over pairs of complete quizzes. With no target system, all eleven dimensions have equal weight and the maximum Hamming distance is 22. Exclude self-pairs on the diagonal. With 20 valid quizzes per model there are 190 distinct pairs within a model and 400 across two models. No matrix crosses editions.

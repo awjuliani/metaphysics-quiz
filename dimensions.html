@@ -31,6 +31,10 @@
             initDataLoader(({ dimensions, systems }) => {
                 const catalogue = Catalogue.alphabetical(systems);
                 const container = document.getElementById('dimensions-container');
+                if (secondEdition) {
+                    document.querySelector('.page-heading').insertAdjacentHTML('beforeend',
+                        `<p class="small">${cornerstoneKey('A star marks a system for which this position is a cornerstone.')}</p>`);
+                }
                 document.getElementById('dimension-nav').innerHTML = dimensions
                     .map((d) => `<a href="#${d.id}">${d.label}</a>`)
                     .join('');
@@ -45,7 +49,7 @@
                             // Find matching systems for this option
                             const matchingSystems = catalogue.filter((sys) => sys.profile[dim.id] === opt.value);
                             const systemLinks = matchingSystems
-                                .map(({ name }) => `<a href="${Catalogue.profile(name)}" class="dim-system-link">${name}</a>`)
+                                .map(s => `<a href="${Catalogue.profile(s.name)}" class="dim-system-link">${s.name}${cornerstoneMark(s, dim.id)}</a>`)
                                 .join('');
 
                             return `

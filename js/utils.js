@@ -10,6 +10,64 @@ function revealChange(element) {
     );
 }
 
+// Mark a central position only in the context of the system that holds it.
+// The same four-point star appears in the guide and on the map.
+function cornerstoneStar(label = '') {
+    const accessible = label ? 'role="img" aria-label="' + label + '"' : 'aria-hidden="true"';
+    return `<svg class="cornerstone-star" viewBox="0 0 20 20" ${accessible}>
+        <path fill="currentColor" d="M10 0Q11.5 8.5 20 10Q11.5 11.5 10 20Q8.5 11.5 0 10Q8.5 8.5 10 0Z"/>
+    </svg>`;
+}
+
+function cornerstoneMark(system, axis) {
+    return secondEdition && QuizScoring.weight(system.id, axis) > QuizScoring.unitsPerStep
+        ? cornerstoneStar('Cornerstone') : '';
+}
+
+function cornerstoneKey(text) {
+    return `<span class="cornerstone-key">${cornerstoneStar()}${text}</span>`;
+}
+
+// Reuse the full catalog wording so “Both” and “Neither” make sense in isolation.
+function cornerstoneList(system) {
+    const list = document.createElement('dl');
+    list.className = 'cornerstone-list';
+    for (const dim of dimensions) {
+        if (QuizScoring.weight(system.id, dim.id) === QuizScoring.unitsPerStep) continue;
+        const option = dim.options.find(o => o.value === system.profile[dim.id]);
+        const row = document.createElement('div');
+        row.dataset.axis = dim.id;
+        row.innerHTML = `<dt>${dim.label}</dt><dd>${option.profile_label}</dd>`;
+        list.append(row);
+    }
+    return list;
+}
+
+// All relation counts refer to the original square. Show the added weight
+// separately, using integer scoring units throughout the calculation.
+function scoreExplanation(result, pair = false) {
+    const {distance, maximum, differences} = result;
+    const units = pair ? QuizScoring.pairUnits : QuizScoring.unitsPerStep;
+    const base = differences.reduce((sum, d) => sum + d.distance, 0);
+    const extra = distance - base * units;
+    const exact = differences.filter(d => d.cornerstone && !d.distance).length;
+    const label = pair ? 'Cornerstones and scoring' : `Exact on ${exact} of 3 cornerstones`;
+    const description = pair
+        ? 'A star marks one of a system’s three central answers. Each step costs an extra ⅙ when one side is starred, or an extra ⅓ when both are.'
+        : 'Stars mark this system’s three central answers. Each step away from a starred answer adds an extra ⅓ step.';
+    return `<details class="score-explanation">
+        <summary>${cornerstoneKey(label)}</summary>
+        <p>${description}</p>
+        <dl>
+            <div><dt>Steps across all answers</dt><dd>${base}</dd></div>
+            <div><dt>Extra for cornerstones</dt><dd>+ ${formatSteps(extra, units)}</dd></div>
+            <div><dt>Total distance</dt><dd>${formatSteps(distance, units)} of ${maximum / units}</dd></div>
+        </dl>
+        <p>Subtract the distance from ${maximum / units} to get ${formatSteps(maximum - distance, units)}.
+            That’s ${Math.round(result.percentage)}% of ${maximum / units}, rounded to the nearest percent.</p>
+    </details>`;
+}
+
 // Same orientation as the full-size tetralemma in How it works.
 const positionCorners = { '10': [5, 20], '11': [20, 5], '01': [35, 20], '00': [20, 35] };
 const relationLabels = ['Exact', 'Adjacent', 'Opposite'];

@@ -28,7 +28,10 @@ loadQuizData().then(({ systems, dimensions }) => {
         const statement = option.label;
         const release = 'v__SITE_VERSION__';
         const classification = `${system.name} · ${dimension.label} · ${positionName(option)}`;
-        document.getElementById('current-position').textContent = classification + ' · ' + release;
+        const position = document.getElementById('current-position');
+        position.textContent = classification + ' · ' + release;
+        const central = cornerstoneMark(system, dimension.id);
+        if (central) position.insertAdjacentHTML('beforeend', ' · ' + cornerstoneKey('Cornerstone'));
         document.getElementById('current-statement').textContent = statement;
         if (secondEdition) {
             const note = document.createElement('span');
@@ -41,6 +44,7 @@ loadQuizData().then(({ systems, dimensions }) => {
         draft.searchParams.set('body', [
             'Site version: ' + release,
             'Current classification: ' + classification,
+            ...(secondEdition ? ['Cornerstone: ' + (central ? 'Yes' : 'No')] : []),
             'Statement: ' + statement,
             '', 'Proposed position:', '', 'Reasoning:', '', 'Source and passage:', '',
         ].join('\n'));

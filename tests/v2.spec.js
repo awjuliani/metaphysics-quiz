@@ -70,7 +70,14 @@ test('v2 handles all nine leaders on a narrow screen', async ({page}) => {
     });
     const choices = page.locator('#result-choices button');
     await expect(choices).toHaveCount(9);
+    const calculation = page.locator('#result-calculation');
+    await calculation.locator('summary').click();
+    await expect(calculation.locator('dd')).toHaveText(['7', '+ ⅓', '7⅓ of 24']);
+    const marked = page.locator('#result-breakdown .axis-name:has(.cornerstone-star)');
+    await expect(marked).toHaveText(['Structure', 'Dynamics', 'Purpose']);
     await choices.last().click();
+    await expect(calculation.locator('details')).toHaveAttribute('open', '');
+    await expect(marked).toHaveText(['Ontology', 'Unity', 'Manifestation']);
     await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
     await expect(page.locator('#share-text')).toContainText('9 systems tied');
     await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
@@ -195,11 +202,19 @@ test('v2 guide scores all four corners using the v1.9 square', async ({page}) =>
     await expect(page.locator('#guide-dimensions details')).toHaveCount(11);
     await expect(page.locator('#guide-profile dd')).toHaveCount(11);
     await expect(page.locator('#trial-score')).toHaveText('96% similarity');
+    await expect(page.locator('#trial-core-score')).toHaveText('94% similarity');
+    await expect(page.locator('#trial-core-name .cornerstone-star')).toHaveCount(1);
+    await expect(page.locator('#trial-name .cornerstone-star')).toHaveCount(0);
     for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',96,'Adjacent'],['Matter',92,'Opposite'],['Both',96,'Adjacent']]) {
         await page.locator('[name="trial"][value="'+value+'"]').check();
         await expect(page.locator('#trial-score')).toHaveText(score+'% similarity');
         await expect(page.locator('#trial-relation')).toContainText(relation);
+        const core = {Exact:100, Adjacent:94, Opposite:89}[relation];
+        await expect(page.locator('#trial-core-score')).toHaveText(core+'% similarity');
     }
+    await page.locator('[name="trial"][value="Matter"]').check();
+    await page.locator('#restore-example').click();
+    await expect(page.locator('#trial-core-distance')).toHaveText('Distance 1⅓ of 24');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -309,6 +324,15 @@ test('the map and comparison agree on fractional distances in both directions', 
         await page.locator('#map-detail li a[href*="'+other+'"]').click();
         await expect(page.locator('.similarity-score')).toHaveText('95% Similar');
         await expect(page.locator('#comparison-distance')).toContainText('Distance 1⅙ of 24');
+        const calculation = page.locator('.score-explanation');
+        await calculation.locator('summary').click();
+        await expect(calculation.locator('dd')).toHaveText(['1', '+ ⅙', '1⅙ of 24']);
+        const row = page.locator('.comparison-row').filter({hasText:'Dynamics'});
+        await expect(row.locator('.pair-preview .system-label:has(.cornerstone-star)')).toHaveText('New Materialism');
+        await row.locator('summary').click();
+        await expect(row.locator('.statements .system-label:has(.cornerstone-star)')).toHaveText('New Materialism');
+        await page.locator('#differences-only').check();
+        await expect(calculation).toHaveAttribute('open','');
     }
 });
 
@@ -323,7 +347,60 @@ test('a quiz commitment uses the target system’s cornerstones and shows thirds
     await expect(page.locator('#result-score')).toHaveText('94% similarity');
     await expect(page.locator('#result-distance')).toHaveText('Distance 1⅓ of 24');
     await expect(page.locator('#result-gap')).toContainText('1⅓ steps');
+    await expect(page.locator('#result-calculation summary')).toContainText('Exact on 2 of 3');
+    await page.locator('#result-calculation summary').click();
+    await expect(page.locator('#result-calculation dd')).toHaveText(['1', '+ ⅓', '1⅓ of 24']);
     const rows = page.locator('#result-breakdown details');
     await expect(rows.filter({hasText:'Cornerstone ·'})).toHaveCount(3);
     await expect(rows.filter({hasText:'Dynamics'})).toContainText('Cornerstone · Distance 1⅓');
+});
+
+test('catalog, guide and dimensions mark the same 132 cornerstone placements', async ({page}) => {
+    const trios = require('../data/v2/cornerstones.json');
+    await page.setViewportSize({width:320,height:844});
+    await page.goto('/v2/explore.html');
+    const marks = page.locator('.placement [aria-label=Cornerstone]');
+    await expect(marks).toHaveCount(132);
+    const positions = await marks.evaluateAll(nodes => nodes.map(n => [
+        n.closest('article').id, n.parentElement.textContent.trim(), n.closest('summary').querySelector('strong').textContent
+    ]));
+    expect(positions).toEqual(systems.flatMap(s => questions.filter(d => Object.hasOwn(trios[s.id], d.id))
+        .map(d => [s.id, d.label, d.options.find(o => o.value === trios[s.id][d.id]).profile_label])));
+    await page.goto('/v2/improve.html#cornerstones');
+    await page.locator('#guide-system').selectOption('Spinozism');
+    await expect(page.locator('#guide-profile dt:has(.cornerstone-star)')).toHaveText(['Unity','Modality','Divinity']);
+    await page.goto('/v2/dimensions.html#modality');
+    await expect(page.locator('.dim-system-link [aria-label=Cornerstone]')).toHaveCount(132);
+    await expect(page.locator('#modality a[href$="#spinozism"] .cornerstone-star')).toHaveCount(1);
+    await page.goto('/v2/contribute.html?system=spinozism&dimension=modality#classification');
+    await expect(page.locator('#current-position')).toContainText('Cornerstone');
+    await page.locator('#correction-dimension').selectOption('purpose');
+    await expect(page.locator('#current-position')).not.toContainText('Cornerstone');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('the selected map star and model breakdown use the target system’s trios', async ({page}) => {
+    await page.setViewportSize({width:320,height:844});
+    await page.goto('/v2/map.html?system=spinozism');
+    await page.locator('.map-cornerstones summary').click();
+    const terms = page.locator('.map-cornerstones dt');
+    await expect(terms).toHaveText(['Unity','Modality','Divinity']);
+    await page.locator('#map-detail li button').filter({hasText:'Classical Daoism'}).click();
+    await expect(terms).toHaveText(['Manifestation','Character','Harmony']);
+    const response = await page.request.get('/v2/data/ai-v2.json');
+    const {series} = await response.json();
+    const sample = series.find(s=>s.version==='gpt-5.1');
+    const id = sample.summary.common.meanLeaders[0];
+    const target = systems.find(s=>s.id===id);
+    const trio = require('../data/v2/cornerstones.json')[id];
+    const runs = sample.runs.filter(r=>r.answers);
+    await page.goto('/v2/llm_results.html?model=gpt-5.1');
+    const detail = page.locator('.ai-cornerstones').first();
+    await expect(detail.locator('summary')).toContainText(target.name);
+    await detail.locator('summary').click();
+    const axes = questions.filter(d=>Object.hasOwn(trio,d.id));
+    await expect(detail.locator('dt')).toHaveText(axes.map(d=>d.label));
+    await expect(detail.locator('.ai-exact-count')).toHaveText(axes.map(d =>
+        runs.filter(r=>r.answers[d.id]===trio[d.id]).length + ' / ' + runs.length));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

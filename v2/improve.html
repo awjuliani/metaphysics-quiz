@@ -91,27 +91,38 @@
                 <div id="guide-dimensions"></div>
                 <a class="action-link" href="dimensions.html">Explore the dimensions in depth</a>
             </section>
-            <section class="columns method">
+            <section class="columns method" id="cornerstones">
                 <div class="prose">
-                    <h2>From positions to a system</h2>
+                    <h2>Profiles and cornerstones</h2>
                     <p>
                         Choose one position on each dimension and you have a <em>profile</em>. With four choices
                         for each of eleven questions, there are 4<sup>11</sup> = 4,194,304 possible profiles.
                     </p>
                     <p>
-                        We’ve also given each system in the catalog a profile. For example, Scientific
-                        Materialism takes a physicalist view of what exists and sees purpose as something people can
-                        give themselves.
+                        Each system in the catalog has a profile too. We’ve marked three of its answers
+                        as <strong>cornerstones</strong>. These are the positions we think best express
+                        what the system stands for.
                     </p>
                     <p>
-                        Each profile is one interpretation of a tradition. People within the same school can
-                        disagree about how to answer these questions.
+                        For example, Scientific Materialism holds that matter alone is fundamental,
+                        the world stands on its own and nature has no built-in purpose.
+                        Choose another system to see how its three priorities differ.
                     </p>
+                    <details class="selection-note">
+                        <summary>How did we choose the three?</summary>
+                        <p>We asked three AI reviewers to independently identify the central positions
+                            in each profile. We used their agreement as a starting point and made the final
+                            editorial choices, including the three for Nahua Process Metaphysics, which
+                            joined the catalog later.</p>
+                        <p>Each profile is one interpretation. You can open any position in the catalog
+                            to read our reasoning or <a href="contribute.html#classification">suggest a correction</a>.</p>
+                    </details>
                     <a class="action-link" href="explore.html">Browse catalog</a>
                 </div>
                 <div class="profile">
                     <label for="guide-system" class="eyebrow">Explore a system’s profile</label>
                     <select id="guide-system"></select>
+                    <p class="profile-key" id="guide-key"></p>
                     <dl id="guide-profile"></dl>
                     <a id="guide-system-link" class="action-link"></a>
                     <details>
@@ -131,10 +142,14 @@
                             <li><span><strong>Adjacent</strong> · Adjacent corners are one step apart. For example, <em>Mind alone</em> and <em>Neither</em> agree that matter is not fundamental.</span></li>
                             <li><span><strong>Opposite</strong> · Opposite corners are two steps apart. <em>Mind alone</em> and <em>Matter alone</em> are opposites, as are <em>Both</em> and <em>Neither</em>.</span></li>
                         </ul>
+                        <p>Each system has three central answers called <a href="#cornerstones">cornerstones</a>.
+                            A step away from one of them counts as <strong>1⅓ steps</strong>.
+                            An opposite answer on a cornerstone therefore adds 2⅔ steps.</p>
                     </div>
                     <div class="example prose">
                         <h3>Try it with matter and mind</h3>
-                        <p>On this question, Thomism answers Mind and Evolutionary Theism answers Both. The two profiles agree everywhere else. Change the second answer to see the effect.</p>
+                        <p>Both systems below answer <em>Mind alone</em>. It’s a cornerstone for
+                            Subjective Idealism. Try a different answer to see what that changes.</p>
                         <fieldset class="plain-diamond">
                             <legend class="sr-only">Try a different answer on ontology</legend>
                             <svg viewBox="55 25 190 190" aria-hidden="true">
@@ -158,24 +173,24 @@
                         </fieldset>
 
                         <div id="trial-result" role="status" aria-atomic="true">
-                            <p id="trial-name"></p>
                             <p id="trial-relation"></p>
-                            <p id="trial-score"></p>
-                            <p id="trial-distance"></p>
+                            <div class="trial-pair">
+                                <div><p id="trial-name"></p><p id="trial-score"></p><p id="trial-distance"></p></div>
+                                <div><p id="trial-core-name"></p><p id="trial-core-score"></p><p id="trial-core-distance"></p></div>
+                            </div>
                         </div>
+                        <p class="small center">Each example assumes that your other ten answers match that system exactly.</p>
                         <div class="action-links">
                             <button id="restore-example" class="outline">Reset example</button>
-                            <a class="action-link" href="compare.html?a=classical-theism&amp;b=evolutionary-theism&amp;differences=1">Compare systems</a>
+                            <a class="action-link" href="compare.html?a=classical-theism&amp;b=subjective-idealism">Compare full profiles</a>
                         </div>
                     </div>
                 </div>
                 <div class="reading prose">
-                    <h2>How much does each answer count?</h2>
-                    <p>Each system has three <strong>cornerstones</strong>, the answers that best express its central commitments.
-                        When you take the quiz, each step away from one of those answers counts as 1⅓ steps.
-                        Each other step counts as one.</p>
-                    <p>The greatest possible distance is 24 steps. If you agree everywhere except for one
-                        adjacent answer, your similarity is about 96%. If that answer is a cornerstone, it’s about 94%.</p>
+                    <h2>From distance to similarity</h2>
+                    <p>Start at 100% similarity. The farther apart your answers are, the lower the score.
+                        A distance of 6 out of 24 steps puts you a quarter of the way from a perfect match,
+                        so your similarity is 75%.</p>
                     <p>When comparing two systems, we give them equal say. A step counts as 1 when neither
                         treats the question as a cornerstone, 1⅙ when only one does, and 1⅓ when both do.
                         The system map uses the same comparison.</p>

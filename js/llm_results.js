@@ -328,6 +328,23 @@
             if (omitted) source.append(' · ' + entry.quotes.length + ' of ' + entry.valid + ' explanations published');
             container.insertBefore(source, findings);
         }
+        if (secondEdition && entry.total) {
+            for (const id of leaders(entry, 0)) {
+                const system = systems.find(s => s.id === id);
+                const summary = el('summary');
+                summary.innerHTML = cornerstoneKey(system.name + ' · Cornerstone matches');
+                const list = cornerstoneList(system);
+                for (const item of list.children) {
+                    const axis = item.dataset.axis;
+                    const answer = entry.answers.find(a => a.dim.id === axis);
+                    const count = answer.counts[system.profile[axis]];
+                    item.append(el('dd', 'ai-exact-count', count + ' / ' + entry.total));
+                }
+                container.append(el('details', 'ai-cornerstones', summary,
+                    el('p', 'small', 'These counts show exact matches on the system’s three central answers. Adjacent answers still earn partial credit in the overall score.'),
+                    list));
+            }
+        }
         if (entry.quotes.length) container.append(quotes(entry));
         if (entry.total) dimensionGrid(entry);
         else container.append(note('No valid quizzes were recorded. Direct responses are counted separately.'));

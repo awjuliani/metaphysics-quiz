@@ -289,6 +289,12 @@ function showBreakdown(match, view, matches) {
     if (matches.length > 1) showComparison(system, matches);
     document.querySelector('#result-source em').textContent = system.primary_source;
     document.getElementById('result-alignment').innerHTML = alignmentSummary(differences);
+    if (secondEdition) {
+        const calculation = document.getElementById('result-calculation');
+        const open = calculation.firstElementChild?.open;
+        calculation.innerHTML = scoreExplanation(match);
+        if (open) calculation.firstElementChild.open = true;
+    }
     const list = document.getElementById('result-breakdown');
     list.replaceChildren();
     for (const { id, distance, cornerstone, weightedDistance } of differences) {
@@ -307,7 +313,7 @@ function showBreakdown(match, view, matches) {
             explanation += `<p class="reason">${system.reasons[id]}</p>
                 <p class="small">${cornerstone ? 'Cornerstone · ' : ''}Distance ${formatSteps(weightedDistance, QuizScoring.unitsPerStep)}</p>`;
         }
-        li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${positionName(option)}</strong>
+        li.innerHTML = `<details><summary><span class="axis-name">${dim.label}${cornerstoneMark(system, id)}</span><strong>${positionName(option)}</strong>
           ${positionRelation(id, userAnswers[id], position)}</summary>
           ${explanation}
           <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"

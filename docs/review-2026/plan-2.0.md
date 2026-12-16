@@ -27,7 +27,7 @@ Use separate controls for choosing an answer and opening its example. Expanding 
 | 2.0F2 · Cornerstones · complete | Record [three central answers per system](taxonomy-2.0/cornerstone-decisions.md) in the [cornerstone data](../../data/v2/cornerstones.json). | Validate all 132 selections against the profiles and check that all 44 unordered trios differ. Scoring remains at 22 steps. |
 | 2.0F3 · Weighting · complete offline | [Evaluate 1⅓× cornerstone weighting](taxonomy-2.0/cornerstone-weighting.md) for quiz matching. | Verify all 4,194,304 answer patterns, replay 535 saved quizzes and cross-check community aggregates. |
 | 2.0F4 · Preview integration · complete | Switch quiz matching, AI reporting and community scoring together. Keep peer comparisons symmetric. | Isolate weighted counters, preserve historical scores and check exact ties, percentages and explanations across the preview. |
-| 2.0G · Presentation | Explain cornerstones and the scoring rule throughout the site. | Verify the examples and results on mobile and desktop. |
+| 2.0G · Presentation · local preview | Explain [cornerstones](#showing-cornerstones) and the scoring rule throughout the site. | Verify the examples, tied results and all 132 markers on mobile and desktop. |
 | 2.0H · Release | Prepare methodology, change log, versioned assets, CI, deployment and rollback. | Rehearse from a clean checkout. Verify the compatible service before switching Pages. Check both editions and preserve their separate results through recovery. |
 
 ## Editorial review
@@ -75,6 +75,16 @@ Run `node scripts/audit-v2.js` for both sets of outcomes and `npm test` for regr
 | Fewest sole wins for any one system | 4,602 | 16,702 |
 
 These counts give each possible profile equal weight. They do not estimate the distribution of visitors. Recheck the map, AI report and community counters whenever the profiles or trios change.
+
+## Showing cornerstones
+
+The gold four-point star marks a central answer for the system next to it. Keep all stars and scoring hints off the quiz questions. The catalog, dimension pages, guide, comparison, results and correction form use the same validated trios. The selected map star has an optional list of its three positions.
+
+In [How it works](http://127.0.0.1:8768/v2/improve.html#scoring), the two examples hold the other ten answers equal to each target separately. Thomism and Subjective Idealism both answer Mind alone. Only the latter treats Ontology as a cornerstone. Choosing Both gives 96% and 94% respectively. Choosing Matter alone gives 92% and 89%.
+
+Quiz and comparison details show the ordinary step count, the extra distance on cornerstones and the resulting percentage. The calculation follows the selected system, including when switching between tied results. Filtering a comparison to differences leaves the total intact.
+
+AI Perspectives shows exact response counts for the three central answers of each closest system by average similarity. The stars describe the target system. Models and respondents have no designated trios of their own.
 
 ## System map
 
