@@ -64,7 +64,7 @@ The [F3 study](taxonomy-2.0/cornerstone-weighting.md) compares all possible resp
 - **Compare Systems and map.** Use `compareSystems` or `rankPeers` on the same matcher. Sum both directional distances in sixths of a step out of 144, equivalent to averaging both scores. Both quiz and system distances display in steps out of 24.
 - **Model profile matrices.** Compare the answers on equal terms with ordinary 22-bit Hamming distance. The optional commitment never influences a score.
 
-The [Python adapter](../../scripts/scoring.py) defaults to v1. With `edition="v2"`, `score` uses the current weighted rule and `score-equal` reproduces the baseline. The public build still serves v1.9.1.
+The [Python adapter](../../scripts/scoring.py) defaults to v1. With `edition="v2"`, `score` uses the current weighted rule and `score-equal` reproduces the baseline. The two-edition build keeps v1.9.1 under `v1/`.
 
 Run `node scripts/audit-v2.js` for both sets of outcomes and `npm test` for regression checks. The distance digests cover one byte per system in catalogue order, varying the last question fastest.
 
