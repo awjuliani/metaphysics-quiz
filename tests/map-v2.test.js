@@ -13,10 +13,11 @@ function outgoing(edges, i) {
 
 test('the revised overview has a visible closest match for every star and retains all mutual links', () => {
     assert.equal(metrics.misses, 0);
-    assert.equal(metrics.total, 77);
-    assert.equal(metrics.ties, 63);
-    assert.equal(links.length, 61);
+    assert.equal(metrics.total, 98);
+    assert.equal(metrics.ties, 73);
+    assert.equal(links.length, 74);
     assert.equal(overview.length, 54);
+    assert.equal(links.filter(l => l.mutual).length, 24);
     assert.deepEqual(overview.filter(l => l.mutual), links.filter(l => l.mutual));
     assert.deepEqual(crossings(points, overview), []);
     assert(display.overviewAngles.minimumDegrees >= 40);
@@ -28,11 +29,17 @@ test('the revised overview has a visible closest match for every star and retain
     }
 });
 
-test('each focus shows every exact match without crossing any background links', () => {
+test('each focus shows every closest match without crossing any background links', () => {
     for (const [i, system] of systems.entries()) {
         const visible = visibleLinks(map, i);
         assert.deepEqual(outgoing(visible, i), nearest[i], system.name);
         assert.deepEqual(crossings(points, visible), [], system.name);
     }
     assert.deepEqual(visibleLinks(map), overview);
+});
+
+test('the one-way example on the map holds under the current scoring rule', () => {
+    const peers = id => nearest[systems.findIndex(s => s.id === id)].map(i => systems[i].id);
+    assert.deepEqual(peers('spinozism'), ['holographic-monism', 'taoism', 'epicureanism', 'zero-ontology']);
+    assert.deepEqual(peers('epicureanism'), ['jainism']);
 });

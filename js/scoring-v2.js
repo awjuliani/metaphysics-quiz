@@ -64,10 +64,8 @@ function createV2Scoring(dimensions) {
 
     function dimensionDistance(id, left, right) {
         const a = code(id, left), b = code(id, right);
-        // Equal sets include two empty sets. Unequal sets intersect only if
-        // one is Both and the other affirms a single pole.
-        if (a === b) return 0;
-        return (parseInt(a, 2) & parseInt(b, 2)) ? 1 : 2;
+        // As in v1.9, each differing bit costs one step along the square.
+        return Number(a[0] !== b[0]) + Number(a[1] !== b[1]);
     }
 
     function similarity(distance) {
@@ -84,7 +82,7 @@ function createV2Scoring(dimensions) {
         const differences = axes.map(id => {
             const cost = dimensionDistance(id, left[id], right[id]);
             distance += cost;
-            return {id, distance: cost, category: ['exact', 'partial', 'no-overlap'][cost]};
+            return {id, distance: cost, category: ['exact', 'adjacent', 'opposite'][cost]};
         });
         return {distance, maximum, percentage: similarity(distance), differences};
     }

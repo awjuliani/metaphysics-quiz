@@ -2,7 +2,7 @@
 
 **T5 · All 44 profiles complete.** [Quiz wording](quiz-wording-review.md) · [Classification wording](t5.md) · [Editorial decisions](classification-t5/decisions.md) · [2.0B Divinity decisions](divinity-review.md) · [Current catalogue](../../../data/v2/systems.json)
 
-**System map · [Revised projection](divinity-review.md#projection-for-review)** uses the updated Jaccard distances. The overview and each selected neighborhood have zero line crossings. [Layout B](classification-t5/README.md#t5-reference-map) preserves the earlier catalogue for comparison. The public site still uses v1.
+**System map · [Hamming projection](../plan-2.0.md#hamming-map)** uses the revised [Spinozism placement](spinoza-review.md). The overview and each selected neighborhood have zero line crossings. The [Divinity review](divinity-review.md#projection-for-review) and [Layout B](classification-t5/README.md#t5-reference-map) document earlier projections. The public site still uses v1.
 
 ## Catalogue decisions for v2
 
@@ -29,7 +29,7 @@ Use Aristotle’s own mature metaphysics, with [*Metaphysics* XII](https://class
 
 ## Second edition
 
-The published v1.9.1 map uses eight dimensions and Hamming distance. The research draft uses eleven questions and **mean per-dimension Jaccard distance**.
+The published v1.9.1 map and second edition preview both use **Hamming distance**. The preview compares 22 bits across eleven dimensions. See the [three-rule comparison](scoring-comparison.md) for the decision.
 
 The [release plan and editorial guide](../plan-2.0.md) tracks implementation. The [completed research catalogue](classification-t5/catalogue.json) and original review register preserve the decisions and the votes before adjudication separately.
 

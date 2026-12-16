@@ -123,13 +123,13 @@
             <section id="scoring">
                 <div class="columns method">
                     <div class="prose">
-                        <h2>How much do two answers share?</h2>
-                        <p>Compare the ideas each answer includes. The square shows the four choices.
-                            The length of a line on the square doesn’t determine the score.</p>
+                        <h2>How close are two answers?</h2>
+                        <p>Each corner of the square represents an answer. Count how many steps along
+                            the edges it takes to get from one answer to the other.</p>
                         <ul class="steps">
-                            <li><span><strong>Exact</strong> · The same answer earns one point. This includes two people who both choose Neither.</span></li>
-                            <li><span><strong>Partial</strong> · Choosing <em>Both</em> shares one idea with either single choice. That earns half a point.</span></li>
-                            <li><span><strong>No overlap</strong> · Different answers that share no idea earn zero points. Choosing <em>Neither</em> earns zero against any other answer.</span></li>
+                            <li><span><strong>Exact</strong> · The same corner earns one point.</span></li>
+                            <li><span><strong>Adjacent</strong> · Corners one step apart earn half a point. For example, <em>Mind alone</em> and <em>Neither</em> agree that matter is not fundamental.</span></li>
+                            <li><span><strong>Opposite</strong> · Corners two steps apart earn zero points. <em>Mind alone</em> and <em>Matter alone</em> are opposites, as are <em>Both</em> and <em>Neither</em>.</span></li>
                         </ul>
                     </div>
                     <div class="example prose">
@@ -172,13 +172,13 @@
                 <div class="reading prose">
                     <h2>How do the points add up?</h2>
                     <p>Each question counts equally. Divide the points earned by eleven and multiply by 100.
-                        Ten exact answers and one partial match give 10½ points out of 11, or about 95% similarity.</p>
+                        Ten exact answers and one adjacent match give 10½ points out of 11, or about 95% similarity.</p>
                     <details id="mathematics">
                         <summary>The mathematics of the score</summary>
-                        <p>We use Jaccard similarity on each dimension. Count the ideas affirmed by both answers
-                            and divide by the number affirmed by either. For example, Mind and Both share one
-                            of two ideas. When both answers are Neither, we count them as an exact match.</p>
-                        <p>Each half point lost adds one step of distance. A full profile can be up to 22 steps away.
+                        <p>Each answer records two yes-or-no choices. For ontology, is matter fundamental?
+                            Is mind fundamental? <em>Both</em> means yes to each. <em>Neither</em> means no to each.</p>
+                        <p>Across eleven questions there are 22 choices. The number that differ is the
+                            <em>Hamming distance</em>. The percentage that agree is the similarity score.
                             We rank profiles by their exact distances and round percentages only for display.</p>
                     </details>
                 </div>

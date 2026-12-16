@@ -12,8 +12,7 @@ function revealChange(element) {
 
 // Same orientation as the full-size tetralemma in How it works.
 const positionCorners = { '10': [5, 20], '11': [20, 5], '01': [35, 20], '00': [20, 35] };
-const relationLabels = document.documentElement.dataset.edition === 'v2'
-    ? ['Exact', 'Partial', 'No overlap'] : ['Exact', 'Adjacent', 'Opposite'];
+const relationLabels = ['Exact', 'Adjacent', 'Opposite'];
 
 function positionDiagram(first, second) {
     const [x, y] = positionCorners[first];
@@ -41,7 +40,7 @@ function positionRelation(id, first, second) {
 
 // Totals and definitions illustrate the three distances from a fixed example corner.
 function relationExample(distance) {
-    return positionDiagram('10', ['10', secondEdition ? '11' : '00', '01'][distance]);
+    return positionDiagram('10', ['10', '00', '01'][distance]);
 }
 
 function alignmentSummary(differences) {

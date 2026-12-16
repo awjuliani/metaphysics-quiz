@@ -30,8 +30,11 @@ test('the quiz matches approved reader wording and keeps the original T5 answer 
 });
 
 test('all 484 notes match the approved placements and detect stale or missing content', () => {
-    // Preserve the research snapshot. Only these six 2.0B placements supersede it.
+    // Preserve the research snapshot. Apply the six Divinity decisions and the Spinoza reading.
     const approved = structuredClone(require(research + 'classification-t5/catalogue.json'));
+    const spinoza = approved.find(s => s.id === 'spinozism');
+    assert.equal(spinoza.profile.ontology, 'Both');
+    spinoza.profile.ontology = 'Neither';
     for (const id of ['abhidharma', 'madhyamaka', 'samkhya', 'yogacara', 'gnosticism', 'platonism']) {
         const {profile} = approved.find(s => s.id === id);
         const within = ['gnosticism', 'platonism'].includes(id);
@@ -54,16 +57,15 @@ test('all 484 notes match the approved placements and detect stale or missing co
     assert.throws(() => validateNotes(copy), /Incomplete/);
 });
 
-test('all 176 pairs implement Jaccard distance, independent of question and answer order', () => {
+test('all 176 pairs follow the v1.9 square, independent of question and answer order', () => {
     const shuffled = structuredClone(dimensions).reverse();
     for (const d of shuffled) d.options.reverse();
     const other = createScorer(shuffled);
-    const sets = [[0], [1], [0, 1], []];
+    const v1 = require('../js/distance-calc');
+    const corners = ['Physicalism', 'Idealism', 'Dualism', 'Neutral Monism'];
     for (const {id, options} of dimensions) {
         for (const [i, a] of options.entries()) for (const [j, b] of options.entries()) {
-            const union = new Set([...sets[i], ...sets[j]]).size;
-            const intersection = sets[i].filter(x => sets[j].includes(x)).length;
-            const cost = union ? 2 * (1 - intersection / union) : 0;
+            const cost = v1.dimensionDistance('ontology', corners[i], corners[j]);
             assert.equal(scoring.dimensionDistance(id, a.value, b.value), cost);
             assert.equal(other.dimensionDistance(id, a.value, b.value), cost);
         }
@@ -84,9 +86,10 @@ test('the distance matrix matches the refitted map and every system wins its own
     const a = systems.find(s => s.name === 'Thomism'), b = systems.find(s => s.name === 'Hermeticism');
     const match = scoring.compare(a.profile, b.profile);
     assert.equal(match.percentage, 2100 / 22);
-    assert.deepEqual(match.differences.filter(d => d.distance), [{id:'structure', distance:1, category:'partial'}]);
-    const tie = scoring.rank({...a.profile, structure:'Neither'}, systems);
-    assert(tie.some(g => [a, b].every(s => g.matches.some(m => m.system === s))));
+    assert.deepEqual(match.differences.filter(d => d.distance), [{id:'structure', distance:1, category:'adjacent'}]);
+    const neither = {...a.profile, structure:'Neither'};
+    assert.equal(scoring.compare(neither, a.profile).distance, 2);
+    assert.equal(scoring.compare(neither, b.profile).distance, 1);
 });
 
 test('the two editions reject each other’s answers and malformed inputs', () => {
@@ -104,18 +107,18 @@ test('the two editions reject each other’s answers and malformed inputs', () =
     for (const invalid of [-1, 23, NaN, 1.2]) assert.throws(() => scoring.similarity(invalid));
 });
 
-test('every T5 response against all 44 profiles matches independent set arithmetic', () => {
+test('every T5 response against all 44 profiles matches the 22-bit XOR audit', () => {
     assert.deepEqual(audit(), {
-        total: 4194304, tied: 1632402, largestTie: 17, winningSets: 50959, smallestSoleCount: 7439,
-        distanceHash: '13165fb7e7c9b4a05e68b75d42631fa1be1240adbb6dc574920ba352353060c6'
+        total: 4194304, tied: 1815087, largestTie: 18, winningSets: 22751, smallestSoleCount: 4602,
+        distanceHash: 'b751ddb545ffee5ab360b368b54ef46e5a8da05b95cf7c4255fd59f0200772e7'
     });
 });
 
-test('a reachable 17-way tie keeps every leader in the closest group', () => {
+test('a reachable 18-way tie keeps every leader in the closest group', () => {
     const group = scoring.rank({
-        ontology:'Both', unity:'Neither', structure:'Neither', manifestation:'Ground', dynamics:'Both',
-        modality:'Both', purpose:'Neither', divinity:'Beyond', character:'Neither', goodness:'Both', harmony:'Conflict'
+        ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
+        modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'
     }, systems)[0];
-    assert.equal(group.matches.length, 17);
-    assert.equal(group.distance, 12);
+    assert.equal(group.matches.length, 18);
+    assert.equal(group.distance, 8);
 });

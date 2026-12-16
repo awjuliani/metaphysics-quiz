@@ -52,26 +52,26 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await expect(page.locator('#result-breakdown .reason').first()).toHaveText(notes[thomism.id].ontology.why);
     await page.locator('#show-commitment-btn').click();
     await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 22');
-    await expect(page.locator('#result-breakdown .position-relation').first()).toContainText('Partial');
+    await expect(page.locator('#result-breakdown .position-relation').first()).toContainText('Adjacent');
     await checkRelationColumn(page, '#result-breakdown', 11);
 });
 
-test('v2 handles all 17 leaders on a narrow screen', async ({page}) => {
+test('v2 handles all 18 leaders on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:320, height:820});
     await page.goto('/v2/quiz.html');
     await page.locator('#skip-commitment-btn').click();
     await answerQuiz(page, {
-        ontology:'Both', unity:'Neither', structure:'Neither', manifestation:'Ground', dynamics:'Both',
-        modality:'Both', purpose:'Neither', divinity:'Beyond', character:'Neither', goodness:'Both', harmony:'Conflict'
+        ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
+        modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'
     });
     const choices = page.locator('#result-choices button');
-    await expect(choices).toHaveCount(17);
+    await expect(choices).toHaveCount(18);
     await choices.last().click();
     await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
-    await expect(page.locator('#share-text')).toContainText('17 systems tied');
+    await expect(page.locator('#share-text')).toContainText('18 systems tied');
     await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await checkDistanceShading(page, ['Exact', 'Partial', 'No overlap']);
+    await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite']);
 });
 
 test('Purpose keeps its scoring keys and shows the revised names across the site', async ({page}) => {
@@ -154,7 +154,7 @@ test('v2 comparisons keep the same distance shading when filtered and expanded',
     await page.goto('/v2/compare.html?a=deism&b=advaita-vedanta');
     const rows = page.locator('.comparison-row');
     await expect(rows).toHaveCount(11);
-    await checkDistanceShading(page, ['Exact', 'Partial', 'No overlap'], '.comparison-row');
+    await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite'], '.comparison-row');
     const colors = () => rows.evaluateAll(items => items
         .filter(row => row.dataset.distance !== '0')
         .map(row => getComputedStyle(row).backgroundColor));
@@ -180,7 +180,7 @@ test('How it works lists each page once and direct links still reach scoring', a
     }
 });
 
-test('v2 guide illustrates exact, partial and no overlap with the real scorer', async ({page}) => {
+test('v2 guide scores all four corners using the v1.9 square', async ({page}) => {
     await page.setViewportSize({width:320,height:840});
     await page.goto('/v2/');
     await expect(page.locator('.system-count')).toHaveText('44');
@@ -188,7 +188,7 @@ test('v2 guide illustrates exact, partial and no overlap with the real scorer', 
     await expect(page.locator('#guide-dimensions details')).toHaveCount(11);
     await expect(page.locator('#guide-profile dd')).toHaveCount(11);
     await expect(page.locator('#trial-score')).toHaveText('95% similarity');
-    for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',91,'No overlap'],['Both',95,'Partial']]) {
+    for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',95,'Adjacent'],['Matter',91,'Opposite'],['Both',95,'Adjacent']]) {
         await page.locator('[name="trial"][value="'+value+'"]').check();
         await expect(page.locator('#trial-score')).toHaveText(score+'% similarity');
         await expect(page.locator('#trial-relation')).toContainText(relation);
@@ -239,7 +239,7 @@ for (const width of [320, 390, 1280]) {
         await page.goto('/v2/map.html');
         const nodes = page.locator('.system-node');
         await expect(nodes).toHaveCount(44);
-        await expect(page.locator('.map-edge')).toHaveCount(61);
+        await expect(page.locator('.map-edge')).toHaveCount(74);
         await expect(page.locator('.map-edge:visible')).toHaveCount(54);
         const views = await nodes.evaluateAll(nodes => nodes.map(node => {
             node.click();

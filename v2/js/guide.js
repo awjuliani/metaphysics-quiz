@@ -57,7 +57,7 @@ initDataLoader(({ dimensions, systems }) => {
     showSystem();
 
     document.querySelectorAll('#scoring .steps li').forEach((item, distance) => {
-        item.insertAdjacentHTML('beforeend', relationExample(distance));
+        item.insertAdjacentHTML('beforeend', positionDiagram('01', ['01', '00', '10'][distance]));
     });
     const trial = document.querySelector('#scoring .plain-diamond');
     const reset = document.getElementById('restore-example');
@@ -70,7 +70,7 @@ initDataLoader(({ dimensions, systems }) => {
         reset.disabled = original;
         document.getElementById('trial-name').textContent = original ? second.name : 'Hypothetical profile';
         document.getElementById('trial-relation').innerHTML =
-            first.profile.ontology + ' and ' + value + ' · ' + positionRelation('ontology', first.profile.ontology, value);
+            first.profile.ontology + ' vs. ' + value + ' · ' + positionRelation('ontology', first.profile.ontology, value);
         document.getElementById('trial-score').textContent = Math.round(result.percentage) + '% similarity';
         document.getElementById('trial-distance').textContent =
             (result.maximum - result.distance) / 2 + ' of 11 points · Distance ' + result.distance + ' of 22';
