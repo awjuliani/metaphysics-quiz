@@ -1,7 +1,7 @@
 {
   "seed": 10,
   "spread": 2.3,
-  "distanceSha256": "fd326fe46ea1c6b5ee185cabd27b96a7c72ef9703b9f7846e9ef60bf6e0cfaa6",
+  "distanceSha256": "612110621b2e839fab5c25465582a1232b490af7d197493083bb6605bdc4abc0",
   "focusOnly": [
     ["advaita-vedanta", "gnosticism"],
     ["analytic-panpsychism", "epicureanism"],
@@ -21,8 +21,7 @@
     ["neoplatonism", "hermeticism"],
     ["platonism", "neoplatonism"],
     ["pure-land-buddhism", "huayan"],
-    ["stoicism", "evolutionary-theism"],
-    ["zero-ontology", "epicureanism"]
+    ["stoicism", "evolutionary-theism"]
   ],
   "points": {
     "abhidharma": [0.0389258, 0.27495101],
@@ -42,7 +41,7 @@
     "epicureanism": [-0.01741735, 0.1878972],
     "evolutionary-theism": [-0.2505948, -0.09029975],
     "gnosticism": [-0.07394406, -0.33464826],
-    "heracliteanism": [0.04058111, 0.09455189],
+    "heracliteanism": [0.198, 0.242],
     "hermeticism": [-0.17491668, -0.22219773],
     "huayan": [0.02078494, -0.0133661],
     "jainism": [-0.09877429, 0.23758927],
@@ -51,6 +50,7 @@
     "madhyamaka": [0.49838785, 0.2578954],
     "metaphysical-pessimism": [0.5, 0.09165341],
     "monadology": [-0.42178776, -0.42150415],
+    "nahua-process-metaphysics": [0.147, 0.29],
     "neo-confucianism": [0.11787289, -0.04366425],
     "neoplatonism": [-0.0550415, -0.09102088],
     "new-materialism": [0.12880919, 0.46288935],
@@ -67,7 +67,6 @@
     "transcendental-empiricism": [0.26703534, 0.42019733],
     "theistic-vedanta": [-0.32247897, -0.1605593],
     "yogacara": [0.34060783, 0.14936037],
-    "zero-ontology": [0.18045002, 0.24405911],
     "zoroastrianism": [-0.20299531, -0.32675729]
   }
 }

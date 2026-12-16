@@ -37,7 +37,14 @@ class StudyTests(unittest.TestCase):
         plan = planner.plan(spec)
         self.assertEqual(plan["conditions"]["revised"]["protocol"], "revised-2")
         self.assertEqual(plan["totalRequests"], 40)
-        self.assertEqual(plan["schedule"], planner.plan(config("v2/pilot"))["schedule"])
+        old = planner.plan(config("v2/pilot"))
+        self.assertEqual(old["planHash"], "4bbf8662dfe97f58a89a08e0955729115dc5ff534d0527fb6d6abb2f101e1900")
+        self.assertEqual(plan["catalogue"], "v2-44-nahua")
+        for original, current in zip(old["schedule"], plan["schedule"]):
+            self.assertEqual(original["requests"][1], current["requests"][1])
+            self.assertEqual(current["order"]["direct"], [
+                "nahua-process-metaphysics" if key == "zero-ontology" else key
+                for key in original["order"]["direct"]])
         dims, systems, ids, _ = planner.catalogue("v2")
         self.assertEqual((len(dims), len(systems), ids["Thomism"]), (11, 44, "classical-theism"))
         for run in plan["schedule"]:

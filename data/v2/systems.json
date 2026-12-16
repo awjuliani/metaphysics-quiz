@@ -546,6 +546,33 @@
     }
   },
   {
+    "id": "nahua-process-metaphysics",
+    "name": "Nahua Process Metaphysics",
+    "summary": "In James Maffie’s reading of Mexica thought, reality is one sacred activity. Opposing forces compete and sustain each other.",
+    "description": "James Maffie interprets historical Mexica thought through teotl, the sacred activity that continually shapes and reshapes the world. Think of weaving. Threads pull in different directions, yet their tension helps form a single cloth. In much the same way, opposing movements like birth and death depend on each other.",
+    "primary_source": "Aztec Philosophy: Understanding a World in Motion by James Maffie",
+    "aliases": [
+      "Nahua",
+      "Mexica",
+      "Aztec philosophy",
+      "teotl",
+      "teōtl"
+    ],
+    "profile": {
+      "ontology": "Neither",
+      "unity": "Both",
+      "structure": "Relations",
+      "manifestation": "World",
+      "dynamics": "Becoming",
+      "modality": "Both",
+      "purpose": "Neither",
+      "divinity": "Within",
+      "character": "Impersonal",
+      "goodness": "Neither",
+      "harmony": "Both"
+    }
+  },
+  {
     "id": "neo-confucianism",
     "name": "Neo-Confucianism",
     "summary": "For Zhu Xi, each thing has an underlying pattern and a vital activity that gives it concrete form.",
@@ -878,27 +905,6 @@
       "modality": "Both",
       "purpose": "Neither",
       "divinity": "Within",
-      "character": "Impersonal",
-      "goodness": "Neither",
-      "harmony": "Neither"
-    }
-  },
-  {
-    "id": "zero-ontology",
-    "name": "Zero Ontology",
-    "summary": "David Pearce asks how a world rich in detail could arise if reality as a whole contains zero net information.",
-    "description": "Why is there something rather than nothing? David Pearce speculates that reality as a whole might contain zero net information. In his reading of many-worlds quantum mechanics, observers can experience a richly detailed world even if the total state singles out no particular outcome. This conjecture is distinct from his further proposal that physical reality is intrinsically experiential.",
-    "primary_source": "“Why Is There Something Rather Than Nothing?” by David Pearce",
-    "aliases": [],
-    "profile": {
-      "ontology": "Matter",
-      "unity": "Both",
-      "structure": "Neither",
-      "manifestation": "World",
-      "dynamics": "Both",
-      "modality": "Necessity",
-      "purpose": "Neither",
-      "divinity": "Neither",
       "character": "Impersonal",
       "goodness": "Neither",
       "harmony": "Neither"

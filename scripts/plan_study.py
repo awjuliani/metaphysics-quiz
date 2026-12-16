@@ -59,16 +59,18 @@ def digest(value):
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
-def catalogue(edition="v1"):
+def catalogue(edition="v1", *, original=False):
     if edition == "v2":
-        inputs = {}
-        for name in ("dimensions", "systems"):
-            path = f"data/v2/{name}.json"
-            inputs[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-        if inputs != scoring.load_json(ROOT / "studies/v2/inputs.json"):
+        # Reproduce the original plan hash, including the paths used at collection.
+        frozen = ROOT / "studies/v2/original"
+        source = frozen if original else ROOT / "data/v2"
+        questions = ROOT / "data/v2/dimensions.json"
+        inputs = {"data/v2/dimensions.json": hashlib.sha256(questions.read_bytes()).hexdigest(),
+                  "data/v2/systems.json": hashlib.sha256((source / "systems.json").read_bytes()).hexdigest()}
+        if inputs != scoring.load_json((frozen if original else ROOT / "studies/v2") / "inputs.json"):
             raise ValueError("Second-edition inputs changed since the protocol was frozen")
-        dimensions = scoring.load_json(ROOT / "data/v2/dimensions.json")
-        systems = scoring.load_json(ROOT / "data/v2/systems.json")
+        dimensions = scoring.load_json(questions)
+        systems = scoring.load_json(source / "systems.json")
         ids = scoring.evaluate("system-ids", dimensions, systems, edition=edition)
         if len(ids) != 44 or len(systems) != 44:
             raise ValueError("Expected the 44 distinct second-edition system names")
@@ -210,7 +212,13 @@ def render_step(run, step, earlier=()):
 def plan(config):
     count, arms = validate(config)
     edition = config.get("edition", "v1")
-    dimensions, systems, ids, inputs = catalogue(edition)
+    original = edition == "v2" and config["study"] in scoring.load_json(ROOT / "studies/v2/original/studies.json")
+    dimensions, systems, ids, inputs = catalogue(edition, original=original)
+    if edition == "v2" and not original:
+        # Keep the same randomized slot for each of the 43 returning names.
+        by_id = {s["id"]: s for s in systems}
+        systems = [by_id["nahua-process-metaphysics" if s["id"] == "zero-ontology" else s["id"]]
+                   for s in scoring.load_json(ROOT / "studies/v2/original/systems.json")]
     seed = config["seed"]
     runs = []
     totals = dict.fromkeys(arms, 0)
@@ -235,7 +243,7 @@ def plan(config):
         "schedule": runs,
     }
     if edition == "v2":
-        body.update(questionnaire="v2", catalogue="v2-44", scoring="v2-hamming")
+        body.update(questionnaire="v2", catalogue="v2-44" if original else "v2-44-nahua", scoring="v2-hamming")
         body["conditions"]["revised"]["protocol"] = "revised-2"
     return dict(body, planHash=digest(body))
 

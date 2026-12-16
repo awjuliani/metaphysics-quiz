@@ -45,7 +45,8 @@ The draft draws on the three existing classification reviews and the final edito
 4. **Stopping point.** The 2.0B pass closes the classification discussion. If a final proofread is useful, give each reader a separate set of text, ask only for specific confusing phrases and short replacements, and keep the meaning fixed. No reclassification or new research round is planned.
 5. **Quiz read-through.** Reader feedback in 2.0C led to changes to five questions and 20 statements. The [original classification wording](taxonomy-2.0/t5.md) and stored answer values remain available for the research record.
 6. **Spinozism.** The [Both and Neither review](taxonomy-2.0/spinoza-review.md) changes only Spinozism on Ontology.
-7. **Scoring.** After [comparing three rules](taxonomy-2.0/scoring-comparison.md), we chose the v1.9 Hamming rule. Each step around the tetralemma changes one of the two commitments. For 2.0D, support exact credit for up to 18 co-leaders and keep the existing v1 units unchanged.
+7. **Scoring.** After [comparing three rules](taxonomy-2.0/scoring-comparison.md), we chose the v1.9 Hamming rule. Each step around the tetralemma changes one of the two commitments. The original 2.0D catalogue reached 18 co-leaders. The current maximum is 17, using the same split-credit units.
+8. **Catalogue update.** [Nahua Process Metaphysics](taxonomy-2.0/nahua.md) replaces Zero Ontology in the preview. The questionnaire and equal-weight rule are unchanged.
 
 ## Scoring and verification
 
@@ -59,13 +60,13 @@ Run `node scripts/audit-v2.js` for the complete outcome count and `npm test` for
 |---|---:|
 | Complete profiles | 4,194,304 |
 | Profile-to-system distances | 184,549,376 |
-| Profiles with tied leaders | 1,815,087 |
-| Largest tie | 18 |
-| Distinct sets of winners | 22,751 |
+| Profiles with tied leaders | 1,824,073 |
+| Largest tie | 17 |
+| Distinct sets of winners | 24,592 |
 | Fewest sole wins for any one system | 4,602 |
 
 These counts give each possible profile equal weight. They do not estimate the distribution of visitors. If classifications change, review the explanation, distinctness, distance matrix, map and leaderboard outcomes before accepting a new baseline.
 
 ## Hamming map
 
-The [saved coordinates](../../data/v2/map.json) start from the Hamming comparison layout (seed 10, spread 2.3), with a final spacing pass to separate stars from unrelated lines and widen narrow angles. Use `node scripts/map-v2.js` to check the saved layout. Distances and neighbors come from the scorer. The 98 directed matches form 24 mutual pairs and 50 one-way links. The overview shows 54 lines, with 20 additional tied links available on focus. Each system’s visually closest star is a genuine closest match. The overview and all 44 focused views have zero crossings. The minimum overview angle is 41.6°.
+The [saved coordinates](../../data/v2/map.json) start from the Hamming comparison layout (seed 10, spread 2.3), with a final spacing pass to separate stars from unrelated lines and widen narrow angles. Use `node scripts/map-v2.js` to check the saved layout. Distances and neighbors come from the scorer. The Nahua update preserves the coordinates of 42 returning stars and places the new star beside Heracliteanism. The 93 directed matches form 23 mutual pairs and 47 one-way links. The overview shows 51 lines, with 19 additional tied links available on focus. Each system’s visually closest star is a genuine closest match. The overview and all 44 focused views have zero crossings. The minimum overview angle is 41.6°.

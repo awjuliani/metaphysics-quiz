@@ -1,7 +1,7 @@
 const {test,expect,twoWay} = require('./browser');
 const dimensions = require('../data/v2/dimensions.json');
 const target = require('../data/v2/systems.json').find(s=>s.id==='spinozism');
-const marker = 'metaphysics:leaderboard:v2-44';
+const marker = 'metaphysics:leaderboard:v2-44-nahua';
 
 async function answer(page) {
     await page.locator('#commitment-select').selectOption('deism');
@@ -120,9 +120,11 @@ test('four metrics sort on desktop and phone, with no effect on local counters',
     await expect(first.locator('td').last()).toContainText('5.71%');
     await expect(first.locator('td').last()).toContainText('8 choices');
     await page.locator('#sort-metric').selectOption('overall');
-    await expect(first).toHaveId('gnosticism');
+    const sample = require('../leaderboard/preview').example();
+    const highest = sample.rows.reduce((a,b)=>a.overallBits >= b.overallBits ? a : b);
+    await expect(first).toHaveId(highest.id);
     await page.locator('#sort-direction').click();
-    await expect(first).not.toHaveId('gnosticism');
+    await expect(first).not.toHaveId(highest.id);
     await page.reload();
     await expect(page.locator('#sort-metric')).toHaveValue('overall');
     await expect(page.locator('th[aria-sort="ascending"] button')).toHaveAttribute('data-sort','overall');

@@ -91,7 +91,7 @@ test('v2 candidates require live review, keep selections independent and omit wi
         steps:[{task:'direct',ended:r.evaluatedOn,status:i===0?'invalid':'valid'},
             {task:'quiz',ended:r.evaluatedOn,status:i===1?'invalid':'valid'}],
     }));
-    const snapshot = {study:'test-v2',questionnaire:'v2',catalogue:'v2-44',base:'revised',
+    const snapshot = {study:'test-v2',questionnaire:'v2',catalogue:demo.commonCatalogue,base:'revised',
         conditions:{revised:{protocol:'revised-2'}},experiments:{},replicates:20,completed:40,planned:40,
         runs,models:[{version,model:model.model,revision:null}],
         policy:{routes:{[version]:{provider:'test',responseFormat:'prompt-only'}},maxTokens:8192,maxAttempts:2}};
@@ -125,4 +125,36 @@ test('v2 candidates require live review, keep selections independent and omit wi
     assert.throws(()=>published([{...bundle,schema:1}]));
     bundle.series[0].runs[0].order.direct.pop();
     assert.throws(()=>published([bundle]));
+});
+
+test('Nahua receives quiz scores without inventing direct choices on the original menu', () => {
+    const {originalReport} = require('../scripts/ai-v2');
+    const report = published(), archived = originalReport();
+    const nahua = systems.find(s=>s.id==='nahua-process-metaphysics');
+    global.Catalogue = require('../js/catalogue');
+    Catalogue.useSecondEdition(systems);
+    const entries = ai.prepare(report,dimensions,systems,true);
+    assert.equal(report.commonCatalogue,community.catalogue);
+    assert.equal(archived.commonCatalogue,'v2-44');
+    for (const original of archived.series) {
+        const entry=entries.find(e=>e.series.key===original.key);
+        assert.equal(entry.directCounts.has(nahua.id),false);
+        assert.equal(entry.directCounts.get('zero-ontology'),0);
+        assert.deepEqual(entry.series.summary.direct,original.summary.direct);
+        assert.deepEqual(entry.series.summary.original,original.summary.common);
+        for (const [i,r] of entry.series.runs.entries()) {
+            assert.deepEqual(r.order,original.runs[i].order);
+            assert.deepEqual(r.direct,original.runs[i].direct);
+            assert.deepEqual(r.original,original.runs[i].common);
+            if (!r.common) continue;
+            assert(!Object.hasOwn(r.common.distances,'zero-ontology'));
+            assert.equal(r.common.distances[nahua.id],scoring.compare(r.answers,nahua.profile).distance);
+        }
+    }
+    const old=published([require('../studies/v2/published/v2-pilot-1.json')]);
+    const next=structuredClone(demo.series[0]);
+    assert(Object.hasOwn(next.summary.direct.counts,nahua.id));
+    assert(next.runs.every(r=>r.order.direct.includes(nahua.id)));
+    old.series[0].catalogue=report.commonCatalogue;
+    assert.throws(()=>ai.prepare(old,dimensions,systems,true));
 });

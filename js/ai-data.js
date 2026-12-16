@@ -44,7 +44,7 @@ const AiData = (() => {
     function prepare(report, dimensions, systems, v2 = false) {
         const rescored = report.commonCatalogue === Catalogue.current.catalogue && report.rescoredFrom === 'v1-40';
         if (v2) {
-            check(report.schema === 2 && report.scoring === 'v2-hamming' && report.commonCatalogue === 'v2-44');
+            check(report.schema === 2 && report.scoring === 'v2-hamming' && report.commonCatalogue === 'v2-44-nahua');
             check(dimensions.length === 11 && systems.length === 44);
         } else check(report.schema === 1 && report.scoring === 'v1' && (rescored || report.commonCatalogue === 'v1-40'));
         const validId = id => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]*$/.test(id);
@@ -71,8 +71,14 @@ const AiData = (() => {
             check(total === runs.filter(run => run.answers !== null).length);
             check(summary.replicates === runs.length && count(direct.valid, runs.length));
             const menu = new Set(Object.keys(direct.counts));
+            const originalMenu = v2 && series.catalogue === 'v2-44';
             if (v2) {
-                check(series.questionnaire === 'v2' && series.catalogue === 'v2-44' && menu.size === 44);
+                check(series.questionnaire === 'v2' && menu.size === 44);
+                check(originalMenu || series.catalogue === report.commonCatalogue);
+                if (originalMenu) {
+                    // No archived model selected the retired option. Its count stays in the export.
+                    check(direct.counts['zero-ontology'] === 0 && !menu.has('nahua-process-metaphysics'));
+                }
                 check(condition === 'revised' && series.protocol === 'revised-2');
             } else check(series.catalogue === 'v1-34' ? menu.size === 34 : series.catalogue === 'v1-40' && menu.size === 40);
             const directCounts = new Map([...menu].map(id => [id, 0]));
@@ -86,9 +92,10 @@ const AiData = (() => {
                 } else check(system === null);
             }
             for (const [status, n] of Object.entries(statuses)) check(direct[status] === n);
-            for (const [id, n] of directCounts) check(catalogue.has(id) && direct.counts[id] === n);
+            for (const [id, n] of directCounts) check((catalogue.has(id) ||
+                (originalMenu && id === 'zero-ontology')) && direct.counts[id] === n);
             const common = scores(summary.common, catalogue, total, v2 ? 22 : 16);
-            const original = rescored || menu.size === 34 ? scores(summary.original, menu, total) : common;
+            const original = originalMenu || rescored || menu.size === 34 ? scores(summary.original, menu, total, v2 ? 22 : 16) : common;
             const previous = rescored && menu.size === 34 ? scores(summary.previous, catalogue, total) : null;
             const answers = dimensions.map(dim => {
                 const counts = summary.answers[dim.id];

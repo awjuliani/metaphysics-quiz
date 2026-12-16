@@ -3,7 +3,8 @@
 // A point of agreement is one of the 22 bits in the second-edition profile.
 const CommunityV2 = (() => {
     const series = 'community-v2';
-    const catalogue = 'v2-44';
+    const catalogue = 'v2-44-nahua';
+    const maxTie = 17;
     const maximum = 22;
     const minimumMatches = 10; // Headline only. Include smaller samples in the table.
     const metrics = ['rate', 'matched', 'overall', 'identification'];
@@ -26,12 +27,12 @@ const CommunityV2 = (() => {
             identified += identifications;
         }
         if (identified !== identificationTotal) throw Error('Invalid identification total');
-        if (appearances < total || appearances > 18 * total) throw Error('Invalid match total');
+        if (appearances < total || appearances > maxTie * total) throw Error('Invalid match total');
         return board;
     }
 
     function fraction(row, metric, total, identificationTotal) {
-        if (metric === 'identification') return [row.identifications, identificationTotal];
+        if (metric === 'identification') return row.identifications == null ? [0,0] : [row.identifications, identificationTotal];
         if (metric === 'rate') return [row.matches, total];
         if (metric === 'matched') return [row.matchedBits, maximum * row.matches];
         return [row.overallBits, maximum * total];
@@ -58,6 +59,6 @@ const CommunityV2 = (() => {
         return rows;
     }
 
-    return {series, catalogue, maximum, minimumMatches, metrics, validate, fraction, ranked};
+    return {series, catalogue, maximum, maxTie, minimumMatches, metrics, validate, fraction, ranked};
 })();
 if (typeof module !== 'undefined') module.exports = CommunityV2;

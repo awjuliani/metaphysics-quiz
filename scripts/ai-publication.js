@@ -39,7 +39,8 @@ function validateSeries(s, bundle, v2) {
     assert.equal(s.condition, bundle.condition);
     assert.equal(s.protocol, v2 ? 'revised-2' : s.condition + '-1');
     assert.equal(s.questionnaire, v2 ? 'v2' : 'v1');
-    assert.equal(s.catalogue, v2 ? 'v2-44' : 'v1-40');
+    if (v2) assert.ok(['v2-44','v2-44-nahua'].includes(s.catalogue));
+    else assert.equal(s.catalogue, 'v1-40');
     assert.equal(s.origin, 'recorded');
     const method = s.collection;
     const promptOnly = v2 && method.responseFormat === 'prompt-only';

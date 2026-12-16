@@ -6,14 +6,25 @@ const path = require('node:path');
 const {counts, date, modelRegistry, presentation} = require('./ai-report');
 const {hash, readBundles, validateBundles} = require('./ai-publication');
 const dimensions = require('../data/v2/dimensions.json');
-const systems = require('../data/v2/systems.json');
+const current = require('../js/community-v2').catalogue;
+const original = 'v2-44';
+const catalogues = {
+    [current]: require('../data/v2/systems.json'),
+    [original]: require('../studies/v2/original/systems.json'),
+};
+function catalogue(key) {
+    assert(Object.hasOwn(catalogues,key), 'Unknown v2 catalogue');
+    return catalogues[key];
+}
 const scoring = require('../js/scoring-v2')(dimensions);
-const menu = systems.map(s => s.id);
 const axes = dimensions.map(d => d.id);
 const options = Object.fromEntries(dimensions.map(d => [d.id, d.options.map(o => o.value)]));
 const folder = path.join(__dirname, '../studies/v2/published');
 
-function analyze(runs) {
+// Questionnaire responses are independent of which names were offered.
+function analyze(runs, offered = current, target = current) {
+    const systems = catalogue(target);
+    const menu = catalogue(offered).map(s=>s.id);
     const picks = [], scores = [], quizzes = [];
     for (const {replicate, answers, direct} of runs) {
         if (direct.status === 'valid') {
@@ -32,7 +43,7 @@ function analyze(runs) {
         scores.push({replicate, common});
     }
     const valid = scores.map(r => r.common).filter(Boolean);
-    const rows = valid.length ? menu.map(system => {
+    const rows = valid.length ? systems.map(({id:system}) => {
         const distances = valid.map(r => r.distances[system]);
         const distanceSum = distances.reduce((sum, n) => sum + n, 0);
         const bits = valid.length * scoring.maximum;
@@ -55,32 +66,47 @@ function analyze(runs) {
     };
 }
 
-function build(models, series) {
+function build(models, series, target = current) {
     const registry = modelRegistry(models);
     const results = series.map(input => {
         const {study, condition, version} = input;
         assert.ok(registry.has(version));
-        const {scores, ...summary} = analyze(input.runs);
+        const menu = catalogue(input.catalogue).map(s=>s.id);
+        const {scores, ...summary} = analyze(input.runs, input.catalogue, target);
+        const prior = input.catalogue === target ? null : analyze(input.runs, input.catalogue, input.catalogue);
+        if (prior) summary.original = prior.common;
         const runs = input.runs.map((run, i) => {
             assert.ok(date(run.evaluatedOn) && run.order);
             const order = presentation(run.order, menu, axes, options);
-            return {...run, order, common:scores[i].common};
+            return {...run, order, common:scores[i].common, ...(prior ? {original:prior.scores[i].common} : {})};
         });
         return {...input, key:[study,condition,version].join('/'), runs, summary};
     });
-    return {schema:2, scoring:'v2-hamming', commonCatalogue:'v2-44', models:[...registry.values()], series:results};
+    return {schema:2, scoring:'v2-hamming', commonCatalogue:target, models:[...registry.values()], series:results};
 }
 
-function published(bundles = readBundles(folder)) {
-    for (const [file, digest] of Object.entries(require('../studies/v2/inputs.json'))) {
-        assert.equal(hash(fs.readFileSync(path.resolve(__dirname, '..', file))), digest, 'V2 study inputs changed');
+function published(bundles = readBundles(folder), target = current) {
+    for (const [pin, systemFile] of [
+        [require('../studies/v2/original/inputs.json'), '../studies/v2/original/systems.json'],
+        [require('../studies/v2/inputs.json'), '../data/v2/systems.json']
+    ]) {
+        assert.equal(hash(fs.readFileSync(require.resolve('../data/v2/dimensions.json'))), pin['data/v2/dimensions.json']);
+        assert.equal(hash(fs.readFileSync(require.resolve(systemFile))), pin['data/v2/systems.json']);
     }
     const {models, series} = validateBundles(bundles, true);
-    // All published versions must see the same menus and response positions in each round.
-    const report = build([...models.values()], series);
-    const orders = report.series.map(s => s.runs.map(r => r.order));
+    const report = build([...models.values()], series, target);
+    // Only the name occupying the replaced slot may differ across study menus.
+    // Preserve the unmodified presentation in every returned run.
+    const orders = report.series.map(s => s.runs.map(({order}) => ({...order,
+        direct:order.direct.map(id=>id==='zero-ontology'?'nahua-process-metaphysics':id)
+    })));
     for (const schedule of orders.slice(1)) assert.deepEqual(schedule, orders[0], 'Unmatched v2 study schedule');
     return report;
 }
 
-module.exports = {analyze, build, published, folder};
+function originalReport() {
+    const studies = require('../studies/v2/original/studies.json');
+    return published(readBundles(folder).filter(b=>studies.includes(b.study)), original);
+}
+
+module.exports = {analyze, build, published, originalReport, folder};

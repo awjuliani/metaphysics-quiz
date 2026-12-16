@@ -19,8 +19,8 @@ function direct(run) {
 function review(snapshot, registry) {
     const analysis = [];
     const v2 = snapshot.questionnaire === 'v2';
-    assert.equal(snapshot.catalogue, v2 ? 'v2-44' : 'v1-40');
-    const analyze = v2 ? second.analyze : analyzeCondition;
+    if (!v2) assert.equal(snapshot.catalogue, 'v1-40');
+    const analyze = v2 ? runs => second.analyze(runs, snapshot.catalogue) : analyzeCondition;
     const blockers = [];
     if (v2 && (snapshot.replicates !== 20 || snapshot.base !== 'revised')) blockers.push('Nonstandard v2 sample');
     if (snapshot.study.toLowerCase() === 'manifest') blockers.push('Reserved publication filename');
@@ -93,7 +93,8 @@ function prepare(reviewed, decisions, existing) {
     for (const s of report.series.filter(s => s.study === study)) {
         const stats = reviewed.analysis.find(a => a.version === s.version);
         const {scores, version, condition: arm, ...summary} = stats;
-        assert.deepEqual(summary, s.summary, 'Private and public summaries differ');
+        const {original, ...publishedSummary} = s.summary;
+        assert.deepEqual(summary, v2 ? publishedSummary : s.summary, 'Private and public summaries differ');
         assert.deepEqual(scores.map(r => r.common), s.runs.map(r => r.common), 'Scoring drift');
     }
     return {bundle, files: archiveFiles(report, v2 ? 'ai-v2' : 'ai-v1')};

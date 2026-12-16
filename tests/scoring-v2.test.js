@@ -43,7 +43,15 @@ test('all 484 notes match the approved placements and detect stale or missing co
     }
     const profiles = rows => rows.map(({id, name, aliases, profile}) => ({id, name, aliases, profile}));
     assert.equal(systems.length, 44);
-    assert.deepEqual(profiles(systems), profiles(approved));
+    assert.deepEqual(profiles(systems.filter(s=>s.id!=='nahua-process-metaphysics')),
+        profiles(approved.filter(s=>s.id!=='zero-ontology')));
+    const nahua = systems.find(s=>s.id==='nahua-process-metaphysics');
+    assert.equal(nahua.name, 'Nahua Process Metaphysics');
+    assert.deepEqual(nahua.profile, {
+        ontology:'Neither', unity:'Both', structure:'Relations', manifestation:'World', dynamics:'Becoming',
+        modality:'Both', purpose:'Neither', divinity:'Within', character:'Impersonal', goodness:'Neither', harmony:'Both'
+    });
+    assert.equal(scoring.compare(nahua.profile,systems.find(s=>s.id==='heracliteanism').profile).distance,3);
     validateNotes(notes);
     const draft = manuscript();
     for (const s of systems) {
@@ -109,16 +117,16 @@ test('the two editions reject each other’s answers and malformed inputs', () =
 
 test('every T5 response against all 44 profiles matches the 22-bit XOR audit', () => {
     assert.deepEqual(audit(), {
-        total: 4194304, tied: 1815087, largestTie: 18, winningSets: 22751, smallestSoleCount: 4602,
-        distanceHash: 'b751ddb545ffee5ab360b368b54ef46e5a8da05b95cf7c4255fd59f0200772e7'
+        total: 4194304, tied: 1824073, largestTie: 17, winningSets: 24592, smallestSoleCount: 4602,
+        distanceHash: '48ca7a963cfe09c50c28b5a12d537842384c70e79bdf3a5646fbb64d43207b65'
     });
 });
 
-test('a reachable 18-way tie keeps every leader in the closest group', () => {
+test('a reachable 17-way tie keeps every leader in the closest group', () => {
     const group = scoring.rank({
         ontology:'Matter', unity:'One', structure:'Things', manifestation:'Both', dynamics:'Both',
         modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'
     }, systems)[0];
-    assert.equal(group.matches.length, 18);
+    assert.equal(group.matches.length, 17);
     assert.equal(group.distance, 8);
 });

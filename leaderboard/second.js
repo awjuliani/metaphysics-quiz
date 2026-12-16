@@ -3,8 +3,8 @@ const community = require('../js/community-v2');
 const systems = require('../data/v2/systems.json');
 const dimensions = require('../data/v2/dimensions.json');
 const scoring = require('../js/scoring-v2')(dimensions);
-const {series, catalogue, maximum} = community;
-const units = 12252240; // lcm(1, …, 18). The v1 units never change.
+const {series, catalogue, maximum, maxTie} = community;
+const units = 12252240; // lcm(1, …, 17). The v1 units never change.
 scoring.validateCatalogue(systems);
 if (scoring.maximum !== maximum) throw Error('Unexpected scoring scale');
 
@@ -59,7 +59,7 @@ function checkCommitments(commitments) {
             if (!validCommitment(other) || !count(n) || n > total) throw Error('Invalid closest match');
             matches += n;
         }
-        if (matches < total || matches > 18 * total || ownMatches !== (closest[id] ?? 0) ||
+        if (matches < total || matches > maxTie * total || ownMatches !== (closest[id] ?? 0) ||
             ownBits !== agreementSum(byId.get(id).profile, frequencies)) throw Error('Invalid commitment totals');
         identified += total;
     }
@@ -78,7 +78,7 @@ function project(state) {
         const {matches, sole, creditUnits, matchedBits} = state.rows[id];
         const shared = matches - sole;
         if (!count(sole) || !count(creditUnits) || shared < 0 || shared > tied ||
-            creditUnits < sole * units + shared * (units / 18) ||
+            creditUnits < sole * units + shared * (units / maxTie) ||
             creditUnits > sole * units + shared * (units / 2)) throw Error('Invalid split totals');
         soleTotal += sole;
         credits += creditUnits;
@@ -94,7 +94,7 @@ function project(state) {
 function add(state, answers, day, commitment) {
     if (commitment !== undefined && !validCommitment(commitment)) throw Error('Unknown commitment');
     const {matches, distance} = scoring.rank(answers, systems)[0];
-    if (matches.length > 18 || units % matches.length) throw Error('Unsupported tie size');
+    if (matches.length > maxTie || units % matches.length) throw Error('Unsupported tie size');
     // Never infer an identification from the quiz score. Only explicit choices enter a group.
     let group;
     if (commitment !== undefined) {

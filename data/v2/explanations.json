@@ -1195,6 +1195,52 @@
       "why": "Each monad follows its own course, yet its perceptions agree with every other monad’s from the start."
     }
   },
+  "nahua-process-metaphysics": {
+    "ontology": {
+      "value": "Neither",
+      "why": "We read teotl as the activity from which both thoughts and physical things take form. Neither side alone explains the other."
+    },
+    "unity": {
+      "value": "Both",
+      "why": "The cosmos is one continuous activity. The different movements within it, like the growth and decay of a plant, are real."
+    },
+    "structure": {
+      "value": "Relations",
+      "why": "Opposing movements, such as drying and moistening, take shape through each other. Their interplay helps make each thing what it is."
+    },
+    "manifestation": {
+      "value": "World",
+      "why": "The world is teotl in action. Everything that sustains the cosmos happens within that same activity."
+    },
+    "dynamics": {
+      "value": "Becoming",
+      "why": "Even a steady heartbeat depends on repeated movement. What looks stable lasts only through continual change."
+    },
+    "modality": {
+      "value": "Both",
+      "why": "We interpret the interplay of opposing forces as necessary while allowing particular outcomes to vary, including how people respond to an imbalance."
+    },
+    "purpose": {
+      "value": "Neither",
+      "why": "Opposing forces transform the world without aiming at a final goal. People can still choose to help restore balance."
+    },
+    "divinity": {
+      "value": "Within",
+      "why": "The sacred activity of teotl fills the entire cosmos. On Maffie’s reading, nothing divine stands outside it."
+    },
+    "character": {
+      "value": "Impersonal",
+      "why": "People make plans. The sacred activity that gives rise to them has no intentions of its own."
+    },
+    "goodness": {
+      "value": "Neither",
+      "why": "Keeping things in balance can be good for those who depend on them. We read that value as arising in particular lives, without assuming teotl or the whole cosmic order is good in itself."
+    },
+    "harmony": {
+      "value": "Both",
+      "why": "Birth and death work against each other, yet each makes room for the other. Both the struggle and the way the two fit together are fundamental."
+    }
+  },
   "neo-confucianism": {
     "ontology": {
       "value": "Neither",
@@ -1929,52 +1975,6 @@
     "harmony": {
       "value": "Neither",
       "why": "Patterns built up through experience can bring different minds into agreement or conflict. Neither outcome is inherent in awareness."
-    }
-  },
-  "zero-ontology": {
-    "ontology": {
-      "value": "Matter",
-      "why": "We read David Pearce’s proposed total quantum state as physical. The conjecture leaves its inner nature open."
-    },
-    "unity": {
-      "value": "Both",
-      "why": "A single total state can contain real local differences even if its net information is zero."
-    },
-    "structure": {
-      "value": "Neither",
-      "why": "On this reading, objects and their connections are patterns picked out from particular perspectives within the total state."
-    },
-    "manifestation": {
-      "value": "World",
-      "why": "Zero describes the physical universe taken as a whole. It needs no separate foundation outside it."
-    },
-    "dynamics": {
-      "value": "Both",
-      "why": "The total balance remains fixed while events unfold differently within individual histories."
-    },
-    "modality": {
-      "value": "Necessity",
-      "why": "If the zero condition uniquely fixes the whole, the different histories are all parts of it. That uniqueness remains conjectural."
-    },
-    "purpose": {
-      "value": "Neither",
-      "why": "The proposed cancellation of information requires no goal toward which events must work."
-    },
-    "divinity": {
-      "value": "Neither",
-      "why": "This reading gives the zero total a physical meaning without treating it as divine."
-    },
-    "character": {
-      "value": "Impersonal",
-      "why": "The account needs no one to select a favored history or point of view."
-    },
-    "goodness": {
-      "value": "Neither",
-      "why": "A claim about how information balances across the whole leaves the value of that whole open."
-    },
-    "harmony": {
-      "value": "Neither",
-      "why": "Mathematical cancellation says how quantities add up. Cooperation and conflict occur only within particular histories."
     }
   },
   "zoroastrianism": {

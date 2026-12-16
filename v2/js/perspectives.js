@@ -87,14 +87,15 @@ function renderPerspectiveTable(board, ai = false) {
                 const label = document.createElement('span');
                 label.className = 'mobile-label';
                 label.textContent = field.querySelector('[value="' + key + '"]').textContent;
-                cell.append(label,perspectivePercentage(board,row,key));
+                const unavailable = ai && key === 'identification' && row.identifications == null;
+                cell.append(label,unavailable ? 'Not offered' : perspectivePercentage(board,row,key));
                 if (key === sort) cell.className = 'selected-metric';
                 if (key === 'overall' && row.deviation != null) {
                     const spread = document.createElement('small');
                     spread.textContent = '± ' + row.deviation.toFixed(2);
                     cell.append(spread);
                 }
-                if ((key === 'rate' && board.total) || (key === 'identification' && board.identificationTotal)) {
+                if ((key === 'rate' && board.total) || (key === 'identification' && !unavailable && board.identificationTotal)) {
                     const count = document.createElement('small');
                     const n = key === 'rate' ? row.matches : row.identifications;
                     const unit = key === 'rate' ? (n === 1 ? ' match' : ' matches') : (n === 1 ? ' choice' : ' choices');

@@ -4,14 +4,20 @@ The [second-edition preview](http://127.0.0.1:8768/v2/llm_results.html) reads 26
 
 ## Protocol
 
-Use the [revised reflective prompts](../../scripts/ai_protocol.py) with the [approved eleven questions](../../data/v2/dimensions.json) and [44 systems](../../data/v2/systems.json). The [planner](../../scripts/plan_study.py) checks the [input digests](../../studies/v2/inputs.json). Use edition `v2`, protocol `revised-2`, catalog `v2-44`, scoring `v2-hamming` and seed `v2-matched-orders`. Omitting the edition still produces the original v1 plan.
+Use the [revised reflective prompts](../../scripts/ai_protocol.py) with the [approved eleven questions](../../data/v2/dimensions.json) and [44 systems](../../data/v2/systems.json). The [planner](../../scripts/plan_study.py) checks the [input digests](../../studies/v2/inputs.json). Use edition `v2`, protocol `revised-2`, catalog `v2-44-nahua`, scoring `v2-hamming` and seed `v2-matched-orders`. Omitting the edition still produces the original v1 plan.
 
 Each model gets the same 20 rounds. Each round contains two independent requests with no shared history.
 
-1. The direct request presents all 44 current system names in shuffled order. Ask for one exact name and a short explanation. No example, book, classification or quiz score is shown.
+1. The direct request presents all 44 names from the study’s own catalog in shuffled order. Ask for one exact name and a short explanation. No example, book, classification or quiz score is shown.
 2. The quiz presents the eleven questions in shuffled order with the same answer statements as the human quiz. Omit optional help, examples and position names. Return one letter per question. Decode each letter against its actual displayed order. Every four rounds, each option appears once in each position and immediately precedes each other option once per dimension.
 
 Count a quiz only when all eleven choices are valid. Count a valid direct choice even if its quiz failed or the quotation was withheld. Keep invalid, missing and incomplete responses in the audit trail. A retry is part of the same request.
+
+### Change of catalog
+
+The [original 26 studies](../../studies/v2/original/studies.json) used `v2-44`, including Zero Ontology. Replaying those study IDs uses the [frozen input](../../studies/v2/original/systems.json) and original hashes. Give new studies new IDs. The planner offers Nahua Process Metaphysics in the randomized slot previously occupied by Zero Ontology. The other 43 names retain their order within each round.
+
+The quiz request contains no menu. The public report scores those answers against `v2-44-nahua`. CSV records the administered menu in `catalogue` and the scoring catalog in `common_catalogue`, with original and current leaders. JSON preserves the original direct lists, picks, quotes and original quiz distances. “Not offered” excludes an unavailable direct choice from ranking. None of the original 531 valid choices selected Zero Ontology.
 
 ### Provider settings
 

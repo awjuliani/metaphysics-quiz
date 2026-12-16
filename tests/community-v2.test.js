@@ -14,19 +14,19 @@ const maxTie = {ontology:'Matter', unity:'One', structure:'Things', manifestatio
 
 test('every tied leader earns one match, every completion exactly one unit of private split credit', () => {
     const state = second.empty();
-    for (let i=1; i<=18; i++) assert.equal(second.units % i,0);
+    for (let i=1; i<=17; i++) assert.equal(second.units % i,0);
     second.add(state,maxTie,day);
     const board = second.project(state);
     assert.equal(board.total,1);
     const leaders = board.rows.filter(r=>r.matches);
-    assert.equal(leaders.length,18);
+    assert.equal(leaders.length,17);
     for (const {id, matches, matchedBits} of leaders) {
         assert.equal(matches,1);
         assert.equal(matchedBits,14);
-        assert.equal(state.rows[id].creditUnits,second.units / 18);
+        assert.equal(state.rows[id].creditUnits,second.units / 17);
         assert.equal(state.rows[id].sole,0);
     }
-    assert.deepEqual(ranked(board,'rate').map(r=>r.rank),Array(18).fill(1).concat(Array(26).fill(19)));
+    assert.deepEqual(ranked(board,'rate').map(r=>r.rank),Array(17).fill(1).concat(Array(27).fill(18)));
     for (const asc of [true,false]) assert.equal(ranked(board,'matched',asc).at(-1).rank,null);
     assert.equal(state.tied,1);
     assert.throws(()=>second.project({...state,total:2}));

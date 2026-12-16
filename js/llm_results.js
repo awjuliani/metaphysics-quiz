@@ -342,7 +342,10 @@
             container.append(link(entry.label, url({model:entry.id}), 'action-link back'),
                 line(el('h2', '', 'System scores'), link('How to read these numbers', url({view:'method'}))),
                 note(entry.total + ' valid quizzes · ' + entry.valid + ' valid direct selections · 44 systems'),
-                note('Matches include ties. Overall similarity shows the mean ± one standard deviation. Direct selection counts only valid choices by name.'),
+                note('Matches include ties. Overall similarity shows the mean ± one standard deviation. ' +
+                    (entry.series.catalogue === 'v2-44'
+                        ? 'This model chose from a list with Zero Ontology in place of Nahua Process Metaphysics.'
+                        : 'Direct selection counts only valid choices by name.')),
                 wrapper);
             renderPerspectiveTable({
                 total:entry.total, identificationTotal:entry.valid,

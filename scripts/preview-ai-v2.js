@@ -5,7 +5,7 @@ const systems = require('../data/v2/systems.json');
 const {build} = require('./ai-v2');
 
 function example() {
-    const {schedule} = JSON.parse(execFileSync(process.execPath, ['run-python.js', 'plan_study.py',
+    const {schedule,catalogue} = JSON.parse(execFileSync(process.execPath, ['run-python.js', 'plan_study.py',
         '../studies/v2/preview.json', '--json'], {cwd:__dirname, encoding:'utf8'}));
     const models = ['Atlas 1','Atlas 2','Lyra 1','Orion 1'].map(label => {
         const [family, number] = label.toLowerCase().split(' ');
@@ -23,7 +23,7 @@ function example() {
                 direct:{status:'valid',system,explanation}};
         });
         return {study:'v2-example', condition:'revised', version, revision:null, protocol:'revised-2',
-            questionnaire:'v2', catalogue:'v2-44', origin:'simulation', runs};
+            questionnaire:'v2', catalogue, origin:'simulation', runs};
     });
     return {...build(models, series), simulation:true};
 }

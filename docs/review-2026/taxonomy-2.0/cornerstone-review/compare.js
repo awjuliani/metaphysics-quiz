@@ -7,7 +7,7 @@ const {reviewers, validate} = require('./review');
 const systems = require('../../../../studies/v2/original/systems.json');
 const dims = require('../../../../data/v2/dimensions.json');
 const scoring = require('../../../../js/scoring-v2')(dims);
-const {models,series} = require('../../../../scripts/ai-v2').published();
+const {models,series} = require('../../../../scripts/ai-v2').originalReport();
 const axes = dims.map(d=>d.id);
 const label = k=>dims.find(d=>d.id===k).label;
 const text = (s,k)=>dims.find(d=>d.id===k).options.find(o=>o.value===s.profile[k]).profile_label;

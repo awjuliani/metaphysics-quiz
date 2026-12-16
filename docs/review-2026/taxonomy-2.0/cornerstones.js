@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const dimensions = require('../../../data/v2/dimensions.json');
 const systems = require('../../../studies/v2/original/systems.json');
 const scoring = require('../../../js/scoring-v2')(dimensions);
-const {models, series} = require('../../../scripts/ai-v2').published();
+const {models, series} = require('../../../scripts/ai-v2').originalReport();
 const dm = 'dialectical-materialism';
 
 // One existing answer from each profile. Asterisk flags an indirect proxy.

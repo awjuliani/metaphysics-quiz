@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const dims = require('../../../data/v2/dimensions.json');
 const systems = require('../../../studies/v2/original/systems.json');
 const scoring = require('../../../js/scoring-v2')(dims);
-const {series,models} = require('../../../scripts/ai-v2').published();
+const {series,models} = require('../../../scripts/ai-v2').originalReport();
 const choices = {
     'abhidharma': 'harmony unity structure',
     'absolute-idealism': 'divinity unity harmony',

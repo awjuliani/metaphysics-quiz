@@ -58,7 +58,7 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await checkRelationColumn(page, '#result-breakdown', 11);
 });
 
-test('v2 handles all 18 leaders on a narrow screen', async ({page}) => {
+test('v2 handles all 17 leaders on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:320, height:820});
     await page.goto('/v2/quiz.html');
     await page.locator('#participation input').uncheck();
@@ -68,12 +68,14 @@ test('v2 handles all 18 leaders on a narrow screen', async ({page}) => {
         modality:'Both', purpose:'Both', divinity:'Neither', character:'Both', goodness:'Foundation', harmony:'Neither'
     });
     const choices = page.locator('#result-choices button');
-    await expect(choices).toHaveCount(18);
+    await expect(choices).toHaveCount(17);
     await choices.last().click();
     await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
-    await expect(page.locator('#share-text')).toContainText('18 systems tied');
+    await expect(page.locator('#share-text')).toContainText('17 systems tied');
     await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    // The last leader (Stoicism) has no opposite answer in this tie.
+    await choices.filter({hasText:'Spinozism'}).click();
     await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite']);
 });
 
@@ -243,8 +245,8 @@ for (const width of [320, 390, 1280]) {
         await page.goto('/v2/map.html');
         const nodes = page.locator('.system-node');
         await expect(nodes).toHaveCount(44);
-        await expect(page.locator('.map-edge')).toHaveCount(74);
-        await expect(page.locator('.map-edge:visible')).toHaveCount(54);
+        await expect(page.locator('.map-edge')).toHaveCount(70);
+        await expect(page.locator('.map-edge:visible')).toHaveCount(51);
         const views = await nodes.evaluateAll(nodes => nodes.map(node => {
             node.click();
             const summary = document.getElementById('map-summary');
@@ -267,3 +269,34 @@ for (const width of [320, 390, 1280]) {
         }
     });
 }
+
+test('Nahua replaces Zero Ontology across the current quiz, catalog, map and AI scores', async ({page}) => {
+    const nahua = systems.find(s=>s.id==='nahua-process-metaphysics');
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/v2/quiz.html');
+    await page.locator('#participation input').uncheck();
+    await expect(page.locator('option[value="zero-ontology"]')).toHaveCount(0);
+    await page.locator('#commitment-select').selectOption(nahua.id);
+    await page.locator('#confirm-commitment-btn').click();
+    await answerQuiz(page,nahua.profile);
+    await expect(page.locator('#result-name')).toHaveText(nahua.name);
+    await expect(page.locator('#result-score')).toHaveText('100% similarity');
+    await page.goto('/v2/explore.html#zero-ontology');
+    await expect(page.locator('#archive-notice a')).toHaveAttribute('href','../v1/explore.html#zero-ontology');
+    await page.locator('#system-search').fill('Mexica');
+    const card = page.locator('#'+nahua.id);
+    await expect(card).toBeVisible();
+    await expect(card.locator('.placement')).toHaveCount(11);
+    await card.locator('a[href^="map.html"]').click();
+    await expect(page.locator('#map-summary')).toHaveText(nahua.summary);
+    await expect(page.locator('#map-detail li button')).toContainText('Heracliteanism');
+    await page.goto('/v2/llm_results.html?model=gpt-5.5&view=scores&sort=direct');
+    const row = page.locator('tbody #'+nahua.id);
+    await expect(row.locator('td').last()).toContainText('Not offered');
+    await expect(row.locator('td').first()).toHaveText('—');
+    await expect(page.locator('#community-table tbody tr').last()).toHaveId(nahua.id);
+    await page.locator('#sort-direction').click();
+    await expect(page.locator('#community-table tbody tr').last()).toHaveId(nahua.id);
+    await expect(page.locator('tbody #zero-ontology')).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+});
