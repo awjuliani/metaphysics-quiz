@@ -1,0 +1,11 @@
+{
+  "edition": "v2",
+  "study": "v2-preview",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {"version": "demo-a", "model": "example/model-a", "revision": null}
+  ],
+  "experiments": []
+}

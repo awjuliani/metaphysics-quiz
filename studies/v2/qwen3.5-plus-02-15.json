@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-qwen3.5-plus-02-15-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "qwen3.5-plus-02-15",
+      "model": "qwen/qwen3.5-plus-02-15",
+      "revision": "qwen/qwen3.5-plus-02-15"
+    }
+  ],
+  "experiments": []
+}

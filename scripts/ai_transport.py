@@ -50,8 +50,14 @@ def validate_policy(plan, policy):
     if not isinstance(routes, dict) or set(routes) != {m["version"] for m in plan["models"]}:
         raise ValueError("Provide one route for each planned version")
     for route in routes.values():
-        if not isinstance(route, dict) or set(route) != {"provider", "prompt", "completion", "request"}:
+        if not isinstance(route, dict) or set(route) - {"responseFormat", "tokenLimitParameter"} != {
+                "provider", "prompt", "completion", "request"}:
             raise ValueError("Expected provider and prompt, completion and request price ceilings")
+        if "responseFormat" in route and (plan["questionnaire"] != "v2" or route["responseFormat"] != "prompt-only"):
+            raise ValueError("Only v2 routes may explicitly request prompt-only JSON")
+        if "tokenLimitParameter" in route and (
+                plan["questionnaire"] != "v2" or route["tokenLimitParameter"] != "max_completion_tokens"):
+            raise ValueError("Only v2 routes may explicitly use max_completion_tokens")
         if not isinstance(route["provider"], str) or not re.fullmatch(r"[a-zA-Z0-9./_-]+", route["provider"]):
             raise ValueError("Supply one provider slug")
         for key in ("prompt", "completion", "request"):
@@ -63,7 +69,7 @@ def validate_policy(plan, policy):
 
 def payload(model, messages, policy):
     route = policy["routes"][model["version"]]
-    return {
+    body = {
         "model": model["model"], "messages": messages, "max_tokens": policy["maxTokens"],
         "response_format": {"type": "json_object"},
         "provider": {
@@ -71,6 +77,13 @@ def payload(model, messages, policy):
             "max_price": {k: route[k] for k in ("prompt", "completion", "request")},
         },
     }
+    # Some providers accept JSON instructions but lack the native JSON parameter.
+    # Never switch automatically after a failure. The decoder stays identical.
+    if route.get("responseFormat") == "prompt-only":
+        del body["response_format"]
+    if route.get("tokenLimitParameter") == "max_completion_tokens":
+        body["max_completion_tokens"] = body.pop("max_tokens")
+    return body
 
 
 def reserve(body):
@@ -78,7 +91,8 @@ def reserve(body):
     price = body["provider"]["max_price"]
     messages = body["messages"]
     prompt = len(json.dumps(messages, ensure_ascii=False).encode()) + 256 + 64 * len(messages)
-    units = prompt * money(price["prompt"]) + body["max_tokens"] * money(price["completion"])
+    limit = body["max_tokens"] if "max_tokens" in body else body["max_completion_tokens"]
+    units = prompt * money(price["prompt"]) + limit * money(price["completion"])
     return money(price["request"]) + (units + 999_999) // 1_000_000
 
 

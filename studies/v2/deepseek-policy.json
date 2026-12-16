@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.27,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "deepseek-v4.1-flash-1214": {
+      "provider": "cloudflare",
+      "prompt": 0.15,
+      "completion": 0.6,
+      "request": 0
+    }
+  }
+}

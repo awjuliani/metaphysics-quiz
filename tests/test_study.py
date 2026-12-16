@@ -32,6 +32,40 @@ class StudyTests(unittest.TestCase):
         cls.runs = {(r["condition"], r["replicate"]): r for r in cls.full["schedule"]}
         cls.dims, cls.systems, cls.ids, _ = planner.catalogue()
 
+    def test_second_edition_uses_the_human_quiz_and_balanced_orders(self):
+        spec = config("v2/preview")
+        plan = planner.plan(spec)
+        self.assertEqual(plan["conditions"]["revised"]["protocol"], "revised-2")
+        self.assertEqual(plan["totalRequests"], 40)
+        self.assertEqual(plan["schedule"], planner.plan(config("v2/pilot"))["schedule"])
+        dims, systems, ids, _ = planner.catalogue("v2")
+        self.assertEqual((len(dims), len(systems), ids["Thomism"]), (11, 44, "classical-theism"))
+        for run in plan["schedule"]:
+            direct, quiz = run["requests"]
+            self.assertIsNone(direct["exampleSystem"])
+            names = [line[2:] for line in direct["messages"][0]["content"].splitlines() if line.startswith("- ")]
+            self.assertCountEqual(names, list(ids))
+            self.assertEqual([ids[n] for n in names], run["order"]["direct"])
+            prompt = quiz["messages"][1]["content"]
+            self.assertEqual(len(quiz["answerKey"]), 11)
+            for dim in dims:
+                self.assertIn(dim["question"], prompt)
+                self.assertNotIn(dim["help"], prompt)
+                for option in dim["options"]:
+                    self.assertIn(option["label"], prompt)
+            answers = systems[0]["profile"]
+            self.assertEqual(protocol.decode_answers(response(quiz, answers), quiz["answerKey"]), answers)
+        for dim in dims:
+            for start in range(0, 20, 4):
+                block = [r["order"]["options"][dim["id"]] for r in plan["schedule"][start:start+4]]
+                for column in zip(*block):
+                    self.assertEqual(len(set(column)), 4)
+        for overrides in (dict(base="reference"), dict(experiments=["labels"]), dict(edition="v3")):
+            with self.assertRaises(ValueError):
+                planner.plan(dict(spec, **overrides))
+        self.assertEqual(planner.plan(config("gpt-5.5-revised"))["planHash"],
+                         "d756083e9614060ed9a2354651f99cac7cf4b156567d78aaa6f0927a1cce95de")
+
     def test_revised_matches_human_text_and_pairs_with_reference(self):
         spec = config("gpt-5.1-revised")
         revised = planner.plan(spec)

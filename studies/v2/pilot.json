@@ -1,0 +1,12 @@
+{
+  "edition": "v2",
+  "study": "v2-pilot-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {"version": "gpt-5.5", "model": "openai/gpt-5.5", "revision": null},
+    {"version": "claude-opus-4.8", "model": "anthropic/claude-opus-4.8", "revision": null}
+  ],
+  "experiments": []
+}

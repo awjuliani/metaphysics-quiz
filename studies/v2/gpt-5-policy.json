@@ -1,0 +1,14 @@
+{
+  "budgetUsd": 1.5,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "gpt-5": {
+      "provider": "azure",
+      "prompt": 1.25,
+      "completion": 10,
+      "request": 0,
+      "tokenLimitParameter": "max_completion_tokens"
+    }
+  }
+}

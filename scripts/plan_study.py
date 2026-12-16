@@ -59,7 +59,22 @@ def digest(value):
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
-def catalogue():
+def catalogue(edition="v1"):
+    if edition == "v2":
+        inputs = {}
+        for name in ("dimensions", "systems"):
+            path = f"data/v2/{name}.json"
+            inputs[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        if inputs != scoring.load_json(ROOT / "studies/v2/inputs.json"):
+            raise ValueError("Second-edition inputs changed since the protocol was frozen")
+        dimensions = scoring.load_json(ROOT / "data/v2/dimensions.json")
+        systems = scoring.load_json(ROOT / "data/v2/systems.json")
+        ids = scoring.evaluate("system-ids", dimensions, systems, edition=edition)
+        if len(ids) != 44 or len(systems) != 44:
+            raise ValueError("Expected the 44 distinct second-edition system names")
+        return dimensions, systems, ids, inputs
+    if edition != "v1":
+        raise ValueError("Unknown study edition")
     baseline = scoring.load_json(ROOT / "docs/review-2026/v1-baseline.json")
     inputs = {}
     for path in ("data/dimensions.json", "data/systems.json"):
@@ -74,8 +89,8 @@ def catalogue():
 
 def validate(config):
     fields = {"study", "seed", "models", "experiments"}
-    if not isinstance(config, dict) or set(config) - {"replicates", "base"} != fields:
-        raise ValueError("Expected study, seed, models, experiments and optional replicates and base")
+    if not isinstance(config, dict) or set(config) - {"replicates", "base", "edition"} != fields:
+        raise ValueError("Expected study, seed, models, experiments and optional edition, replicates and base")
     study = config["study"]
     if not valid_id(study) or study in ("archive-34", "archive-40"):
         raise ValueError("Invalid or reserved study ID")
@@ -111,6 +126,8 @@ def validate(config):
     base = config.get("base", "revised")
     if base not in ("reference", "randomized", "revised"):
         raise ValueError("Expected reference, randomized or revised base")
+    if config.get("edition") == "v2" and (base != "revised" or experiments):
+        raise ValueError("V2 uses the revised protocol without v1 experimental arms")
     arms = {base}
     for name in experiments:
         arms.update(EXPERIMENTS[name][:2])
@@ -192,7 +209,8 @@ def render_step(run, step, earlier=()):
 
 def plan(config):
     count, arms = validate(config)
-    dimensions, systems, ids, inputs = catalogue()
+    edition = config.get("edition", "v1")
+    dimensions, systems, ids, inputs = catalogue(edition)
     seed = config["seed"]
     runs = []
     totals = dict.fromkeys(arms, 0)
@@ -216,6 +234,9 @@ def plan(config):
         "requestsPerModel": totals, "totalRequests": sum(totals.values()) * len(config["models"]),
         "schedule": runs,
     }
+    if edition == "v2":
+        body.update(questionnaire="v2", catalogue="v2-44", scoring="v2-hamming")
+        body["conditions"]["revised"]["protocol"] = "revised-2"
     return dict(body, planHash=digest(body))
 
 
@@ -232,6 +253,7 @@ def main():
             print(json.dumps(result, ensure_ascii=False))
             return
         print(f"Offline study {result['study']} · {result['replicates']} replicates per model")
+        print(result["questionnaire"], "·", result["catalogue"], "·", result["scoring"])
         for name, comparison in result["experiments"].items():
             print(f"  {name} ({comparison['tasks']}) · {comparison['control']} vs {comparison['treatment']}")
         for arm, requests in result["requestsPerModel"].items():

@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.95,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "grok-4.7": {
+      "provider": "xai",
+      "prompt": 2,
+      "completion": 6,
+      "request": 0
+    }
+  }
+}

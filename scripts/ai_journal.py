@@ -115,7 +115,7 @@ def snapshot(db, plan, policy, mode):
                 elif result:
                     answers.update(result)
             if "dimensions" in run["order"]:
-                item["answers"] = answers if len(answers) == 8 else None
+                item["answers"] = answers if answers.keys() == set(run["order"]["dimensions"]) else None
             rows.append(item)
     completed = sum(n for status, n in statuses.items() if status not in ("pending", "unstarted", "retry", "halted"))
     return dict(study=plan["study"], mode=mode, planHash=plan["planHash"], policyHash=digest(policy),

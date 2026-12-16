@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-mistral-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "mistral-large-2512",
+      "model": "mistralai/mistral-large-2512",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-deepseek-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "deepseek-v4.1-flash-1214",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "revision": "deepseek/deepseek-v4.1-flash-1214"
+    }
+  ],
+  "experiments": []
+}

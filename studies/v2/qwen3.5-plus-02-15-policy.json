@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 0.6,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "qwen3.5-plus-02-15": {
+      "provider": "alibaba",
+      "prompt": 0.26,
+      "completion": 1.56,
+      "request": 0
+    }
+  }
+}

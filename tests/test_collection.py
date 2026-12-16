@@ -44,6 +44,20 @@ class CollectionTests(unittest.TestCase):
         with self.open(read=True) as db:
             return journal.snapshot(db, self.plan, self.policy, self.mode)
 
+    def test_v2_partial_study_resumes_with_eleven_answers(self):
+        self.plan = plan_study.plan(load_json(ROOT / "studies/v2/preview.json"))
+        with self.open() as db:
+            collector.execute(db, self.plan, self.policy, self.reply, max_steps=3)
+        partial = self.results()
+        self.assertEqual(len(partial["runs"][0]["answers"]), 11)
+        self.assertIsNone(partial["runs"][1]["answers"])
+        self.assertIsNotNone(partial["runs"][1]["direct"])
+        with self.open(resume=True) as db:
+            collector.execute(db, self.plan, self.policy, self.reply)
+        final = self.results()
+        self.assertEqual(final["attempts"], 40)
+        self.assertTrue(all(len(r["answers"]) == 11 for r in final["runs"]))
+
     def test_preflight_counts_towards_the_final_sample(self):
         self.plan = study(base="revised")
         with self.open() as db:
@@ -251,6 +265,47 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(current["max_tokens"], 8192)
         self.assertEqual(prior["max_tokens"], 2048)
         self.assertGreater(transport.reserve(current), transport.reserve(prior))
+
+    def test_prompt_only_json_changes_only_the_wire_format(self):
+        plan = plan_study.plan(load_json(ROOT / 'studies/v2/preview.json'))
+        model = plan["models"][0]
+        policy = transport.resolve_policy(plan, self.policy)
+        route = policy["routes"]["demo-a"]
+        alternative = dict(policy, routes={"demo-a": dict(route, responseFormat="prompt-only")})
+        transport.validate_policy(plan, alternative)
+        for req in plan["schedule"][0]["requests"]:
+            expected = transport.payload(model, req["messages"], policy)
+            self.assertEqual(expected.pop("response_format"), {"type": "json_object"})
+            self.assertEqual(transport.payload(model, req["messages"], alternative), expected)
+            reply = transport.simulate(req, plan["systemIds"])
+            reply.data["choices"][0]["message"]["content"] = "invalid"
+            self.assertEqual(collector.decode(reply, req, plan["systemIds"])[0], "invalid")
+        with self.assertRaises(ValueError):
+            transport.validate_policy(self.plan, alternative)
+        alternative["routes"]["demo-a"]["responseFormat"] = "other"
+        with self.assertRaises(ValueError):
+            transport.validate_policy(plan, alternative)
+
+    def test_gpt5_uses_the_same_schedule_and_reserve_with_azure_token_parameter(self):
+        plan = plan_study.plan(load_json(ROOT / "studies/v2/gpt-5.json"))
+        reference = plan_study.plan(load_json(ROOT / "studies/v2/gpt-5.1.json"))
+        self.assertEqual(plan["schedule"], reference["schedule"])
+        policy = transport.resolve_policy(plan, load_json(ROOT / "studies/v2/gpt-5-policy.json"))
+        route = policy["routes"]["gpt-5"]
+        default = dict(route)
+        default.pop("tokenLimitParameter")
+        for req in plan["schedule"][0]["requests"]:
+            model = plan["models"][0]
+            body = transport.payload(model, req["messages"], policy)
+            original = transport.payload(model, req["messages"], dict(policy, routes={"gpt-5": default}))
+            self.assertEqual(transport.reserve(body), transport.reserve(original))
+            self.assertEqual(body.pop("max_completion_tokens"), 8192)
+            self.assertEqual(original.pop("max_tokens"), 8192)
+            self.assertEqual(body, original)
+        with self.assertRaises(ValueError):
+            transport.validate_policy(dict(plan, questionnaire="v1"), policy)
+        with self.assertRaises(ValueError):
+            transport.validate_policy(plan, dict(policy, routes={"gpt-5": dict(route, tokenLimitParameter="other")}))
 
     def test_validation(self):
         for changes in [dict(maxAttempts=0), dict(maxTokens=True), dict(budgetUsd=-1),

@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 1.25,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "claude-opus-4.5": {
+      "prompt": 5.0,
+      "completion": 25.0,
+      "provider": "anthropic",
+      "request": 0
+    }
+  }
+}

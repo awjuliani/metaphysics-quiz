@@ -1,0 +1,14 @@
+{
+  "budgetUsd": 1.7,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "claude-opus-4.1": {
+      "provider": "amazon-bedrock",
+      "prompt": 15,
+      "completion": 75,
+      "request": 0,
+      "responseFormat": "prompt-only"
+    }
+  }
+}

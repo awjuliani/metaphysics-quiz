@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-claude-opus-5-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "claude-opus-5",
+      "model": "anthropic/claude-opus-5",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

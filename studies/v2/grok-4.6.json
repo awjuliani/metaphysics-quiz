@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-grok-4.6-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "grok-4.6",
+      "model": "x-ai/grok-4.6",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}
