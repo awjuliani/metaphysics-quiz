@@ -5,8 +5,14 @@ const {firestore} = require('./firestore');
 const {service, reviewedPolicy} = require('./service');
 const {enumerate} = require('../scripts/community');
 
+// Keep the original Pages origin working for open tabs during the move.
+const siteOrigins = Object.freeze(['https://metaphysicsquiz.com', 'https://awjuliani.github.io']);
+
 function handler(api, origin, maxPosts = 60) {
-    if (new URL(origin).origin !== origin) throw new Error('Expected an exact site origin');
+    const allowed = new Set(Array.isArray(origin) ? origin : [origin]);
+    for (const site of allowed) {
+        if (new URL(site).origin !== site) throw new Error('Expected an exact site origin');
+    }
     // A small burst limit per process before database access. The shared daily
     // limit in the transaction applies across processes and restarts.
     let minute = -1, posts = 0;
@@ -24,8 +30,8 @@ function handler(api, origin, maxPosts = 60) {
         const resolve = path[2] === 'resolve';
         const read = path[2] === 'leaderboard';
         res.setHeader('Vary','Origin');
-        if (req.headers.origin === origin) {
-            res.setHeader('Access-Control-Allow-Origin', origin);
+        if (allowed.has(req.headers.origin)) {
+            res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
         } else if (!read || req.headers.origin) return status(403,'forbidden');
         if (req.method === 'OPTIONS') {
             res.writeHead(204, {'Access-Control-Allow-Methods':read ? 'GET' : 'POST',
@@ -83,9 +89,9 @@ function configuredService(env, groups = enumerate(), now) {
 if (require.main === module) {
     const env = process.env;
     const local = !!env.FIRESTORE_EMULATOR_HOST;
-    const origin = local ? 'http://127.0.0.1:8767' : 'https://awjuliani.github.io';
+    const origin = local ? 'http://127.0.0.1:8767' : siteOrigins;
     const api = configuredService(env);
     server(api, origin).listen(Number(env.PORT || 8787), local ? '127.0.0.1' : '0.0.0.0');
 }
 
-module.exports = {server, handler, configuredService};
+module.exports = {server, handler, configuredService, siteOrigins};

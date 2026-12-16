@@ -5,7 +5,7 @@ const {randomUUID, createHash} = require('node:crypto');
 const {emulator} = require('../leaderboard/emulator');
 const {firestore} = require('../leaderboard/firestore');
 const {service, reviewedPolicy} = require('../leaderboard/service');
-const {server} = require('../leaderboard/http');
+const {server, siteOrigins} = require('../leaderboard/http');
 const {edition, units, enumerate} = require('../scripts/community');
 let local;
 before(async () => { local = await emulator(); });
@@ -124,4 +124,26 @@ test('isolated HTTP service counts once, persists both methods and keeps researc
     assert.ok(await store.commit([january]));
     await assert.rejects(overdue.submit({...pair,receipt:randomUUID()}), /Incomplete transfer/);
     assert.deepEqual(await read(), published);
+});
+
+test('both exact quiz origins can read, submit and resolve, with no wildcard or unrelated subdomains', async t => {
+    const api = {leaderboard:async () => ({}), submit:async () => 'accepted'};
+    const app = server({...api, v2:api}, siteOrigins).listen(0, '127.0.0.1');
+    await once(app,'listening');
+    t.after(() => app.close());
+    const root = 'http://127.0.0.1:' + app.address().port + '/v2/';
+    for (const origin of ['https://metaphysicsquiz.com', 'https://awjuliani.github.io']) {
+        for (const [path,method] of [['leaderboard','GET'],['contributions','OPTIONS'],['contributions','POST'],['resolve','POST']]) {
+            const res = await fetch(root + path,{method,headers:{origin,'Content-Type':'application/json'},
+                body:method === 'POST' ? '{}' : undefined});
+            assert.equal(res.status,method === 'OPTIONS' ? 204 : 200);
+            assert.equal(res.headers.get('access-control-allow-origin'),origin);
+            assert.equal(res.headers.get('vary'),'Origin');
+        }
+    }
+    for (const origin of ['http://metaphysicsquiz.com','https://metaphysicsquiz.com.example.org','https://example.github.io','null']) {
+        const res = await fetch(root+'contributions',{method:'OPTIONS',headers:{origin}});
+        assert.equal(res.status,403);
+        assert.equal(res.headers.get('access-control-allow-origin'),null);
+    }
 });

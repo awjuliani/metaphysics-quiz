@@ -68,7 +68,7 @@ The default tests run offline. The local preview and tests cannot submit to the 
 
 [Service account requests use IAM](https://firebase.google.com/docs/firestore/use-rest-api), so browser rules alone cannot protect the old collection from a privileged service. Deny direct client reads and writes to the new database. Grant only the service permissions needed to read, create and update documents. Use [Cloud Run service identity](https://docs.cloud.google.com/run/docs/securing/service-identity) and never ship a service key. The local adapter accepts only a loopback emulator, with a fixed demo project.
 
-Build from a clean checkout using `docker build -f leaderboard/Dockerfile -t quiz-leaderboard .`. Use the Dockerfile-specific allowlist and inspect the image before deploying. Never upload the whole development checkout as a source bundle. The production container listens on `PORT`, default 8080. It allows browser submissions only from the site's exact origin. No administrative routes are exposed.
+Build from a clean checkout using `docker build -f leaderboard/Dockerfile -t quiz-leaderboard .`. Use the Dockerfile-specific allowlist and inspect the image before deploying. Never upload the whole development checkout as a source bundle. The production container listens on `PORT`, default 8080. It accepts browser requests from the exact HTTPS origins `metaphysicsquiz.com` and `awjuliani.github.io` during the domain transition. The `www` hostname redirects to the apex. Browser receipts and opt-out preferences are local to each origin. A visitor opening the new address should check their sharing choice again. No administrative routes are exposed.
 
 | Operator setting | Default and effect |
 |---|---|
