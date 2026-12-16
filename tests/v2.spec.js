@@ -108,9 +108,29 @@ test('Purpose keeps its scoring keys and shows the revised names across the site
     await page.goto('/v2/improve.html#guide-purpose');
     await expect(page.locator('#guide-purpose dt')).toHaveText([...names, 'Both', 'Neither']);
     await page.goto('/v2/dimensions.html#purpose');
-    await expect(page.locator('#purpose .position-name')).toHaveText([...names, 'Both', 'Neither']);
+    await expect(page.locator('#purpose .position-name')).toHaveText([
+        ...names, 'Both guiding intention and inner purpose', 'Neither guiding intention nor inner purpose'
+    ]);
     await page.goto('/v2/contribute.html?system=deism&dimension=purpose#classification');
     await expect(page.locator('#current-position')).toContainText('Deism · Purpose · Guiding intention');
+});
+
+test('dimensions show examples and name both sides of each Both and Neither position', async ({page}) => {
+    await page.goto('/v2/dimensions.html');
+    const options = questions.flatMap(d => d.options);
+    await expect(page.locator('.position-name')).toHaveText(options.map(o =>
+        ['Both','Neither'].includes(o.value) ? o.profile_label : o.short_label ?? o.value));
+    await expect(page.locator('.position-example:visible')).toHaveText(options.map(o => 'Example · ' + o.example));
+    const cards = page.locator('.position-card');
+    for (const width of [1280, 768, 390, 320]) {
+        await page.setViewportSize({width,height:850});
+        const layout = await cards.evaluateAll(nodes => nodes.map(card => ({
+            end:card.querySelector('.position-example').getBoundingClientRect().bottom,
+            start:card.querySelector('.position-systems-label').getBoundingClientRect().top,
+        })));
+        for (const {end,start} of layout) expect(start - end).toBeGreaterThanOrEqual(24);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
 });
 
 test('Catalog stays under Systems and uses the existing profile URLs', async ({page}) => {

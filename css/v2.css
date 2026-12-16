@@ -85,19 +85,43 @@
 .placement summary span { color: var(--muted); }
 .placement summary strong { font-weight: 500; text-wrap: balance; }
 .placement summary:hover strong { text-decoration: underline; }
-.placement a, .position-example summary {
+.placement a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     color: var(--tone);
 }
-.position-example summary { display: list-item; padding: .6rem 0; }
-.position-example p, .placement p, .reason {
+.position-example, .placement p, .reason {
     display: block;
     line-height: 1.55;
     color: var(--muted);
 }
 .reason { margin-top: .55rem; }
+
+/* Line up each pair of positions even when headings or examples wrap. */
+@supports (grid-template-rows: subgrid) {
+    .position-card {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+    }
+}
+.position-description { margin: .55rem 0 .85rem; }
+.position-example {
+    font-size: .95rem;
+    text-wrap: pretty;
+}
+.position-example strong {
+    color: var(--tone);
+    font-weight: 550;
+}
+.position-systems {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+.position-systems-label { display: block; }
 #scoring .plain-diamond { margin-block: 1.5rem; }
 .plain-diamond label { display: grid; min-height: 44px; }
 #archive-notice { margin-top: 1rem; }
