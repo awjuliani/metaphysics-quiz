@@ -6,7 +6,7 @@
 
 The entry describes James Maffie’s reconstruction of historical Mexica thought in [Aztec Philosophy: Understanding a World in Motion](https://www.jstor.org/stable/j.ctt9qhkh2). His [2014 interview](https://dailynous.com/pip-1-huebner-interviews-maffie/) supports the account of weaving, impersonal sacred activity, complementary struggle and the absence of a final goal. This is one interpretation. See also [Robert Eli Sanchez Jr.’s review](https://ndpr.nd.edu/reviews/aztec-philosophy-understanding-a-world-in-motion/).
 
-The proposed cornerstones for later weighting are **Dynamics · Becoming**, **Harmony · Both** and **Unity · Both**. These are editorial choices. The original [council](cornerstone-review/findings.md) reviewed Zero Ontology in this slot. No extra weights are active.
+The [approved cornerstones](cornerstone-decisions.md) are **Dynamics · Becoming**, **Harmony · Both** and **Unity · Both**. These are editorial choices. The original [council](cornerstone-review/findings.md) reviewed Zero Ontology in this slot. No extra weights are active.
 
 | Question | Placement | Editorial basis |
 |---|---|---|

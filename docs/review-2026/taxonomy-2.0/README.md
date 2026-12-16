@@ -6,6 +6,8 @@
 
 ## Catalogue decisions for v2
 
+**[Approved cornerstones · all 44 trios](cornerstone-decisions.md)** · [Council findings](cornerstone-review/findings.md) · [Voting register](cornerstone-review/register.md). These are editorial selections from the existing profiles. The preview still scores all eleven questions equally.
+
 **Roster review after the cornerstone ballots.** [Coverage of the original 44 entries](catalogue-coverage.md) · [System-by-system findings](coverage-register.md) · [Nahua selection and other candidates](catalogue-breadth.md) · [Three candidate profiles](candidate-coverage.md). [Nahua Process Metaphysics](nahua.md) replaces Zero Ontology in the current v2 preview. Earlier research uses the [original v2 roster](../../../studies/v2/original/systems.json).
 
 The initial 44 systems retain 38 entries from T4 and add Aristotelianism, Jainism, Neo-Confucianism, Avicennism, Dvaita Vedanta and Heracliteanism. Animism and Transcendental Idealism remain in the T4 archive. [Thomism and Hermeticism](classification-t5/focus/README.md) are settled. All 484 placements have answers and all 946 pairs differ. Keep the profiles distinct in subsequent edits.
