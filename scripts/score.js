@@ -13,10 +13,14 @@ function run({ dimensions, systems, action, responses, edition = 'v1' }) {
         const {id} = require('../js/catalogue');
         return Object.fromEntries(systems.map(s => [s.name, id(s.name)]));
     }
-    if (action === 'score') {
-        return responses.map(profile => scoring.rank(profile, systems).flatMap(group =>
+    if (action === 'score' || (edition === 'v2' && action === 'score-cornerstones')) {
+        const weighted = action === 'score-cornerstones';
+        const matcher = weighted ? scoring.forQuiz(systems, require('../data/v2/cornerstones.json')) : scoring;
+        const rank = weighted ? matcher.rank : profile => scoring.rank(profile, systems);
+        return responses.map(profile => rank(profile).flatMap(group =>
             group.matches.map(({ system, distance, percentage }) => ({
-                name: system.name, distance, percentage
+                name: system.name, distance, percentage,
+                ...(weighted ? {maximum:matcher.maximum, unitsPerStep:matcher.unitsPerStep} : {})
             }))
         ));
     }

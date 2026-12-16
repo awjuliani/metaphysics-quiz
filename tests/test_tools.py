@@ -29,6 +29,13 @@ class ScoringTests(unittest.TestCase):
         result, = scoring.evaluate("score", dims, systems, answers, edition="v2")
         self.assertEqual(result[0], {"name": "Thomism", "distance": 0, "percentage": 100})
         self.assertEqual(result[1]["distance"], 1)
+        weighted, = scoring.evaluate("score-cornerstones", dims, systems, answers, edition="v2")
+        self.assertEqual(weighted[0], {"name": "Thomism", "distance": 0, "percentage": 100,
+                                      "maximum": 72, "unitsPerStep": 3})
+        self.assertEqual({row["name"] for row in weighted if row["distance"] == 3},
+                         {"Evolutionary Theism", "Hermeticism"})
+        with self.assertRaises(ValueError):
+            scoring.evaluate("score-cornerstones", DIMS, SYSTEMS, [PROFILE])
         self.assertEqual(scoring.evaluate("system-ids", dims, systems, edition="v2")["Thomism"], "classical-theism")
         with self.assertRaises(ValueError):
             scoring.evaluate("score", dims, systems, answers)

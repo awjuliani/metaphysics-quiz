@@ -61,6 +61,44 @@ test('AI and human aggregates agree across 44 systems, including full match cred
     assert.throws(()=>analyze([{...runs[0],answers:{}}]));
 });
 
+test('cornerstone replay agrees with community answer frequencies and preserves the recorded menus', () => {
+    const {series, commonCatalogue} = published();
+    const trios = require('../data/v2/cornerstones.json');
+    const matcher = scoring.forQuiz(systems, trios);
+    for (const {runs, catalogue, summary} of series) {
+        const weighted = analyze(runs, catalogue, commonCatalogue, 'cornerstones');
+        assert.deepEqual(weighted.direct, summary.direct);
+        assert.deepEqual(weighted.answers, summary.answers);
+        const state = community.empty();
+        const totals = new Map(systems.map(s => [s.id, {matches:0, matched:0}]));
+        for (const {answers, evaluatedOn} of runs) {
+            if (!answers) continue;
+            // Only the community frequency table is independent of the matching rule.
+            community.add(state, answers, evaluatedOn);
+            const [top] = matcher.rank(answers);
+            for (const {system} of top.matches) {
+                const row = totals.get(system.id);
+                row.matches++;
+                row.matched += matcher.maximum - top.distance;
+            }
+        }
+        for (const {id, profile} of systems) {
+            let overall = 0;
+            for (const d of dimensions) for (const option of d.options) {
+                const steps = scoring.dimensionDistance(d.id, profile[d.id], option.value);
+                const weight = Object.hasOwn(trios[id], d.id) ? 4 : 3;
+                overall += state.frequencies[d.id][option.code] * (2 - steps) * weight;
+            }
+            const row = weighted.common.systems.find(r => r.system === id);
+            assert.equal(row.distanceSum, state.total * 72 - overall);
+            assert.equal(row.mean, 100 * overall / (state.total * 72));
+            assert.equal(row.first, totals.get(id).matches);
+            assert.equal(row.matchedBits, totals.get(id).matched);
+        }
+    }
+    assert.throws(() => analyze([], 'v2-44', 'v2-44', 'cornerstones'));
+});
+
 test('second-edition matrices agree with direct pairwise distances, including within-version pairs', () => {
     global.Catalogue = require('../js/catalogue');
     Catalogue.useSecondEdition(systems);

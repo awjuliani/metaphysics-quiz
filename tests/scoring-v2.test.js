@@ -7,7 +7,9 @@ const systems = require('../data/v2/systems.json');
 const notes = require('../data/v2/explanations.json');
 const createScorer = require('../js/scoring-v2');
 const scoring = createScorer(dimensions);
-const {audit} = require('../scripts/audit-v2');
+const {compareRules, compareRuns} = require('../scripts/audit-v2');
+const trios = require('../data/v2/cornerstones.json');
+const matcher = scoring.forQuiz(systems, trios);
 const {validateNotes, manuscript} = require('../scripts/review-v2');
 const research = '../docs/review-2026/taxonomy-2.0/';
 
@@ -115,11 +117,70 @@ test('the two editions reject each other’s answers and malformed inputs', () =
     for (const invalid of [-1, 23, NaN, 1.2]) assert.throws(() => scoring.similarity(invalid));
 });
 
-test('every T5 response against all 44 profiles matches the 22-bit XOR audit', () => {
-    assert.deepEqual(audit(), {
+test('every T5 response matches the independent XOR counts with and without cornerstone masks', () => {
+    const {equal, weighted, changes} = compareRules();
+    const {example, rows, ...baseline} = equal;
+    assert.deepEqual(baseline, {
         total: 4194304, tied: 1824073, largestTie: 17, winningSets: 24592, smallestSoleCount: 4602,
         distanceHash: '48ca7a963cfe09c50c28b5a12d537842384c70e79bdf3a5646fbb64d43207b65'
     });
+    assert.equal(weighted.distanceHash, 'c3e612a5f6938fcab48d4bb5f8382275c5a35480fab72326fe2954633fbd23de');
+    assert.equal(weighted.total, equal.total);
+    assert.equal(weighted.tied, 731168);
+    assert.equal(weighted.smallestSoleCount, 16702);
+    assert.equal(weighted.largestTie, 9);
+    assert.equal(matcher.rank(weighted.example)[0].matches.length, 9);
+    assert.deepEqual(changes, {same:2656227, narrowed:1477932, expanded:52697, partial:1355, disjoint:6093});
+});
+
+test('quiz rankings use integer thirds of a step and the target’s own three cornerstones', () => {
+    assert.equal(matcher.maximum / matcher.unitsPerStep, 24);
+    assert.equal(matcher.maximum, 72);
+    for (const {id, profile} of systems) {
+        const [top] = matcher.rank(profile);
+        assert.deepEqual(top.matches.map(m => m.system.id), [id]);
+        assert.equal(top.matches[0].percentage, 100);
+        const opposite = {};
+        for (const d of dimensions) {
+            const axis = d.id;
+            const cornerstone = Object.hasOwn(trios[id], axis);
+            for (const {value} of d.options) {
+                const cost = scoring.dimensionDistance(axis, profile[axis], value);
+                if (cost === 2) opposite[axis] = value;
+                const result = matcher.match({...profile, [axis]:value}, id);
+                const row = result.differences.find(r => r.id === axis);
+                assert.equal(row.cornerstone, cornerstone);
+                assert.equal(row.distance, cost);
+                assert.equal(row.weightedDistance, result.distance);
+                assert.equal(result.distance, cost * (cornerstone ? 4 : 3));
+                assert.equal(result.percentage, 100 * (72 - result.distance) / 72);
+            }
+        }
+        assert.equal(matcher.match(opposite, id).percentage, 0);
+    }
+    const reversed = scoring.forQuiz([...systems].reverse(), trios);
+    assert.deepEqual(reversed.rank(systems[0].profile), matcher.rank(systems[0].profile));
+    assert.throws(() => matcher.match({}, systems[0].id));
+    assert.throws(() => matcher.match(systems[0].profile, 'zero-ontology'));
+    for (const distance of [-1, 73, 0.5, NaN]) assert.throws(() => matcher.similarity(distance));
+});
+
+test('cornerstone scoring rejects mismatched catalogues, stale placements and duplicate trios', () => {
+    const {spinozism, ...incomplete} = trios;
+    assert.throws(() => scoring.forQuiz(systems, incomplete));
+    assert.throws(() => scoring.forQuiz(systems, {...trios, spinozism:{...spinozism, unity:'One'}}));
+    assert.throws(() => scoring.forQuiz(systems, {...trios, spinozism:{unity:'Both'}}));
+    assert.throws(() => scoring.forQuiz(systems, {...trios, stoicism:spinozism}), /Duplicate/);
+});
+
+test('the F3 paired comparison preserves at least one previous leader on 534 saved quizzes', () => {
+    const result = compareRuns();
+    assert.equal(result.valid, 535);
+    assert.deepEqual(result.changes, {same:379, narrowed:152, expanded:3, partial:0, disjoint:1});
+    assert.equal(result.equalTies, 204);
+    assert.equal(result.weightedTies, 71);
+    assert.deepEqual(result.replacements, [{version:'gpt-5.1', replicate:7,
+        from:['lurianic-kabbalah'], to:['nahua-process-metaphysics']}]);
 });
 
 test('a reachable 17-way tie keeps every leader in the closest group', () => {

@@ -25,7 +25,8 @@ Use separate controls for choosing an answer and opening its example. Expanding 
 | 2.0E · AI perspectives · local preview | [Second-edition results](ai-2.0.md) cover 27 model versions in seven families. Use the same three quiz metrics per model plus separate direct selection. Adapt the randomized protocol, simulate it, pilot it and collect fresh evaluations across the existing families. | Review model selection, availability and budget before paid runs. Preserve v1 runs, quotes and downloads as a separate archive. Avoid cross-edition trends. |
 | 2.0F1 · Catalogue baseline · complete | Preserve the [council review](taxonomy-2.0/cornerstone-review/findings.md) and replace Zero Ontology with [Nahua Process Metaphysics](taxonomy-2.0/nahua.md). | Keep the original AI menus and review inputs reproducible. |
 | 2.0F2 · Cornerstones · complete | Record [three central answers per system](taxonomy-2.0/cornerstone-decisions.md) in the [cornerstone data](../../data/v2/cornerstones.json). | Validate all 132 selections against the profiles and check that all 44 unordered trios differ. Scoring remains at 22 steps. |
-| 2.0F3–F4 · Weighting and verification | Evaluate 1⅓× weight for each system’s three cornerstones in quiz matching. | Compare against the equal-weight baseline and check ties, AI results and community scoring before changing the preview. |
+| 2.0F3 · Weighting · complete offline | [Evaluate 1⅓× cornerstone weighting](taxonomy-2.0/cornerstone-weighting.md) for quiz matching. | Verify all 4,194,304 answer patterns, replay 535 saved quizzes and cross-check community aggregates. |
+| 2.0F4 · Preview integration | Switch quiz matching, AI reporting and community scoring together. Keep peer comparisons symmetric. | Isolate weighted counters, preserve historical scores and check exact ties, percentages and explanations across the preview. |
 | 2.0G · Presentation | Explain cornerstones and the scoring rule throughout the site. | Verify the examples and results on mobile and desktop. |
 | 2.0H · Release | Prepare methodology, change log, versioned assets, CI, deployment and rollback. | Rehearse from a clean checkout. Verify the compatible service before switching Pages. Check both editions and preserve their separate results through recovery. |
 
@@ -53,6 +54,8 @@ The draft draws on the three existing classification reviews and the final edito
 8. **Catalogue update.** [Nahua Process Metaphysics](taxonomy-2.0/nahua.md) replaces Zero Ontology in the preview. The questionnaire and equal-weight rule are unchanged.
 
 ## Scoring and verification
+
+**F3 comparison.** The [weighted matcher and findings](taxonomy-2.0/cornerstone-weighting.md) use 24 steps for quiz matching. The figures below describe the equal-weight baseline still used by the preview.
 
 Use [the v2 scorer](../../js/scoring-v2.js) with the v2 dimensions. Each answer has two bits, one for each pole. Count differing bits. Exact answers cost zero steps, adjacent answers one and opposite answers two. Both and Neither are each adjacent to either single pole and opposite each other. Similarity is the percentage of the 22 bits that agree. Group by exact distance before rounding. Optional explanations never enter the calculation.
 

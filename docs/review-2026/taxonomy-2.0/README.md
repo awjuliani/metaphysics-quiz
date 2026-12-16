@@ -6,7 +6,7 @@
 
 ## Catalogue decisions for v2
 
-**[Approved cornerstones · all 44 trios](cornerstone-decisions.md)** · [Council findings](cornerstone-review/findings.md) · [Voting register](cornerstone-review/register.md). These are editorial selections from the existing profiles. The preview still scores all eleven questions equally.
+**[Approved cornerstones · all 44 trios](cornerstone-decisions.md)** · [Council findings](cornerstone-review/findings.md) · [Voting register](cornerstone-review/register.md) · [Weighting results and AI replay](cornerstone-weighting.md). The preview still scores all eleven questions equally.
 
 **Roster review after the cornerstone ballots.** [Coverage of the original 44 entries](catalogue-coverage.md) · [System-by-system findings](coverage-register.md) · [Nahua selection and other candidates](catalogue-breadth.md) · [Three candidate profiles](candidate-coverage.md). [Nahua Process Metaphysics](nahua.md) replaces Zero Ontology in the current v2 preview. Earlier research uses the [original v2 roster](../../../studies/v2/original/systems.json).
 

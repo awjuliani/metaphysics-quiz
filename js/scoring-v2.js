@@ -1,5 +1,6 @@
 // T5. The browser and the offline tools use the same versioned questionnaire.
-// All ranking uses integer half-steps. Round only when presenting a percentage.
+// Symmetric comparisons use steps. Cornerstone matches use integer thirds
+// of a step, so neither tie detection nor totals depend on rounding.
 'use strict';
 
 // On v2 pages the loader binds this after validating the questionnaire.
@@ -68,11 +69,15 @@ function createV2Scoring(dimensions) {
         return Number(a[0] !== b[0]) + Number(a[1] !== b[1]);
     }
 
-    function similarity(distance) {
-        if (!Number.isInteger(distance) || distance < 0 || distance > maximum) {
+    function percent(distance, limit) {
+        if (!Number.isInteger(distance) || distance < 0 || distance > limit) {
             throw new RangeError('Invalid T5 distance');
         }
-        return 100 * (maximum - distance) / maximum;
+        return 100 * (limit - distance) / limit;
+    }
+
+    function similarity(distance) {
+        return percent(distance, maximum);
     }
 
     function compare(left, right) {
@@ -87,11 +92,10 @@ function createV2Scoring(dimensions) {
         return {distance, maximum, percentage: similarity(distance), differences};
     }
 
-    function rank(profile, systems) {
-        validateCatalogue(systems);
+    function grouped(systems, evaluate) {
         const groups = new Map();
         for (const system of systems) {
-            const result = compare(profile, system.profile);
+            const result = evaluate(system);
             if (!groups.has(result.distance)) groups.set(result.distance, []);
             groups.get(result.distance).push({system, ...result});
         }
@@ -100,7 +104,58 @@ function createV2Scoring(dimensions) {
         }));
     }
 
-    return {maximum, code, validateProfile, validateCatalogue, dimensionDistance, similarity, compare, rank};
+    function rank(profile, systems) {
+        validateCatalogue(systems);
+        return grouped(systems, system => compare(profile, system.profile));
+    }
+
+    // Only the candidate system supplies the weights. Keep this operation
+    // separate from the symmetric profile comparisons used by the map.
+    function forQuiz(systems, cornerstones) {
+        validateCatalogue(systems);
+        const unitsPerStep = 3, trioSize = 3;
+        const limit = unitsPerStep * maximum + 2 * trioSize;
+        if (!cornerstones || Array.isArray(cornerstones) || Object.keys(cornerstones).length !== systems.length) {
+            throw new TypeError('Expected one cornerstone trio per system');
+        }
+        const targets = new Map();
+        const seen = new Set();
+        for (const {id, profile} of systems) {
+            const trio = cornerstones[id];
+            const keys = Object.keys(trio ?? {}).sort();
+            if (!Object.hasOwn(cornerstones, id) || keys.length !== trioSize ||
+                keys.some(key => !codes.has(key) || trio[key] !== profile[key])) {
+                throw new TypeError('Invalid cornerstone trio for ' + id);
+            }
+            const signature = JSON.stringify(keys.map(key => [key, trio[key]]));
+            if (seen.has(signature)) throw new TypeError('Duplicate cornerstone trio for ' + id);
+            seen.add(signature);
+            targets.set(id, {profile, keys: new Set(keys)});
+        }
+        function weight(systemId, axis) {
+            if (!targets.has(systemId) || !codes.has(axis)) throw new TypeError('Unknown system or dimension');
+            return unitsPerStep + Number(targets.get(systemId).keys.has(axis));
+        }
+        function match(profile, systemId) {
+            const target = targets.get(systemId);
+            if (!target) throw new TypeError('Unknown quiz target');
+            const result = compare(profile, target.profile);
+            let distance = 0;
+            for (const row of result.differences) {
+                const units = weight(systemId, row.id);
+                row.cornerstone = units > unitsPerStep;
+                row.weightedDistance = units * row.distance;
+                distance += row.weightedDistance;
+            }
+            return {distance, maximum:limit, percentage:percent(distance, limit), differences:result.differences};
+        }
+        return {
+            maximum:limit, unitsPerStep, similarity:distance => percent(distance, limit), weight, match,
+            rank:profile => grouped(systems, system => match(profile, system.id))
+        };
+    }
+
+    return {maximum, code, validateProfile, validateCatalogue, dimensionDistance, similarity, compare, rank, forQuiz};
 }
 
 if (typeof module !== 'undefined') module.exports = createV2Scoring;

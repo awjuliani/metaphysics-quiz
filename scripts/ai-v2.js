@@ -16,14 +16,17 @@ function catalogue(key) {
     assert(Object.hasOwn(catalogues,key), 'Unknown v2 catalogue');
     return catalogues[key];
 }
-const scoring = require('../js/scoring-v2')(dimensions);
+const hamming = require('../js/scoring-v2')(dimensions);
 const axes = dimensions.map(d => d.id);
 const options = Object.fromEntries(dimensions.map(d => [d.id, d.options.map(o => o.value)]));
 const folder = path.join(__dirname, '../studies/v2/published');
 
 // Questionnaire responses are independent of which names were offered.
-function analyze(runs, offered = current, target = current) {
+function analyze(runs, offered = current, target = current, rule = 'equal') {
     const systems = catalogue(target);
+    assert(rule === 'equal' || (rule === 'cornerstones' && target === current),
+        'Unknown scoring rule or missing cornerstones for this catalogue');
+    const scoring = rule === 'equal' ? hamming : hamming.forQuiz(systems, require('../data/v2/cornerstones.json'));
     const menu = catalogue(offered).map(s=>s.id);
     const picks = [], scores = [], quizzes = [];
     for (const {replicate, answers, direct} of runs) {
@@ -33,7 +36,7 @@ function analyze(runs, offered = current, target = current) {
         } else assert.ok(['missing', 'invalid'].includes(direct.status) && direct.system === null);
         let common = null;
         if (answers !== null) {
-            const ranked = scoring.rank(answers, systems);
+            const ranked = rule === 'equal' ? scoring.rank(answers, systems) : scoring.rank(answers);
             quizzes.push(answers);
             common = {
                 leaders: ranked[0].matches.map(m => m.system.id),
