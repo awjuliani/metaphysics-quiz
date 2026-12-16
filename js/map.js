@@ -1,9 +1,9 @@
-// Only the projection uses the derived file. Every edge and score comes from v1.
-Promise.all([loadQuizData(), fetchData('data/map-v1.9.json')])
-    .then(([{ systems }, { points }]) => {
+// Always compute matches from the active catalogue. The layout controls visibility.
+Promise.all([loadQuizData(), fetchData(secondEdition ? 'data/v2/map.json' : 'data/map-v1.9.json')])
+    .then(([{ systems }, projection]) => {
         const data = systems.map((system) => {
             const id = Catalogue.id(system.name);
-            const point = points[id];
+            const point = projection.points[id];
             if (
                 !Array.isArray(point) ||
                 point.length !== 2 ||
@@ -21,7 +21,7 @@ Promise.all([loadQuizData(), fetchData('data/map-v1.9.json')])
                 )[0].matches,
             ]),
         );
-        renderMap(document.getElementById('map-container'), data, neighbors);
+        renderMap(document.getElementById('map-container'), data, neighbors, projection);
     })
     .catch(showLoadError);
 
@@ -128,6 +128,7 @@ function setupPicker(data, choose) {
     search.disabled = false;
     browse.disabled = false;
     return (system) => {
+        document.getElementById('archive-notice')?.remove();
         selected = system;
         close();
     };
@@ -137,7 +138,7 @@ function steps(distance) {
     return distance + (distance === 1 ? ' step' : ' steps');
 }
 
-// A pair's distance is symmetric. Each endpoint has its own minimum over 39 peers.
+// A pair's distance is symmetric. Each endpoint has its own minimum over its peers.
 // Explain a shared pattern once, using individual notes only when the minima differ.
 function describeMatches(matches, neighbors) {
     const distance = matches[0].distance;
@@ -267,12 +268,13 @@ function setupFullscreen(chart) {
     };
 }
 
-function renderMap(container, data, neighbors) {
+function renderMap(container, data, neighbors, projection) {
     const chart = container.closest('.map-chart');
     setupFullscreen(chart);
     const sky = container.querySelector('.map-sky');
     document.addEventListener('themechange', () => paintMapSky(sky));
     const detail = document.getElementById('map-detail');
+    const summary = document.getElementById('map-summary');
     const status = document.getElementById('map-status');
     const hint = document.getElementById('map-hint');
     const overviewHint = hint.textContent;
@@ -288,7 +290,6 @@ function renderMap(container, data, neighbors) {
     const pointers = new Map();
     let hovered = null;
     let keyboardFocus = null;
-    let pinnedLabel = null;
     let framed = false;
     let animation;
     const nodes = data.map((system, i) => {
@@ -308,28 +309,29 @@ function renderMap(container, data, neighbors) {
                     stopMotion();
                     center.x = nodes[i].u;
                     center.y = nodes[i].v;
+                    draw();
+                } else {
+                    highlight();
                 }
-                draw();
             }
         };
         node.onblur = () => {
             if (keyboardFocus === system) {
                 keyboardFocus = null;
-                draw();
+                highlight();
             }
         };
         node.onpointerenter = (e) => {
             if (!pointers.size && e.pointerType === 'mouse') {
                 // A label under the pointer must stay in place while nearby labels reflow.
-                pinnedLabel = label.matches(':hover') ? nodes[i].placement : null;
                 hovered = system;
-                draw();
+                highlight(label.matches(':hover') ? nodes[i].placement : null);
             }
         };
         node.onpointerleave = () => {
             if (hovered === system) {
                 hovered = null;
-                draw();
+                highlight();
             }
         };
         node.onkeydown = (e) => {
@@ -351,7 +353,6 @@ function renderMap(container, data, neighbors) {
             node.tabIndex = -1;
             next.node.tabIndex = 0;
             next.node.focus({ preventScroll: true });
-            draw();
         };
         return { system, node, label };
     });
@@ -367,8 +368,23 @@ function renderMap(container, data, neighbors) {
             edges.push(createEdge(svg, a, b, mutual));
         }
     }
+    if (secondEdition) {
+        // The UI sorts tied names for display. Match edges by ID, never by that order.
+        const ordered = projection.links.map(([from, to, mutual]) =>
+            edges.find(e => e.a.system.id === from && e.b.system.id === to && e.mutual === mutual));
+        if (ordered.length !== edges.length || ordered.includes(undefined) || new Set(ordered).size !== edges.length) {
+            throw new Error('Map and catalogue disagree');
+        }
+        for (const edge of ordered) edge.conflicts = [];
+        for (const i of projection.display.focusOnly) ordered[i].focusOnly = true;
+        for (const [i,j] of projection.display.crossings) {
+            ordered[i].conflicts.push(ordered[j]);
+            ordered[j].conflicts.push(ordered[i]);
+        }
+    }
 
     function choose(system, fromList = false, animate = true) {
+        document.getElementById('archive-notice')?.remove();
         selected = system;
         hovered = null;
         resetCopy();
@@ -385,8 +401,7 @@ function renderMap(container, data, neighbors) {
             const { distance, percentage } = matches[0];
             const heading = detail.querySelector('h2');
             heading.textContent = system.name;
-            detail.querySelector('details').open = false;
-            detail.querySelector('details p').textContent = system.description;
+            summary.textContent = system.summary ?? system.description;
             document.getElementById('map-profile').href = Catalogue.profile(system.name);
             const title = matches.length === 1 ? 'Closest neighbor' : matches.length + ' closest neighbors';
             const score = Math.round(percentage) + '% similar · ' + steps(distance) + ' apart';
@@ -429,16 +444,19 @@ function renderMap(container, data, neighbors) {
             if (animate) {
                 revealChange(detail);
                 if (!chart.classList.contains('is-fullscreen') && !matchMedia('(min-width: 62rem)').matches) {
-                    container.scrollIntoView({
-                        block: 'start',
+                    // Keep the map in view, leaving room for the introduction on short screens.
+                    const mapTop = container.getBoundingClientRect().top - 12;
+                    const showIntro = summary.getBoundingClientRect().bottom + 16 - window.innerHeight;
+                    window.scrollBy({
+                        top: system.summary ? Math.max(mapTop, showIntro) : mapTop,
                         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
                             ? 'instant'
                             : 'smooth',
                     });
                 }
             }
-            status.textContent = [
-                system.name,
+            const introduction = system.summary ? system.summary + ' ' : '';
+            status.textContent = system.name + '. ' + introduction + [
                 title,
                 score,
                 ...matches.map((m) => m.system.name),
@@ -448,18 +466,17 @@ function renderMap(container, data, neighbors) {
         frame(animate);
     }
 
-    let baseScale, portrait;
+    let baseScale, portrait, viewWidth, viewHeight;
     const unit = () => baseScale * center.zoom;
     const inside = (p) =>
         p.x >= 16 && p.y >= 16 && p.x <= container.clientWidth - 16 && p.y <= container.clientHeight - 16;
     function resize() {
         paintMapSky(sky);
-        pinnedLabel = null;
         const width = container.clientWidth,
             height = container.clientHeight;
         // A quarter turn gives portrait displays more room without stretching either axis.
         const wasPortrait = portrait;
-        portrait = width < height;
+        portrait = !secondEdition && width < height;
         if (wasPortrait !== undefined && portrait !== wasPortrait && !framed) {
             // Rotate the manually chosen center with the map on fullscreen or device rotation.
             [center.x, center.y] = portrait ? [center.y, -center.x] : [-center.y, center.x];
@@ -523,44 +540,63 @@ function renderMap(container, data, neighbors) {
         animation = requestAnimationFrame(tick);
     }
     function draw() {
-        const width = container.clientWidth,
-            height = container.clientHeight;
-        const active = selected || hovered || keyboardFocus;
+        viewWidth = container.clientWidth;
+        viewHeight = container.clientHeight;
+        for (const p of nodes) {
+            p.x = viewWidth / 2 + (p.u - center.x) * unit();
+            p.y = viewHeight / 2 - (p.v - center.y) * unit();
+            p.node.style.left = p.x + 'px';
+            p.node.style.top = p.y + 'px';
+        }
+        // Only a camera change or selection establishes a new resting layout.
+        // A preview must never inherit the shifts made by an earlier preview.
+        paint(selected, false);
+        for (const p of nodes) p.resting = p.placement;
+        if (hovered || keyboardFocus) highlight();
+        document.getElementById('zoom-out').disabled = center.zoom <= 1;
+        document.getElementById('zoom-in').disabled = center.zoom >= 6;
+    }
+    function highlight(pinnedLabel = null) {
+        paint(selected || hovered || keyboardFocus, true, pinnedLabel);
+    }
+    function paint(active, preview, pinnedLabel) {
         const near = new Set(active ? neighbors.get(active).map((m) => m.system) : []);
         container.classList.toggle('focused', !!active);
         for (const p of nodes) {
             const { node, system } = p;
-            p.x = width / 2 + (p.u - center.x) * unit();
-            p.y = height / 2 - (p.v - center.y) * unit();
             p.priority =
                 system === active
                     ? 4
                     : near.has(system)
                       ? 3
-                      : system === keyboardFocus || system === hovered
+                      : preview && (system === keyboardFocus || system === hovered)
                         ? 2
                         : 1;
-            node.style.left = p.x + 'px';
-            node.style.top = p.y + 'px';
             node.classList.toggle('neighbor', near.has(system));
             node.classList.toggle('anchor', system === active);
         }
         const segments = [];
         const arrowBoxes = [];
+        const outgoing = e => e.a.system === active || (e.mutual && e.b.system === active);
         for (const edge of edges) {
+            if (secondEdition) {
+                const hide = !outgoing(edge) && (edge.focusOnly || edge.conflicts.some(outgoing));
+                edge.group.style.display = hide ? 'none' : '';
+                if (hide) {
+                    edge.group.classList.remove('highlighted');
+                    continue;
+                }
+            }
             const bounds = drawEdge(edge, active);
             if (bounds) {
                 segments.push([edge.a, edge.b]);
                 arrowBoxes.push(bounds);
             }
         }
-        placeLabels(nodes, width, height, segments, arrowBoxes, !selected && hovered ? pinnedLabel : null);
-        document.getElementById('zoom-out').disabled = center.zoom <= 1;
-        document.getElementById('zoom-in').disabled = center.zoom >= 6;
+        placeLabels(nodes, viewWidth, viewHeight, segments, arrowBoxes, preview, pinnedLabel);
     }
     const limit = (v) => Math.max(-95, Math.min(95, v));
     function zoom(factor, x = 0, y = 0, dx = 0, dy = 0) {
-        pinnedLabel = null;
         stopMotion();
         const before = unit();
         center.zoom = Math.min(6, Math.max(1, center.zoom * factor));
@@ -661,6 +697,7 @@ function renderMap(container, data, neighbors) {
     resize();
     const key = new URLSearchParams(location.search).get('system');
     choose(data.find((s) => s.name === Catalogue.resolve(key)) ?? null, false, false);
+    if (secondEdition) showArchivedProfile(key);
     new ResizeObserver(resize).observe(container);
 }
 
@@ -686,7 +723,7 @@ function crosses([a, b], left, top, w, h) {
     return start <= end;
 }
 
-function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
+function placeLabels(nodes, width, height, segments, arrowBoxes, preview, pinnedLabel) {
     const overview = !nodes.some(p => p.priority === 4);
     const gap = overview ? 10 : 15;
     const occupied = nodes.map(({ x, y, priority }) => {
@@ -706,8 +743,12 @@ function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
         }
         p.placement = null;
         if (x < 0 || y < 0 || x > width || y > height) continue;
+        // A background name can yield to a highlighted label or arrow, but
+        // never move elsewhere or appear just because another name moved.
+        const fixed = preview && priority === 1;
+        if (fixed && !p.resting) continue;
         const middle = Math.max(5, Math.min(width - w - 5, x - w / 2));
-        const candidates = [
+        const candidates = fixed ? [p.resting] : [
             [middle, y + gap],
             [middle, y - h - gap],
             [x + gap, y - h / 2],
@@ -718,28 +759,40 @@ function placeLabels(nodes, width, height, segments, arrowBoxes, pinnedLabel) {
             [x - w - 11, y - h - 11],
         ];
         // In tight neighborhoods let a long name slide along the star's top or bottom edge.
-        if (priority > 1 || overview) {
+        if (!fixed && (priority > 1 || overview)) {
             for (const fraction of [0.25, 0.75, 0, 1]) {
                 const left = x - w * fraction;
                 candidates.push([left, y + gap], [left, y - h - gap]);
             }
             if (!overview) candidates.push([middle, y + 26], [middle, y - h - 26]);
         }
-        const options = candidates.filter(
-            ([left, top]) =>
-                left >= 4 &&
-                left + w <= width - 4 &&
-                top >= 4 &&
-                top + h <= height - 4 &&
-                !occupied.some(([a, b, c, d]) => left < c && left + w > a && top < d && top + h > b),
-        );
+        if (!fixed && preview && p.resting) candidates.unshift(p.resting);
+        const fits = ([left, top]) =>
+            left >= 4 &&
+            left + w <= width - 4 &&
+            top >= 4 &&
+            top + h <= height - 4 &&
+            !occupied.some(([a, b, c, d]) => left < c && left + w > a && top < d && top + h > b);
+        const options = candidates.filter(fits);
+        // Try small offsets around a crowded star before giving up on a highlighted name.
+        if (preview && priority > 1 && !options.length) {
+            for (let gap = 10; gap <= 34 && !options.length; gap += 4) {
+                for (let dx = 0; dx <= w / 2 + gap; dx += 4) {
+                    const l = x - w / 2 - dx, r = x - w / 2 + dx;
+                    options.push(...[[l, y + gap], [r, y + gap], [l, y - h - gap], [r, y - h - gap]].filter(fits));
+                }
+                for (let top = y - h - gap; top <= y + gap; top += 4) {
+                    options.push(...[[x + gap, top], [x - w - gap, top]].filter(fits));
+                }
+            }
+        }
         if (!options.length) continue;
         const clear = options.filter(([l, t]) => !segments.some((line) => crosses(line, l, t, w, h)));
         if (priority === 1 && !clear.length) continue;
         // Favor a label centered on its own star. Avoid placing a long name
         // directly under a different system in dense parts of the overview.
         const choices = clear.length ? clear : options;
-        const aligned = choices.find(([l, t]) =>
+        const aligned = fixed ? p.resting : choices.find(([l, t]) =>
             nodes.every(
                 (q) =>
                     q === p || Math.abs(q.x - l - w / 2) > w * 0.42 || Math.abs(q.y - t - h / 2) > h / 2 + 24,

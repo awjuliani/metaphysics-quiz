@@ -44,7 +44,8 @@ function makeShareState(groups, view, selected, includeSelection) {
             count === 2 ? leaders.map((m) => m.system.name).join(' and ') : `${count} systems tied for closest`;
         slug = count + '-way-tie';
     }
-    const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — What’s Your Metaphysics?`;
+    const edition = secondEdition ? ' · Second edition' : '';
+    const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — What’s Your Metaphysics?${edition}`;
     const url = new URL('./', location.href).href;
     const filename = `metaphysics-${role}-${slug + (includeSelection && tie ? '-' + count + '-way-tie' : '')}-${pct}.png`;
     return { heading, title, note, pct, text, url, filename };
@@ -105,7 +106,7 @@ function drawShareCard({ heading, title, note, pct, url }) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#634683';
     ctx.font = 'bold 28px Arial, sans-serif';
-    ctx.fillText(heading.toUpperCase(), 600, 73);
+    ctx.fillText(heading.toUpperCase() + (secondEdition ? ' · SECOND EDITION' : ''), 600, 73);
     ctx.fillStyle = '#272341';
     let size = 72;
     do {

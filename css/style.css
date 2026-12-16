@@ -6,6 +6,7 @@
     --muted: #595373;
     --tone: #634683;
     --wash: #ece3f5;
+    --wash-strong: #dfceed;
     --line: #d9cfe5;
     --edge: #8e7d9f;
     --solid: #39305d;
@@ -23,6 +24,7 @@
     --muted: #ccc2df;
     --tone: #d9befa;
     --wash: #392d52;
+    --wash-strong: #594176;
     --line: #504668;
     --edge: #998cab;
     --solid: #ebdbff;
@@ -820,11 +822,15 @@ footer [aria-current] {
     margin: 0.8rem 0;
     list-style: none;
 }
-.diff {
-    background: var(--wash);
-}
 #result-breakdown li {
     border-bottom: 1px solid var(--line);
+}
+:is(#result-breakdown, #comparison-results) > [data-distance='1'] {
+    background: var(--wash);
+}
+:is(#result-breakdown, #comparison-results) > [data-distance='2'] {
+    background: var(--wash-strong);
+    border-color: color-mix(in srgb, var(--edge) 30%, var(--line));
 }
 #result-breakdown summary {
     display: grid;
@@ -1166,7 +1172,7 @@ dd a {
     margin-block: 1.5rem;
 }
 .comparison-row {
-    padding-block: 1.15rem;
+    padding: 1.15rem clamp(0.6rem, 2vw, 1.25rem);
 }
 .comparison-row + .comparison-row {
     border-top: 1px solid var(--line);
@@ -1272,6 +1278,9 @@ dd a {
 .pair-preview {
     gap: 0.75rem 2rem;
     margin-top: 0.6rem;
+}
+.comparison-row[data-distance='2'] .pair-preview > :nth-child(2) {
+    --system-color: color-mix(in srgb, var(--gold) 80%, var(--ink));
 }
 .pair-preview > span {
     display: flex;
@@ -1995,8 +2004,13 @@ th span {
 #map-detail h2 {
     margin-top: 0.5rem;
 }
+#map-summary {
+    margin-top: 0.7rem;
+    font: 1.05rem/1.5 Georgia, serif;
+    text-wrap: pretty;
+}
 #map-detail .catalogue-actions {
-    margin: 0.3rem 0 1.5rem;
+    margin: 0.45rem 0 1.15rem;
 }
 #map-score {
     margin: 0.35rem 0 1rem;
@@ -2028,9 +2042,6 @@ th span {
 #map-detail .action-link {
     flex: none;
 }
-#map-detail details {
-    margin-top: 1rem;
-}
 .map-notes {
     border-top: 1px solid var(--line);
     padding-top: 0.5rem;
@@ -2039,8 +2050,7 @@ th span {
     margin-top: 0.75rem;
     color: var(--muted);
 }
-.map-notes summary,
-#map-detail summary {
+.map-notes summary {
     padding-block: 0.75rem;
     cursor: pointer;
 }
@@ -2099,6 +2109,18 @@ th span {
     .map-tools p {
         flex: 1;
         font-size: 0.8rem;
+    }
+}
+@media (max-width: 36rem) and (max-height: 40rem) {
+    #map-detail .eyebrow {
+        display: none;
+    }
+    #map-detail h2 {
+        margin-top: 0;
+    }
+    #map-summary {
+        margin-top: 0.45rem;
+        font-size: 1rem;
     }
 }
 @media (max-width: 23rem) {

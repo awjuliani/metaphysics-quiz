@@ -17,11 +17,12 @@ initDataLoader(({ systems, dimensions }) => {
         return Catalogue.comparison(a?.name, b?.name, only.checked);
     }
 
-    function dimensionRow({ id }, pair) {
+    function dimensionRow({ id, distance }, pair) {
         const dim = dimensions.find(d => d.id === id);
         const positions = pair.map(system => dim.options.find(option => option.value === system.profile[id]));
         const row = document.createElement('details');
         row.className = 'comparison-row';
+        row.dataset.distance = distance;
         row.open = only.checked;
         row.innerHTML = `
             <summary>
@@ -45,6 +46,7 @@ initDataLoader(({ systems, dimensions }) => {
                     <a class="system-label permalink" href="${Catalogue.profile(system.name)}">${system.name}</a>
                     <h3>${positions[i].value}</h3>
                     <p>${positions[i].label}</p>
+                    ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>` : ''}
                 </section>`).join('')}
             </div>`;
         return row;
@@ -71,8 +73,9 @@ initDataLoader(({ systems, dimensions }) => {
         const { percentage, differences, distance, maximum } = Scoring.compare(a.profile, b.profile);
         view.querySelector('.similarity-score').textContent = `${Math.round(percentage)}% Similar`;
         document.getElementById('similarity-breakdown').innerHTML = alignmentSummary(differences);
-        document.getElementById('comparison-distance').textContent =
-            `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
+        document.getElementById('comparison-distance').textContent = secondEdition
+            ? `Distance ${distance} of ${maximum} · Similarity across eleven answers`
+            : `Distance ${distance} of ${maximum} · ${maximum - distance} of ${maximum} matching bits`;
         document.getElementById('comparison-details').innerHTML = [a, b].map(system =>
             `<article class="prose">
                 <h2><a class="permalink" href="${Catalogue.profile(system.name)}">${system.name}</a></h2>
@@ -83,7 +86,7 @@ initDataLoader(({ systems, dimensions }) => {
         const rows = differences.filter(d => !only.checked || d.distance);
         results.replaceChildren(...rows.map(row => dimensionRow(row, [a, b])));
         if (!rows.length) {
-            results.insertAdjacentHTML('beforeend', '<p class="empty-state">These profiles agree on all eight dimensions.</p>');
+            results.insertAdjacentHTML('beforeend', `<p class="empty-state">These profiles agree on all ${secondEdition ? 'eleven' : 'eight'} dimensions.</p>`);
         }
     }
 
@@ -95,13 +98,16 @@ initDataLoader(({ systems, dimensions }) => {
         if (params.has(key) && (!byName.has(name) || params.getAll(key).length > 1)) invalid = true;
         else if (name) input.value = Catalogue.id(name);
         input.onchange = () => {
+            document.getElementById('archive-notice')?.remove();
             notice.hidden = true;
             render();
             if (!view.hidden) revealChange(view.querySelector('.result-header'));
         };
     });
     if (invalid) {
-        notice.hidden = false;
+        const retired = ['a', 'b'].map(k => params.get(k)).find(k => Catalogue.originalName(k) && !Catalogue.resolve(k));
+        if (secondEdition && retired) showArchivedProfile(retired);
+        else notice.hidden = false;
         notice.textContent = 'This link contains an unknown or ambiguous system. Choose a replacement above.';
     }
     only.checked = params.get('differences') === '1';

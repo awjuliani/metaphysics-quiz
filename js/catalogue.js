@@ -57,6 +57,19 @@ const Catalogue = (() => {
         ['ash’arism-occasionalism', 'asharism-occasionalism'],
     ]);
 
+    const searchAliases = new Map();
+    function useSecondEdition(systems) {
+        names.clear();
+        ids.clear();
+        searchAliases.clear();
+        for (const system of systems) {
+            names.set(system.id, system.name);
+            ids.set(system.name, system.id);
+            searchAliases.set(system.id, system.aliases.join(' '));
+        }
+        aliases.set('thomism', 'classical-theism');
+    }
+
     // Sorting a display list must never change the source order used by v1.
     function alphabetical(systems) {
         return [...systems].sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -114,7 +127,7 @@ const Catalogue = (() => {
         const key = id(name);
         const other = key === 'theistic-vedanta' ? 'Viśiṣṭādvaita Vedānta Qualified Nondualism' :
             key === 'taoism' ? 'Classical Taoism' : '';
-        return searchKey([resolve(key), originalName(key), other].join(' '));
+        return searchKey([resolve(key), originalName(key), other, searchAliases.get(key)].join(' '));
     }
 
     function referenceLabel(system) {
@@ -122,7 +135,7 @@ const Catalogue = (() => {
         return url.hostname === 'en.wikipedia.org' ? 'Read on Wikipedia' : 'Read on ' + url.hostname.replace(/^www\./, '');
     }
 
-    return { current, alphabetical, id, resolve, originalName, edition, profile, mapLink, comparison, searchKey, searchNames, referenceLabel };
+    return { current, alphabetical, id, resolve, originalName, edition, useSecondEdition, profile, mapLink, comparison, searchKey, searchNames, referenceLabel };
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalogue;

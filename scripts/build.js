@@ -38,19 +38,24 @@ function contents(file) {
 
 if (serve) {
     const http = require('node:http');
-    const port = preview ? 8767 : process.argv.includes('--test') ? 8766 : 8765;
+    const secondEdition = process.argv.includes('--v2');
+    const v2 = (secondEdition || process.argv.includes('--test')) && require('./preview-v2');
+    const port = secondEdition ? 8768 : preview ? 8767 : process.argv.includes('--test') ? 8766 : 8765;
     const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv' };
     const site = http.createServer((req, res) => {
-        const file = req.url.split('?')[0].slice(1) || 'index.html';
-        if (!files.includes(file)) return res.writeHead(404).end();
+        const route = req.url.split('?')[0].slice(1);
+        if (v2 && route === 'v2') return res.writeHead(302, {Location: '/v2/'}).end();
+        const second = v2 && route.startsWith('v2/');
+        const file = (second ? route.slice(3) : route) || 'index.html';
+        if (!(second ? v2.files : files).includes(file)) return res.writeHead(404).end();
         res.setHeader('Content-Type', types[path.extname(file)] + '; charset=utf-8');
         try {
-            res.end(contents(file));
+            res.end(second ? v2.contents(file) : contents(file));
         } catch {
             res.writeHead(404).end();
         }
     });
-    const listen = () => site.listen(port, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:' + port));
+    const listen = () => site.listen(port, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:' + port + (secondEdition ? '/v2/' : '/')));
     if (preview) require('../leaderboard/emulator').preview().then(listen);
     else listen();
     return;

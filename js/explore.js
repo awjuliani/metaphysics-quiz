@@ -18,16 +18,22 @@ initDataLoader(({ systems, dimensions }) => {
             nav.append(link);
             lastLetter = letter;
         }
-        const profile = dimensions.map(({ id, label }) =>
-            `<div><dt>${label}</dt><dd><a href="dimensions.html#${id}">${system.profile[id]}</a></dd></div>`
-        ).join('');
+        const profile = dimensions.map(({ id, label, options }) => {
+            const value = system.profile[id];
+            if (!secondEdition) {
+                return `<div><dt>${label}</dt><dd><a href="dimensions.html#${id}">${value}</a></dd></div>`;
+            }
+            const position = options.find(option => option.value === value);
+            return `<details class="placement"><summary><span>${label}</span><strong>${position.profile_label}</strong></summary>
+                <p>${system.reasons[id]}</p><a href="dimensions.html#${id}">Explore ${label.toLowerCase()}</a></details>`;
+        }).join('');
         article.innerHTML = `
             <div class="prose">
                 <h2><a class="permalink" href="#${article.id}">${system.name}</a></h2>
                 ${systemDescription(system)}
             </div>
             <div>
-                <dl>${profile}</dl>
+                ${secondEdition ? profile : `<dl>${profile}</dl>`}
                 <div class="catalogue-actions">
                     <a class="action-link" href="${Catalogue.comparison(system.name)}">Compare</a>
                     <a class="action-link" href="${Catalogue.mapLink(system.name)}">View on map</a>
@@ -58,7 +64,9 @@ initDataLoader(({ systems, dimensions }) => {
     function followLink() {
         let name;
         try {
-            name = Catalogue.resolve(decodeURIComponent(location.hash.slice(1)));
+            const key = decodeURIComponent(location.hash.slice(1));
+            if (secondEdition) showArchivedProfile(key);
+            name = Catalogue.resolve(key);
         } catch {
             // An invalid escape sequence should leave the catalogue usable.
         }
@@ -70,6 +78,7 @@ initDataLoader(({ systems, dimensions }) => {
         document.getElementById(id).scrollIntoView();
     }
     search.oninput = () => {
+        document.getElementById('archive-notice')?.remove();
         if (location.hash) history.replaceState(null, '', location.pathname);
         filter();
     };

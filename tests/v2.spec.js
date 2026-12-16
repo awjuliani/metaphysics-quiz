@@ -1,0 +1,240 @@
+const {test, expect, checkRelationColumn, checkDistanceShading} = require('./browser');
+const questions = require('../data/v2/dimensions.json');
+const systems = require('../data/v2/systems.json');
+const notes = require('../data/v2/explanations.json');
+const scoring = require('../js/scoring-v2')(questions);
+const thomism = systems.find(s => s.id === 'classical-theism');
+
+test.beforeEach(async ({page}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+});
+
+async function answerQuiz(page, answers) {
+    for (const q of questions) {
+        await expect(page.locator('#question-text')).toHaveText(q.question);
+        await page.locator('[data-value="' + answers[q.id] + '"]').click();
+        await page.locator('#next-btn').click();
+    }
+}
+
+test('one v2 quiz keeps selections, order and progress independent of optional help', async ({page}) => {
+    await page.setViewportSize({width:390, height:844});
+    await page.goto('/v2/quiz.html');
+    await expect(page.locator('#commitment-select option')).toHaveCount(45);
+    await expect(page.locator('meta[name="community-api"], [data-mode], script[src*="community"]')).toHaveCount(0);
+    await page.locator('#commitment-select').selectOption('evolutionary-theism');
+    await page.locator('#confirm-commitment-btn').click();
+    const labels = page.locator('.answer label');
+    const order = await labels.allTextContents();
+    expect(order).toHaveLength(4);
+    await page.locator('#help-toggle').press('Enter');
+    await expect(page.locator('#question-help')).toHaveText(questions[0].help);
+    const example = page.locator('.answer:has([data-value="Matter"])');
+    await example.locator('button').press('Space');
+    await expect(example.locator('p')).toHaveText(questions[0].options[0].example);
+    await expect(page.locator('#next-btn')).toBeDisabled();
+    await page.locator('[data-value="Mind"]').click();
+    await example.locator('button').click();
+    await expect(page.locator('[data-value="Mind"] input')).toBeChecked();
+    await expect(page.locator('#progress-bar .done')).toHaveCount(1);
+    await page.locator('#next-btn').click();
+    await expect(page.locator('#question-help')).toBeHidden();
+    await page.locator('#back-btn').click();
+    expect(await labels.allTextContents()).toEqual(order);
+    await expect(page.locator('[data-value="Mind"] input')).toBeChecked();
+    await page.setViewportSize({width:1250, height:850});
+    await answerQuiz(page, thomism.profile);
+    await expect(page.locator('#result-name')).toHaveText('Thomism');
+    await expect(page.locator('#result-score')).toHaveText('100% similarity');
+    await expect(page.locator('#share-text')).toContainText('Second edition');
+    await page.locator('#result-breakdown summary').first().click();
+    await expect(page.locator('#result-breakdown details[open]')).toContainText('Shared answer');
+    await expect(page.locator('#result-breakdown .reason').first()).toHaveText(notes[thomism.id].ontology.why);
+    await page.locator('#show-commitment-btn').click();
+    await expect(page.locator('#result-distance')).toHaveText('Distance 1 of 22');
+    await expect(page.locator('#result-breakdown .position-relation').first()).toContainText('Partial');
+    await checkRelationColumn(page, '#result-breakdown', 11);
+});
+
+test('v2 handles all 17 leaders on a narrow screen', async ({page}) => {
+    await page.setViewportSize({width:320, height:820});
+    await page.goto('/v2/quiz.html');
+    await page.locator('#skip-commitment-btn').click();
+    await answerQuiz(page, {
+        ontology:'Both', unity:'Neither', structure:'Neither', manifestation:'Ground', dynamics:'Both',
+        modality:'Both', purpose:'Neither', divinity:'Beyond', character:'Neither', goodness:'Both', harmony:'Conflict'
+    });
+    const choices = page.locator('#result-choices button');
+    await expect(choices).toHaveCount(17);
+    await choices.last().click();
+    await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
+    await expect(page.locator('#share-text')).toContainText('17 systems tied');
+    await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await checkDistanceShading(page, ['Exact', 'Partial', 'No overlap']);
+});
+
+test('Catalog stays under Systems and uses the existing profile URLs', async ({page}) => {
+    await page.goto('/v2/');
+    await page.locator('main').getByRole('link', {name: 'Browse catalog', exact: true}).click();
+    await expect(page).toHaveURL(/\/v2\/explore\.html$/);
+    await expect(page).toHaveTitle('Catalog · What’s Your Metaphysics?');
+    await expect(page.locator('h1')).toHaveText('Metaphysical systems catalog');
+    await expect(page.locator('header .wide[aria-current]')).toHaveText('Systems');
+    await page.setViewportSize({width: 390, height: 844});
+    await page.locator('#menu').click();
+    for (const nav of ['#menu-links', 'footer nav']) {
+        await expect(page.locator(nav + ' [aria-label="Systems"] a[aria-current="page"]')).toHaveText('Browse catalog');
+    }
+    await page.goto('/v2/improve.html');
+    await expect(page.locator('main a[href="explore.html"]')).toHaveText(['Browse catalog', 'Browse catalog']);
+});
+
+test('v2 profiles spell out all four positions without opening the explanations', async ({page}) => {
+    await page.goto('/v2/explore.html');
+    const positions = page.locator('.placement summary strong');
+    await expect(positions).toHaveCount(484);
+    await expect(page.locator('#aristotelianism .placement strong').first()).toHaveText('Both mind and matter');
+    await expect(page.locator('#madhyamaka .placement strong').first()).toHaveText('Neither mind nor matter');
+    const labels = await positions.allTextContents();
+    expect(labels.every(text => text.trim() && !/^(Both|Neither|undefined)$/.test(text))).toBe(true);
+    expect(new Set(labels)).toEqual(new Set(questions.flatMap(d => d.options.map(o => o.profile_label))));
+    for (const width of [1280, 768, 390, 320]) {
+        await page.setViewportSize({width, height: 850});
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+});
+
+test('v2 catalogue, comparison and correction links preserve placement notes', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/v2/explore.html#thomism');
+    await expect(page.locator('.placement')).toHaveCount(484);
+    await expect(page).toHaveURL(/#classical-theism$/);
+    const first = page.locator('#classical-theism .placement').first();
+    await first.locator('summary').click();
+    await expect(first.locator('p')).toHaveText(notes[thomism.id].ontology.why);
+    await first.locator('a').click();
+    await expect(page.locator('.position-example')).toHaveCount(44);
+    await page.goto('/v2/compare.html?a=classical-theism&b=evolutionary-theism&differences=1');
+    await expect(page.locator('.comparison-row')).toHaveCount(1);
+    await expect(page.locator('.comparison-row .reason').first()).toHaveText(notes[thomism.id].ontology.why);
+    await page.locator('#differences-only').uncheck();
+    await checkRelationColumn(page, '.comparison-row', 11);
+    await page.goto('/v2/contribute.html?system=classical-theism&dimension=ontology#classification');
+    await expect(page.locator('#current-statement .reason')).toHaveText(notes[thomism.id].ontology.why);
+    await expect(page.locator('#current-position')).toContainText('v2.0-preview');
+});
+
+test('v2 comparisons keep the same distance shading when filtered and expanded', async ({page}) => {
+    await page.goto('/v2/compare.html?a=deism&b=advaita-vedanta');
+    const rows = page.locator('.comparison-row');
+    await expect(rows).toHaveCount(11);
+    await checkDistanceShading(page, ['Exact', 'Partial', 'No overlap'], '.comparison-row');
+    const colors = () => rows.evaluateAll(items => items
+        .filter(row => row.dataset.distance !== '0')
+        .map(row => getComputedStyle(row).backgroundColor));
+    const before = await colors();
+    await page.locator('#differences-only').check();
+    await expect(page.locator('.comparison-row[open]')).toHaveCount(before.length);
+    expect(await colors()).toEqual(before);
+    await checkRelationColumn(page, '.comparison-row', before.length);
+});
+
+test('How it works lists each page once and direct links still reach scoring', async ({page}) => {
+    await page.goto('/v2/improve.html#scoring');
+    await expect(page.locator('#scoring')).toBeInViewport();
+    await expect(page.locator('header .wide[aria-current]')).toHaveText('How it works');
+    await page.setViewportSize({width: 390, height: 844});
+    await page.locator('#menu').click();
+    for (const nav of ['#menu-links', 'footer nav']) {
+        const links = page.locator(nav + ' [aria-label="How it works"] a');
+        await expect(links).toHaveText(['Overview', 'Dimensions']);
+        await expect(links.first()).toHaveAttribute('aria-current', 'page');
+        await expect(links.first()).toHaveAttribute('href', 'improve.html');
+        await expect(links.last()).toHaveAttribute('href', 'dimensions.html');
+    }
+});
+
+test('v2 guide illustrates exact, partial and no overlap with the real scorer', async ({page}) => {
+    await page.setViewportSize({width:320,height:840});
+    await page.goto('/v2/');
+    await expect(page.locator('.system-count')).toHaveText('44');
+    await page.goto('/v2/improve.html');
+    await expect(page.locator('#guide-dimensions details')).toHaveCount(11);
+    await expect(page.locator('#guide-profile dd')).toHaveCount(11);
+    await expect(page.locator('#trial-score')).toHaveText('95% similarity');
+    for (const [value, score, relation] of [['Mind',100,'Exact'],['Neither',91,'No overlap'],['Both',95,'Partial']]) {
+        await page.locator('[name="trial"][value="'+value+'"]').check();
+        await expect(page.locator('#trial-score')).toHaveText(score+'% similarity');
+        await expect(page.locator('#trial-relation')).toContainText(relation);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('v2 keeps original profiles reachable and isolates the preview from submissions', async ({page}) => {
+    for (const path of ['explore.html#animism', 'map.html?system=animism', 'compare.html?a=animism&b=deism']) {
+        await page.goto('/v2/' + path);
+        await expect(page.locator('#archive-notice a')).toHaveAttribute('href', '../explore.html#animism');
+    }
+    await page.locator('#archive-notice a').click();
+    await expect(page.locator('#animism h2')).toHaveText('Animism');
+    for (const path of ['js/community-client.js', 'js/firebase-config.js', 'data/systems.json', 'data/ai-v1.json']) {
+        expect((await page.request.get('/v2/' + path)).status()).toBe(404);
+    }
+});
+
+test('the map introduces a system before its neighbors and links to the full profile', async ({page}) => {
+    await page.goto('/v2/map.html?system=huayan');
+    const summary = page.locator('#map-summary');
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveText(systems.find(s => s.id === 'huayan').summary);
+    await page.locator('#map-detail li button').first().click();
+    const selected = systems.find(s => s.id === new URL(page.url()).searchParams.get('system'));
+    await expect(page.locator('#map-detail h2 + #map-summary')).toBeVisible();
+    await expect(summary).toHaveText(selected.summary);
+    await page.locator('#map-profile').click();
+    await expect(page.locator('#' + selected.id + ' .system-description')).toHaveText(selected.description);
+});
+
+test('a map selection keeps the introduction in view on a short phone screen', async ({page}) => {
+    await page.goto('/v2/map.html');
+    for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {
+        await page.setViewportSize({width, height});
+        await page.locator('#locate').fill('Analytic Panpsychism');
+        await page.locator('#locate').press('Enter');
+        await expect(page.locator('#map-summary')).toBeInViewport({ratio: 1});
+        await expect(page.locator('.system-node.anchor')).toBeInViewport();
+        await page.locator('#zoom-reset').click();
+    }
+});
+
+for (const width of [320, 390, 1280]) {
+    test('v2 map shows every tied nearest neighbor on selection at '+width+'px', async ({page}) => {
+        await page.setViewportSize({width,height:860});
+        await page.goto('/v2/map.html');
+        const nodes = page.locator('.system-node');
+        await expect(nodes).toHaveCount(44);
+        await expect(page.locator('.map-edge')).toHaveCount(61);
+        await expect(page.locator('.map-edge:visible')).toHaveCount(54);
+        const views = await nodes.evaluateAll(nodes => nodes.map(node => {
+            node.click();
+            const summary = document.getElementById('map-summary');
+            return {
+                name: node.textContent,
+                summary: summary.getClientRects().length ? summary.textContent : null,
+                labels: [...document.querySelectorAll('.neighbor span')].filter(
+                    s => getComputedStyle(s).visibility === 'visible'
+                ).map(s => s.textContent).sort(),
+                links: document.querySelectorAll('.map-edge.highlighted').length,
+            };
+        }));
+        for (const view of views) {
+            const selected = systems.find(s => s.name === view.name);
+            expect(view.summary).toBe(selected.summary);
+            expect(view.summary.length).toBeLessThan(selected.description.length);
+            const nearest = scoring.rank(selected.profile, systems.filter(s => s !== selected))[0].matches;
+            expect(view.labels, view.name).toEqual(nearest.map(m => m.system.name).sort());
+            expect(view.links).toBe(nearest.length);
+        }
+    });
+}

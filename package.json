@@ -19,6 +19,7 @@
     "release:verify": "node scripts/release/live.js",
     "release:package": "npm run build && node scripts/run-python.js scripts/package-release.py",
     "dev": "node scripts/build.js --serve",
+    "dev:v2": "node scripts/build.js --serve --v2",
     "dev:community": "node scripts/build.js --serve --community",
     "test:fast": "node --test tests/scoring.test.js tests/catalogue.test.js tests/map.test.js && playwright test --grep @smoke",
     "test:full": "npm run test:rules && npm test && npm run test:e2e && npm run release:rehearse",

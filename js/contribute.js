@@ -30,6 +30,12 @@ loadQuizData().then(({ systems, dimensions }) => {
         const classification = `${system.name} · ${dimension.label} · ${position}`;
         document.getElementById('current-position').textContent = classification + ' · ' + release;
         document.getElementById('current-statement').textContent = statement;
+        if (secondEdition) {
+            const note = document.createElement('span');
+            note.className = 'reason';
+            note.textContent = system.reasons[dimension.id];
+            document.getElementById('current-statement').append(note);
+        }
         const draft = new URL('https://github.com/awjuliani/metaphysics-quiz/issues/new');
         draft.searchParams.set('title', `Review ${dimension.label} for ${system.name}`);
         draft.searchParams.set('body', [

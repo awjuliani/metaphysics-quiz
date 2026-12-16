@@ -12,7 +12,8 @@ function revealChange(element) {
 
 // Same orientation as the full-size tetralemma in How it works.
 const positionCorners = { '10': [5, 20], '11': [20, 5], '01': [35, 20], '00': [20, 35] };
-const relationLabels = ['Exact', 'Adjacent', 'Opposite'];
+const relationLabels = document.documentElement.dataset.edition === 'v2'
+    ? ['Exact', 'Partial', 'No overlap'] : ['Exact', 'Adjacent', 'Opposite'];
 
 function positionDiagram(first, second) {
     const [x, y] = positionCorners[first];
@@ -35,7 +36,7 @@ function positionRelation(id, first, second) {
 
 // Totals and definitions illustrate the three distances from a fixed example corner.
 function relationExample(distance) {
-    return positionDiagram('10', ['10', '00', '01'][distance]);
+    return positionDiagram('10', ['10', secondEdition ? '11' : '00', '01'][distance]);
 }
 
 function alignmentSummary(differences) {
@@ -46,6 +47,22 @@ function alignmentSummary(differences) {
         })
         .join(' · ');
 }
+// Keep retired profiles readable without silently substituting another system.
+function showArchivedProfile(key) {
+    document.getElementById('archive-notice')?.remove();
+    const name = Catalogue.originalName(key);
+    if (!name || Catalogue.resolve(key)) return;
+    const notice = document.createElement('p');
+    notice.id = 'archive-notice';
+    notice.setAttribute('role', 'status');
+    const link = document.createElement('a');
+    link.className = 'action-link';
+    link.href = '../explore.html#' + encodeURIComponent(key);
+    link.textContent = 'Read about ' + name + ' in the first edition';
+    notice.append(name + ' appears only in the original catalog. ', link);
+    document.querySelector('.page-heading').append(notice);
+}
+
 function scrollToEntry() {
     const id = location.hash.slice(1);
     if (!id) return;
@@ -56,9 +73,12 @@ function scrollToEntry() {
     }
 }
 function systemDescription(system) {
+    const reference = system.wiki
+        ? `<a class="action-link" href="${system.wiki}" target="_blank" rel="noopener noreferrer">${Catalogue.referenceLabel(system)}</a>`
+        : '';
     return `<p class="system-description">${system.description}</p>
         <p class="small source">Recommended reading · <em>${system.primary_source}</em></p>
-        <a class="action-link" href="${system.wiki}" target="_blank" rel="noopener noreferrer">${Catalogue.referenceLabel(system)}</a>`;
+        ${reference}`;
 }
 
 // Provide a selectable link even when clipboard access is blocked.

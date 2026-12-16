@@ -53,7 +53,8 @@
                                 <div class="position-header">
                                     <h3 class="position-name">${opt.value}</h3>
                                 </div>
-                                <p class="position-description">${opt.expanded_label}</p>
+                                <p class="position-description">${opt.expanded_label ?? opt.label}</p>
+                                ${opt.example ? `<details class="position-example"><summary>Example</summary><p>${opt.example}</p></details>` : ''}
                                 ${
                                     systemLinks
                                         ? `
@@ -73,7 +74,7 @@
                         <div class="dimension-header">
                             <h2>${dim.label}</h2>
                             <p class="dimension-question">${dim.question}</p>
-                            <p class="dimension-expanded">${dim.expanded_question}</p>
+                            <p class="dimension-expanded">${dim.expanded_question ?? dim.help}</p>
                         </div>
                         <div class="positions-container">
                             ${optionsHtml}

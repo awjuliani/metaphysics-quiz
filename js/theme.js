@@ -40,12 +40,13 @@
             actions.forEach((action) => observer.observe(action));
         }
         // A group shortcut follows its section. A page shortcut follows just its destination.
+        const v2 = root.dataset.edition === 'v2';
         const groups = [
             {
                 name: 'Systems',
                 shortcut: 'group',
                 pages: [
-                    ['explore.html', 'Browse systems'],
+                    ['explore.html', v2 ? 'Browse catalog' : 'Browse systems'],
                     ['map.html', 'Systems map'],
                     ['compare.html', 'Compare systems'],
                 ],
@@ -56,7 +57,7 @@
                 pages: [
                     ['improve.html', 'Overview'],
                     ['dimensions.html', 'Dimensions'],
-                    ['improve.html#scoring', 'Scoring'],
+                    ...(v2 ? [] : [['improve.html#scoring', 'Scoring']]),
                 ],
             },
             {
@@ -75,6 +76,15 @@
                 ],
             },
         ];
+        if (v2) {
+            const archive = groups.find(g => g.name === 'Research');
+            archive.name = 'First edition';
+            archive.pages = [
+                ['../llm_results.html', 'AI perspectives · v1'],
+                ['../leaderboard.html', 'Leaderboard · v1'],
+                ['../index.html', 'Original quiz site'],
+            ];
+        }
         const page = location.pathname.split('/').pop();
         const shortcuts = groups
             .filter(group => group.shortcut)
@@ -111,7 +121,7 @@
   </button>
   <nav id="menu-links" aria-label="Main" hidden>${quiz}${directory}</nav>`;
         document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${directory}</nav>
-    <div class="credits"><p>Developed by Arthur Juliani</p>${quiz}</div>`;
+    <div class="credits"><p>Developed by Arthur Juliani${v2 ? ' · Second edition preview' : ''}</p>${quiz}</div>`;
         const destinations = document.querySelectorAll('#menu-links a, footer a');
         function markDestination() {
             const fragment = page + location.hash;

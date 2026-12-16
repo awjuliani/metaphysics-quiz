@@ -2,6 +2,7 @@
   {
     "id": "abhidharma",
     "name": "Abhidharma",
+    "summary": "This Buddhist approach analyzes experience into basic elements that arise and pass away as conditions change.",
     "description": "Abhidharma is a family of Buddhist traditions that analyze experience into basic factors. In the Theravāda account, consciousness, mental factors such as attention, and material phenomena all arise and pass away as conditions change. A fourth category stands apart. It contains only nibbāna, the unconditioned freedom from suffering.",
     "primary_source": "Abhidhammattha Sangaha",
     "aliases": [],
@@ -22,6 +23,7 @@
   {
     "id": "absolute-idealism",
     "name": "Absolute Idealism",
+    "summary": "For Hegel, reality is a whole that comes to understand itself through human life, art, religion and philosophy.",
     "description": "For G. W. F. Hegel, reality forms an intelligible whole. We come to understand it by discovering how a seemingly complete idea depends on something it leaves out. Consider freedom. Choosing for yourself matters, yet exercising that freedom also depends on recognition from others. Hegel traces how Spirit comes to understand itself through social life, art, religion and philosophy.",
     "primary_source": "Phenomenology of Spirit by G.W.F. Hegel",
     "aliases": [],
@@ -42,6 +44,7 @@
   {
     "id": "advaita-vedanta",
     "name": "Advaita Vedanta",
+    "summary": "The awareness at the heart of each person is identical with Brahman, the ultimate reality underlying all things.",
     "description": "Advaita means “nonduality.” For Śaṅkara, the awareness at the heart of each person (ātman) is identical with ultimate reality (Brahman). The distinctions we rely on in everyday life have practical force. We go wrong when we take separate selves and objects to exist independently of Brahman. Liberation comes through recognizing that identity.",
     "primary_source": "A Thousand Teachings by Śaṅkara, translated by Sengaku Mayeda",
     "aliases": [],
@@ -62,6 +65,7 @@
   {
     "id": "analytic-panpsychism",
     "name": "Analytic Panpsychism",
+    "summary": "Even the smallest parts of the physical world have a simple form of experience.",
     "description": "Physics tells us how matter behaves. What is it like in itself? On this reading of panpsychism, even the smallest parts of the physical world have a simple inner life. The challenge is to explain how those tiny experiences can combine into the single experience of a person.",
     "primary_source": "Panpsychism and Panprotopsychism by David J. Chalmers",
     "aliases": [],
@@ -82,6 +86,7 @@
   {
     "id": "aristotelianism",
     "name": "Aristotelianism",
+    "summary": "A living thing’s own nature guides its development, as when an acorn grows into an oak.",
     "description": "What makes an acorn grow into an oak? Aristotle looks to the nature of the living thing itself. Each organism is a combination of matter and the form that makes it the kind of being it is. In the cosmos as a whole, Aristotle traces motion to an unmoved source that draws other things toward it.",
     "primary_source": "Aristotle, Metaphysics, especially Book XII, and Physics, especially Book II",
     "aliases": [],
@@ -102,6 +107,7 @@
   {
     "id": "asharism-occasionalism",
     "name": "Ash’arite Occasionalism",
+    "summary": "On this reading, God directly brings about each event, even the burning of cotton when it touches fire.",
     "description": "When fire touches dry cotton, what makes the cotton burn? On a strong occasionalist reading of the Islamic school founded by al-Ashʿarī, God creates the burning each time fire meets cotton. The regularity we observe reflects divine custom. Al-Ghazālī famously used this example to question whether the connection is necessary. Scholars debate how fully he endorsed occasionalism.",
     "primary_source": "The Incoherence of the Philosophers by Al-Ghazali",
     "aliases": [],
@@ -122,6 +128,7 @@
   {
     "id": "avicennism",
     "name": "Avicennism",
+    "summary": "Avicenna traces the existence of things that need a cause back to a being whose very nature requires it to exist.",
     "description": "Avicenna asks us to distinguish what a thing is from the fact that it exists. You can understand what a horse is without knowing whether any horses exist. Most things need a cause to account for their existence. Avicenna traces this dependence to a being whose very nature requires it to exist.",
     "primary_source": "Avicenna, The Metaphysics of The Healing, especially books I, VIII and IX",
     "aliases": [],
@@ -142,6 +149,7 @@
   {
     "id": "holographic-monism",
     "name": "Bohm’s Implicate Order",
+    "summary": "David Bohm proposed that apparently separate things unfold from a deeper, undivided order shared by mind and matter.",
     "description": "Physicist David Bohm proposed that apparently separate things unfold from a deeper, undivided order. He illustrated this with a hologram. A fragment can still reveal the whole image, though in less detail. Bohm called the hidden order “implicate” and the patterns that emerge from it “explicate.” He suggested that mind and matter are aspects of the same underlying movement.",
     "primary_source": "Wholeness and the Implicate Order by David Bohm",
     "aliases": [],
@@ -162,6 +170,7 @@
   {
     "id": "cartesian-dualism",
     "name": "Cartesian Dualism",
+    "summary": "For Descartes, minds think and bodies occupy space. These two distinct kinds of things are closely united in each person.",
     "description": "René Descartes distinguishes two kinds of created things. Bodies take up space, and minds think. In a human being the two are closely united. When you touch a hot stove, for example, you feel pain in the very hand that touched it.",
     "primary_source": "Meditations on First Philosophy by René Descartes",
     "aliases": [],
@@ -182,6 +191,7 @@
   {
     "id": "taoism",
     "name": "Classical Daoism",
+    "summary": "The Dao, or Way, is the source of all things. Living well means working with the natural tendencies of a situation.",
     "description": "In the Dao De Jing, the Dao (the Way) is the elusive source of the many things in the world. The text draws lessons from water, which yields to obstacles yet wears away stone. It invites us to practice wu wei, a way of acting that works with the tendencies of a situation without forcing an outcome.",
     "primary_source": "Tao Te Ching by Laozi",
     "aliases": [],
@@ -202,6 +212,7 @@
   {
     "id": "deism",
     "name": "Deism",
+    "summary": "Deists hold that reason and observation of the natural world can reveal the existence of a creator.",
     "description": "Deists hold that people can discover a creator through reason and observation of nature. For Thomas Paine, the order of the heavens offered evidence anyone could examine, while reports of private revelations depended on someone else’s testimony. Deists differed over whether God intervenes in the world and how closely God attends to human affairs.",
     "primary_source": "The Age of Reason by Thomas Paine",
     "aliases": [],
@@ -222,6 +233,7 @@
   {
     "id": "dialectical-materialism",
     "name": "Dialectical Materialism",
+    "summary": "Thought arises from material life. Tensions within nature and society drive change.",
     "description": "In Friedrich Engels’s account, nature exists independently of our thoughts, and thinking itself arises from material life. Nature and society change through tensions within them. Gradual changes can also produce a sudden change in kind, as when heating water brings it to a boil. Engels applies this way of understanding change to both natural processes and human history.",
     "primary_source": "Anti-Dühring by Friedrich Engels, Part I (Philosophy)",
     "aliases": [],
@@ -242,6 +254,7 @@
   {
     "id": "dvaita-vedanta",
     "name": "Dvaita Vedanta",
+    "summary": "God, individual souls and the material world are forever distinct. Only God, understood as Vishnu, exists independently.",
     "description": "For Madhva, the difference between a person and God is real and lasts even in liberation. Vishnu alone is independent. Individual souls and the material world depend on Vishnu at every moment, yet each retains its own distinctive nature.",
     "primary_source": "Madhva, Brahma Sutra Bhashya and Tattva-sankhyana",
     "aliases": [],
@@ -262,6 +275,7 @@
   {
     "id": "eleatic-monism",
     "name": "Eleatic Monism",
+    "summary": "On a strict reading of Parmenides, reality is one unchanging whole. The many moving things we see are appearances.",
     "description": "Parmenides asks how anything could come into being from nothing. On the strict reading of his poem, what exists has always existed and can never cease to be. The many moving, changing things we see are appearances of a single, undivided reality.",
     "primary_source": "On Nature (Poem of Parmenides)",
     "aliases": [],
@@ -282,6 +296,7 @@
   {
     "id": "epicureanism",
     "name": "Epicureanism",
+    "summary": "For Epicurus, atoms moving through empty space make up everything from stars to human souls.",
     "description": "For Epicurus, atoms moving through empty space form everything from stars to human bodies. Even the soul consists of especially fine atoms. The gods live in bliss and take no part in human affairs, so we have no reason to fear divine punishment.",
     "primary_source": "The Nature of Things by Lucretius",
     "aliases": [],
@@ -302,6 +317,7 @@
   {
     "id": "evolutionary-theism",
     "name": "Evolutionary Theism",
+    "summary": "Teilhard de Chardin saw evolution as a movement toward greater consciousness and, ultimately, union in Christ.",
     "description": "Pierre Teilhard de Chardin saw the history of the cosmos as a movement toward greater complexity and consciousness. As human beings share knowledge, they form a growing sphere of thought he called the noosphere. Teilhard believed that evolution converges on Omega, a personal center of union he identified with Christ. In that union, each person becomes more fully individual.",
     "primary_source": "The Phenomenon of Man by Pierre Teilhard de Chardin",
     "aliases": [],
@@ -322,6 +338,7 @@
   {
     "id": "gnosticism",
     "name": "Gnosticism",
+    "summary": "In the Secret Book of John, freedom begins when we recognize a divine origin beyond the creator of this world.",
     "description": "Gnosticism is a modern label for several ancient religious movements. In the Secret Book of John, a lesser creator called the Demiurge mistakes himself for the highest God. Human beings carry a divine light whose origin lies beyond the world he made. Liberation begins with gnosis, a recognition of who we are and where we come from.",
     "primary_source": "The Nag Hammadi Scriptures",
     "aliases": [],
@@ -342,6 +359,7 @@
   {
     "id": "heracliteanism",
     "name": "Heracliteanism",
+    "summary": "For Heraclitus, opposing forces hold the world together, much as the tension between wood and string holds a bow in shape.",
     "description": "A bow holds together because its string and its curved wood pull against one another. Heraclitus finds a similar unity in the tensions of the world. His surviving fragments describe a common order in the midst of change, like a fire that flares up and dies down in measure.",
     "primary_source": "Heraclitus, Fragments, collected in The Art and Thought of Heraclitus by Charles H. Kahn",
     "aliases": [],
@@ -362,6 +380,7 @@
   {
     "id": "hermeticism",
     "name": "Hermeticism",
+    "summary": "A divine Mind gives rise to the cosmos. Through self-knowledge, people can rediscover their divine origin.",
     "description": "In the Poimandres, the opening treatise of the Corpus Hermeticum, a divine Mind of light and life reveals how the cosmos came to be. Through its Word and a second, creative Mind, the heavens and the natural world take form. Human beings share in divine life while inhabiting mortal bodies. Through self-knowledge they can return to their divine origin.",
     "primary_source": "Poimandres, Corpus Hermeticum I, translated by Brian P. Copenhaver in Hermetica",
     "aliases": [],
@@ -382,6 +401,7 @@
   {
     "id": "huayan",
     "name": "Huayan",
+    "summary": "Each thing depends on every other thing, like a jewel in a net that reflects all the others.",
     "description": "Imagine a net with a jewel at each crossing. Every jewel reflects all the others, including the reflections in them. In Huayan Buddhism this image, called Indra’s net, illustrates how each thing depends on every other thing while remaining distinct.",
     "primary_source": "Avatamsaka Sutra",
     "aliases": [],
@@ -402,6 +422,7 @@
   {
     "id": "jainism",
     "name": "Jainism",
+    "summary": "Each living being has a distinct soul. Liberation frees it from the matter that clouds its awareness.",
     "description": "In classical Jain thought, every living being has a soul distinct from matter and from every other soul. Actions can bind subtle particles of matter to the soul, obscuring its awareness. Liberation frees the soul from this burden while preserving its individual identity.",
     "primary_source": "Umasvati, Tattvartha Sutra, especially chapters 1, 5, 8 and 10",
     "aliases": [],
@@ -422,6 +443,7 @@
   {
     "id": "kashmir-shaivism",
     "name": "Kashmir Shaivism",
+    "summary": "Everything from a passing thought to a mountain is a real expression of one divine consciousness, Shiva.",
     "description": "Kashmir Shaivism understands the world as the creative activity of a single divine consciousness, Shiva. Everything from a passing thought to a mountain is a real expression of that consciousness. Liberation involves recognizing it as the source of our own awareness.",
     "primary_source": "The Shiva Sutras",
     "aliases": [],
@@ -442,6 +464,7 @@
   {
     "id": "lurianic-kabbalah",
     "name": "Lurianic Kabbalah",
+    "summary": "Divine sparks lie scattered throughout creation. People help repair the world by releasing those sparks.",
     "description": "In a school of Jewish mysticism taught by Isaac Luria and recorded by Ḥayyim Vital, the Infinite contracts to make room for creation. Some vessels meant to hold divine light shatter, scattering sparks of holiness throughout the world. People participate in cosmic repair (tikkun) by observing the commandments with spiritual intention, helping to release those sparks.",
     "primary_source": "Etz Chaim (Tree of Life) by Chaim Vital",
     "aliases": [],
@@ -462,6 +485,7 @@
   {
     "id": "madhyamaka",
     "name": "Madhyamaka",
+    "summary": "Everything depends on conditions. Nāgārjuna calls this lack of an independent nature “emptiness.”",
     "description": "What makes a cart a cart? Its wheels, frame and other parts have to fit together, and we have to recognize a use for it. Nāgārjuna’s Middle Way extends this dependence to everything, including the parts themselves. This lack of an independent nature is what the tradition calls emptiness.",
     "primary_source": "Mulamadhyamakakarika by Nagarjuna",
     "aliases": [],
@@ -482,6 +506,7 @@
   {
     "id": "metaphysical-pessimism",
     "name": "Metaphysical Pessimism",
+    "summary": "Schopenhauer saw a blind striving beneath the world we experience. Each satisfaction gives way to new desires or boredom.",
     "description": "Arthur Schopenhauer observed that we know our bodies in two ways. We see a hand move, and we also experience willing that movement from within. Beneath the world as it appears to us, which he called representation, he discerned a blind striving he called Will. Each satisfaction gives way to fresh desire or boredom, making suffering a persistent feature of life.",
     "primary_source": "The World as Will and Representation by Arthur Schopenhauer",
     "aliases": [],
@@ -502,6 +527,7 @@
   {
     "id": "monadology",
     "name": "Monadology",
+    "summary": "Leibniz called the basic units of reality monads. Each reflects the whole universe from its own point of view.",
     "description": "Gottfried Wilhelm Leibniz calls the basic units of reality monads. Each reflects the whole universe from its own point of view. How can they agree if they never act directly on one another? Leibniz compares them to clocks that God has set to keep time together.",
     "primary_source": "The Monadology by G.W. Leibniz",
     "aliases": [],
@@ -522,6 +548,7 @@
   {
     "id": "neo-confucianism",
     "name": "Neo-Confucianism",
+    "summary": "For Zhu Xi, each thing has an underlying pattern and a vital activity that gives it concrete form.",
     "description": "Zhu Xi asks how a single order can take so many different forms. He distinguishes the pattern of a thing, called li, from the vital activity that gives it concrete form, called qi. The same interplay shapes the natural world and the development of human character.",
     "primary_source": "Zhu Xi, Classified Conversations (Zhuzi yulei), especially the opening books. See also Reflections on Things at Hand, compiled by Zhu Xi and Lü Zuqian",
     "aliases": [],
@@ -542,6 +569,7 @@
   {
     "id": "neoplatonism",
     "name": "Neoplatonism",
+    "summary": "Plotinus traced everything, from thought itself to the visible world, to a single source beyond thought called the One.",
     "description": "Plotinus traces everything to a source he calls the One. Even thought depends on it. From the One come Intellect, Soul and the visible world, each expressing the unity of its source in a different way. Contemplation offers a way back toward that unity.",
     "primary_source": "The Enneads by Plotinus",
     "aliases": [],
@@ -562,6 +590,7 @@
   {
     "id": "new-materialism",
     "name": "New Materialism",
+    "summary": "For Jane Bennett, matter plays an active role in shaping events, often in concert with human choices.",
     "description": "Jane Bennett’s vital materialism asks us to look at what things can do. In a power outage, electricity, tree branches, transmission lines and human decisions all help determine what happens. Bennett calls such a shifting combination an assemblage. Agency can be distributed across its members even when only some of them act with conscious intent.",
     "primary_source": "Vibrant Matter by Jane Bennett",
     "aliases": [],
@@ -582,6 +611,7 @@
   {
     "id": "platonism",
     "name": "Platonism",
+    "summary": "Changing things share in unchanging realities called Forms. All beautiful things share in Beauty itself.",
     "description": "Two beautiful things can look quite different. What makes them both beautiful? Plato points to Beauty itself, an unchanging standard he calls a Form. The things we see change, yet the Forms they share remain the same.",
     "primary_source": "The Republic by Plato",
     "aliases": [],
@@ -602,6 +632,7 @@
   {
     "id": "process-philosophy",
     "name": "Process Philosophy",
+    "summary": "For Whitehead, events are the basic units of reality. Even a seemingly stable object is a pattern of related events.",
     "description": "Alfred North Whitehead starts with events. Each event draws on what has already happened and takes shape as something new. Even a seemingly stable object is a pattern of related events. God offers possibilities for how each event might unfold and responds to what happens.",
     "primary_source": "Process and Reality by Alfred North Whitehead",
     "aliases": [],
@@ -622,6 +653,7 @@
   {
     "id": "pure-land-buddhism",
     "name": "Pure Land Buddhism",
+    "summary": "Amitābha Buddha vows to bring beings to a realm where they can awaken. Shinran teaches trust in that vow.",
     "description": "Pure Land Buddhist traditions center on Amitābha Buddha and his vow to bring beings to a realm where they can attain awakening. In the Japanese tradition of Shinran, liberation depends on entrusting oneself to the working of this vow, called Other Power. Saying the Buddha’s name expresses gratitude for a liberation that personal effort alone cannot secure.",
     "primary_source": "The Three Pure Land Sutras",
     "aliases": [],
@@ -642,6 +674,7 @@
   {
     "id": "samkhya",
     "name": "Samkhya",
+    "summary": "Thoughts and physical objects belong to a changing nature. Each of us is a distinct awareness that witnesses it.",
     "description": "Classical Samkhya distinguishes many conscious witnesses (purushas) from a shared, changing nature (prakriti). The things we see and the mental processes by which we see them both belong to nature. Even the thought “I am doing this” is one of its activities. Liberation comes from recognizing the difference between these changing processes and the awareness that witnesses them.",
     "primary_source": "The Samkhyakarika by Ishvarakrishna",
     "aliases": [],
@@ -662,6 +695,7 @@
   {
     "id": "sartrean-existentialism",
     "name": "Sartrean Existentialism",
+    "summary": "For Sartre, we can imagine possibilities beyond our present circumstances. Our choices help shape who we become.",
     "description": "A person can imagine a different future and act to bring it about. Jean-Paul Sartre sees this ability to go beyond what already exists as central to consciousness. With no divine plan fixing who we must become, our choices help make us who we are.",
     "primary_source": "Being and Nothingness by Jean-Paul Sartre",
     "aliases": [],
@@ -682,6 +716,7 @@
   {
     "id": "scientific-materialism",
     "name": "Scientific Materialism",
+    "summary": "Everything is ultimately physical. The activity of the brain gives rise to conscious experience.",
     "description": "Scientific materialism is the philosophical view that everything that exists is ultimately physical. On this account, the activity of the brain gives rise to conscious experience. The same laws of nature apply to stars, living cells and human bodies. The universe has no built-in purpose, though people can form purposes and pursue them together.",
     "primary_source": "The Big Picture by Sean Carroll",
     "aliases": [],
@@ -702,6 +737,7 @@
   {
     "id": "spinozism",
     "name": "Spinozism",
+    "summary": "For Spinoza, God and Nature are two names for one infinite reality. Everything follows necessarily from its nature.",
     "description": "For Baruch Spinoza, God and Nature are names for a single infinite reality. Thought and physical extension are two ways of understanding it. A mind and its body are the same individual understood in these two ways. Everything follows necessarily from the nature of the whole.",
     "primary_source": "Ethics by Baruch Spinoza",
     "aliases": [],
@@ -722,6 +758,7 @@
   {
     "id": "stoicism",
     "name": "Stoicism",
+    "summary": "The Stoics saw the cosmos as a single living being, with divine reason running through matter and connecting all events.",
     "description": "The Stoics see the cosmos as a single living being. Divine reason, which they call the Logos, runs through matter and connects events in a chain of causes. Living wisely means understanding our place in that order and learning to direct our choices accordingly.",
     "primary_source": "Meditations by Marcus Aurelius",
     "aliases": [],
@@ -742,6 +779,7 @@
   {
     "id": "subjective-idealism",
     "name": "Subjective Idealism",
+    "summary": "For Berkeley, things exist by being perceived. A tree remains real when we look away because God perceives it.",
     "description": "What happens to a tree when everyone looks away? For George Berkeley, the tree consists of the sights, textures and other sensations a mind perceives. It remains real even when no human sees it because God continues to perceive it.",
     "primary_source": "A Treatise Concerning the Principles of Human Knowledge by George Berkeley",
     "aliases": [],
@@ -762,6 +800,7 @@
   {
     "id": "classical-theism",
     "name": "Thomism",
+    "summary": "For Thomas Aquinas, God freely creates the world and sustains it at every moment. Created things have powers of their own.",
     "description": "For Thomas Aquinas, God freely creates the world from nothing. Creatures depend on God for their existence at every moment, yet they have their own natures and powers. Aquinas holds that God has no parts and that the Father, Son and Holy Spirit are three distinct persons in one divine essence.",
     "primary_source": "Thomas Aquinas, Summa Theologiae, Part I",
     "aliases": [
@@ -784,6 +823,7 @@
   {
     "id": "transcendental-empiricism",
     "name": "Transcendental Empiricism",
+    "summary": "Differences shape what can come into being, much as a temperature difference can set water circulating.",
     "description": "Gilles Deleuze asks how distinct things and experiences come into being. Consider a layer of liquid heated from below. A difference in temperature can give rise to an orderly pattern of circulating currents. For Deleuze, the relations that shape what can emerge are real even before a particular pattern forms. He calls this dimension of reality the virtual.",
     "primary_source": "Difference and Repetition by Gilles Deleuze",
     "aliases": [],
@@ -804,6 +844,7 @@
   {
     "id": "theistic-vedanta",
     "name": "Vishishtadvaita Vedanta",
+    "summary": "The world and individual souls form the body of Brahman, the supreme divine reality. Each retains its identity.",
     "description": "Rāmānuja describes the world and individual souls as the body of Brahman, the supreme divine reality. Just as a body has many distinct parts, this single whole includes many real beings. Each depends on the divine while keeping its own identity.",
     "primary_source": "Sri Bhashya by Ramanuja",
     "aliases": [],
@@ -824,6 +865,7 @@
   {
     "id": "yogacara",
     "name": "Yogacara",
+    "summary": "This Buddhist tradition explores how past actions shape perception and how different minds share a world.",
     "description": "How can several people experience the same world? On this reading of Yogacara Buddhism, different streams of consciousness can give rise to similar experiences. Past actions leave tendencies, often called seeds, that help shape what each of us perceives.",
     "primary_source": "The Lankavatara Sutra",
     "aliases": [],
@@ -844,6 +886,7 @@
   {
     "id": "zero-ontology",
     "name": "Zero Ontology",
+    "summary": "David Pearce asks how a world rich in detail could arise if reality as a whole contains zero net information.",
     "description": "Why is there something rather than nothing? David Pearce speculates that reality as a whole might contain zero net information. In his reading of many-worlds quantum mechanics, observers can experience a richly detailed world even if the total state singles out no particular outcome. This conjecture is distinct from his further proposal that physical reality is intrinsically experiential.",
     "primary_source": "“Why Is There Something Rather Than Nothing?” by David Pearce",
     "aliases": [],
@@ -864,6 +907,7 @@
   {
     "id": "zoroastrianism",
     "name": "Zoroastrianism",
+    "summary": "Good and evil are in cosmic conflict. People help truth and order prevail through good thoughts, words and deeds.",
     "description": "Zoroastrianism gives human choices a place in a cosmic struggle. In later accounts, Ahura Mazda, the Wise Lord, creates a good world that the destructive spirit Angra Mainyu attacks. People can uphold truth and order through good thoughts, words and deeds. The struggle has an end, when creation is renewed and evil loses its power.",
     "primary_source": "The Avesta",
     "aliases": [],

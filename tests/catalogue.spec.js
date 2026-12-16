@@ -1,4 +1,4 @@
-const { test, expect, dimensions, finishQuiz, twoWay, checkRelationColumn } = require('./browser');
+const { test, expect, dimensions, finishQuiz, twoWay, checkRelationColumn, checkDistanceShading } = require('./browser');
 
 test('comparison glyphs align to the right of every relationship, including expanded rows', async ({page}) => {
     await page.goto('/compare.html?a=deism&b=scientific-materialism');
@@ -7,6 +7,7 @@ test('comparison glyphs align to the right of every relationship, including expa
         'Adjacent', 'Exact', 'Adjacent', 'Adjacent', 'Exact', 'Adjacent', 'Opposite', 'Adjacent',
     ]);
     await page.locator('.comparison-row summary').first().click();
+    await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite'], '.comparison-row');
     await checkRelationColumn(page, '.comparison-row', 8);
     await page.locator('#differences-only').check();
     await checkRelationColumn(page, '.comparison-row', 6);

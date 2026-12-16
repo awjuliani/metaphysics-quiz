@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Quiz · What’s Your Metaphysics?</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js?v=__SITE_VERSION__"></script>
+        <link rel="stylesheet" href="css/style.css?v=__SITE_VERSION__" />
+    </head>
+    <body class="quiz">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <section id="commitment-view" class="reading" hidden>
+                <p class="eyebrow">Second edition · 11 questions</p>
+                <h1 id="setup-title" tabindex="-1">Before you begin</h1>
+                <p class="deck">Choose the answer closest to your view. You can open an explanation or example without changing your answer.</p>
+                <div class="setting">
+                    <label for="commitment-select">Your commitment <small>Optional</small></label>
+                    <p id="commitment-hint">
+                        Already identify with a system? Pick it to compare with your result. Your choice stays
+                        in this tab and has no effect on your score.
+                    </p>
+                    <select id="commitment-select" aria-describedby="commitment-hint">
+                        <option value="">No commitment</option>
+                    </select>
+                </div>
+                <div class="actions">
+                    <a class="action-link back" href="index.html">Back</a>
+                    <button class="primary-btn forward" id="skip-commitment-btn">Start quiz</button>
+                    <button class="primary-btn forward" id="confirm-commitment-btn" hidden>Start quiz</button>
+                </div>
+            </section>
+            <section id="quiz-view" class="reading" hidden>
+                <div class="question-tools">
+                    <p class="eyebrow" role="status" aria-atomic="true" id="dimension-label"></p>
+                    <button class="text-button" id="help-toggle" aria-controls="question-help" aria-expanded="false">Explain this question</button>
+                </div>
+                <div id="progress-bar" aria-hidden="true"></div>
+                <h1 id="question-text" tabindex="-1"></h1>
+                <p id="guidance">Choose the statement closest to your view.</p>
+                <p class="question-help" id="question-help" hidden></p>
+                <fieldset
+                    id="options-container"
+                    aria-labelledby="question-text"
+                    aria-describedby="guidance"
+                ></fieldset>
+
+                <div class="actions">
+                    <button class="action-link back" id="back-btn">Back</button>
+                    <button class="primary-btn forward" id="next-btn" disabled>Next</button>
+                </div>
+            </section>
+            <section id="results-view" hidden>
+                <div class="actions">
+                    <p class="eyebrow">Second edition · Your result</p>
+                    <div id="result-toggle-container" class="switch" role="group" aria-label="Result view">
+                        <button data-view="closest">Closest</button>
+                        <button data-view="next" id="show-next-btn">Next closest</button>
+                        <button data-view="furthest">Furthest</button>
+                        <button data-view="commitment" id="show-commitment-btn" hidden>Your commitment</button>
+                    </div>
+                </div>
+                <div class="result-header">
+                    <div aria-live="polite" aria-atomic="true">
+                        <p id="result-score"></p>
+                        <h1 id="result-title" tabindex="-1"></h1>
+                        <p id="result-distance"></p>
+                        <p id="result-gap"></p>
+                        <p class="small">Similarity measures overlap across these eleven answers.</p>
+                    </div>
+                    <div id="result-selector" hidden>
+                        <p id="selector-label">Select a system to see its breakdown</p>
+                        <div id="result-choices" role="group" aria-labelledby="selector-label"></div>
+                        <div class="result-comparison">
+                            <label id="partner-label" hidden><span></span><select id="result-partner"></select></label>
+                            <p class="small" id="result-differences" aria-live="polite"></p>
+                            <a class="action-link" id="result-compare" target="_blank" rel="noopener noreferrer"></a>
+                        </div>
+                    </div>
+                </div>
+                <div id="result-detail" class="columns">
+                    <div class="prose">
+                        <h2 id="result-name" aria-live="polite"></h2>
+                        <p id="result-description"></p>
+                        <p id="result-source">Recommended reading · <em></em></p>
+
+                        <div class="catalogue-actions">
+                            <a class="action-link" id="result-profile" target="_blank" rel="noopener noreferrer">View profile</a>
+                            <a class="action-link" id="result-map" target="_blank" rel="noopener noreferrer">View on map</a>
+                            <a class="action-link" id="compare-system" target="_blank" rel="noopener noreferrer">Compare systems</a>
+                        </div>
+                        <p class="small">Links open in a new tab so your result stays here.</p>
+                    </div>
+                    <div>
+                        <div class="alignment-heading">
+                            <h2 class="eyebrow">How you align</h2>
+                            <span class="system-label">You</span>
+                            <span class="system-label">System</span>
+                        </div>
+                        <p id="result-alignment" aria-live="polite"></p>
+                        <ul id="result-breakdown"></ul>
+                        <a class="action-link" href="improve.html#scoring" target="_blank" rel="noopener"
+                            >How scoring works</a
+                        >
+                    </div>
+                </div>
+                <section class="share">
+                    <h2 id="share-title">Share your result</h2>
+                    <label id="share-option" hidden
+                        ><input type="checkbox" id="share-selected" /> <span></span
+                    ></label>
+                    <div class="share-layout">
+                        <div class="share-preview">
+                            <canvas
+                                id="share-banner"
+                                width="1200"
+                                height="800"
+                                aria-hidden="true"
+                                hidden
+                            ></canvas>
+                            <p id="banner-system-name" class="sr-only"></p>
+                        </div>
+                        <div class="share-tools">
+                            <p id="share-text" aria-live="polite"></p>
+                            <div class="links">
+                                <button id="share-copy" class="primary-btn">Copy result</button
+                                ><button class="outline" id="share-download">Download image</button>
+                            </div>
+                            <details>
+                                <summary>Share on social media</summary>
+                                <div class="links social">
+                                    <a id="share-twitter" rel="noopener noreferrer" target="_blank">X</a
+                                    ><a id="share-bluesky" rel="noopener noreferrer" target="_blank">Bluesky</a
+                                    ><a id="share-threads" rel="noopener noreferrer" target="_blank">Threads</a
+                                    ><a id="share-reddit" rel="noopener noreferrer" target="_blank">Reddit</a
+                                    ><a id="share-linkedin" rel="noopener noreferrer" target="_blank"
+                                        >LinkedIn</a
+                                    ><a id="share-facebook" rel="noopener noreferrer" target="_blank"
+                                        >Facebook</a
+                                    >
+                                </div>
+                                <p class="small">
+                                    Facebook shares the link only. Copy your result to add it to the post.
+                                </p>
+                            </details>
+                            <p id="share-status" role="status"></p>
+                        </div>
+                    </div>
+                </section>
+                <div class="actions">
+                    <a class="action-link back" href="index.html">Home</a>
+                    <a class="outline" href="quiz.html">Take the quiz again</a>
+                </div>
+            </section>
+        </main>
+        <footer></footer>
+        <script src="js/scoring-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
+        <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/utils.js?v=__SITE_VERSION__"></script>
+        <script src="js/emanation.js?v=__SITE_VERSION__"></script>
+        <script src="js/share.js?v=__SITE_VERSION__"></script>
+        <script src="js/quiz.js?v=__SITE_VERSION__"></script>
+    </body>
+</html>

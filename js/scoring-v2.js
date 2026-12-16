@@ -2,6 +2,9 @@
 // All ranking uses integer half-steps. Round only when presenting a percentage.
 'use strict';
 
+// On v2 pages the loader binds this after validating the questionnaire.
+let Scoring;
+
 function createV2Scoring(dimensions) {
     const axes = ['ontology', 'unity', 'structure', 'manifestation', 'dynamics', 'modality',
         'purpose', 'divinity', 'character', 'goodness', 'harmony'];

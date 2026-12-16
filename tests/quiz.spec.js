@@ -1,4 +1,4 @@
-const { test, expect, fixtures, longestTie, dimensions, finishQuiz, twoWay, checkRelationColumn } = require('./browser');
+const { test, expect, fixtures, longestTie, dimensions, finishQuiz, twoWay, checkRelationColumn, checkDistanceShading } = require('./browser');
 
 const Catalogue = require('../js/catalogue');
 const displayNames = group => group.systems.map(name => Catalogue.resolve(Catalogue.id(name)))
@@ -105,6 +105,7 @@ test('breakdown counts and sources change within a three-way tie', async ({page}
     await expect(ontology.locator('circle').last()).toHaveAttribute('cy', '35');
     await ontology.locator('summary').click();
     await checkRelationColumn(page, '#result-breakdown', 8);
+    await checkDistanceShading(page, ['Exact', 'Adjacent', 'Opposite']);
     const system = require('../data/systems.json').find(s => s.name === 'Madhyamaka');
     await expect(page.locator('#result-description')).toHaveText(system.description);
     await expect(page.locator('#result-source em')).toHaveText(system.primary_source);

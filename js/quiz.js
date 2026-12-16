@@ -9,6 +9,8 @@ const confirmChoice = document.getElementById('confirm-commitment-btn');
 const next = document.getElementById('next-btn');
 const question = document.getElementById('question-text');
 const options = document.getElementById('options-container');
+const helpToggle = document.getElementById('help-toggle');
+const questionHelp = document.getElementById('question-help');
 const progress = document.getElementById('progress-bar');
 const resultToggleContainer = document.getElementById('result-toggle-container');
 const participation = typeof setupParticipation === 'function' ? setupParticipation() : null;
@@ -66,10 +68,37 @@ function updateWording() {
     views.quiz.classList.toggle('expanded', expanded);
     const dim = dimensions[index];
     question.textContent = expanded ? dim.expanded_question : dim.question;
-    order[index].forEach((o, i) => {
-        options.children[i].lastElementChild.textContent = expanded ? o.expanded_label : o.label;
+    options.querySelectorAll('label span').forEach((span, i) => {
+        const option = order[index][i];
+        span.textContent = expanded ? option.expanded_label : option.label;
     });
     revealChange(question);
+}
+
+function disclosure(button, panel) {
+    button.setAttribute('aria-controls', panel.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.onclick = () => {
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) revealChange(panel);
+    };
+}
+
+function withExample(label, option, slot) {
+    const card = document.createElement('div');
+    card.className = 'option-card answer';
+    const example = document.createElement('p');
+    example.id = 'example-' + slot;
+    example.hidden = true;
+    example.textContent = option.example;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Example';
+    button.setAttribute('aria-label', 'Example for “' + option.label + '”');
+    disclosure(button, example);
+    card.append(label, button, example);
+    return card;
 }
 
 function showQuestion() {
@@ -78,9 +107,14 @@ function showQuestion() {
         `${index + 1} of ${dimensions.length} · ${dim.label}`;
     Array.from(progress.children).forEach((el, i) => el.classList.toggle('done', i <= index));
     options.replaceChildren();
-    for (const option of order[index]) {
+    if (helpToggle) {
+        questionHelp.hidden = true;
+        questionHelp.textContent = dim.help;
+        disclosure(helpToggle, questionHelp);
+    }
+    for (const [slot, option] of order[index].entries()) {
         const label = document.createElement('label');
-        label.className = 'option-card';
+        if (!secondEdition) label.className = 'option-card';
         label.dataset.value = option.value;
         const input = document.createElement('input');
         input.type = 'radio';
@@ -88,7 +122,7 @@ function showQuestion() {
         input.value = option.value;
         input.checked = userAnswers[dim.id] === option.value;
         label.append(input, document.createElement('span'));
-        options.append(label);
+        options.append(secondEdition ? withExample(label, option, slot) : label);
     }
     updateWording();
     next.disabled = !Object.hasOwn(userAnswers, dim.id);
@@ -177,7 +211,8 @@ function toggleResultView(view) {
         const gap = next.distance - closest.distance;
         const count = next.matches.length;
         const subject = count === 1 ? 'match is' : `${count} matches are`;
-        note = `The next ${subject} ${steps(gap)} further away (${(100 * gap) / first.maximum} percentage points).`;
+        const points = Number(((100 * gap) / first.maximum).toFixed(2));
+        note = `The next ${subject} ${steps(gap)} further away (${points} percentage points).`;
     } else if (view === 'commitment' && first.distance === closest.distance) {
         note =
             closest.matches.length === 1
@@ -242,8 +277,10 @@ function showBreakdown(match, view, matches) {
     compareSystem.hidden = matches.length > 1;
     compareSystem.href = Catalogue.comparison(system.name);
     const reference = document.getElementById('result-wiki');
-    reference.href = system.wiki;
-    reference.textContent = Catalogue.referenceLabel(system);
+    if (reference) {
+        reference.href = system.wiki;
+        reference.textContent = Catalogue.referenceLabel(system);
+    }
     if (matches.length > 1) showComparison(system, matches);
     document.querySelector('#result-source em').textContent = system.primary_source;
     document.getElementById('result-alignment').innerHTML = alignmentSummary(differences);
@@ -254,10 +291,18 @@ function showBreakdown(match, view, matches) {
         const position = system.profile[id];
         const statement = dim.options.find((o) => o.value === position).label;
         const li = document.createElement('li');
-        if (distance) li.className = 'diff';
+        li.dataset.distance = distance;
+        let explanation = `<p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p>`;
+        if (secondEdition) {
+            const answer = dim.options.find(o => o.value === userAnswers[id]).label;
+            explanation = distance === 0
+                ? `<p><strong>Shared answer</strong> · ${statement}</p>`
+                : `<p><strong>You</strong> · ${answer}</p><p><strong>${system.name}</strong> · ${statement}</p>`;
+            explanation += `<p class="reason">${system.reasons[id]}</p>`;
+        }
         li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${position}</strong>
           ${positionRelation(id, userAnswers[id], position)}</summary>
-          <p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p>
+          ${explanation}
           <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"
             target="_blank" rel="noopener noreferrer">Suggest a correction to ${system.name}’s classification</a></p></details>`;
         list.append(li);

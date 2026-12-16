@@ -1,0 +1,114 @@
+/* Second edition. Keep example controls outside the radio labels. */
+#commitment-view .deck {
+    margin: 1rem 0 1.8rem;
+}
+#help-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .925rem;
+    min-height: 44px;
+}
+#help-toggle::after,
+.answer button::after,
+.placement summary::after {
+    content: '+' / '';
+}
+#help-toggle[aria-expanded="true"]::after,
+.answer button[aria-expanded="true"]::after,
+.placement[open] summary::after {
+    content: '−' / '';
+}
+.question-help {
+    padding: .9rem 1.1rem;
+    margin: 0 0 1rem;
+    border-inline-start: 2px solid var(--gold);
+    background: var(--panel);
+    line-height: 1.6;
+}
+.answer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0;
+    gap: 0;
+}
+.answer label {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    padding: 1rem .7rem 1rem 1.1rem;
+}
+.answer button {
+    color: var(--tone);
+    font: 500 .85rem/1.3 var(--body);
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding-inline: .65rem;
+    margin-right: .35rem;
+    border-radius: .6rem;
+}
+.answer button:is(:hover,:focus-visible,[aria-expanded="true"]) {
+    background: var(--panel);
+}
+.answer p {
+    grid-column: 1 / -1;
+    padding: .8rem 0 1rem;
+    margin: 0 1.1rem 0 3.3rem;
+    border-top: 1px solid var(--line);
+    font-size: .95rem;
+    color: var(--muted);
+}
+.answer:has(button:focus-visible) {
+    outline: none;
+}
+.answer button:focus-visible {
+    outline: 2px solid var(--tone);
+}
+.placement {
+    border-bottom: 1px solid var(--line);
+    font-size: .94rem;
+}
+.placement summary {
+    display: grid;
+    align-items: center;
+    grid-template-columns: clamp(7rem, 32%, 9rem) minmax(0, 1fr) auto;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .45rem .2rem;
+    color: var(--tone);
+}
+.placement summary::-webkit-details-marker { display: none; }
+.placement summary span { color: var(--muted); }
+.placement summary strong { font-weight: 500; text-wrap: balance; }
+.placement summary:hover strong { text-decoration: underline; }
+.placement a, .position-example summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tone);
+}
+.position-example summary { display: list-item; padding: .6rem 0; }
+.position-example p, .placement p, .reason {
+    display: block;
+    line-height: 1.55;
+    color: var(--muted);
+}
+.reason { margin-top: .55rem; }
+#scoring .plain-diamond { margin-block: 1.5rem; }
+.plain-diamond label { display: grid; min-height: 44px; }
+#archive-notice { margin-top: 1rem; }
+@media (max-width: 36rem) {
+    .answer label { padding: .9rem .4rem .9rem .75rem; gap: .7rem; }
+    .answer button { font-size: .8rem; padding-inline: .35rem; gap: .2rem; }
+    .answer p { margin-inline: .75rem; }
+    .question-tools { gap: .1rem .5rem; }
+    .dimension-heading { flex-wrap: wrap; gap: .25rem .6rem; }
+    #progress-bar { margin-top: .45rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .answer button { transition: background-color 160ms ease; }
+}

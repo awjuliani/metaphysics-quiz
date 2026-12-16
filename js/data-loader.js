@@ -4,6 +4,7 @@
 // Global data storage (accessible to other scripts)
 let dimensions = [];
 let systems = [];
+const secondEdition = document.documentElement.dataset.edition === 'v2';
 
 async function fetchData(path) {
     const response = await fetch(path);
@@ -30,6 +31,29 @@ function showLoadError(error) {
  * @returns {Promise<{dimensions: Array, systems: Array}>} The loaded data
  */
 async function loadQuizData() {
+    if (secondEdition) {
+        const [questions, catalogue, notes] = await Promise.all(
+            ['dimensions', 'systems', 'explanations'].map(file => fetchData('data/v2/' + file + '.json'))
+        );
+        const scorer = createV2Scoring(questions);
+        scorer.validateCatalogue(catalogue);
+        if (catalogue.length !== 44) throw new Error('Incomplete v2 catalogue');
+        for (const s of catalogue) {
+            s.reasons = {};
+            for (const {id} of questions) {
+                const note = notes[s.id]?.[id];
+                if (note?.value !== s.profile[id] || !note.why?.trim()) throw new Error('Mismatched explanation');
+                s.reasons[id] = note.why;
+            }
+        }
+        // Only the curated text fields are interpolated into the shared page templates.
+        if (/[<>]/.test(JSON.stringify([questions, catalogue]))) throw new Error('Invalid v2 text');
+        Catalogue.useSecondEdition(catalogue);
+        Scoring = scorer;
+        dimensions = questions;
+        systems = catalogue;
+        return {dimensions, systems};
+    }
     const [dimensionsData, original, edits] = await Promise.all([
         fetchData('data/dimensions.json'),
         fetchData('data/systems-v1.9.json'),

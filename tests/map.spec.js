@@ -404,7 +404,7 @@ test('the sky ignores input and theme changes preserve the selected constellatio
     await expect(page.locator('.map-edge.highlighted')).toHaveCount(3);
 });
 
-test('hover and selection isolate outgoing arrows and retain the surrounding network', async ({ page }) => {
+test('hover and selection isolate outgoing arrows and retain the surrounding network', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto('/map.html');
     const chart = page.locator('#map-container');
@@ -440,10 +440,69 @@ test('hover and selection isolate outgoing arrows and retain the surrounding net
     }
     await page.locator('#zoom-reset').click();
     await expect(arrows).toHaveCount(55);
-    await page.keyboard.press('Shift+Tab'); // Zoom in
-    await page.keyboard.press('Shift+Tab'); // Zoom out is disabled at overview scale.
+    // WebKit can leave a clicked button unfocused. Start keyboard navigation at Reset.
+    await page.locator('#zoom-reset').focus();
+    // Option-Tab includes buttons with the default macOS WebKit keyboard settings.
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press('Shift+' + tab); // Zoom in
+    await page.keyboard.press('Shift+' + tab); // Zoom out is disabled at overview scale.
     await expect(chart.locator('.system-node').first()).toBeFocused();
     await expect(arrows).toHaveCount(3);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await expect(arrows).toHaveCount(55);
 });
+
+for (const path of ['/map.html', '/v2/map.html']) {
+    test('hover keeps unrelated names still and restores the layout on ' + path, async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 1000 });
+        await page.goto(path);
+        const nodes = page.locator('.system-node');
+        await expect(nodes).toHaveCount(path === '/map.html' ? 40 : 44);
+        const text = await page.locator('.system-node span:visible').first().textContent();
+        const name = page.locator('.system-node[aria-label="' + text + '"] span');
+        const before = await name.boundingBox();
+        await name.hover();
+        expect(await name.boundingBox()).toEqual(before);
+        await page.mouse.move(1, 1);
+
+        for (const mode of ['overview', 'zoomed', 'selected', 'narrow']) {
+            if (mode === 'zoomed') await page.locator('#zoom-in').click();
+            if (mode === 'selected') await page.locator('.system-node[aria-label="Huayan"]').evaluate(b => b.click());
+            if (mode === 'narrow') {
+                await page.locator('#zoom-reset').click();
+                await page.setViewportSize({ width: 390, height: 840 });
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            }
+            const changes = await nodes.evaluateAll((buttons, mode) => {
+                const labels = buttons.map(b => b.querySelector('span'));
+                const position = label => label.style.visibility === 'visible'
+                    ? label.style.left + '/' + label.style.top : null;
+                const original = labels.map(position);
+                const boxes = labels.map(label => label.getBoundingClientRect());
+                const failures = [];
+                for (const button of buttons) {
+                    button.dispatchEvent(new PointerEvent('pointerenter', {pointerType:'mouse'}));
+                    const active = buttons.filter(b => b.matches('.anchor, .neighbor') || b === button);
+                    const nearby = active.flatMap(b => [b, b.firstChild])
+                        .concat([...document.querySelectorAll('.map-edge.highlighted line')])
+                        .map(node => node.getBoundingClientRect());
+                    if (mode === 'overview' && active.some(b => !position(b.firstChild))) {
+                        failures.push([button.textContent, active.filter(b => !position(b.firstChild)).map(b=>b.textContent)]);
+                    }
+                    labels.forEach((label, i) => {
+                        if (active.includes(buttons[i]) || position(label) === original[i]) return;
+                        // A name can yield only where a highlighted star, label or arrow needs room.
+                        const box = boxes[i];
+                        const local = nearby.some(r => r.left < box.right + 12 && r.right > box.left - 12 &&
+                            r.top < box.bottom + 12 && r.bottom > box.top - 12);
+                        if (position(label) || !local) failures.push([button.textContent, label.textContent]);
+                    });
+                    button.dispatchEvent(new PointerEvent('pointerleave', {pointerType:'mouse'}));
+                    if (labels.some((label, i) => position(label) !== original[i])) failures.push(button.textContent);
+                }
+                return failures;
+            }, mode);
+            expect(changes, mode).toEqual([]);
+        }
+    });
+}

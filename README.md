@@ -49,6 +49,8 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). This preview uses the 980-result archive and never contacts the hosted leaderboard. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
+Run `npm run dev:v2` to compare the [second edition preview](http://127.0.0.1:8768/v2/) with [v1](http://127.0.0.1:8768/) on the same local server. The [v2 quiz](http://127.0.0.1:8768/v2/quiz.html) uses eleven questions, 44 systems and Jaccard similarity. It sends no submissions. AI perspectives and the leaderboard still link to v1. The preview stays outside the Pages build. See the [second edition plan](docs/review-2026/plan-2.0.md).
+
 Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt), [Claude Opus lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus), [DeepSeek lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=deepseek-chat) or [Grok lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=grok-fast). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
 Run `npm run build` to write the public site to `dist/`. The Methodology tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.

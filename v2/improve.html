@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>How it works · What’s Your Metaphysics?</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script>
+            // Keep bookmarks to the former contribution section working.
+            function followContributionLink() {
+                if (location.hash === '#contribute') location.replace('contribute.html');
+            }
+            followContributionLink();
+            window.addEventListener('hashchange', followContributionLink);
+        </script>
+        <script src="js/theme.js?v=__SITE_VERSION__"></script>
+        <link rel="stylesheet" href="css/style.css?v=__SITE_VERSION__" />
+    </head>
+    <body class="improve">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="page-heading">
+                <p class="eyebrow">The method</p>
+                <h1>How it works</h1>
+                <p class="deck">
+                    What is reality made of? Does it have a purpose? Is consciousness fundamental?
+                </p>
+            </div>
+            <section class="reading prose">
+                <h2>What is metaphysics?</h2>
+                <p>
+                    Metaphysics is the branch of philosophy that asks what exists and what reality is like at
+                    its most basic level. You might already have strong intuitions about these questions, even
+                    if you’ve never studied philosophy.
+                </p>
+                <p>
+                    The quiz asks <span class="dimension-count">11</span> questions and compares your answers
+                    with <span class="system-count">44</span> philosophical systems. You can try each part of
+                    the method below without starting the quiz.
+                </p>
+            </section>
+            <section class="columns method">
+                <div class="prose">
+                    <h2>One question, four possibilities</h2>
+                    <p>
+                        Imagine a universe with no minds. Could matter exist on its own? Now imagine the
+                        reverse. Could mind exist without matter?
+                    </p>
+                    <p>
+                        These are questions of <em>ontology</em>, the study of what exists. For the quiz, we ask
+                        whether matter is fundamental and whether mind is fundamental.
+                    </p>
+                    <p>
+                        That gives four possible positions. We call this fourfold pattern a <em>tetralemma</em>.
+                        Choose a corner to see what each position means.
+                    </p>
+                </div>
+                <div>
+                    <fieldset class="plain-diamond">
+                        <legend class="sr-only">What is fundamental?</legend>
+                        <svg viewBox="55 25 190 190" aria-hidden="true">
+                            <path
+                                d="M55 120 150 25 245 120 150 215Z"
+                                fill="var(--wash)"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path d="M85 120H215M150 48V192" stroke="var(--edge)" stroke-dasharray="2 5" />
+                            <circle cx="150" cy="120" r="15" fill="var(--paper)" stroke="var(--gold)" />
+                            <path
+                                d="M150 109Q151 119 158 120Q151 121 150 131Q149 121 142 120Q149 119 150 109"
+                                fill="var(--gold)"
+                            />
+                        </svg>
+                        <label><input type="radio" name="foundation" value="Matter" checked /><span>Matter alone</span></label>
+                        <label><input type="radio" name="foundation" value="Mind" /><span>Mind alone</span></label>
+                        <label><input type="radio" name="foundation" value="Both" /><span>Both</span></label>
+                        <label><input type="radio" name="foundation" value="Neither" /><span>Neither</span></label>
+                    </fieldset>
+                    <p class="center" id="position-explanation" role="status"></p>
+                </div>
+            </section>
+            <section class="reading prose">
+                <h2>Eleven dimensions of reality</h2>
+                <p>
+                    Ontology is one <em>dimension</em>, or one aspect of a worldview. The quiz uses the same
+                    four-position pattern to organize ten more questions. Together, these dimensions and their
+                    positions form the taxonomy.
+                </p>
+                <p>Open a dimension to read its four possible answers.</p>
+                <div id="guide-dimensions"></div>
+                <a class="action-link" href="dimensions.html">Explore the dimensions in depth</a>
+            </section>
+            <section class="columns method">
+                <div class="prose">
+                    <h2>From positions to a system</h2>
+                    <p>
+                        Choose one position on each dimension and you have a <em>profile</em>. With four choices
+                        for each of eleven questions, there are 4<sup>11</sup> = 4,194,304 possible profiles.
+                    </p>
+                    <p>
+                        We’ve also given each system in the catalog a profile. For example, Scientific
+                        Materialism takes a physicalist view of what exists and sees purpose as something people can
+                        give themselves.
+                    </p>
+                    <p>
+                        Each profile is one interpretation of a tradition. People within the same school can
+                        disagree about how to answer these questions.
+                    </p>
+                    <a class="action-link" href="explore.html">Browse catalog</a>
+                </div>
+                <div class="profile">
+                    <label for="guide-system" class="eyebrow">Explore a system’s profile</label>
+                    <select id="guide-system"></select>
+                    <dl id="guide-profile"></dl>
+                    <a id="guide-system-link" class="action-link"></a>
+                    <details>
+                        <summary id="position-count"></summary>
+                        <div id="position-examples" class="position-systems-list"></div>
+                    </details>
+                </div>
+            </section>
+            <section id="scoring">
+                <div class="columns method">
+                    <div class="prose">
+                        <h2>How much do two answers share?</h2>
+                        <p>Compare the ideas each answer includes. The square shows the four choices.
+                            The length of a line on the square doesn’t determine the score.</p>
+                        <ul class="steps">
+                            <li><span><strong>Exact</strong> · The same answer earns one point. This includes two people who both choose Neither.</span></li>
+                            <li><span><strong>Partial</strong> · Choosing <em>Both</em> shares one idea with either single choice. That earns half a point.</span></li>
+                            <li><span><strong>No overlap</strong> · Different answers that share no idea earn zero points. Choosing <em>Neither</em> earns zero against any other answer.</span></li>
+                        </ul>
+                    </div>
+                    <div class="example prose">
+                        <h3>Try it with matter and mind</h3>
+                        <p>On this question, Thomism answers Mind and Evolutionary Theism answers Both. The two profiles agree everywhere else. Change the second answer to see the effect.</p>
+                        <fieldset class="plain-diamond">
+                            <legend class="sr-only">Try a different answer on ontology</legend>
+                            <svg viewBox="55 25 190 190" aria-hidden="true">
+                                <path
+                                    d="M55 120 150 25 245 120 150 215Z"
+                                    fill="var(--wash)"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                />
+                                <path d="M85 120H215M150 48V192" stroke="var(--edge)" stroke-dasharray="2 5" />
+                                <circle cx="150" cy="120" r="15" fill="var(--paper)" stroke="var(--gold)" />
+                                <path
+                                    d="M150 109Q151 119 158 120Q151 121 150 131Q149 121 142 120Q149 119 150 109"
+                                    fill="var(--gold)"
+                                />
+                            </svg>
+                            <label><input type="radio" name="trial" value="Matter" /><span>Matter alone</span></label>
+                            <label><input type="radio" name="trial" value="Mind" /><span>Mind alone</span></label>
+                            <label><input type="radio" name="trial" value="Both" checked /><span>Both</span></label>
+                            <label><input type="radio" name="trial" value="Neither" /><span>Neither</span></label>
+                        </fieldset>
+
+                        <div id="trial-result" role="status" aria-atomic="true">
+                            <p id="trial-name"></p>
+                            <p id="trial-relation"></p>
+                            <p id="trial-score"></p>
+                            <p id="trial-distance"></p>
+                        </div>
+                        <div class="action-links">
+                            <button id="restore-example" class="outline">Reset example</button>
+                            <a class="action-link" href="compare.html?a=classical-theism&amp;b=evolutionary-theism&amp;differences=1">Compare systems</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="reading prose">
+                    <h2>How do the points add up?</h2>
+                    <p>Each question counts equally. Divide the points earned by eleven and multiply by 100.
+                        Ten exact answers and one partial match give 10½ points out of 11, or about 95% similarity.</p>
+                    <details id="mathematics">
+                        <summary>The mathematics of the score</summary>
+                        <p>We use Jaccard similarity on each dimension. Count the ideas affirmed by both answers
+                            and divide by the number affirmed by either. For example, Mind and Both share one
+                            of two ideas. When both answers are Neither, we count them as an exact match.</p>
+                        <p>Each half point lost adds one step of distance. A full profile can be up to 22 steps away.
+                            We rank profiles by their exact distances and round percentages only for display.</p>
+                    </details>
+                </div>
+            </section>
+            <section class="reading prose">
+                <h2>Understanding your results</h2>
+                <p>
+                    The quiz compares your profile with every system in the catalog. The systems with the
+                    fewest steps are your closest matches. If several tie, they share the same rank.
+                </p>
+                <p>
+                    You can inspect each dimension, explore your next closest and most distant matches, and
+                    compare your answers with a system you chose before the quiz. That optional choice has no
+                    effect on your score.
+                </p>
+                <p>
+                    A high score means your answers agree with many of the positions assigned to a system here.
+                    Only you can decide whether its philosophy fits you.
+                </p>
+            </section>
+            <section class="page-heading invitation">
+                <h2>Discover your own metaphysics</h2>
+                <a class="primary-btn forward" href="quiz.html">Take the quiz</a>
+                <div class="action-links">
+                    <a class="action-link" href="explore.html">Browse catalog</a>
+                    <a class="action-link" href="compare.html">Compare two systems</a>
+                </div>
+            </section>
+        </main>
+        <footer></footer>
+        <script src="js/scoring-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
+        <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/utils.js?v=__SITE_VERSION__"></script>
+        <script src="js/guide.js?v=__SITE_VERSION__"></script>
+    </body>
+</html>

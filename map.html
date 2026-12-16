@@ -16,7 +16,7 @@
                 <h1>Systems map</h1>
                 <p class="deck">
                     Each star represents a system. Positions are approximate. Arrows point to the closest
-                    matches. Select a star to see its matches in gold.
+                    matches. Select a star to read about the system and see its matches in gold.
                 </p>
             </div>
             <div class="map-workspace">
@@ -88,6 +88,7 @@
                 <section id="map-detail" aria-label="Selected system" hidden>
                     <p class="eyebrow">Selected system</p>
                     <h2 tabindex="-1"></h2>
+                    <p id="map-summary"></p>
                     <div class="catalogue-actions">
                         <a id="map-profile" class="action-link">View profile</a>
                         <button class="text-button" id="copy-map">Copy link</button>
@@ -96,10 +97,6 @@
                     <p class="small" id="map-score"></p>
                     <ul aria-labelledby="neighbor-title"></ul>
                     <p id="map-reciprocity" class="small"></p>
-                    <details>
-                        <summary class="text-button">About this system</summary>
-                        <p class="small"></p>
-                    </details>
                 </section>
                 <p class="sr-only" id="map-status" role="status"></p>
             </div>
