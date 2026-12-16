@@ -2,15 +2,17 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const out = path.join(root, 'dist');
-const {version, communityApi} = require('../release.json');
+const {createHash} = require('node:crypto');
+const rehearsal = process.argv.includes('--rehearse');
+const out = path.join(root, rehearsal ? 'release-artifacts/rehearsal/site' : 'dist');
+const {version, communityApi, archive: first} = require('../release.json');
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid site version');
-if (communityApi !== 'https://leaderboard-736259782868.us-central1.run.app/v1') throw new Error('Unexpected community endpoint');
+if (communityApi !== 'https://leaderboard-736259782868.us-central1.run.app/v2') throw new Error('Unexpected community endpoint');
 // Local servers never target the hosted service. Only the Pages build uses it.
 const serve = process.argv.includes('--serve');
 const archiveOnly = process.argv.includes('--archive-v1');
 const preview = serve && process.argv.includes('--community');
-const api = archiveOnly ? null : serve ? (preview ? 'http://127.0.0.1:8787/v1' : null) : communityApi;
+const api = preview ? 'http://127.0.0.1:8787/v1' : null;
 const generated = require('./ai-publication').publicFiles();
 Object.assign(generated, require('./catalogue-v1.9').publicCatalogue());
 const files = [
@@ -29,7 +31,7 @@ function contents(file) {
     if (Object.hasOwn(generated, file)) return generated[file];
     const source = path.join(root, file);
     if (file.endsWith('.html') || file === 'js/contribute.js') {
-        const text = fs.readFileSync(source, 'utf8').replaceAll('__SITE_VERSION__', version);
+        const text = fs.readFileSync(source, 'utf8').replaceAll('__SITE_VERSION__', first.version);
         return api && file.endsWith('.html')
             ? text.replace('</head>', '<meta name="community-api" content="' + api + '"></head>')
             : text;
@@ -59,7 +61,7 @@ if (archiveOnly) {
 if (serve) {
     const http = require('node:http');
     const secondEdition = process.argv.includes('--v2');
-    const v2 = (secondEdition || process.argv.includes('--test')) && require('./preview-v2');
+    const v2 = (secondEdition || process.argv.includes('--test')) && require('./preview-v2').preview;
     const port = secondEdition ? 8768 : preview ? 8767 : process.argv.includes('--test') ? 8766 : 8765;
     const localBoard = v2 && require('../leaderboard/preview').preview(port);
     const frozen = v2 && readSnapshot();
@@ -92,14 +94,48 @@ if (serve) {
     return;
 }
 
+// A working-tree rehearsal never supplies the public snapshot or writes dist/.
+const v2 = require('./preview-v2');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+function finalBoard() {
+    if (rehearsal) return archive.snapshot(JSON.stringify(require('./release/board').rehearsalBoard()));
+    if (!/^[0-9a-f]{64}$/.test(first.snapshotSha256)) {
+        throw Error('Pin the final v1 leaderboard before publishing. For offline checks use npm run release:rehearse.');
+    }
+    const bytes = fs.readFileSync(path.join(root, 'data/final-board-v1.json'));
+    return archive.pinnedSnapshot(bytes, first.snapshotSha256);
+}
+const board = finalBoard();
+const payload = new Map();
+for (const file of v2.files) payload.set(file, v2.contents(file));
+for (const file of files) {
+    const data = contents(file);
+    payload.set('v1/' + file, file.endsWith('.html') ? archive.page(data, '../', true) : data);
+    // Existing public data citations still resolve. The new UI only reads ai-v2.
+    if (file.startsWith('data/ai-v1')) payload.set(file, data);
+}
+payload.set('v1/data/final-board.json', board);
+
+// Packaging replays this exact allowlist from HEAD and compares every byte.
+if (process.argv.includes('--checksums')) {
+    console.log(JSON.stringify(Object.fromEntries([...payload].map(([file, data]) => [file, hash(data)]))));
+    return;
+}
+const allowed = new Set(payload.keys());
+for (const file of payload.keys()) {
+    for (let dir = path.dirname(file); dir !== '.'; dir = path.dirname(dir)) allowed.add(dir);
+}
 fs.mkdirSync(out, {recursive: true});
+if (fs.lstatSync(out).isSymbolicLink()) throw Error('Unexpected output symlink');
 for (const file of fs.readdirSync(out, {recursive: true})) {
-    if (!['css', 'data', 'js', ...files].includes(file) || fs.lstatSync(path.join(out, file)).isSymbolicLink()) {
-        throw new Error(`Unexpected item in dist: ${file}. Use a clean build directory.`);
+    const stat = fs.lstatSync(path.join(out, file));
+    if (!allowed.has(file) || (payload.has(file) ? !stat.isFile() || stat.nlink !== 1 : !stat.isDirectory())) {
+        throw new Error(`Unexpected item in ${out}: ${file}. Use a clean build directory.`);
     }
 }
-for (const file of files) {
+for (const [file, data] of payload) {
     const target = path.join(out, file);
     fs.mkdirSync(path.dirname(target), {recursive: true});
-    fs.writeFileSync(target, contents(file));
+    fs.writeFileSync(target, data);
 }
+console.log(`${payload.size} public files in ${out}${rehearsal ? ' (rehearsal only)' : ''}`);

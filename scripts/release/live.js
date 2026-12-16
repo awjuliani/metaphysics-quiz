@@ -8,10 +8,17 @@ const {returningVisitor} = require('./cache');
 
 async function verifyFiles(manifest, version, attempts = 8, get = fetch) {
     const files = manifest.file_sha256;
-    const requests = Object.entries(files).map(([file, hash]) =>
-        [/\.(css|js)$/.test(file) ? file + '?v=' + version : file, hash]);
-    const ai = files['data/ai-v1.9.json'] ? 'data/ai-v1.9.json' : 'data/ai-v1.json';
-    requests.push(['', files['index.html']], [ai + '?v=' + version, files[ai]]);
+    const archive = require('../../release.json').archive.version;
+    const requests = [['', files['index.html']]];
+    if (files['v1/index.html']) requests.push(['v1/', files['v1/index.html']]);
+    const reports = new Set(['data/ai-v2.json', 'data/ai-v2.csv', 'v1/data/ai-v1.9.json',
+        files['data/ai-v1.9.json'] ? 'data/ai-v1.9.json' : 'data/ai-v1.json']);
+    for (const [name, hash] of Object.entries(files)) {
+        const suffix = '?v=' + (name.startsWith('v1/') ? archive : version);
+        const asset = /\.(css|js)$/.test(name);
+        if (!asset) requests.push([name, hash]);
+        if (asset || reports.has(name) || name.startsWith('data/v2/')) requests.push([name + suffix, hash]);
+    }
     let pending = [...requests];
     for (let attempt = 1; attempt <= attempts; attempt++) {
         const failures = [];

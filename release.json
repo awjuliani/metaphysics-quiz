@@ -1,10 +1,14 @@
 {
-  "version": "1.9.1",
-  "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v1",
+  "version": "2.0.0",
+  "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v2",
+  "archive": {
+    "version": "1.9.1",
+    "snapshotSha256": null
+  },
   "previous": {
-    "version": "1.9.0",
-    "revision": "3b2730fec6e279370ab5cabed094135e8576a921",
-    "sha256": "a3260b2ffb0f6cc82953f189ed933043d97b109f234711c5beb955251322f1d1",
+    "version": "1.9.1",
+    "revision": "f8dfe5f839191377dc0b07733baadf0ccbf458c6",
+    "sha256": "e284266789303184de28b6fb34d9134956a65e0d0b67c77acac8cc1d89fb51b5",
     "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v1"
   }
 }

@@ -220,7 +220,7 @@ test('suggestions prefill only known public classifications and require a separa
     await expect(draft).toBeVisible();
     const url = new URL(await draft.getAttribute('href'));
     expect(url.origin + url.pathname).toBe('https://github.com/awjuliani/metaphysics-quiz/issues/new');
-    expect(url.searchParams.get('body')).toContain('v' + require('../release.json').version);
+    expect(url.searchParams.get('body')).toContain('v' + require('../release.json').archive.version);
     expect(url.searchParams.get('body')).toContain('Deism · Ontology · Dualism');
     expect(url.searchParams.get('body')).toContain(await page.locator('#current-statement').innerText());
     expect(url.href).not.toContain('PRIVATE');

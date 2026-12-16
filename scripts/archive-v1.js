@@ -42,4 +42,20 @@ function page(html, latest = '../v2/', frozen = false) {
             <a class="action-link" href="${latest}quiz.html">Take the latest quiz</a>
         </aside>`);
 }
-module.exports = {page, snapshot};
+const checksum = bytes => require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+function pinnedSnapshot(bytes, digest) {
+    if (checksum(bytes) !== digest) throw Error('First-edition snapshot checksum mismatch');
+    const publicData = snapshot(bytes);
+    if (bytes.toString() !== publicData) throw Error('Use only the normalized public snapshot');
+    return publicData;
+}
+
+if (require.main === module) {
+    const fs = require('node:fs');
+    if (process.argv.length !== 3) throw Error('Supply the final public v1 leaderboard response file');
+    const data = snapshot(fs.readFileSync(process.argv[2]));
+    const {updatedThrough, total, catalogueTotals} = JSON.parse(data);
+    fs.writeFileSync('data/final-board-v1.json', data, {flag:'wx'});
+    console.log({updatedThrough, total, catalogueTotals, snapshotSha256:checksum(data)});
+}
+module.exports = {page, snapshot, pinnedSnapshot};

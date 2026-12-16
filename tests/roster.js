@@ -33,6 +33,7 @@ const revised = {
     ],
 };
 function forVersion(version) {
+    if (version.startsWith('2.')) return {models:27, families:7};
     return version === '1.7.0' ? previous : revised;
 }
 

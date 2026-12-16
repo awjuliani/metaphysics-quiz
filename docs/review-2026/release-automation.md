@@ -8,20 +8,20 @@ Run from the repository root with Node 20+, Python 3.9+, full Git history and ta
 
 1. Set the next version in [release.json](../../release.json). Pin the last accepted annotated tag's version, full revision and reviewed ZIP SHA-256 under `previous`. Review those pins against the tag and release record. Retain the previous package and manifest.
 2. Run `npm run release:rehearse` while editing. It builds the working tree, visits all pages under the Pages prefix with a synthetic leaderboard, rebuilds the previous release from its pinned tag in a temporary local clone and verifies its digest. It tests upgrade, rollback and upgrade again in a single cache per width. Append `-- --webkit` to include installed Playwright WebKit. For a single local check that also runs all data, browser and isolated rules tests, use `npm run test:full` after [setting up the emulator](../../README.md#test-the-firestore-rules). These checks use no production services.
-3. After committing, run `npm run release -- 1.9.0 --prepare` to verify the packages offline. The candidate ZIP and manifest are in `release-artifacts/<first 12 commit characters>/`. The previous ZIP, manifest and extracted public site are in `release-artifacts/previous/`. Inspect the candidate digest, public file list and any changes to the frozen inputs, counting policy or export hashes. Never regenerate acceptance hashes merely to silence a failure.
+3. After the [v1 freeze and snapshot commit](release-2.0.0.md#h4--authorized-cutover-only), run `npm run release -- 2.0.0 --prepare` to verify the packages offline. The candidate ZIP and manifest are in `release-artifacts/<first 12 commit characters>/`. The previous ZIP, manifest and extracted public site are in `release-artifacts/previous/`. Inspect the candidate digest, public file list and any changes to the frozen inputs, counting policy or export hashes. Never regenerate acceptance hashes merely to silence a failure.
 
-The preview and builder expand `__SITE_VERSION__` in the HTML and contribution script. The packager checks the same transformation independently against committed bytes. The combined AI request takes the version from its script URL. Changing the version requires restarting the preview.
+The preview and builder expand `__SITE_VERSION__` in the HTML and contribution script. The packager rebuilds both editions from a separate checkout of HEAD and checks every output digest. The combined AI request takes the version from its script URL. Changing the version requires restarting the preview.
 
 ## Publish an approved candidate
 
-For v1.9.0, follow the [service-first rollout](release-1.9.0.md) and check [the hosted service](../../leaderboard/README.md#hosted-service) first. Run `npm run build && node scripts/check-pages.js --hosted-leaderboard` to test the local build against the actual public board. Verify the endpoint and series in the release manifest. The manual Pages workflow cannot enable or pause submissions.
+For v2.0.0, follow the [service-first rollout](release-2.0.0.md) and check [the hosted service](../../leaderboard/README.md#hosted-service) first. Run `npm run build && node scripts/check-pages.js --hosted-leaderboard` to test the local build against the actual public board. Verify the endpoint and series in the release manifest. The manual Pages workflow cannot enable or pause submissions.
 
 First merge and push the reviewed revision to master. Keep the Pages source on GitHub Actions and the github-pages environment restricted to master. Full tests run on PRs and master pushes. The manual test trigger is for diagnosis. A successful **push** run for this exact revision is required by both the operator command and the release workflow.
 
 With a clean local master matching GitHub and authorization to publish, run the following with the configured version.
 
 ```sh
-npm run release -- 1.9.0
+npm run release -- 2.0.0
 ```
 
 This command can publish and push an annotated tag. It never pushes master, moves an existing tag, writes to Firestore or calls a model. It uses Git's existing access for tagging. For workflow dispatch use an authenticated GitHub CLI or an environment-provided `GH_TOKEN` or `GITHUB_TOKEN` with repository Actions write and contents read access. Keep credentials out of arguments, files and logs. The [workflow dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) supplies the run ID. The [workflow run checks](https://docs.github.com/en/rest/actions/workflow-runs) use the project, workflow, revision, event, branch and conclusion.
@@ -32,11 +32,11 @@ The local process opens cached sessions, waits for deployment, checks the manife
 
 ## Manual dispatch and resuming
 
-If no CLI login or token is available, use the signed-in GitHub website. After `--prepare` and green master push CI, use **Actions → Manual Pages release → Run workflow**. Choose master, `candidate` and the exact reviewed candidate ZIP SHA-256. Copy the numeric run ID from the Actions URL. Run `npm run release -- 1.9.0 --resume RUN_ID` to verify and tag. This path never dispatches. A session started after deployment checks same-version reloads. The offline rehearsal checks the cross-version cache transition.
+If no CLI login or token is available, use the signed-in GitHub website. After `--prepare` and green master push CI, use **Actions → Manual Pages release → Run workflow**. Choose master, `candidate` and the exact reviewed candidate ZIP SHA-256. Copy the numeric run ID from the Actions URL. Run `npm run release -- 2.0.0 --resume RUN_ID` to verify and tag. This path never dispatches. A session started after deployment checks same-version reloads. The offline rehearsal checks the cross-version cache transition.
 
 For an interrupted command, inspect Actions before retrying. The normal command reuses a matching in-progress or successful run. If GitHub reports failure, inspect the logs, resolve the cause and explicitly retry the workflow before resuming. A new commit needs new CI and a new digest. A failed live check leaves the version untagged. A local tag left by a failed push may be reused only when it matches the verified revision, digest and workflow. Never force a tag.
 
-For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. Candidate checks compare every displayed row with the same response the browser received. Recovery to v1.8.0 checks the same combined public board through its original client. The local rehearsal substitutes synthetic counts. Live verification permits GET requests under the Pages project and the one pinned leaderboard read. It turns off quiz participation before finishing and rejects any other API requests.
+For read-only checks without tagging, use `npm run release:verify -- candidate` or `npm run release:verify -- previous` after preparing the packages. Candidate checks compare every displayed row with the same response the browser received. Recovery to v1.9.1 checks the same combined public board through its original client. The local rehearsal substitutes synthetic counts. Live verification permits GET requests under the Pages project and the one pinned leaderboard read. It turns off quiz participation before finishing and rejects any other API requests.
 
 ## Recover the previous verified site
 

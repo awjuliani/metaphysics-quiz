@@ -7,25 +7,27 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {once} = require('node:events');
 const {version, previous, communityApi} = require('../../release.json');
-const {checkBoard, rehearsalBoard} = require('./board');
+const {checkBoard, checkSecondBoard, rehearsalBoard} = require('./board');
 
 async function returningVisitor(page, base, expected) {
     await page.goto(base + 'llm_results.html?view=families');
     await page.waitForSelector('.ai-across td a');
     assert.equal(await page.locator('.ai-across td a').count(), forVersion(expected).families ** 2);
     const report = await page.evaluate(() => performance.getEntriesByType('resource')
-        .find(item => item.name.includes('/data/ai-v1'))?.name);
-    assert.equal(report, base + (expected === '1.8.0' ? 'data/ai-v1.json' : 'data/ai-v1.9.json') + '?v=' + expected);
+        .find(item => item.name.includes('/data/ai-v'))?.name);
+    assert.equal(report, base + (expected.startsWith('2.') ? 'data/ai-v2.json' : 'data/ai-v1.9.json') + '?v=' + expected);
     await page.goto(base + 'contribute.html?system=deism&dimension=ontology');
     await page.waitForSelector('#review-issue[href]');
-    assert.ok((await page.textContent('#current-position')).endsWith(' · v' + expected));
+    assert.ok((await page.textContent('#current-position')).includes(' · v' + expected));
 }
 
-async function rehearse(browser) {
+async function rehearse(browser, dist) {
     const prefix = '/metaphysics-quiz/';
     const types = {'.css':'text/css', '.js':'text/javascript', '.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml'};
     const errors = [];
     const board = rehearsalBoard();
+    const second = require('../../leaderboard/second');
+    const empty = second.project(second.empty());
     let root;
     const server = http.createServer((req, res) => {
         const url = req.url.split('?')[0];
@@ -33,9 +35,9 @@ async function rehearse(browser) {
             errors.push('Unexpected ' + req.method + ' ' + url);
             return res.writeHead(405).end();
         }
-        if (url === '/v1/leaderboard') {
+        if (url === '/v1/leaderboard' || url === '/v2/leaderboard') {
             return res.writeHead(200, {'Content-Type':'application/json','Cache-Control':'no-store'})
-                .end(JSON.stringify(board));
+                .end(JSON.stringify(url === '/v1/leaderboard' ? board : empty));
         }
         const file = path.resolve(root, url.slice(prefix.length));
         const ext = path.extname(file);
@@ -45,7 +47,8 @@ async function rehearse(browser) {
         res.setHeader('Cache-Control', ext === '.html' ? 'no-store' : 'public, max-age=3600');
         res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
         if (ext === '.html') {
-            return res.end(fs.readFileSync(file,'utf8').replace('content="' + communityApi + '"', 'content="/v1"'));
+            return res.end(fs.readFileSync(file,'utf8').replace('content="' + communityApi + '"', 'content="/v2"')
+                .replace('content="' + previous.communityApi + '"', 'content="/v1"'));
         }
         res.end(fs.readFileSync(file));
     });
@@ -59,11 +62,12 @@ async function rehearse(browser) {
             page.on('pageerror', e => errors.push(e.message));
             try {
                 for (const [step,old] of [true, false, true, false].entries()) {
-                    root = path.resolve(old ? 'release-artifacts/previous/site' : 'dist');
+                    root = path.resolve(old ? 'release-artifacts/previous/site' : dist);
                     const expected = old ? previous.version : version;
                     await returningVisitor(page, base, expected);
                     await page.goto(base + 'leaderboard.html');
-                    await checkBoard(page, board);
+                    if (old) await checkBoard(page, board);
+                    else await checkSecondBoard(page, empty);
                     await page.goto(base + 'quiz.html');
                     await page.waitForSelector('#skip-commitment-btn');
                     const toggle = page.locator('#participation input');
@@ -76,7 +80,7 @@ async function rehearse(browser) {
                     }
                     await page.goto(base + 'compare.html?a=deism&b=classical-theism');
                     await page.waitForSelector('#comparison-distance');
-                    assert.match(await page.textContent('#comparison-distance'), expected === '1.8.0' ? /15 of 16/ : /14 of 16/);
+                    assert.match(await page.textContent('#comparison-distance'), old ? /14 of 16/ : /3⅓ of 24/);
                 }
                 assert.deepEqual(errors, []);
                 console.log(browser.browserType().name(), width, 'cached upgrade, recovery and upgrade passed');

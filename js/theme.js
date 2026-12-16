@@ -102,7 +102,7 @@
                 <div role="group" aria-label="${name}">
                     <p class="eyebrow" aria-hidden="true">${name}</p>
                     ${pages.map(link).join('')}
-                    ${footer && v2 && name === 'Project' ? link(['../v1/', 'Quiz archive (v1)']) : ''}
+                    ${footer && v2 && name === 'Project' ? link(['v1/', 'Quiz archive (v1)']) : ''}
                 </div>`)
             .join('');
         const header = document.querySelector('header');
@@ -119,7 +119,7 @@
   </button>
   <nav id="menu-links" aria-label="Main" hidden>${quiz}${directory()}</nav>`;
         document.querySelector('footer').innerHTML = `<nav aria-label="All pages">${directory(true)}</nav>
-    <div class="credits"><p>Developed by Arthur Juliani${v2 ? ' · Second edition preview' : ''}</p>${quiz}</div>`;
+    <div class="credits"><p>Developed by Arthur Juliani${v2 ? ' · Second edition' : ''}</p>${quiz}</div>`;
         const destinations = document.querySelectorAll('#menu-links a, footer a');
         function markDestination() {
             const fragment = page + location.hash;

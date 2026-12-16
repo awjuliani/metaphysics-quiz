@@ -6,7 +6,9 @@ let dimensions = [];
 let systems = [];
 const secondEdition = document.documentElement.dataset.edition === 'v2';
 
+const dataVersion = secondEdition ? new URL(document.currentScript.src).search : '';
 async function fetchData(path) {
+    if (path.startsWith('data/v2/')) path += dataVersion;
     const response = await fetch(path);
     if (!response.ok) throw new Error(`Cannot load ${path} (${response.status})`);
     return response.json();

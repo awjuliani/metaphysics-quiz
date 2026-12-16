@@ -1,5 +1,5 @@
-// Only the loopback development server mounts this edition. Never inherit the
-// v1 contribution endpoint, study exports or archive data in the new quiz.
+// The local preview and public build share the same second-edition templates.
+const release = require('../release.json');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
@@ -13,17 +13,20 @@ const files = [
     'data/v2/explanations.json', 'data/v2/cornerstones.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
     'llm_results.html', 'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
     'data/ai-v2.json', 'data/ai-v2.csv',
-    'js/community-client.js', 'js/community-v2.js', 'data/example-board.json'
+    'js/community-client.js', 'js/community-v2.js'
 ];
-const templates = new Set(['llm_results.html', 'js/perspectives.js', 'improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
+const previewFiles = [...files, 'js/preview-board.js', 'data/example-board.json'];
+const templates = new Set(['js/preview-board.js', 'llm_results.html', 'js/perspectives.js', 'improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
 
-function contents(file) {
-    if (!files.includes(file)) throw new Error('Unknown preview path');
+function contents(file, preview = false) {
+    if (!(preview ? previewFiles : files).includes(file)) throw new Error('Unknown second-edition file');
+    const version = preview ? '2.0-preview' : release.version;
     if (file === 'data/ai-v2.json' || file === 'data/ai-v2.csv') {
         if (!aiFiles) {
             const report = require('./ai-v2').published();
-            const preview = report.series.length ? report : require('./preview-ai-v2').example();
-            aiFiles = require('./ai-archive').archiveFiles(preview, 'ai-v2');
+            if (report.simulation || report.models.length !== 27 || report.series.length !== 27 ||
+                report.scoring !== 'v2-cornerstones') throw Error('Incomplete second-edition studies');
+            aiFiles = require('./ai-archive').archiveFiles(report, 'ai-v2');
         }
         return aiFiles[file];
     }
@@ -39,22 +42,32 @@ function contents(file) {
         });
     }
     const source = path.join(root, templates.has(file) ? 'v2' : '', file);
-    if (!file.endsWith('.html') && file !== 'js/contribute.js') return fs.readFileSync(source);
+    if (!file.endsWith('.html') && !['js/contribute.js','js/theme.js','js/utils.js'].includes(file)) return fs.readFileSync(source);
     let template = fs.readFileSync(source, 'utf8');
-    if (file === 'quiz.html' || file === 'leaderboard.html') {
-        template = template.replace('</head>', '<meta name="community-api" content="."></head>');
+    if (preview && (file === 'js/theme.js' || file === 'js/utils.js')) {
+        template = template.replace("'v1/", "'../v1/").replace('Second edition', 'Second edition preview');
     }
-    if (file === 'leaderboard.html') {
-        template = template.replace('</head>', '<meta name="example-board" content="data/example-board.json"></head>');
+    if (!preview) {
+        template = template.replaceAll('../v1/', 'v1/')
+            .replace(/^[ \t]*<p data-preview-only .*<\/p>\n/gm, '')
+            .replace(/href="(data\/ai-v2\.(?:csv|json))" download/g, 'href="$1?v=' + version + '" download');
+    }
+    if (file === 'quiz.html' || file === 'leaderboard.html') {
+        const api = preview ? '.' : release.communityApi;
+        template = template.replace('</head>', '<meta name="community-api" content="' + api + '"></head>');
+    }
+    if (preview && file === 'leaderboard.html') {
+        template = template.replace('</head>', '<meta name="example-board" content="data/example-board.json"></head>')
+            .replace('<script src="js/leaderboard.js', '<script src="js/preview-board.js"></script><script src="js/leaderboard.js');
     }
     if (file === 'map.html') {
         template = template.replace(/<details class="map-notes reading">[\s\S]*?<\/details>/,
             fs.readFileSync(path.join(root, 'v2/map-notes.html'), 'utf8'));
     }
     return template
-        .replaceAll('__SITE_VERSION__', '2.0-preview')
+        .replaceAll('__SITE_VERSION__', version)
         .replace('<html lang="en">', '<html lang="en" data-edition="v2">')
-        .replace('</head>', '<link rel="stylesheet" href="css/v2.css" /></head>')
+        .replace('</head>', '<link rel="stylesheet" href="css/v2.css?v=' + version + '" /></head>')
         .replace('js/distance-calc.js', 'js/scoring-v2.js')
         .replace('<title>Systems ·', '<title>Catalog ·')
         .replace('<h1>Metaphysical systems</h1>', '<h1>Metaphysical systems catalog</h1>')
@@ -70,4 +83,4 @@ function contents(file) {
         .replace('the eight dimensions', 'the eleven dimensions');
 }
 
-module.exports = {files, contents};
+module.exports = {files, contents, preview: {files: previewFiles, contents: file => contents(file, true)}};

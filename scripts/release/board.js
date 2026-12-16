@@ -35,4 +35,23 @@ async function checkBoard(page, board) {
     assert.deepEqual(Object.fromEntries(entries),expected);
 }
 
-module.exports = {checkBoard, rehearsalBoard};
+async function checkSecondBoard(page, board) {
+    const {validate, ranked, fraction, metrics} = require('../../js/community-v2');
+    validate(board, require('../../data/v2/systems.json'));
+    if (!board.total) return page.waitForSelector('#empty-board');
+    await page.waitForSelector('#community-table tbody tr');
+    assert.equal(await page.textContent('#total-count'), board.total.toLocaleString('en'));
+    assert.equal(await page.textContent('#identified-count'), board.identificationTotal.toLocaleString('en'));
+    const displayed = await page.locator('#community-table tbody tr').evaluateAll(rows => rows.map(row => [
+        row.id, row.cells[0].textContent, ...[...row.cells].slice(2).map(cell =>
+            [...cell.childNodes].find(node => node.nodeType === Node.TEXT_NODE).textContent)
+    ]));
+    const expected = ranked(board, 'rate').map(row => [row.id, String(row.rank), ...metrics.map(key => {
+        const [n,d] = fraction(row, key, board.total, board.identificationTotal);
+        if (!d) return '—';
+        return n && 100*n/d < .01 ? '<0.01%' : (100*n/d).toFixed(2) + '%';
+    })]);
+    assert.deepEqual(displayed, expected);
+}
+
+module.exports = {checkBoard, checkSecondBoard, rehearsalBoard};

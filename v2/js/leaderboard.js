@@ -3,17 +3,9 @@
 initDataLoader(async () => {
     const byId = id => document.getElementById(id);
     const {ranked, minimumMatches} = CommunityV2;
-    const preview = document.querySelector('meta[name="example-board"]');
-    const demo = preview && new URLSearchParams(location.search).get('demo') === '1';
-    if (preview) {
-        const link = document.createElement('a');
-        link.href = demo ? 'leaderboard.html' : 'leaderboard.html?demo=1';
-        link.textContent = demo ? 'Back to local results' : 'See an example';
-        byId('preview-note').append(demo ? 'Sample data · ' : 'Local preview · ', link);
-        byId('preview-note').hidden = false;
-    }
+    const demo = byId('preview-note')?.dataset.example;
     const loading = byId('loading');
-    const board = await communityStats(demo ? preview.content : undefined);
+    const board = await communityStats(demo);
     if (board.status !== 'ready') {
         loading.textContent = 'Human perspectives unavailable. ';
         const retry = document.createElement('button');

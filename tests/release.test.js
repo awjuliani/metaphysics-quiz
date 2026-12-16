@@ -77,6 +77,9 @@ test('a missing or changed package fails before publishing', t => {
     assert.throws(() => readPackage(dir, revision, digest));
     fs.writeFileSync(path.join(dir, 'site.zip'), 'candidate');
     assert.equal(readPackage(dir, revision, digest).revision, revision);
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({revision, archive_sha256:digest, rehearsal:true}));
+    assert.throws(() => readPackage(dir, revision, digest), /Rehearsal/);
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({revision, archive_sha256:digest}));
     fs.writeFileSync(path.join(dir, 'site.zip'), 'changed');
     assert.throws(() => readPackage(dir, revision, digest));
 });
@@ -101,4 +104,56 @@ test('live checks verify the root, files and versioned requests before tagging',
         urls.set(key, original);
     }
     assert.equal(tags, 1);
+});
+
+test('only a reviewed public first-edition snapshot can be bundled', () => {
+    const {snapshot, pinnedSnapshot} = require('../scripts/archive-v1');
+    const fixture = require('../scripts/release/board').rehearsalBoard();
+    const normalized = Buffer.from(snapshot(JSON.stringify(fixture)));
+    assert.equal(pinnedSnapshot(normalized, hash(normalized)), normalized.toString());
+    for (const pin of [null, hash('different')]) {
+        assert.throws(() => pinnedSnapshot(normalized, pin), /checksum/);
+    }
+    const extra = Buffer.from(JSON.stringify({...fixture, private: 'do not publish'}));
+    assert.throws(() => pinnedSnapshot(extra, hash(extra)), /normalized/);
+    const invalid = Buffer.from(JSON.stringify({...fixture, total:0}));
+    assert.throws(() => pinnedSnapshot(invalid, hash(invalid)), /Invalid/);
+});
+
+test('the public renderer separates local controls and resolves the archive from the project root', () => {
+    const site = require('../scripts/preview-v2');
+    for (const path of ['data/example-board.json','js/preview-board.js']) {
+        assert.ok(site.preview.files.includes(path));
+        assert.throws(() => site.contents(path));
+    }
+    const config = require('../release.json');
+    for (const path of site.files.filter(file => file.endsWith('.html'))) {
+        const html = site.contents(path);
+        assert.doesNotMatch(html, /Local preview|\.\.\/v1\/|example-board|simulation-note|preview-board|__SITE_VERSION__/);
+        assert.ok(html.includes('css/v2.css?v=' + version));
+        assert.equal(html.includes(config.communityApi), ['quiz.html','leaderboard.html'].includes(path));
+    }
+    assert.match(site.contents('leaderboard.html'), /href="v1\/leaderboard.html"/);
+    assert.match(site.preview.contents('leaderboard.html'), /href="\.\.\/v1\/leaderboard.html"/);
+    assert.match(site.preview.contents('leaderboard.html'), /example-board/);
+});
+
+test('live checks verify each edition’s actual asset URLs and the frozen board', async () => {
+    const {archive} = require('../release.json');
+    const files = ['index.html','js/theme.js','data/v2/map.json','data/ai-v2.json','data/ai-v2.csv',
+        'v1/index.html','v1/js/theme.js','v1/data/ai-v1.9.json','v1/data/final-board.json'];
+    const manifest = {file_sha256:Object.fromEntries(files.map(file=>[file,hash(file)]))};
+    const seen = [];
+    await verifyFiles(manifest, version, 1, async url => {
+        const key = url.split('/metaphysics-quiz/')[1];
+        seen.push(key);
+        const name = key.split('?')[0];
+        return new Response(!name || name.endsWith('/') ? name + 'index.html' : name);
+    });
+    assert.deepEqual(seen.sort(), [
+        '', 'index.html', 'js/theme.js?v=' + version, 'data/v2/map.json', 'data/v2/map.json?v=' + version,
+        'data/ai-v2.json','data/ai-v2.json?v=' + version, 'data/ai-v2.csv','data/ai-v2.csv?v=' + version,
+        'v1/', 'v1/index.html', 'v1/js/theme.js?v=' + archive.version, 'v1/data/ai-v1.9.json',
+        'v1/data/ai-v1.9.json?v=' + archive.version, 'v1/data/final-board.json'
+    ].sort());
 });

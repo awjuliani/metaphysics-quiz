@@ -27,6 +27,7 @@ function options(args) {
 function readPackage(path, revision, digest) {
     const manifest = JSON.parse(fs.readFileSync(path + '/manifest.json'));
     assert.equal(manifest.revision, revision);
+    assert.ok(!manifest.rehearsal, 'Rehearsal packages cannot be published');
     const sha = createHash('sha256').update(fs.readFileSync(path + '/site.zip')).digest('hex');
     assert.equal(sha, manifest.archive_sha256);
     if (digest) assert.equal(sha, digest, 'Recovery checksum mismatch');

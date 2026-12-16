@@ -122,7 +122,7 @@ function showArchivedProfile(key) {
     notice.setAttribute('role', 'status');
     const link = document.createElement('a');
     link.className = 'action-link';
-    link.href = '../v1/explore.html#' + encodeURIComponent(key);
+    link.href = 'v1/explore.html#' + encodeURIComponent(key);
     link.textContent = 'Read about ' + name + ' in the first edition';
     notice.append(name + ' appears only in the original catalog. ', link);
     document.querySelector('.page-heading').append(notice);

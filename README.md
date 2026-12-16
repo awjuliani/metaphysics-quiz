@@ -1,10 +1,10 @@
 # What's Your Metaphysics?
 
-Discover your philosophical worldview in 8 dimensions.
+The second edition is in [release preparation](docs/review-2026/release-2.0.0.md). Try it locally with `npm run dev:v2`. It covers eleven questions and 44 systems. The public v1.9.1 quiz described below remains live during preparation.
 
 This interactive quiz maps your beliefs across fundamental metaphysical questions—from the nature of reality to the existence of the divine—and shows which systems are closest to your answers.
 
-## Features
+## First-edition features
 
 -   **8 Fundamental Dimensions**: Explore your stance on Ontology, Topology, Dynamics, Teleology, Manifestation, Divinity, Character, and Axiology.
 -   **System Matching**: Compare your profile against 40 major philosophical systems, including Stoicism, Spinozism, Advaita Vedanta, Scientific Materialism, and more.
@@ -49,11 +49,11 @@ npm run dev
 
 Open [the local preview](http://127.0.0.1:8765/). This preview uses the 980-result archive and never contacts the hosted leaderboard. The map, typography, illustrations and image downloads use local assets and browser APIs.
 
-Run `npm run dev:v2` to compare the [second edition preview](http://127.0.0.1:8768/v2/) with the [first edition archive](http://127.0.0.1:8768/v1/). The [v2 quiz](http://127.0.0.1:8768/v2/quiz.html) uses eleven questions and 44 systems. Matches give each system’s three [cornerstones](docs/review-2026/taxonomy-2.0/cornerstone-decisions.md) one third more weight. The map and Compare Systems average both directions. The local [Human perspectives page](http://127.0.0.1:8768/v2/leaderboard.html) starts empty and resets on server restart. A separate opt-in allows commitments to count toward identification rates. The [illustrated example](http://127.0.0.1:8768/v2/leaderboard.html?demo=1) uses separate simulated results. The preview never connects to the hosted service. The ordinary Pages build stays on v1. See the [second edition plan](docs/review-2026/plan-2.0.md) and [community handover](docs/review-2026/community-2.0.md).
+Run `npm run dev:v2` to compare the [second edition preview](http://127.0.0.1:8768/v2/) with the [first edition archive](http://127.0.0.1:8768/v1/). The [v2 quiz](http://127.0.0.1:8768/v2/quiz.html) uses eleven questions and 44 systems. Matches give each system’s three [cornerstones](docs/review-2026/taxonomy-2.0/cornerstone-decisions.md) one third more weight. The map and Compare Systems average both directions. The local [Human perspectives page](http://127.0.0.1:8768/v2/leaderboard.html) starts empty and resets on server restart. A separate opt-in allows commitments to count toward identification rates. The [illustrated example](http://127.0.0.1:8768/v2/leaderboard.html?demo=1) uses separate simulated results. The preview never connects to the hosted service. The two-edition Pages build requires a frozen public v1 leaderboard. See the [second edition plan](docs/review-2026/plan-2.0.md) and [community handover](docs/review-2026/community-2.0.md).
 
 Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comparison](http://127.0.0.1:8765/llm_results.html?protocol=original&view=compare), [family matrix](http://127.0.0.1:8765/llm_results.html?view=families), [GPT lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=gpt), [Claude Opus lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=claude-opus), [DeepSeek lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=deepseek-chat) or [Grok lineage](http://127.0.0.1:8765/llm_results.html?view=history&family=grok-fast). The preview generates the report at startup. Restart it after changing report inputs or the generator.
 
-Run `npm run build` to write the public site to `dist/`. The Methodology tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
+Use `npm run build:rehearsal` for a local package and `npm run release:rehearse` for offline browser checks. Once the final v1 snapshot is pinned, `npm run build` writes v2 at the root of `dist/` with the archive at `dist/v1/`. Only the verified production output is suitable for Pages. Serving the checkout directly could expose private files. Building does not deploy anything.
 
 The [local AI perspectives preview](http://127.0.0.1:8768/v2/llm_results.html) rebuilds results for 27 model versions from the checked-in studies without an API key. See the [v2 protocol and results](docs/review-2026/ai-2.0.md) for coverage, exclusions and offline review. The original study instructions below still apply to the first edition.
 
@@ -75,7 +75,7 @@ Run `npm run ai:report` with Node.js 20+, Python 3.9+ and both historical Git sn
 
 ## Prepare a release
 
-Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. With a clean committed candidate, `npm run release -- 1.9.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
+Set the version and pinned recovery build in [release.json](release.json). Use `npm run release:rehearse` for an offline check of the working tree, including cached upgrades and recovery. After the [v1 freeze](docs/review-2026/release-2.0.0.md#h4--authorized-cutover-only), with a clean committed candidate, `npm run release -- 2.0.0 --prepare` builds both packages without publishing. Substitute the configured version for subsequent releases.
 
 Follow the [release guide](docs/review-2026/release-automation.md) for explicit deployment, verification, tagging and recovery. [Quiz checks](.github/workflows/test.yml) run on pull requests and master pushes. Only the separate [manual Pages workflow](.github/workflows/release.yml) deploys. The [v1.6.0 record](docs/review-2026/release-1.6.0.md) and [original counts transition](docs/review-2026/release-a.md) document the previous release and read-only database.
 
@@ -90,7 +90,7 @@ Use a Git checkout containing commits `c9988c5` and `f2dba48` for archive replay
 | `npm run test:e2e -- tests/quiz.spec.js` | One feature. Substitute `catalogue`, `leaderboard`, `guide`, `navigation`, `appearance`, `map` or `ai` for `quiz`. Omit the file for the entire browser suite. |
 | `npm run test:full` | Offline rehearsal before release. Includes the [isolated rules test](#test-the-firestore-rules), all unit and browser tests, built Pages checks, and a cached upgrade and rollback against the pinned tag. Requires Java 21, `FIRESTORE_EMULATOR_JAR` and local Git tags. |
 
-The development preview on port 8765 can stay open during testing. Playwright uses its own server on 8766 and blocks or mocks external services. No test needs a model SDK, API key or live database. [CI](.github/workflows/test.yml) runs the complete unit, browser, Pages and rules checks and verifies the committed release package. The local rehearsal additionally exercises the previous build in a populated browser cache.
+The development preview on port 8765 can stay open during testing. Playwright uses its own server on 8766 and blocks or mocks external services. No test needs a model SDK, API key or live database. [CI](.github/workflows/test.yml) runs the complete unit, browser, Pages and rules checks including a cached rollback to the tagged build. Once the final snapshot is pinned, CI also verifies the committed production package.
 
 Update [reviewed AI totals](tests/roster.js) separately when accepting new model studies. The data tests reconcile every published answer and score with the individual runs. Browser checks cover all published explanations, the two catalogue sizes, the Qwen tie, the Opus 4.7 invalid pick and displayed rounding. Keep release counts independent of the report generator.
 
