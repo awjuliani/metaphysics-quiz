@@ -1,6 +1,6 @@
 # What’s new in 2.0
 
-**Second edition · December 16, 2026.** [Take the quiz](https://awjuliani.github.io/metaphysics-quiz/quiz.html) · [How it works](https://awjuliani.github.io/metaphysics-quiz/improve.html) · [Development history](plan-2.0.md)
+**Second edition · December 16, 2026.** [Take the quiz](https://metaphysicsquiz.com/quiz.html) · [How it works](https://metaphysicsquiz.com/improve.html) · [Development history](plan-2.0.md)
 
 ## For quiz takers
 
@@ -11,7 +11,7 @@
 - **Human perspectives.** Every closest system receives a full match, even in a tie. Compare match rate, average similarity when matched and overall similarity. Identification rate uses only commitments people explicitly choose to share. Result sharing starts on for eligible browsers and respects an earlier opt-out. Sharing a commitment starts off.
 - **AI perspectives.** Seven families and 27 model versions completed 540 rounds with 535 valid quizzes and 531 valid direct choices. Quiz scores use the same rule as human results. A model’s direct choice and its explanation are separate evidence. The [study notes](ai-2.0.md) describe the two menus, exclusions and downloads.
 
-The first edition keeps its eight questions, 40 systems, original scoring, AI studies and historical leaderboard under `v1/`. An archive notice links to the new quiz. The [historical leaderboard](https://awjuliani.github.io/metaphysics-quiz/v1/leaderboard.html) preserves 981 results through December 15, 2026 with the original alphabetical tie rule. New results start at zero because the questions, catalog and counting rules changed.
+The first edition keeps its eight questions, 40 systems, original scoring, AI studies and historical leaderboard under `v1/`. An archive notice links to the new quiz. The [historical leaderboard](https://metaphysicsquiz.com/v1/leaderboard.html) preserves 981 results through December 15, 2026 with the original alphabetical tie rule. New results start at zero because the questions, catalog and counting rules changed.
 
 ## For maintainers
 

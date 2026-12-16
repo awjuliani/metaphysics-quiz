@@ -90,7 +90,7 @@ test('live checks verify the root, files and versioned requests before tagging',
     const urls = new Map([['index.html','home'],['','home'],['js/theme.js?v=' + version,'script'],
         ['data/ai-v1.json','data'],['data/ai-v1.json?v=' + version,'data']]);
     const check = () => verifyFiles(manifest, version, 1, async url =>
-        new Response(urls.get(url.split('/metaphysics-quiz/')[1])));
+        new Response(urls.get(url.replace(/^https:\/\/metaphysicsquiz\.com\//, ''))));
     const record = {};
     let tags = 0;
     const tag = () => { tags++; };
@@ -145,7 +145,7 @@ test('live checks verify each edition’s actual asset URLs and the frozen board
     const manifest = {file_sha256:Object.fromEntries(files.map(file=>[file,hash(file)]))};
     const seen = [];
     await verifyFiles(manifest, version, 1, async url => {
-        const key = url.split('/metaphysics-quiz/')[1];
+        const key = url.replace(/^https:\/\/metaphysicsquiz\.com\//, '');
         seen.push(key);
         const name = key.split('?')[0];
         return new Response(!name || name.endsWith('/') ? name + 'index.html' : name);
@@ -162,7 +162,7 @@ test('cutover checks the pinned v1 rows and a fresh weighted board using public 
     const {checkCutover, rehearsalBoard} = require('../scripts/release/board');
     const {snapshot} = require('../scripts/archive-v1');
     const second = require('../leaderboard/second');
-    const {communityApi} = require('../release.json');
+    const {communityApi, archive} = require('../release.json');
     const old = rehearsalBoard();
     const frozen = Buffer.from(snapshot(JSON.stringify(old)));
     const fresh = second.project(second.empty());
@@ -172,13 +172,13 @@ test('cutover checks the pinned v1 rows and a fresh weighted board using public 
         assert.equal(options.redirect, 'error');
         assert.equal(options.cache, 'no-store');
         urls.push(url);
-        return Response.json(url === previous.communityApi + '/leaderboard' ? legacy : next);
+        return Response.json(url === archive.communityApi + '/leaderboard' ? legacy : next);
     };
     const verify = (legacy, next) => checkCutover(frozen, hash(frozen), read(legacy, next));
     await assert.rejects(checkCutover(frozen, null, read(old, fresh)), /checksum/);
     assert.deepEqual(urls, []);
     assert.deepEqual(await verify(old, fresh), {archived:981, current:0});
-    assert.deepEqual(urls, [previous.communityApi + '/leaderboard', communityApi + '/leaderboard']);
+    assert.deepEqual(urls, [archive.communityApi + '/leaderboard', communityApi + '/leaderboard']);
     const changed = structuredClone(old);
     const {units} = require('../scripts/community');
     changed.ranked.find(row => row.id === 'deism').creditUnits -= units;

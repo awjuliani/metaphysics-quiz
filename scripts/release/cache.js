@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {once} = require('node:events');
 const {version, previous, communityApi} = require('../../release.json');
-const {checkBoard, checkSecondBoard, rehearsalBoard} = require('./board');
+const {checkSecondBoard} = require('./board');
 
 async function returningVisitor(page, base, expected) {
     await page.goto(base + 'llm_results.html?view=families');
@@ -22,10 +22,9 @@ async function returningVisitor(page, base, expected) {
 }
 
 async function rehearse(browser, dist) {
-    const prefix = '/metaphysics-quiz/';
+    const prefix = '/';
     const types = {'.css':'text/css', '.js':'text/javascript', '.html':'text/html', '.json':'application/json', '.svg':'image/svg+xml'};
     const errors = [];
-    const board = rehearsalBoard();
     const second = require('../../leaderboard/second');
     const empty = second.project(second.empty());
     let root;
@@ -35,9 +34,9 @@ async function rehearse(browser, dist) {
             errors.push('Unexpected ' + req.method + ' ' + url);
             return res.writeHead(405).end();
         }
-        if (url === '/v1/leaderboard' || url === '/v2/leaderboard') {
+        if (url === '/v2/leaderboard') {
             return res.writeHead(200, {'Content-Type':'application/json','Cache-Control':'no-store'})
-                .end(JSON.stringify(url === '/v1/leaderboard' ? board : empty));
+                .end(JSON.stringify(empty));
         }
         const file = path.resolve(root, url.slice(prefix.length));
         const ext = path.extname(file);
@@ -48,7 +47,7 @@ async function rehearse(browser, dist) {
         res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
         if (ext === '.html') {
             return res.end(fs.readFileSync(file,'utf8').replace('content="' + communityApi + '"', 'content="/v2"')
-                .replace('content="' + previous.communityApi + '"', 'content="/v1"'));
+                .replace('content="' + previous.communityApi + '"', 'content="/v2"'));
         }
         res.end(fs.readFileSync(file));
     });
@@ -66,8 +65,7 @@ async function rehearse(browser, dist) {
                     const expected = old ? previous.version : version;
                     await returningVisitor(page, base, expected);
                     await page.goto(base + 'leaderboard.html');
-                    if (old) await checkBoard(page, board);
-                    else await checkSecondBoard(page, empty);
+                    await checkSecondBoard(page, empty);
                     await page.goto(base + 'quiz.html');
                     await page.waitForSelector('#skip-commitment-btn');
                     const toggle = page.locator('#participation input');
@@ -80,7 +78,7 @@ async function rehearse(browser, dist) {
                     }
                     await page.goto(base + 'compare.html?a=deism&b=classical-theism');
                     await page.waitForSelector('#comparison-distance');
-                    assert.match(await page.textContent('#comparison-distance'), old ? /14 of 16/ : /3⅓ of 24/);
+                    assert.match(await page.textContent('#comparison-distance'), /3⅓ of 24/);
                 }
                 assert.deepEqual(errors, []);
                 console.log(browser.browserType().name(), width, 'cached upgrade, recovery and upgrade passed');

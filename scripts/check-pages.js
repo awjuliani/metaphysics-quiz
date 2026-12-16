@@ -5,7 +5,7 @@ const {checkBoard, checkSecondBoard, rehearsalBoard, checkCutover} = require('./
 const fs = require('node:fs');
 const path = require('node:path');
 const release = require('../release.json');
-const liveSite = 'https://awjuliani.github.io/metaphysics-quiz/';
+const liveSite = 'https://metaphysicsquiz.com/';
 const rehearsal = process.argv.includes('--rehearse');
 const dist = path.resolve(rehearsal ? 'release-artifacts/rehearsal/site' : 'dist');
 const { publicFiles } = require('./ai-publication');
@@ -23,7 +23,7 @@ const pages = {
 };
 
 async function check(browser, width, live = false, version = release.version, hosted = false) {
-    const root = live || hosted ? liveSite : 'https://pages.invalid/metaphysics-quiz/';
+    const root = live || hosted ? liveSite : 'https://pages.invalid/';
     if (version.startsWith('2.')) {
         await checkEdition(browser, width, live, hosted, root, release.archive.version, true);
     }
@@ -46,7 +46,7 @@ async function checkEdition(browser, width, live, hosted, root, version, archive
     });
     page.setDefaultTimeout(live || hosted ? 15000 : 5000);
     const failures = [];
-    const api = archived ? null : (second ? release : release.previous).communityApi;
+    const api = archived ? null : (second ? release : release.archive).communityApi;
     const boardURL = archived ? base + 'data/final-board.json' : api + '/leaderboard';
     let boardResponse;
     page.on('response', response => {

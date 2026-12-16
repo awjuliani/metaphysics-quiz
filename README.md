@@ -1,10 +1,10 @@
 # What's Your Metaphysics?
 
-[Take the quiz](https://awjuliani.github.io/metaphysics-quiz/quiz.html) · [What’s new in 2.0](docs/review-2026/release-2.0.0.md) · [How scoring works](https://awjuliani.github.io/metaphysics-quiz/improve.html#scoring)
+[Take the quiz](https://metaphysicsquiz.com/quiz.html) · [What’s new in 2.0](docs/review-2026/release-2.0.0.md) · [How scoring works](https://metaphysicsquiz.com/improve.html#scoring)
 
-Eleven questions map your views across 44 metaphysical systems. Each system has three cornerstone answers that carry one third more weight. Explore the [catalog](https://awjuliani.github.io/metaphysics-quiz/explore.html), [map](https://awjuliani.github.io/metaphysics-quiz/map.html), [Human perspectives](https://awjuliani.github.io/metaphysics-quiz/leaderboard.html) and [AI perspectives](https://awjuliani.github.io/metaphysics-quiz/llm_results.html). Run `npm run dev:v2` for a local preview.
+Eleven questions map your views across 44 metaphysical systems. Each system has three cornerstone answers that carry one third more weight. Explore the [catalog](https://metaphysicsquiz.com/explore.html), [map](https://metaphysicsquiz.com/map.html), [Human perspectives](https://metaphysicsquiz.com/leaderboard.html) and [AI perspectives](https://metaphysicsquiz.com/llm_results.html). Run `npm run dev:v2` for a local preview.
 
-The [first edition](https://awjuliani.github.io/metaphysics-quiz/v1/) remains playable with a frozen leaderboard and separate AI results. The following sections describe that edition.
+The [first edition](https://metaphysicsquiz.com/v1/) remains playable with a frozen leaderboard and separate AI results. The following sections describe that edition.
 
 ## First-edition features
 
