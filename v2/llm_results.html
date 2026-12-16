@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AI perspectives · What’s Your Metaphysics?</title>
+        <link rel="icon" type="image/svg+xml" href="orbit.svg" />
+        <script src="js/theme.js?v=__SITE_VERSION__"></script>
+        <link rel="stylesheet" href="css/style.css?v=__SITE_VERSION__" />
+        <link rel="stylesheet" href="css/ai-results.css?v=__SITE_VERSION__" />
+    </head>
+    <body class="llm_results">
+        <header></header>
+        <main id="main" tabindex="-1">
+            <div class="ai-intro">
+                <div>
+                    <p class="eyebrow">Second edition · Research</p>
+                    <h1>AI perspectives</h1>
+                    <p id="archive-size" class="small"></p>
+                </div>
+            </div>
+            <p class="small" id="simulation-note" hidden>Local preview · Fictional models, simulated answers and sample quotations</p>
+            <nav class="ai-nav" aria-label="AI perspectives">
+                <a href="llm_results.html" data-view="models">Models</a>
+                <a href="llm_results.html?view=compare" data-view="compare">Compare</a>
+                <a href="llm_results.html?view=families" data-view="families">Families</a>
+                <a href="llm_results.html?view=history" data-view="history">Lineage</a>
+                <a href="llm_results.html?view=method" data-view="method">Method<span>ology</span></a>
+            </nav>
+            <div id="llm-container"><p role="status">Loading results…</p></div>
+            <section id="ai-method" hidden>
+                <h2>How we ask</h2>
+                <p>Each model gets 20 rounds of two independent requests. In one, the model answers the same eleven questions as a person taking the quiz. In the other, it chooses one of the 44 systems by name and briefly explains why. Neither request includes the other response.</p>
+                <p>We ask which position the model judges most likely to be true. The quiz uses the short answer statements without optional examples or philosophical labels. The direct request lists names only. We shuffle questions, answer options and system names. Each answer appears once in each position over four rounds. Models receive the same schedule.</p>
+                <p>We count a quiz only when all eleven answers are valid. We count a valid direct choice independently, even if its quotation is withheld. These results describe responses to these prompts. Provider settings and output limits can affect completion rates.</p>
+                <h3>How to read the scores</h3>
+                <p>The quiz uses the <a href="improve.html#scoring">same scoring rule</a> as <a href="leaderboard.html">Human perspectives</a>. The answers can agree on up to 22 points, two per dimension.</p>
+                <dl>
+                    <dt>Match rate</dt>
+                    <dd>The share of valid quizzes where the system came first. All systems tied for first count.</dd>
+                    <dt>When matched</dt>
+                    <dd>Average similarity on those first-place quizzes. A dash means there were no matches.</dd>
+                    <dt>Overall similarity</dt>
+                    <dd>Average similarity across all valid quizzes. The spread is one population standard deviation in percentage points.</dd>
+                    <dt>Direct selection</dt>
+                    <dd>The share of valid choices by name. A person’s identification rate comes from an optional commitment. Models are asked to choose in every round.</dd>
+                </dl>
+                <h3>Profile similarity</h3>
+                <p>Families compares the latest evaluated version of each family. Lineage compares versions within a family when multiple versions are available. The matrix averages every pair of valid quizzes across versions. The diagonal compares different quizzes from the same evaluation. Direct choices play no part.</p>
+                <p>Version 1 used different questions and a different catalog, so we keep its results separate.</p>
+                <h3>Download the results</h3>
+                <p>The CSV has one row per round. The JSON includes the order of questions and choices, scores, ties and approved explanations.</p>
+                <div class="links">
+                    <a class="outline" href="data/ai-v2.csv" download>Download CSV</a>
+                    <a class="outline" href="data/ai-v2.json" download>Download JSON</a>
+                </div>
+            </section>
+            <p class="small ai-note"><a href="../v1/llm_results.html">Archived AI results (v1)</a></p>
+        </main>
+        <footer></footer>
+        <script src="js/distance-calc.js?v=__SITE_VERSION__"></script>
+        <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
+        <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
+        <script src="js/utils.js?v=__SITE_VERSION__"></script>
+        <script src="js/community-v2.js?v=__SITE_VERSION__"></script>
+        <script src="js/perspectives.js?v=__SITE_VERSION__"></script>
+        <script src="js/ai-data.js?v=__SITE_VERSION__"></script>
+        <script src="js/llm_results.js?v=__SITE_VERSION__"></script>
+    </body>
+</html>

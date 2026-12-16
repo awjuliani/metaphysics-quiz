@@ -355,7 +355,140 @@
 .ai-scores [aria-sort=ascending] button::after { content: ' ↑' / ''; }
 .ai-scores [aria-sort=descending] button::after { content: ' ↓' / ''; }
 .ai-trend { margin-top: 1.75rem; }
+/* The desktop plot shares its version axis with the table header below. */
+.ai-chart {
+    display: grid;
+    grid-template-columns: 29% minmax(0, 1fr);
+    align-items: center;
+    margin: 1.4rem 0 0;
+}
+.ai-chart-legend { margin: 0; text-align: left; padding-right: 3.6rem; font-size: .9rem; }
+.ai-chart-version { display: block; color: var(--ink); margin-bottom: .5rem; }
+.ai-chart-key {
+    display: grid;
+    grid-template-columns: .65rem 1fr auto;
+    width: 100%;
+    text-align: left;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: .55rem;
+    padding-block: .42rem;
+    line-height: 1.35;
+}
+.ai-chart-key[aria-pressed=true] { color: var(--ink); }
+.ai-chart-key:is(:hover, :focus-visible, [aria-pressed=true]) .ai-chart-mark {
+    outline: 1px solid var(--series);
+    outline-offset: 2px;
+}
+.ai-trace.ai-muted { opacity: .16; }
+.ai-trace:not(.ai-muted) { z-index: 1; }
+.ai-chart-lines { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .ai-trace { transition: opacity 150ms ease; }
+}
+.ai-chart-score { color: var(--ink); font-weight: 500; }
+.ai-chart-plot { position: relative; isolation: isolate; height: clamp(12rem, 20vw, 15rem); }
+.ai-chart-rule {
+    position: absolute;
+    width: 100%;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .76rem;
+}
+.ai-chart-rule span { position: absolute; right: calc(100% + .65rem); transform: translateY(-50%); white-space: nowrap; }
+.ai-chart-lines, .ai-trace, .ai-trace svg, .ai-chart-columns { position: absolute; inset: 0; }
+.ai-trace svg { width: 100%; height: 100%; overflow: visible; }
+.ai-trace path {
+    stroke: var(--series);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+.ai-series-0 { --series: var(--tone); --shape: 50%; }
+.ai-series-1 { --series: var(--gold); --shape: 1px; }
+.ai-series-2 { --series: #0a756d; --shape: 1px; --angle: 45deg; }
+.ai-series-3 { --series: #ae3b65; --shape: 50%; }
+.ai-series-4 { --series: #3364b4; --shape: 1px; }
+.ai-series-5 { --series: #bc5012; --shape: 1px; --angle: 45deg; }
+.ai-series-6 { --series: #537329; --shape: 50%; }
+.dark-mode .ai-series-2 { --series: #65dcc9; }
+.dark-mode .ai-series-3 { --series: #ffa1be; }
+.dark-mode .ai-series-4 { --series: #91c3ff; }
+.dark-mode .ai-series-5 { --series: #ffad75; }
+.dark-mode .ai-series-6 { --series: #b5d980; }
+.ai-chart-mark {
+    display: block;
+    width: .56rem;
+    height: .56rem;
+    background: var(--series);
+    border-radius: var(--shape);
+    transform: rotate(var(--angle, 0deg));
+}
+.ai-trace .ai-chart-mark {
+    position: absolute;
+    translate: -50% -50%;
+    box-shadow: 0 0 0 1.5px var(--paper);
+}
+.ai-chart-columns { display: flex; }
+.ai-chart-column {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.ai-chart-column[aria-pressed=true]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--wash);
+    opacity: .55;
+    z-index: -1;
+}
+.ai-chart-column[aria-pressed=true]::after {
+    content: '';
+    position: absolute;
+    inset: 0 50% 0 auto;
+    border-left: 1px dashed var(--muted);
+    opacity: .45;
+    z-index: -1;
+}
+.llm_results .ai-chart + .ai-history { margin-top: .3rem; }
+@media (max-width: 60rem) {
+    .ai-chart-legend { font-size: .84rem; padding-right: 3rem; }
+    .ai-chart-key { gap: .4rem; }
+}
+@media (48rem < width <= 56rem) {
+    .ai-chart-key { grid-template-columns: .65rem 1fr; row-gap: 0; padding-block: .25rem; }
+    .ai-chart-score { grid-column: 2; }
+}
+.ai-chart-split .ai-chart-plot { margin-bottom: 1.8rem; }
+.ai-chart-column span {
+    display: var(--version-label, none);
+    position: absolute;
+    top: calc(100% + .55rem);
+    width: 100%;
+    font-size: .78rem;
+    color: var(--muted);
+}
+.ai-chart-column[aria-pressed=true] span { color: var(--tone); font-weight: 700; }
+.ai-chart-split { --version-label: block; }
+@media (max-width: 48rem) {
+    .ai-chart { --version-label: block; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; }
+    .ai-chart-legend { order: 1; padding: 0 0 .65rem; border-bottom: 1px solid var(--line); }
+    .ai-chart-version { margin-bottom: .2rem; }
+    .ai-chart-key { gap: .55rem; padding-block: .18rem; }
+    .ai-chart-plot { margin: 0 0 1.8rem 2.75rem; }
+}
+@media (max-width: 25rem) {
+    /* Leave room for two-line labels such as “3.5 Plus” on small phones. */
+    .ai-chart-plot:has(.ai-chart-column:nth-child(5)) { margin-bottom: 2.5rem; }
+    .ai-chart-column span { padding-inline: .24rem; line-height: 1.25; }
+}
 .ai-history th:first-child { width: 29%; }
+.ai-history-wide td { padding-inline: .12rem; white-space: nowrap; }
 .ai-history thead a {
     display: inline-flex;
     align-items: center;
@@ -379,6 +512,7 @@
 .ai-sources p + p { margin-top: .55rem; }
 
 @media (max-width: 60rem) {
+    .ai-history-wide td { font-size: .88rem; }
     .ai-index-head, .ai-index-row { gap: .8rem; font-size: .85rem; }
     .ai-pair, .ai-comparison-axis .ai-option { gap: .8rem; }
     .ai-grid { gap: .6rem; }

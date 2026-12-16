@@ -79,7 +79,7 @@
         if (v2) {
             groups.find(g => g.name === 'Research').pages = [
                 ['leaderboard.html', 'Human perspectives'],
-                ['../v1/llm_results.html', 'AI perspectives · v1'],
+                ['llm_results.html', 'AI perspectives'],
             ];
         }
         const page = location.pathname.split('/').pop();

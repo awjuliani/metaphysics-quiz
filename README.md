@@ -55,6 +55,8 @@ Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comp
 
 Run `npm run build` to write the public site to `dist/`. The Methodology tab links to verified JSON and CSV files for the selected protocol. The combined files remain available at `data/ai-v1.json` and `data/ai-v1.csv` for existing clients. Publish only that directory. Serving the checkout directly could expose private files. Building does not deploy anything.
 
+The [local AI perspectives preview](http://127.0.0.1:8768/v2/llm_results.html) rebuilds results for 27 model versions from the checked-in studies without an API key. See the [v2 protocol and results](docs/review-2026/ai-2.0.md) for coverage, exclusions and offline review. The original study instructions below still apply to the first edition.
+
 ## Plan an AI study offline
 
 Run `npm run ai:plan` to preview 20 evaluations of a placeholder model under the revised protocol. It keeps the concise human wording, hides philosophical answer names and counterbalances the options. Use `npm run ai:plan -- studies/pilot.json` for matched experiments on order, philosophical labels and example identity. Append `--save` for a private, reproducible prompt schedule. These commands send no requests. See the [evaluation methodology and study guide](docs/review-2026/ai-methodology.md) for the historical control and all nine comparisons.

@@ -41,30 +41,7 @@
                     <p>We count the first shared completion per browser for this edition. One person can use multiple browsers.
                         Equal values share a rank. We rank before rounding.</p>
                 </details>
-                <div class="board-sort">
-                    <label for="sort-metric">Rank by</label>
-                    <select id="sort-metric">
-                        <option value="rate">Match rate</option>
-                        <option value="matched">When matched</option>
-                        <option value="overall">Overall similarity</option>
-                        <option value="identification">Identification rate</option>
-                    </select>
-                    <button class="outline" id="sort-direction" type="button"></button>
-                </div>
-                <p id="sort-status" class="sr-only" role="status"></p>
-                <table id="community-table" aria-label="Second-edition community rankings">
-                    <thead>
-                        <tr>
-                            <th scope="col">Rank</th>
-                            <th scope="col">System</th>
-                            <th scope="col"><button type="button" data-sort="rate">Match rate</button></th>
-                            <th scope="col"><button type="button" data-sort="matched">When matched</button></th>
-                            <th scope="col"><button type="button" data-sort="overall">Overall similarity</button></th>
-                            <th scope="col"><button type="button" data-sort="identification">Identification rate</button></th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+                <div id="perspective-table"></div>
             </section>
             <div class="reading center" id="empty-board" hidden>
                 <h2>Be the first to share a result</h2>
@@ -81,6 +58,7 @@
         <script src="js/utils.js?v=__SITE_VERSION__"></script>
         <script src="js/community-v2.js?v=__SITE_VERSION__"></script>
         <script src="js/community-client.js?v=__SITE_VERSION__"></script>
+        <script src="js/perspectives.js?v=__SITE_VERSION__"></script>
         <script src="js/leaderboard.js?v=__SITE_VERSION__"></script>
     </body>
 </html>

@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-let projection;
+let projection, aiFiles;
 const files = [
     'index.html', 'quiz.html', 'improve.html', 'dimensions.html', 'explore.html',
     'map.html', 'compare.html', 'contribute.html', 'orbit.svg', 'css/style.css', 'css/v2.css',
@@ -11,12 +11,22 @@ const files = [
     'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
     'data/v2/explanations.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
+    'llm_results.html', 'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
+    'data/ai-v2.json', 'data/ai-v2.csv',
     'js/community-client.js', 'js/community-v2.js', 'data/example-board.json'
 ];
-const templates = new Set(['improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
+const templates = new Set(['llm_results.html', 'js/perspectives.js', 'improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
 
 function contents(file) {
     if (!files.includes(file)) throw new Error('Unknown preview path');
+    if (file === 'data/ai-v2.json' || file === 'data/ai-v2.csv') {
+        if (!aiFiles) {
+            const report = require('./ai-v2').published();
+            const preview = report.series.length ? report : require('./preview-ai-v2').example();
+            aiFiles = require('./ai-archive').archiveFiles(preview, 'ai-v2');
+        }
+        return aiFiles[file];
+    }
     if (file === 'data/example-board.json') return JSON.stringify(require('../leaderboard/preview').example());
     if (file === 'data/v2/map.json') {
         projection ??= require('./map-v2').project();

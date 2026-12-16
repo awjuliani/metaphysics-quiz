@@ -5,9 +5,10 @@
     const params = new URLSearchParams(location.search);
     const {labels, leaders, value} = AiData;
     const [report, {dimensions, systems}] = await Promise.all([
-        fetchData('data/ai-v1.9.json' + new URL(document.currentScript.src).search), loadQuizData(),
+        fetchData((secondEdition ? 'data/ai-v2.json' : 'data/ai-v1.9.json') + new URL(document.currentScript.src).search), loadQuizData(),
     ]);
-    const all = AiData.prepare(report, dimensions, systems);
+    const all = AiData.prepare(report, dimensions, systems, secondEdition);
+    if (secondEdition && report.simulation) document.getElementById('simulation-note').hidden = false;
     const protocol = AiData.protocolFor(all, params);
     const revised = protocol === 'revised';
     const entries = all.filter(e => AiData.protocolOf(e.series) === protocol);
@@ -33,7 +34,8 @@
     }
 
     function url(options = {}, dataset = protocol) {
-        return 'llm_results.html?' + new URLSearchParams({protocol: dataset, ...options});
+        const query = new URLSearchParams(secondEdition ? options : {protocol: dataset, ...options});
+        return 'llm_results.html' + (query.size ? '?' + query : '');
     }
 
     // Use the same selections that render the page and update its URL.
@@ -101,19 +103,22 @@
         const group = families.get(id);
         if (!group) return '';
         const words = group[0].model.label.split(' ');
-        while (words.length && !group.every(e => e.model.label.startsWith(words.join(' ')))) words.pop();
+        // Compare whole words so GPT-5 doesn't become the prefix stripped from GPT-5.1.
+        while (words.length && !group.every(e => e.model.label.startsWith(words.join(' ') + ' '))) words.pop();
         return words.join(' ') || id.toUpperCase();
     }
 
     function provenance(entry) {
         const {origin, runs, collection} = entry.series;
+        if (report.simulation) return 'Simulated responses for layout review';
         if (origin === 'reconstructed') return 'Reconstructed from archived scores';
         const dates = runs.map(r => r.evaluatedOn).filter(Boolean).sort();
         const range = dates.length ? ' · ' + dates[0] + (dates[0] === dates.at(-1) ? '' : ' to ' + dates.at(-1)) + ' UTC' : '';
         const route = collection ? ' · Route ' + collection.provider : '';
         const limit = collection?.maxTokens ? ' · Requested limit ' + collection.maxTokens.toLocaleString('en') + ' tokens' : '';
         const revision = entry.series.revision ? ' · Checkpoint ' + entry.series.revision : '';
-        return 'Recorded answers' + range + revision + route + limit;
+        const format = collection?.responseFormat === 'prompt-only' ? ' · JSON requested by prompt only' : '';
+        return 'Recorded answers' + range + revision + route + limit + format;
     }
 
     function methodNote(group, across = false) {
@@ -121,9 +126,11 @@
         const changes = [];
         if (differs('questionnaire')) changes.push('question wording');
         if (differs('catalogue')) changes.push('direct-choice menus');
+        if (new Set(group.map(e => e.series.collection?.responseFormat)).size > 1) changes.push('JSON formatting support');
         if (differs('protocol') || differs('condition')) changes.push('collection method');
         else if (new Set(group.map(e => e.series.collection?.maxTokens)).size > 1) changes.push('output limits');
         const explanation = across ? 'Each score averages all pairs of valid quiz responses. Direct choices are excluded.' :
+            secondEdition ? 'Each quiz is scored against the same 44 systems. Direct choices are collected separately.' :
             'Quiz scores use the same 40 systems. Direct choices retain their original menus.';
         const text = note((changes.length ? 'These evaluations differ in ' + changes.join(' and ') + '. ' : '') + explanation);
         const details = el('details', 'ai-sources', el('summary', '', 'Evaluation details'));
@@ -178,11 +185,12 @@
             list.append(el('li', '', row));
         }
         container.append(heading,
-            el('p', 'ai-description', revised ?
+            el('p', 'ai-description', secondEdition ?
+                'Compare how models answer the eleven quiz questions with the systems they choose by name in a separate request.' : revised ?
                 'Explore how AI models answer the same eight metaphysical questions. Compare their closest quiz matches with the systems they choose by name in a separate question.' :
                 'The original quiz showed philosophical labels and asked for the model’s own view or the position it found most coherent.'),
             el('div', 'ai-index-head', ...['Model', ...labels].map(text => el('span', '', text))), list,
-            note('Quiz averages use all 40 systems. First places include ties. Direct choices are shown as a share of valid responses' +
+            note('Quiz averages use all ' + systems.length + ' systems. First places include ties. Direct choices are shown as a share of valid responses' +
                 (revised ? '.' : ' from the original menu of 34 or 40 systems.')));
     }
 
@@ -215,7 +223,7 @@
         function show() {
             const {replicate, direct} = runs[i];
             heading.replaceChildren('On choosing ', systemLink(direct.system));
-            const original = Catalogue.originalName(direct.system);
+            const original = secondEdition ? byName(direct.system) : Catalogue.originalName(direct.system);
             if (original !== byName(direct.system)) heading.append(' (listed as ' + original + ')');
             progress.textContent = 'Quote ' + (i + 1) + ' of ' + runs.length;
             quote.textContent = '“' + direct.explanation + '”';
@@ -290,13 +298,13 @@
             grid.append(tile);
         }
         sync();
-        container.append(line(el('h3', '', 'Eight dimensions'), all),
+        container.append(line(el('h3', '', secondEdition ? 'Eleven dimensions' : 'Eight dimensions'), all),
             el('p', 'small', 'Most frequent answers across ' + entry.total + ' runs. Hover or tap a square to see all four percentages.'), grid);
     }
 
     function profile(entry) {
         const title = el('h2', '', entry.label);
-        const provider = /^[\w-]+\/[\w-][\w.:-]*$/.test(entry.model.model)
+        const provider = report.simulation ? 'Example only' : /^[\w-]+\/[\w-][\w.:-]*$/.test(entry.model.model)
             ? link(entry.provider, 'https://openrouter.ai/' + entry.model.model, 'model-link') : entry.provider;
         const actions = el('div', 'links');
         const family = entry.model.family;
@@ -328,6 +336,24 @@
     }
 
     function scoreTable(entry) {
+        if (secondEdition) {
+            const wrapper = el('div');
+            wrapper.id = 'perspective-table';
+            container.append(link(entry.label, url({model:entry.id}), 'action-link back'),
+                line(el('h2', '', 'System scores'), link('How to read these numbers', url({view:'method'}))),
+                note(entry.total + ' valid quizzes · ' + entry.valid + ' valid direct selections · 44 systems'),
+                note('Matches include ties. Overall similarity shows the mean ± one standard deviation. Direct selection counts only valid choices by name.'),
+                wrapper);
+            renderPerspectiveTable({
+                total:entry.total, identificationTotal:entry.valid,
+                rows:[...entry.common.values()].map(row => ({
+                    id:row.system, matches:row.first ?? 0, matchedBits:row.matchedBits ?? 0,
+                    overallBits:entry.total * Scoring.maximum - (row.distanceSum ?? 0),
+                    deviation:row.deviation, identifications:entry.directCounts.get(row.system),
+                })),
+            }, true);
+            return;
+        }
         const table = el('table', 'ai-scores');
         const headings = table.createTHead().insertRow();
         const body = table.createTBody();
@@ -469,6 +495,84 @@
         return n == null || !total ? '—' : metric ? n + ' / ' + total : percent(n);
     }
 
+    function similarityChart(group, ids) {
+        const series = [...ids].map(id => ({
+            id, scores: group.map(entry => value(entry, 0, id)),
+        }));
+        // Keep the same scale across families, extending it for lower scores.
+        const minimum = Math.min(50, ...series.flatMap(s => s.scores.filter(Number.isFinite)));
+        const step = minimum < 40 ? 20 : 10;
+        const low = Math.floor(minimum / step) * step;
+        const x = i => 100 * (i + .5) / group.length;
+        const y = score => 100 * (100 - score) / (100 - low);
+        const version = el('strong', 'ai-chart-version');
+        const legend = el('figcaption', 'ai-chart-legend', version);
+        const plot = el('div', 'ai-chart-plot');
+        const lines = el('div', 'ai-chart-lines');
+        lines.setAttribute('aria-hidden', 'true');
+        plot.append(lines);
+        for (let tick = 100; tick >= low; tick -= step) {
+            const rule = el('span', 'ai-chart-rule', el('span', '', tick + '%'));
+            rule.style.top = y(tick) + '%';
+            lines.append(rule);
+        }
+        for (const [index, s] of series.entries()) {
+            const style = 'ai-series-' + index % 7;
+            const trace = el('div', 'ai-trace ' + style);
+            s.trace = trace;
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            const path = document.createElementNS(svg.namespaceURI, 'path');
+            let d = '';
+            s.scores.forEach((score, i) => {
+                if (score == null) return;
+                // A missing quiz series leaves a gap, rather than a zero or a connecting line.
+                d += (s.scores[i-1] == null ? 'M' : 'L') + x(i) + ' ' + y(score);
+                const point = el('span', 'ai-chart-mark');
+                point.style.left = x(i) + '%';
+                point.style.top = y(score) + '%';
+                trace.append(point);
+            });
+            path.setAttribute('d', d);
+            svg.append(path);
+            trace.prepend(svg);
+            lines.append(trace);
+            s.readout = el('span', 'ai-chart-score');
+            s.key = button('', 'ai-chart-key ' + style, () => {
+                const highlight = s.key.getAttribute('aria-pressed') !== 'true';
+                for (const other of series) {
+                    other.key.setAttribute('aria-pressed', highlight && other === s);
+                    other.trace.classList.toggle('ai-muted', highlight && other !== s);
+                }
+            });
+            s.key.setAttribute('aria-pressed', 'false');
+            s.key.append(el('span', 'ai-chart-mark'), el('span', '', byName(s.id)), s.readout);
+            legend.append(s.key);
+        }
+        const controls = el('div', 'ai-chart-columns');
+        const selectVersion = i => {
+            version.textContent = group[i].model.label;
+            for (const s of series) s.readout.textContent = historyValue(group[i], 0, s.id);
+            [...controls.children].forEach((control, j) => control.setAttribute('aria-pressed', i === j));
+        };
+        group.forEach((entry, i) => {
+            const control = button('', 'ai-chart-column', () => selectVersion(i));
+            const scores = series.map(s => byName(s.id) + ' ' + historyValue(entry, 0, s.id));
+            control.setAttribute('aria-label', [entry.label, ...scores].join(', '));
+            control.append(el('span', '', versionLabel(entry, group)));
+            control.onpointerenter = e => { if (e.pointerType === 'mouse') selectVersion(i); };
+            control.onfocus = () => selectVersion(i);
+            controls.append(control);
+        });
+        selectVersion(group.length - 1);
+        plot.append(controls);
+        const chart = el('figure', 'ai-chart', legend, plot);
+        chart.classList.toggle('ai-chart-split', group.length > 7);
+        chart.setAttribute('aria-label', 'Average similarity by release');
+        return chart;
+    }
+
     function versionLabel(entry, group = entries) {
         // The archived DeepSeek label includes “Chat” before the version number.
         const name = entry.model.label.replace(familyName(entry.model.family), '')
@@ -477,12 +581,15 @@
         return repeats.length === 1 ? name : name + '·' + (repeats.indexOf(entry) + 1);
     }
 
-    // Long families continue in groups of five so each data cell fits on a narrow phone.
+    // Match the stacked row layout in ai-results.css on narrow screens.
+    const narrowHistory = window.matchMedia('(max-width: 44rem)');
     function historyTables(group, title, rowTitle, rows) {
         const tables = document.createDocumentFragment();
-        for (let start = 0; start < group.length; start += 5) {
-            const columns = group.slice(start, start + 5);
+        const limit = narrowHistory.matches ? 5 : 7;
+        for (let start = 0; start < group.length; start += limit) {
+            const columns = group.slice(start, start + limit);
             const table = el('table', 'ai-history');
+            table.classList.toggle('ai-history-wide', columns.length > 5);
             table.style.setProperty('--versions', columns.length);
             table.setAttribute('aria-label', title);
             const heads = table.createTHead().insertRow();
@@ -556,6 +663,9 @@
         }
         picker.onchange = update;
         details.ontoggle = update;
+        if (group.length > 5) narrowHistory.addEventListener('change', () => {
+            if (details.open) display();
+        });
         if (params.has('track')) {
             picker.value = params.get('track');
             if (picker.value) {
@@ -657,7 +767,9 @@
         const compare = link('Compare ' + versionLabel(a, group) + ' and ' + versionLabel(latest, group),
             comparisonUrl(a, latest));
         container.append(line(familyControl, compare),
-            el('p', 'ai-description', 'See how quiz matches and direct selections vary across versions of this model family.'));
+            el('p', 'ai-description', secondEdition
+                ? 'Hover or tap the chart for scores. Select a system in the legend to highlight its line, or a version in the table to open its profile.'
+                : 'See how quiz matches and direct selections vary across versions of this model family.'));
         if (group.length === 2 && a.valid && b.valid && leaders(a, 2).length === 1 &&
             [a, b].every(entry => entry.directCounts.get(leaders(a, 2)[0]) === entry.valid)) {
             container.append(el('p', 'ai-description', 'Both versions chose ', systemLink(leaders(a, 2)[0]),
@@ -666,10 +778,11 @@
                 container.lastChild.append(' The closest system on average and the most frequent first-place match both changed.');
             }
         }
-        container.append(similarityMatrix(group));
-        container.append(el('p', 'small ai-reading', 'Ordered by release. Highlighted values lead their column, including ties. Select a version to open its profile.'));
-        // A repeated study remains a separate column. Keep the same rows for both quiz measures.
+        if (!secondEdition) container.append(similarityMatrix(group),
+            el('p', 'small ai-reading', 'Ordered by release. Highlighted values lead their column, including ties. Select a version to open its profile.'));
+        // A repeated study remains a separate column. The archive keeps its original quiz rows.
         const quiz = new Set(group.flatMap(entry => [...leaders(entry, 0), ...leaders(entry, 1)]));
+        const similarity = secondEdition ? AiData.lineageSystems(group) : quiz;
         const direct = new Set(group.flatMap(entry => leaders(entry, 2)));
         if (revised) {
             for (const entry of group) {
@@ -677,7 +790,7 @@
             }
         }
         measures.forEach((title, metric) => {
-            const ids = metric === 2 ? direct : quiz;
+            const ids = [similarity, quiz, direct][metric];
             if (!ids.size) return;
             const top = new Map(group.map(entry => [entry, leaders(entry, metric)]));
             const rows = [...ids].map(id => ({
@@ -685,21 +798,40 @@
                 display: entry => historyValue(entry, metric, id),
                 winner: entry => top.get(entry).includes(id),
             }));
-            container.append(el('section', 'ai-trend', el('h3', '', title),
-                historyTables(group, title, 'System', rows)));
+            const heading = el('h3', '', title);
+            const section = el('section', 'ai-trend', heading);
+            if (secondEdition && metric === 0) {
+                section.append(el('p', 'small', 'Each version’s closest match is included. We fill the remaining places in the top five with the highest scores reached on any version, including ties.'),
+                    similarityChart(group, ids));
+            }
+            section.append(historyTables(group, title, 'System', rows));
+            if (group.length > 5) narrowHistory.addEventListener('change', () => {
+                section.querySelectorAll('table').forEach(table => table.remove());
+                section.append(historyTables(group, title, 'System', rows));
+            });
+            container.append(section);
         });
-        const scope = revised ? 'Quiz tables show systems that led at least one version. Direct selections include every system chosen.' :
+        const scope = secondEdition ? 'First-place appearances include systems that led in average similarity or match count for any version. Direct selections include every system chosen.' :
+            revised ? 'Quiz tables show systems that led at least one version. Direct selections include every system chosen.' :
             'These tables follow systems that led at least one version.';
-        container.append(note(scope + ' Tied first places count for each system. Release order does not establish evaluation dates.'),
-            historyDetail(group, family), methodNote(group));
+        const reading = secondEdition ? ' Highlights include ties for first place.' : ' Tied first places count for each system.';
+        container.append(note(scope + reading + ' Release order does not establish evaluation dates.'),
+            historyDetail(group, family));
+        if (secondEdition) container.append(similarityMatrix(group));
+        container.append(methodNote(group));
     }
 
-    const switcher = document.querySelector('.ai-protocol');
-    switcher.hidden = !alternate.length;
-    const current = switcher.querySelector('[data-protocol="' + protocol + '"]');
-    current.setAttribute('aria-current', 'true');
-    current.removeAttribute('href');
-    switchLink({track: params.get('track')});
+    if (secondEdition) {
+        document.querySelector('[data-view="history"]').hidden = !families.size;
+        document.querySelector('[data-view="compare"]').hidden = entries.length < 2;
+    } else {
+        const switcher = document.querySelector('.ai-protocol');
+        switcher.hidden = !alternate.length;
+        const current = switcher.querySelector('[data-protocol="' + protocol + '"]');
+        current.setAttribute('aria-current', 'true');
+        current.removeAttribute('href');
+        switchLink({track: params.get('track')});
+    }
     for (const tab of document.querySelectorAll('.ai-nav [data-view]')) {
         tab.href = url(tab.dataset.view === 'models' ? {} : {view: tab.dataset.view});
     }
@@ -717,6 +849,7 @@
     if (active === 'method') {
         container.hidden = true;
         document.getElementById('ai-method').hidden = false;
+        if (secondEdition) return;
         document.getElementById('original-method').hidden = revised;
         document.getElementById('original-comparison').hidden = revised;
         document.getElementById('download-heading').textContent = 'Download the ' + protocol + ' results';
