@@ -31,12 +31,12 @@ function permutation(values, allowed) {
     return [...values];
 }
 
-function presentation(order, menu) {
+function presentation(order, menu, keys = axes, choices = options) {
     if (order === null) return null;
-    const dimensionOrder = permutation(order.dimensions, axes);
+    const dimensionOrder = permutation(order.dimensions, keys);
     return {
         dimensions: dimensionOrder,
-        options: Object.fromEntries(dimensionOrder.map(k => [k, permutation(order.options[k], options[k])])),
+        options: Object.fromEntries(dimensionOrder.map(k => [k, permutation(order.options[k], choices[k])])),
         direct: permutation(order.direct, menu),
     };
 }
@@ -124,13 +124,7 @@ function summarize(runs, systems, menu) {
     return summary;
 }
 
-function buildReport({models, series}, earlySystems) {
-    Scoring.validateCatalogue(dimensions, current);
-    requireValue(current.length === 40, 'Expected the v1 catalogue');
-    if (earlySystems) {
-        Scoring.validateCatalogue(dimensions, earlySystems);
-        requireValue(earlySystems.length === 34, 'Expected the historical catalogue');
-    }
+function modelRegistry(models) {
     const registry = new Map();
     const orders = new Set();
     for (const {version, family, model, label, releaseOrder, releasedOn} of models) {
@@ -143,7 +137,17 @@ function buildReport({models, series}, earlySystems) {
         orders.add(key);
         registry.set(version, {version, family, model, label, releaseOrder, releasedOn: date(releasedOn)});
     }
+    return registry;
+}
 
+function buildReport({models, series}, earlySystems) {
+    Scoring.validateCatalogue(dimensions, current);
+    requireValue(current.length === 40, 'Expected the v1 catalogue');
+    if (earlySystems) {
+        Scoring.validateCatalogue(dimensions, earlySystems);
+        requireValue(earlySystems.length === 34, 'Expected the historical catalogue');
+    }
+    const registry = modelRegistry(models);
     const seen = new Set();
     const results = series.map(input => {
         const {study, condition, version, revision, protocol, questionnaire, catalogue, origin} = input;
@@ -204,10 +208,11 @@ function history(report, family) {
 }
 
 function toCsv(report) {
+    const columns = report.scoring === 'v2-hamming' ? require('../data/v2/dimensions.json').map(d => d.id) : axes;
     const rows = [[
         'schema', 'scoring', 'common_catalogue', 'family', 'version', 'release_order', 'released_on',
         'study', 'condition', 'protocol', 'questionnaire', 'catalogue', 'origin', 'archived_on', 'replicate', 'evaluated_on',
-        'direct_status', 'direct_system', ...axes, 'original_leaders', 'common_leaders', 'common_distance',
+        'direct_status', 'direct_system', ...columns, 'original_leaders', 'common_leaders', 'common_distance',
     ]];
     for (const s of report.series) {
         const m = report.models.find(model => model.version === s.version);
@@ -215,11 +220,11 @@ function toCsv(report) {
             report.schema, report.scoring, report.commonCatalogue, m.family, m.version, m.releaseOrder, m.releasedOn,
             s.study, s.condition, s.protocol, s.questionnaire, s.catalogue, s.origin,
             report.sources?.[s.study]?.archivedOn, r.replicate, r.evaluatedOn,
-            r.direct.status, r.direct.system, ...axes.map(k => r.answers?.[k]),
+            r.direct.status, r.direct.system, ...columns.map(k => r.answers?.[k]),
             original(r)?.leaders.join('|'), r.common?.leaders.join('|'), r.common?.distances[r.common.leaders[0]],
         ]);
     }
-    // Limit CSV to validated IDs, dates, numbers and v1 option labels. Free text stays out.
+    // Limit CSV to validated IDs, dates, numbers and validated option labels. Free text stays out.
     return rows.map(row => row.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\n') + '\n';
 }
 
@@ -246,4 +251,4 @@ function analyzeCondition(runs) {
     };
 }
 
-module.exports = {buildReport, history, original, toCsv, analyzeCondition, rescore};
+module.exports = {modelRegistry, presentation, date, counts, buildReport, history, original, toCsv, analyzeCondition, rescore};

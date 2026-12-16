@@ -1,0 +1,128 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {analyze, published} = require('../scripts/ai-v2');
+const {review, prepare} = require('../scripts/ai-review');
+const {publicReport} = require('../scripts/ai-publication');
+const {example} = require('../scripts/preview-ai-v2');
+const ai = require('../js/ai-data');
+const community = require('../leaderboard/second');
+const dimensions = require('../data/v2/dimensions.json');
+const systems = require('../data/v2/systems.json');
+const scoring = require('../js/scoring-v2')(dimensions);
+const demo = example();
+
+test('the second-edition study files reproduce the reviewed sample offline', () => {
+    const report = published();
+    const runs = report.series.flatMap(s => s.runs);
+    assert.equal(report.models.length, 27);
+    assert.equal(new Set(report.models.map(m => m.family)).size, 7);
+    assert.equal(runs.length, 540);
+    assert.equal(runs.filter(r => r.answers).length, 535);
+    assert.equal(runs.filter(r => r.direct.status === 'valid').length, 531);
+    assert.equal(runs.filter(r => r.direct.explanation).length, 531);
+    for (const s of report.series) {
+        assert.equal(s.origin, 'recorded');
+        assert.equal(s.summary.validQuizzes, s.runs.filter(r => r.common).length);
+        assert.equal(s.summary.direct.valid, s.runs.filter(r => r.direct.status === 'valid').length);
+    }
+});
+
+test('lineage keeps each leader and fills five places by peak similarity, including ties', () => {
+    const entry = scores => ({
+        total: 1, common: new Map(Object.entries(scores).map(([id, mean]) => [id, {mean, distanceSum:100-mean}])),
+    });
+    const a = entry({a:95,b:92,c:90,d:88,e:87,f:88,g:22});
+    const b = entry({a:66,b:44,c:47,d:20,e:87,f:40,g:89});
+    // g wins only the second version. Both d and f outrank the steadier e by peak.
+    const gap = {total:0, common:new Map()};
+    assert.deepEqual([...ai.lineageSystems([a,gap,b])], ['a','b','c','g','d','f']);
+    assert.deepEqual([...ai.lineageSystems([gap])], []);
+    assert.equal(ai.lineageSystems([entry({a:95,b:92,c:90,d:88,e:87,f:86})]).size,5);
+    assert.equal(ai.lineageSystems([entry({a:95,b:95,c:95,d:95,e:95,f:95,g:88})]).size,6);
+});
+
+test('AI and human aggregates agree across 44 systems, including full match credit on ties', () => {
+    const runs = demo.series.flatMap(s => s.runs);
+    const state = community.empty();
+    for (const run of runs) community.add(state,run.answers,run.evaluatedOn);
+    const {common,validQuizzes} = analyze(runs);
+    assert.ok(common.tiedRuns > 0);
+    assert.equal(validQuizzes,80);
+    for (const row of community.project(state).rows) {
+        const score = common.systems.find(s=>s.system===row.id);
+        assert.equal(score.first,row.matches);
+        assert.equal(score.matchedBits,row.matchedBits);
+        assert.equal(score.distanceSum,80*22-row.overallBits);
+        assert.equal(score.mean,100*row.overallBits/(80*22));
+    }
+    const onlyPick = analyze([{...runs[0],answers:null}]);
+    assert.equal(onlyPick.common,null);
+    assert.equal(onlyPick.direct.valid,1);
+    assert.throws(()=>analyze([{...runs[0],answers:{}}]));
+});
+
+test('second-edition matrices agree with direct pairwise distances, including within-version pairs', () => {
+    global.Catalogue = require('../js/catalogue');
+    Catalogue.useSecondEdition(systems);
+    const entries = ai.prepare(demo,dimensions,systems,true);
+    assert.throws(()=>ai.prepare(demo,dimensions,systems));
+    assert.throws(()=>ai.prepare({...demo,scoring:'v1'},dimensions,systems,true));
+    assert.equal(ai.representatives(entries).length,3);
+    assert.equal(ai.families(entries).size,1);
+    for (const a of entries) for (const b of entries) {
+        const result = ai.profileSimilarity(a,b,scoring);
+        let pairs=0, sum=0;
+        for (const x of a.series.runs) for (const y of b.series.runs) {
+            if (a===b && x.replicate>=y.replicate) continue;
+            pairs++;
+            sum+=scoring.compare(x.answers,y.answers).percentage;
+        }
+        assert.equal(result.pairs,pairs);
+        assert.ok(Math.abs(result.similarity-sum/pairs)<1e-10);
+    }
+});
+
+test('v2 candidates require live review, keep selections independent and omit withheld explanations', () => {
+    const model = {...demo.models[0],model:'fixture/atlas'};
+    const {version} = model;
+    const runs = demo.series[0].runs.map((r,i)=>({
+        condition:'revised', version, replicate:r.replicate, order:r.order, exampleSystem:null,
+        answers:i===1 ? null : r.answers, direct:i===0 ? null : {system:r.direct.system,explanation:'quote-'+i+'!'},
+        steps:[{task:'direct',ended:r.evaluatedOn,status:i===0?'invalid':'valid'},
+            {task:'quiz',ended:r.evaluatedOn,status:i===1?'invalid':'valid'}],
+    }));
+    const snapshot = {study:'test-v2',questionnaire:'v2',catalogue:'v2-44',base:'revised',
+        conditions:{revised:{protocol:'revised-2'}},experiments:{},replicates:20,completed:40,planned:40,
+        runs,models:[{version,model:model.model,revision:null}],
+        policy:{routes:{[version]:{provider:'test',responseFormat:'prompt-only'}},maxTokens:8192,maxAttempts:2}};
+    const simulated = review({...snapshot,mode:'simulation'},[model]);
+    assert.throws(()=>prepare(simulated,simulated.decisions,[]),/Simulation/);
+    const result = review({...snapshot,mode:'live'},[model]);
+    const decisions = structuredClone(result.decisions);
+    decisions.approved = true;
+    for (const quote of Object.values(decisions.quotes)) quote.decision='withhold';
+    decisions.quotes[version+'/revised/2'].decision='include';
+    const {bundle,files} = prepare(result,decisions,[]);
+    const report = published([bundle]);
+    assert.deepEqual(Object.keys(files),['data/ai-v2.json','data/ai-v2.csv']);
+    assert.deepEqual(JSON.parse(files['data/ai-v2.json']),report);
+    assert.doesNotMatch(files['data/ai-v2.json'],/quote-2!|policy|attempts|reviewHash/);
+    assert.match(files['data/ai-v2.json'],/quote-1!/);
+    assert.match(files['data/ai-v2.csv'],/"goodness","harmony"/);
+    assert.equal(files['data/ai-v2.csv'].trim().split('\n').length,21);
+    const series = report.series[0];
+    assert.equal(series.collection.responseFormat,'prompt-only');
+    const altered = structuredClone(bundle);
+    altered.series[0].collection.responseFormat = 'unknown';
+    assert.throws(()=>published([altered]));
+    assert.equal(series.summary.validQuizzes,19);
+    assert.equal(series.summary.direct.valid,19);
+    assert.equal(series.summary.direct.invalid,1);
+    assert.equal(series.runs[1].common,null);
+    assert.ok(series.runs[0].common);
+    assert.throws(()=>publicReport([bundle]));
+    assert.throws(()=>published([{...bundle,mode:'simulation'}]));
+    assert.throws(()=>published([{...bundle,schema:1}]));
+    bundle.series[0].runs[0].order.direct.pop();
+    assert.throws(()=>published([bundle]));
+});

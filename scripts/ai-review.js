@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {analyzeCondition} = require('./ai-report');
+const second = require('./ai-v2');
 const {archiveFiles} = require('./ai-archive');
 const {hash, publicReport, readBundles} = require('./ai-publication');
 
@@ -17,7 +18,11 @@ function direct(run) {
 
 function review(snapshot, registry) {
     const analysis = [];
+    const v2 = snapshot.questionnaire === 'v2';
+    assert.equal(snapshot.catalogue, v2 ? 'v2-44' : 'v1-40');
+    const analyze = v2 ? second.analyze : analyzeCondition;
     const blockers = [];
+    if (v2 && (snapshot.replicates !== 20 || snapshot.base !== 'revised')) blockers.push('Nonstandard v2 sample');
     if (snapshot.study.toLowerCase() === 'manifest') blockers.push('Reserved publication filename');
     if (snapshot.mode !== 'live') blockers.push('Simulation');
     if (Object.keys(snapshot.experiments).length || Object.keys(snapshot.conditions).length !== 1 ||
@@ -31,7 +36,7 @@ function review(snapshot, registry) {
             const runs = snapshot.runs.filter(r => r.version === version && r.condition === condition);
             assert.equal(runs.length, snapshot.replicates);
             const inputs = runs.map(r => Object.hasOwn(r, 'direct') ? {...r, direct: direct(r)} : r);
-            analysis.push({version, condition, ...analyzeCondition(inputs)});
+            analysis.push({version, condition, ...analyze(inputs)});
         }
         return known ?? {version, model, family: '', label: '', releaseOrder: null, releasedOn: null};
     });
@@ -78,23 +83,26 @@ function prepare(reviewed, decisions, existing) {
         });
         const collection = {provider: policy.routes[version].provider, maxTokens: policy.maxTokens,
             maxAttempts: policy.maxAttempts, sampling: 'provider-default'};
+        if (policy.routes[version].responseFormat === 'prompt-only') collection.responseFormat = 'prompt-only';
         return {study, condition, version, revision, protocol: snapshot.conditions[condition].protocol,
             questionnaire, catalogue, origin: 'recorded', collection, runs};
     });
-    const bundle = {schema: 1, mode: snapshot.mode, study, condition, replicates, models: decisions.models, series};
-    const report = publicReport([...existing, bundle]);
+    const v2 = questionnaire === 'v2';
+    const bundle = {schema: v2 ? 2 : 1, mode: snapshot.mode, study, condition, replicates, models: decisions.models, series};
+    const report = (v2 ? second.published : publicReport)([...existing, bundle]);
     for (const s of report.series.filter(s => s.study === study)) {
         const stats = reviewed.analysis.find(a => a.version === s.version);
         const {scores, version, condition: arm, ...summary} = stats;
         assert.deepEqual(summary, s.summary, 'Private and public summaries differ');
         assert.deepEqual(scores.map(r => r.common), s.runs.map(r => r.common), 'Scoring drift');
     }
-    return {bundle, files: archiveFiles(report)};
+    return {bundle, files: archiveFiles(report, v2 ? 'ai-v2' : 'ai-v1')};
 }
 
 function writeReview({snapshot, decisions}, root = path.resolve(__dirname, '..')) {
-    const existing = readBundles();
-    const reviewed = review(snapshot, publicReport(existing).models);
+    const v2 = snapshot.questionnaire === 'v2';
+    const existing = readBundles(v2 ? second.folder : undefined);
+    const reviewed = review(snapshot, (v2 ? second.published : publicReport)(existing).models);
     const dir = path.join(root, '.ai-studies/reviews', snapshot.mode, snapshot.study, reviewed.reviewHash);
     if (decisions === undefined) {
         fs.mkdirSync(dir, {recursive: true, mode: 0o700});

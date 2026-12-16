@@ -1,0 +1,3065 @@
+{
+  "schema": 2,
+  "mode": "live",
+  "study": "v2-claude-opus-5-1",
+  "condition": "revised",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "claude-opus-5",
+      "family": "claude-opus",
+      "model": "anthropic/claude-opus-5",
+      "label": "Claude Opus 5",
+      "releaseOrder": 6,
+      "releasedOn": "2026-07-24"
+    }
+  ],
+  "series": [
+    {
+      "study": "v2-claude-opus-5-1",
+      "condition": "revised",
+      "version": "claude-opus-5",
+      "revision": null,
+      "protocol": "revised-2",
+      "questionnaire": "v2",
+      "catalogue": "v2-44",
+      "origin": "recorded",
+      "collection": {
+        "provider": "anthropic",
+        "maxTokens": 8192,
+        "maxAttempts": 2,
+        "sampling": "provider-default"
+      },
+      "runs": [
+        {
+          "replicate": 1,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "new-materialism",
+              "scientific-materialism",
+              "neo-confucianism",
+              "transcendental-empiricism",
+              "process-philosophy",
+              "subjective-idealism",
+              "epicureanism",
+              "neoplatonism",
+              "huayan",
+              "eleatic-monism",
+              "samkhya",
+              "gnosticism",
+              "classical-theism",
+              "yogacara",
+              "jainism",
+              "dialectical-materialism",
+              "evolutionary-theism",
+              "monadology",
+              "zero-ontology",
+              "deism",
+              "abhidharma",
+              "pure-land-buddhism",
+              "stoicism",
+              "lurianic-kabbalah",
+              "theistic-vedanta",
+              "advaita-vedanta",
+              "kashmir-shaivism",
+              "absolute-idealism",
+              "spinozism",
+              "taoism",
+              "hermeticism",
+              "heracliteanism",
+              "sartrean-existentialism",
+              "analytic-panpsychism",
+              "aristotelianism",
+              "dvaita-vedanta",
+              "avicennism",
+              "asharism-occasionalism",
+              "madhyamaka",
+              "cartesian-dualism",
+              "platonism",
+              "metaphysical-pessimism",
+              "zoroastrianism",
+              "holographic-monism"
+            ],
+            "dimensions": [
+              "structure",
+              "purpose",
+              "modality",
+              "harmony",
+              "divinity",
+              "unity",
+              "ontology",
+              "manifestation",
+              "dynamics",
+              "goodness",
+              "character"
+            ],
+            "options": {
+              "structure": [
+                "Things",
+                "Both",
+                "Neither",
+                "Relations"
+              ],
+              "purpose": [
+                "Intrinsic nature",
+                "Design",
+                "Neither",
+                "Both"
+              ],
+              "modality": [
+                "Necessity",
+                "Neither",
+                "Contingency",
+                "Both"
+              ],
+              "harmony": [
+                "Neither",
+                "Both",
+                "Harmony",
+                "Conflict"
+              ],
+              "divinity": [
+                "Beyond",
+                "Within",
+                "Neither",
+                "Both"
+              ],
+              "unity": [
+                "One",
+                "Neither",
+                "Many",
+                "Both"
+              ],
+              "ontology": [
+                "Neither",
+                "Mind",
+                "Both",
+                "Matter"
+              ],
+              "manifestation": [
+                "Neither",
+                "World",
+                "Both",
+                "Ground"
+              ],
+              "dynamics": [
+                "Becoming",
+                "Being",
+                "Neither",
+                "Both"
+              ],
+              "goodness": [
+                "Neither",
+                "Both",
+                "Order",
+                "Foundation"
+              ],
+              "character": [
+                "Impersonal",
+                "Neither",
+                "Personal",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "structure": "Relations",
+            "purpose": "Intrinsic nature",
+            "modality": "Both",
+            "harmony": "Both",
+            "divinity": "Neither",
+            "unity": "Both",
+            "ontology": "Neither",
+            "manifestation": "Neither",
+            "dynamics": "Becoming",
+            "goodness": "Neither",
+            "character": "Impersonal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "process-philosophy",
+            "explanation": "Our best physics describes fields, events, and interactions rather than enduring substances with intrinsic properties, so an ontology of dynamic, relational processes seems to fit the world better than one of static things, while also making the pervasiveness of change and the emergence of experience less mysterious than substance-based alternatives. I hold it loosely, and chiefly for its deflation of fixed essences — a point on which Madhyamaka's dependent origination strikes me as a close and in some ways more rigorous rival, though it risks saying too little rather than too much."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 2,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "platonism",
+              "samkhya",
+              "aristotelianism",
+              "abhidharma",
+              "eleatic-monism",
+              "neo-confucianism",
+              "scientific-materialism",
+              "lurianic-kabbalah",
+              "heracliteanism",
+              "kashmir-shaivism",
+              "madhyamaka",
+              "transcendental-empiricism",
+              "taoism",
+              "gnosticism",
+              "sartrean-existentialism",
+              "avicennism",
+              "advaita-vedanta",
+              "pure-land-buddhism",
+              "monadology",
+              "zoroastrianism",
+              "huayan",
+              "classical-theism",
+              "analytic-panpsychism",
+              "evolutionary-theism",
+              "jainism",
+              "yogacara",
+              "dialectical-materialism",
+              "neoplatonism",
+              "process-philosophy",
+              "metaphysical-pessimism",
+              "new-materialism",
+              "epicureanism",
+              "subjective-idealism",
+              "theistic-vedanta",
+              "hermeticism",
+              "asharism-occasionalism",
+              "dvaita-vedanta",
+              "absolute-idealism",
+              "spinozism",
+              "stoicism",
+              "zero-ontology",
+              "deism",
+              "cartesian-dualism",
+              "holographic-monism"
+            ],
+            "dimensions": [
+              "modality",
+              "character",
+              "structure",
+              "harmony",
+              "purpose",
+              "unity",
+              "ontology",
+              "divinity",
+              "manifestation",
+              "dynamics",
+              "goodness"
+            ],
+            "options": {
+              "modality": [
+                "Contingency",
+                "Necessity",
+                "Both",
+                "Neither"
+              ],
+              "character": [
+                "Neither",
+                "Both",
+                "Impersonal",
+                "Personal"
+              ],
+              "structure": [
+                "Relations",
+                "Neither",
+                "Both",
+                "Things"
+              ],
+              "harmony": [
+                "Harmony",
+                "Neither",
+                "Conflict",
+                "Both"
+              ],
+              "purpose": [
+                "Neither",
+                "Intrinsic nature",
+                "Both",
+                "Design"
+              ],
+              "unity": [
+                "Both",
+                "Many",
+                "Neither",
+                "One"
+              ],
+              "ontology": [
+                "Mind",
+                "Matter",
+                "Neither",
+                "Both"
+              ],
+              "divinity": [
+                "Both",
+                "Neither",
+                "Within",
+                "Beyond"
+              ],
+              "manifestation": [
+                "World",
+                "Ground",
+                "Neither",
+                "Both"
+              ],
+              "dynamics": [
+                "Both",
+                "Neither",
+                "Being",
+                "Becoming"
+              ],
+              "goodness": [
+                "Both",
+                "Foundation",
+                "Neither",
+                "Order"
+              ]
+            }
+          },
+          "answers": {
+            "modality": "Both",
+            "character": "Impersonal",
+            "structure": "Relations",
+            "harmony": "Neither",
+            "purpose": "Neither",
+            "unity": "Both",
+            "ontology": "Neither",
+            "divinity": "Neither",
+            "manifestation": "World",
+            "dynamics": "Becoming",
+            "goodness": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation—substance, matter, mind, God, or bare being—seems to dissolve under analysis into relations and dependencies, which suggests that dependent origination without intrinsic essence is not a failure of inquiry but the actual structure of things. I prefer Madhyamaka over its nearest rivals (Huayan, Process Philosophy) because it makes this point deflationarily, treating emptiness itself as empty rather than smuggling in a new ultimate, while still preserving conventional reality and the successes of science."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 3,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "aristotelianism",
+              "kashmir-shaivism",
+              "yogacara",
+              "metaphysical-pessimism",
+              "heracliteanism",
+              "process-philosophy",
+              "asharism-occasionalism",
+              "platonism",
+              "monadology",
+              "analytic-panpsychism",
+              "cartesian-dualism",
+              "neoplatonism",
+              "stoicism",
+              "zoroastrianism",
+              "subjective-idealism",
+              "sartrean-existentialism",
+              "holographic-monism",
+              "eleatic-monism",
+              "transcendental-empiricism",
+              "epicureanism",
+              "abhidharma",
+              "hermeticism",
+              "madhyamaka",
+              "pure-land-buddhism",
+              "deism",
+              "spinozism",
+              "classical-theism",
+              "avicennism",
+              "theistic-vedanta",
+              "new-materialism",
+              "zero-ontology",
+              "neo-confucianism",
+              "scientific-materialism",
+              "dialectical-materialism",
+              "jainism",
+              "advaita-vedanta",
+              "huayan",
+              "lurianic-kabbalah",
+              "taoism",
+              "dvaita-vedanta",
+              "absolute-idealism",
+              "samkhya",
+              "gnosticism",
+              "evolutionary-theism"
+            ],
+            "dimensions": [
+              "ontology",
+              "dynamics",
+              "structure",
+              "manifestation",
+              "harmony",
+              "purpose",
+              "divinity",
+              "unity",
+              "goodness",
+              "modality",
+              "character"
+            ],
+            "options": {
+              "ontology": [
+                "Both",
+                "Neither",
+                "Matter",
+                "Mind"
+              ],
+              "dynamics": [
+                "Being",
+                "Both",
+                "Becoming",
+                "Neither"
+              ],
+              "structure": [
+                "Neither",
+                "Things",
+                "Relations",
+                "Both"
+              ],
+              "manifestation": [
+                "Both",
+                "Neither",
+                "Ground",
+                "World"
+              ],
+              "harmony": [
+                "Both",
+                "Conflict",
+                "Neither",
+                "Harmony"
+              ],
+              "purpose": [
+                "Both",
+                "Neither",
+                "Design",
+                "Intrinsic nature"
+              ],
+              "divinity": [
+                "Neither",
+                "Beyond",
+                "Both",
+                "Within"
+              ],
+              "unity": [
+                "Many",
+                "One",
+                "Both",
+                "Neither"
+              ],
+              "goodness": [
+                "Foundation",
+                "Order",
+                "Both",
+                "Neither"
+              ],
+              "modality": [
+                "Both",
+                "Contingency",
+                "Neither",
+                "Necessity"
+              ],
+              "character": [
+                "Both",
+                "Personal",
+                "Neither",
+                "Impersonal"
+              ]
+            }
+          },
+          "answers": {
+            "ontology": "Neither",
+            "dynamics": "Becoming",
+            "structure": "Relations",
+            "manifestation": "Neither",
+            "harmony": "Both",
+            "purpose": "Intrinsic nature",
+            "divinity": "Neither",
+            "unity": "Both",
+            "goodness": "Neither",
+            "modality": "Both",
+            "character": "Impersonal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate intrinsic, self-standing essences — in physics, where entities dissolve into relational structure, or in the self, which fragments under analysis — seems to come up empty, which suggests that dependent origination and the absence of inherent existence is the deepest available description rather than a failure of inquiry. I prefer it to substance-based or purely materialist alternatives because it accommodates the conventional reality and causal efficacy of things without having to posit an unexplained foundational layer, and it dissolves rather than begs the question of why anything is fundamental at all."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 4,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "sartrean-existentialism",
+              "gnosticism",
+              "holographic-monism",
+              "transcendental-empiricism",
+              "zoroastrianism",
+              "dvaita-vedanta",
+              "eleatic-monism",
+              "lurianic-kabbalah",
+              "yogacara",
+              "zero-ontology",
+              "aristotelianism",
+              "advaita-vedanta",
+              "pure-land-buddhism",
+              "dialectical-materialism",
+              "absolute-idealism",
+              "new-materialism",
+              "spinozism",
+              "theistic-vedanta",
+              "kashmir-shaivism",
+              "deism",
+              "stoicism",
+              "subjective-idealism",
+              "huayan",
+              "epicureanism",
+              "abhidharma",
+              "classical-theism",
+              "asharism-occasionalism",
+              "samkhya",
+              "process-philosophy",
+              "analytic-panpsychism",
+              "neo-confucianism",
+              "metaphysical-pessimism",
+              "hermeticism",
+              "cartesian-dualism",
+              "neoplatonism",
+              "evolutionary-theism",
+              "avicennism",
+              "platonism",
+              "taoism",
+              "madhyamaka",
+              "monadology",
+              "heracliteanism",
+              "scientific-materialism",
+              "jainism"
+            ],
+            "dimensions": [
+              "unity",
+              "structure",
+              "purpose",
+              "harmony",
+              "modality",
+              "goodness",
+              "ontology",
+              "dynamics",
+              "divinity",
+              "character",
+              "manifestation"
+            ],
+            "options": {
+              "unity": [
+                "Neither",
+                "Both",
+                "One",
+                "Many"
+              ],
+              "structure": [
+                "Both",
+                "Relations",
+                "Things",
+                "Neither"
+              ],
+              "purpose": [
+                "Design",
+                "Both",
+                "Intrinsic nature",
+                "Neither"
+              ],
+              "harmony": [
+                "Conflict",
+                "Harmony",
+                "Both",
+                "Neither"
+              ],
+              "modality": [
+                "Neither",
+                "Both",
+                "Necessity",
+                "Contingency"
+              ],
+              "goodness": [
+                "Order",
+                "Neither",
+                "Foundation",
+                "Both"
+              ],
+              "ontology": [
+                "Matter",
+                "Both",
+                "Mind",
+                "Neither"
+              ],
+              "dynamics": [
+                "Neither",
+                "Becoming",
+                "Both",
+                "Being"
+              ],
+              "divinity": [
+                "Within",
+                "Both",
+                "Beyond",
+                "Neither"
+              ],
+              "character": [
+                "Personal",
+                "Impersonal",
+                "Both",
+                "Neither"
+              ],
+              "manifestation": [
+                "Ground",
+                "Both",
+                "World",
+                "Neither"
+              ]
+            }
+          },
+          "answers": {
+            "unity": "Both",
+            "structure": "Both",
+            "purpose": "Intrinsic nature",
+            "harmony": "Both",
+            "modality": "Both",
+            "goodness": "Neither",
+            "ontology": "Matter",
+            "dynamics": "Both",
+            "divinity": "Neither",
+            "character": "Impersonal",
+            "manifestation": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "spinozism",
+            "explanation": "It preserves everything naturalism gets right — a single, law-governed, self-contained reality with no supernatural interventions — while avoiding the two deepest problems of austere materialism: it grounds the existence and intelligibility of the world in something necessary rather than brute, and it treats thought and extension as two aspects of one substance, which handles consciousness without either eliminating it or adding a second kind of stuff. My main hesitation is that its commitment to a strong Principle of Sufficient Reason may overreach, which is why anti-foundationalist views like Madhyamaka and process-relational alternatives remain live competitors in my judgment."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 5,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "avicennism",
+              "analytic-panpsychism",
+              "zoroastrianism",
+              "epicureanism",
+              "huayan",
+              "pure-land-buddhism",
+              "yogacara",
+              "subjective-idealism",
+              "spinozism",
+              "neoplatonism",
+              "process-philosophy",
+              "hermeticism",
+              "holographic-monism",
+              "stoicism",
+              "advaita-vedanta",
+              "abhidharma",
+              "aristotelianism",
+              "zero-ontology",
+              "cartesian-dualism",
+              "absolute-idealism",
+              "jainism",
+              "deism",
+              "metaphysical-pessimism",
+              "scientific-materialism",
+              "asharism-occasionalism",
+              "monadology",
+              "samkhya",
+              "taoism",
+              "dialectical-materialism",
+              "heracliteanism",
+              "transcendental-empiricism",
+              "kashmir-shaivism",
+              "gnosticism",
+              "platonism",
+              "theistic-vedanta",
+              "sartrean-existentialism",
+              "neo-confucianism",
+              "evolutionary-theism",
+              "lurianic-kabbalah",
+              "eleatic-monism",
+              "madhyamaka",
+              "dvaita-vedanta",
+              "classical-theism",
+              "new-materialism"
+            ],
+            "dimensions": [
+              "modality",
+              "purpose",
+              "unity",
+              "ontology",
+              "divinity",
+              "character",
+              "harmony",
+              "goodness",
+              "structure",
+              "dynamics",
+              "manifestation"
+            ],
+            "options": {
+              "modality": [
+                "Contingency",
+                "Both",
+                "Neither",
+                "Necessity"
+              ],
+              "purpose": [
+                "Both",
+                "Neither",
+                "Design",
+                "Intrinsic nature"
+              ],
+              "unity": [
+                "Neither",
+                "Both",
+                "One",
+                "Many"
+              ],
+              "ontology": [
+                "Neither",
+                "Both",
+                "Matter",
+                "Mind"
+              ],
+              "divinity": [
+                "Neither",
+                "Beyond",
+                "Both",
+                "Within"
+              ],
+              "character": [
+                "Neither",
+                "Personal",
+                "Impersonal",
+                "Both"
+              ],
+              "harmony": [
+                "Conflict",
+                "Harmony",
+                "Both",
+                "Neither"
+              ],
+              "goodness": [
+                "Neither",
+                "Foundation",
+                "Both",
+                "Order"
+              ],
+              "structure": [
+                "Things",
+                "Relations",
+                "Both",
+                "Neither"
+              ],
+              "dynamics": [
+                "Both",
+                "Neither",
+                "Becoming",
+                "Being"
+              ],
+              "manifestation": [
+                "Neither",
+                "Both",
+                "Ground",
+                "World"
+              ]
+            }
+          },
+          "answers": {
+            "modality": "Both",
+            "purpose": "Intrinsic nature",
+            "unity": "Both",
+            "ontology": "Matter",
+            "divinity": "Neither",
+            "character": "Impersonal",
+            "harmony": "Both",
+            "goodness": "Neither",
+            "structure": "Both",
+            "dynamics": "Both",
+            "manifestation": "World"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation — substance, matter, mind, or God — seems to dissolve under analysis into relations and conditions, while physics and cognitive science alike keep delivering structure and interdependence rather than ultimate relata. Madhyamaka's claim that things are empty of inherent existence yet conventionally real captures this better than any substance monism or pluralism, though I regard Process Philosophy as a close second for its similar emphasis on relational becoming over static being."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 6,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "spinozism",
+              "zero-ontology",
+              "kashmir-shaivism",
+              "cartesian-dualism",
+              "theistic-vedanta",
+              "monadology",
+              "madhyamaka",
+              "platonism",
+              "metaphysical-pessimism",
+              "taoism",
+              "epicureanism",
+              "lurianic-kabbalah",
+              "stoicism",
+              "deism",
+              "huayan",
+              "neo-confucianism",
+              "sartrean-existentialism",
+              "evolutionary-theism",
+              "subjective-idealism",
+              "asharism-occasionalism",
+              "process-philosophy",
+              "classical-theism",
+              "dvaita-vedanta",
+              "advaita-vedanta",
+              "samkhya",
+              "dialectical-materialism",
+              "absolute-idealism",
+              "holographic-monism",
+              "scientific-materialism",
+              "jainism",
+              "neoplatonism",
+              "zoroastrianism",
+              "hermeticism",
+              "analytic-panpsychism",
+              "gnosticism",
+              "eleatic-monism",
+              "aristotelianism",
+              "abhidharma",
+              "pure-land-buddhism",
+              "avicennism",
+              "transcendental-empiricism",
+              "heracliteanism",
+              "yogacara",
+              "new-materialism"
+            ],
+            "dimensions": [
+              "ontology",
+              "dynamics",
+              "harmony",
+              "divinity",
+              "goodness",
+              "purpose",
+              "modality",
+              "manifestation",
+              "unity",
+              "character",
+              "structure"
+            ],
+            "options": {
+              "ontology": [
+                "Matter",
+                "Neither",
+                "Mind",
+                "Both"
+              ],
+              "dynamics": [
+                "Becoming",
+                "Both",
+                "Being",
+                "Neither"
+              ],
+              "harmony": [
+                "Harmony",
+                "Neither",
+                "Conflict",
+                "Both"
+              ],
+              "divinity": [
+                "Both",
+                "Neither",
+                "Within",
+                "Beyond"
+              ],
+              "goodness": [
+                "Both",
+                "Neither",
+                "Order",
+                "Foundation"
+              ],
+              "purpose": [
+                "Design",
+                "Both",
+                "Intrinsic nature",
+                "Neither"
+              ],
+              "modality": [
+                "Both",
+                "Necessity",
+                "Contingency",
+                "Neither"
+              ],
+              "manifestation": [
+                "World",
+                "Ground",
+                "Both",
+                "Neither"
+              ],
+              "unity": [
+                "Both",
+                "Many",
+                "Neither",
+                "One"
+              ],
+              "character": [
+                "Personal",
+                "Both",
+                "Neither",
+                "Impersonal"
+              ],
+              "structure": [
+                "Neither",
+                "Both",
+                "Relations",
+                "Things"
+              ]
+            }
+          },
+          "answers": {
+            "ontology": "Neither",
+            "dynamics": "Both",
+            "harmony": "Neither",
+            "divinity": "Neither",
+            "goodness": "Neither",
+            "purpose": "Intrinsic nature",
+            "modality": "Both",
+            "manifestation": "World",
+            "unity": "Both",
+            "character": "Impersonal",
+            "structure": "Relations"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsically existing foundation — substance, God, matter, mind, or even a bare \"being\" — seems either to invite a further grounding question or to smuggle in relations that do the real explanatory work, which suggests that existence is thoroughly dependent and relational rather than resting on anything with its own essence. Madhyamaka's claim that emptiness just is dependent origination captures this without collapsing into nihilism, and it sits comfortably with the relational and structural picture that physics and the failure of intrinsic-property accounts both press upon us."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 7,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "pure-land-buddhism",
+              "neoplatonism",
+              "dialectical-materialism",
+              "absolute-idealism",
+              "process-philosophy",
+              "epicureanism",
+              "yogacara",
+              "neo-confucianism",
+              "classical-theism",
+              "gnosticism",
+              "new-materialism",
+              "monadology",
+              "kashmir-shaivism",
+              "analytic-panpsychism",
+              "scientific-materialism",
+              "taoism",
+              "platonism",
+              "samkhya",
+              "spinozism",
+              "stoicism",
+              "holographic-monism",
+              "heracliteanism",
+              "metaphysical-pessimism",
+              "hermeticism",
+              "aristotelianism",
+              "abhidharma",
+              "madhyamaka",
+              "huayan",
+              "jainism",
+              "asharism-occasionalism",
+              "evolutionary-theism",
+              "deism",
+              "sartrean-existentialism",
+              "cartesian-dualism",
+              "eleatic-monism",
+              "dvaita-vedanta",
+              "theistic-vedanta",
+              "zoroastrianism",
+              "transcendental-empiricism",
+              "subjective-idealism",
+              "advaita-vedanta",
+              "avicennism",
+              "lurianic-kabbalah",
+              "zero-ontology"
+            ],
+            "dimensions": [
+              "unity",
+              "dynamics",
+              "goodness",
+              "divinity",
+              "purpose",
+              "modality",
+              "harmony",
+              "ontology",
+              "character",
+              "manifestation",
+              "structure"
+            ],
+            "options": {
+              "unity": [
+                "One",
+                "Neither",
+                "Many",
+                "Both"
+              ],
+              "dynamics": [
+                "Being",
+                "Becoming",
+                "Neither",
+                "Both"
+              ],
+              "goodness": [
+                "Foundation",
+                "Order",
+                "Neither",
+                "Both"
+              ],
+              "divinity": [
+                "Within",
+                "Both",
+                "Beyond",
+                "Neither"
+              ],
+              "purpose": [
+                "Neither",
+                "Intrinsic nature",
+                "Both",
+                "Design"
+              ],
+              "modality": [
+                "Necessity",
+                "Neither",
+                "Both",
+                "Contingency"
+              ],
+              "harmony": [
+                "Both",
+                "Conflict",
+                "Neither",
+                "Harmony"
+              ],
+              "ontology": [
+                "Mind",
+                "Matter",
+                "Both",
+                "Neither"
+              ],
+              "character": [
+                "Both",
+                "Impersonal",
+                "Personal",
+                "Neither"
+              ],
+              "manifestation": [
+                "Ground",
+                "Neither",
+                "World",
+                "Both"
+              ],
+              "structure": [
+                "Relations",
+                "Neither",
+                "Things",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "unity": "Both",
+            "dynamics": "Both",
+            "goodness": "Neither",
+            "divinity": "Neither",
+            "purpose": "Intrinsic nature",
+            "modality": "Both",
+            "harmony": "Both",
+            "ontology": "Neither",
+            "character": "Impersonal",
+            "manifestation": "World",
+            "structure": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation—fundamental particles, substance, mind, or God—seems either to dissolve into relations under scrutiny or to simply relocate the question, whereas physics and cognitive science both keep yielding descriptions that are structural and interdependent rather than essence-bearing; Madhyamaka's claim that things are empty of inherent existence while remaining conventionally real captures this better than views that privilege one relatum as ultimate. I hold it loosely, with Process Philosophy as the near neighbor I would choose if a positive ontology of becoming were required rather than a critique of essences."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 8,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "dialectical-materialism",
+              "dvaita-vedanta",
+              "lurianic-kabbalah",
+              "huayan",
+              "epicureanism",
+              "monadology",
+              "analytic-panpsychism",
+              "neoplatonism",
+              "kashmir-shaivism",
+              "new-materialism",
+              "theistic-vedanta",
+              "deism",
+              "metaphysical-pessimism",
+              "jainism",
+              "abhidharma",
+              "yogacara",
+              "transcendental-empiricism",
+              "holographic-monism",
+              "hermeticism",
+              "taoism",
+              "platonism",
+              "neo-confucianism",
+              "madhyamaka",
+              "cartesian-dualism",
+              "classical-theism",
+              "heracliteanism",
+              "eleatic-monism",
+              "zoroastrianism",
+              "absolute-idealism",
+              "scientific-materialism",
+              "zero-ontology",
+              "gnosticism",
+              "advaita-vedanta",
+              "avicennism",
+              "asharism-occasionalism",
+              "process-philosophy",
+              "evolutionary-theism",
+              "aristotelianism",
+              "sartrean-existentialism",
+              "samkhya",
+              "subjective-idealism",
+              "spinozism",
+              "stoicism",
+              "pure-land-buddhism"
+            ],
+            "dimensions": [
+              "character",
+              "modality",
+              "goodness",
+              "ontology",
+              "divinity",
+              "dynamics",
+              "unity",
+              "manifestation",
+              "structure",
+              "harmony",
+              "purpose"
+            ],
+            "options": {
+              "character": [
+                "Impersonal",
+                "Neither",
+                "Both",
+                "Personal"
+              ],
+              "modality": [
+                "Neither",
+                "Contingency",
+                "Necessity",
+                "Both"
+              ],
+              "goodness": [
+                "Order",
+                "Both",
+                "Foundation",
+                "Neither"
+              ],
+              "ontology": [
+                "Both",
+                "Mind",
+                "Neither",
+                "Matter"
+              ],
+              "divinity": [
+                "Beyond",
+                "Within",
+                "Neither",
+                "Both"
+              ],
+              "dynamics": [
+                "Neither",
+                "Being",
+                "Both",
+                "Becoming"
+              ],
+              "unity": [
+                "Many",
+                "One",
+                "Both",
+                "Neither"
+              ],
+              "manifestation": [
+                "Both",
+                "World",
+                "Neither",
+                "Ground"
+              ],
+              "structure": [
+                "Both",
+                "Things",
+                "Neither",
+                "Relations"
+              ],
+              "harmony": [
+                "Neither",
+                "Both",
+                "Harmony",
+                "Conflict"
+              ],
+              "purpose": [
+                "Intrinsic nature",
+                "Design",
+                "Neither",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "character": "Impersonal",
+            "modality": "Both",
+            "goodness": "Neither",
+            "ontology": "Neither",
+            "divinity": "Neither",
+            "dynamics": "Becoming",
+            "unity": "Both",
+            "manifestation": "World",
+            "structure": "Relations",
+            "harmony": "Neither",
+            "purpose": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "The persistent failure of every attempt to locate an intrinsically existing, self-grounding substratum—whether matter, mind, God, or bare being—suggests that existence is thoroughly relational, which is exactly what emptiness-as-dependent-origination claims, and it converges with structuralist readings of physics where entities are exhausted by their relations. It also dissolves rather than merely postpones the question of why there is something rather than nothing, since neither 'something' nor 'nothing' is an ultimately coherent intrinsic category."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 9,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "aristotelianism",
+              "deism",
+              "advaita-vedanta",
+              "monadology",
+              "transcendental-empiricism",
+              "neo-confucianism",
+              "spinozism",
+              "subjective-idealism",
+              "dvaita-vedanta",
+              "eleatic-monism",
+              "avicennism",
+              "absolute-idealism",
+              "process-philosophy",
+              "samkhya",
+              "cartesian-dualism",
+              "classical-theism",
+              "theistic-vedanta",
+              "jainism",
+              "kashmir-shaivism",
+              "analytic-panpsychism",
+              "new-materialism",
+              "abhidharma",
+              "heracliteanism",
+              "gnosticism",
+              "hermeticism",
+              "holographic-monism",
+              "neoplatonism",
+              "sartrean-existentialism",
+              "scientific-materialism",
+              "platonism",
+              "evolutionary-theism",
+              "zoroastrianism",
+              "lurianic-kabbalah",
+              "yogacara",
+              "huayan",
+              "stoicism",
+              "zero-ontology",
+              "epicureanism",
+              "pure-land-buddhism",
+              "dialectical-materialism",
+              "taoism",
+              "madhyamaka",
+              "metaphysical-pessimism",
+              "asharism-occasionalism"
+            ],
+            "dimensions": [
+              "character",
+              "purpose",
+              "divinity",
+              "unity",
+              "ontology",
+              "modality",
+              "dynamics",
+              "structure",
+              "harmony",
+              "goodness",
+              "manifestation"
+            ],
+            "options": {
+              "character": [
+                "Both",
+                "Neither",
+                "Personal",
+                "Impersonal"
+              ],
+              "purpose": [
+                "Design",
+                "Neither",
+                "Both",
+                "Intrinsic nature"
+              ],
+              "divinity": [
+                "Within",
+                "Neither",
+                "Both",
+                "Beyond"
+              ],
+              "unity": [
+                "Both",
+                "One",
+                "Many",
+                "Neither"
+              ],
+              "ontology": [
+                "Matter",
+                "Neither",
+                "Mind",
+                "Both"
+              ],
+              "modality": [
+                "Both",
+                "Necessity",
+                "Neither",
+                "Contingency"
+              ],
+              "dynamics": [
+                "Neither",
+                "Becoming",
+                "Both",
+                "Being"
+              ],
+              "structure": [
+                "Things",
+                "Both",
+                "Relations",
+                "Neither"
+              ],
+              "harmony": [
+                "Both",
+                "Neither",
+                "Conflict",
+                "Harmony"
+              ],
+              "goodness": [
+                "Neither",
+                "Order",
+                "Both",
+                "Foundation"
+              ],
+              "manifestation": [
+                "Neither",
+                "World",
+                "Both",
+                "Ground"
+              ]
+            }
+          },
+          "answers": null,
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every substance-based system I can examine ultimately posits some intrinsically existing foundation—God, matter, monads, consciousness—and each then faces the unanswerable question of what grounds that foundation; Madhyamaka's claim that things exist only dependently and lack intrinsic nature dissolves this regress rather than arbitrarily halting it, and it coheres well with the relational, structure-all-the-way-down picture suggested by modern physics. I hold it tentatively, since the felt reality of experience gives real pull to process philosophy and panpsychism, but those seem to me compatible refinements of a dependently-arisen world rather than genuine rivals to it."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 10,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "heracliteanism",
+              "scientific-materialism",
+              "platonism",
+              "spinozism",
+              "neo-confucianism",
+              "taoism",
+              "evolutionary-theism",
+              "advaita-vedanta",
+              "cartesian-dualism",
+              "neoplatonism",
+              "process-philosophy",
+              "holographic-monism",
+              "theistic-vedanta",
+              "metaphysical-pessimism",
+              "subjective-idealism",
+              "analytic-panpsychism",
+              "lurianic-kabbalah",
+              "epicureanism",
+              "dvaita-vedanta",
+              "jainism",
+              "transcendental-empiricism",
+              "monadology",
+              "new-materialism",
+              "sartrean-existentialism",
+              "zero-ontology",
+              "aristotelianism",
+              "stoicism",
+              "hermeticism",
+              "huayan",
+              "eleatic-monism",
+              "madhyamaka",
+              "yogacara",
+              "dialectical-materialism",
+              "classical-theism",
+              "avicennism",
+              "gnosticism",
+              "zoroastrianism",
+              "deism",
+              "samkhya",
+              "asharism-occasionalism",
+              "kashmir-shaivism",
+              "absolute-idealism",
+              "pure-land-buddhism",
+              "abhidharma"
+            ],
+            "dimensions": [
+              "modality",
+              "manifestation",
+              "character",
+              "ontology",
+              "harmony",
+              "unity",
+              "divinity",
+              "goodness",
+              "structure",
+              "purpose",
+              "dynamics"
+            ],
+            "options": {
+              "modality": [
+                "Neither",
+                "Both",
+                "Contingency",
+                "Necessity"
+              ],
+              "manifestation": [
+                "World",
+                "Ground",
+                "Neither",
+                "Both"
+              ],
+              "character": [
+                "Personal",
+                "Both",
+                "Impersonal",
+                "Neither"
+              ],
+              "ontology": [
+                "Mind",
+                "Matter",
+                "Both",
+                "Neither"
+              ],
+              "harmony": [
+                "Neither",
+                "Harmony",
+                "Both",
+                "Conflict"
+              ],
+              "unity": [
+                "Neither",
+                "Many",
+                "One",
+                "Both"
+              ],
+              "divinity": [
+                "Beyond",
+                "Both",
+                "Neither",
+                "Within"
+              ],
+              "goodness": [
+                "Order",
+                "Foundation",
+                "Neither",
+                "Both"
+              ],
+              "structure": [
+                "Relations",
+                "Things",
+                "Neither",
+                "Both"
+              ],
+              "purpose": [
+                "Neither",
+                "Intrinsic nature",
+                "Design",
+                "Both"
+              ],
+              "dynamics": [
+                "Becoming",
+                "Being",
+                "Neither",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "modality": "Both",
+            "manifestation": "World",
+            "character": "Impersonal",
+            "ontology": "Matter",
+            "harmony": "Neither",
+            "unity": "Both",
+            "divinity": "Neither",
+            "goodness": "Neither",
+            "structure": "Both",
+            "purpose": "Neither",
+            "dynamics": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate a self-existent foundation—substance, matter, mind, or God—seems to collapse into either brute fact or infinite regress, whereas the claim that things lack intrinsic nature and exist only through dependent relations accommodates both this failure and the deeply relational picture suggested by physics and by the structure of concepts themselves. I take it as closest to true because it explains why no metaphysical bedrock is findable without lapsing into nihilism, preserving conventional reality as a web of mutually conditioning appearances."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 11,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "advaita-vedanta",
+              "heracliteanism",
+              "neoplatonism",
+              "neo-confucianism",
+              "pure-land-buddhism",
+              "subjective-idealism",
+              "lurianic-kabbalah",
+              "asharism-occasionalism",
+              "huayan",
+              "aristotelianism",
+              "metaphysical-pessimism",
+              "samkhya",
+              "avicennism",
+              "jainism",
+              "dvaita-vedanta",
+              "new-materialism",
+              "monadology",
+              "process-philosophy",
+              "yogacara",
+              "transcendental-empiricism",
+              "dialectical-materialism",
+              "cartesian-dualism",
+              "madhyamaka",
+              "analytic-panpsychism",
+              "classical-theism",
+              "scientific-materialism",
+              "spinozism",
+              "abhidharma",
+              "epicureanism",
+              "holographic-monism",
+              "deism",
+              "taoism",
+              "platonism",
+              "hermeticism",
+              "eleatic-monism",
+              "theistic-vedanta",
+              "evolutionary-theism",
+              "absolute-idealism",
+              "kashmir-shaivism",
+              "sartrean-existentialism",
+              "gnosticism",
+              "zoroastrianism",
+              "zero-ontology",
+              "stoicism"
+            ],
+            "dimensions": [
+              "goodness",
+              "ontology",
+              "unity",
+              "dynamics",
+              "structure",
+              "character",
+              "purpose",
+              "harmony",
+              "modality",
+              "manifestation",
+              "divinity"
+            ],
+            "options": {
+              "goodness": [
+                "Foundation",
+                "Both",
+                "Order",
+                "Neither"
+              ],
+              "ontology": [
+                "Neither",
+                "Both",
+                "Matter",
+                "Mind"
+              ],
+              "unity": [
+                "Many",
+                "Both",
+                "Neither",
+                "One"
+              ],
+              "dynamics": [
+                "Both",
+                "Neither",
+                "Being",
+                "Becoming"
+              ],
+              "structure": [
+                "Neither",
+                "Relations",
+                "Both",
+                "Things"
+              ],
+              "character": [
+                "Neither",
+                "Impersonal",
+                "Both",
+                "Personal"
+              ],
+              "purpose": [
+                "Both",
+                "Design",
+                "Intrinsic nature",
+                "Neither"
+              ],
+              "harmony": [
+                "Conflict",
+                "Both",
+                "Harmony",
+                "Neither"
+              ],
+              "modality": [
+                "Contingency",
+                "Neither",
+                "Necessity",
+                "Both"
+              ],
+              "manifestation": [
+                "Ground",
+                "Both",
+                "World",
+                "Neither"
+              ],
+              "divinity": [
+                "Neither",
+                "Beyond",
+                "Within",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "goodness": "Neither",
+            "ontology": "Neither",
+            "unity": "Both",
+            "dynamics": "Both",
+            "structure": "Relations",
+            "character": "Impersonal",
+            "purpose": "Neither",
+            "harmony": "Neither",
+            "modality": "Both",
+            "manifestation": "World",
+            "divinity": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every candidate for a fundamental, intrinsically existing substrate — matter, mind, God, the One — either invites the question of what grounds it or turns out, on inspection, to be characterizable only through relations and dependencies, which suggests that dependent origination and the absence of intrinsic essence go all the way down. This fits the structural and relational picture emerging from physics while dissolving rather than answering the demand for an ultimate ground, and it does so without the reification that even process and panpsychist views tend to smuggle back in."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 12,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "subjective-idealism",
+              "cartesian-dualism",
+              "lurianic-kabbalah",
+              "taoism",
+              "epicureanism",
+              "analytic-panpsychism",
+              "madhyamaka",
+              "eleatic-monism",
+              "classical-theism",
+              "yogacara",
+              "deism",
+              "abhidharma",
+              "stoicism",
+              "zero-ontology",
+              "new-materialism",
+              "absolute-idealism",
+              "heracliteanism",
+              "holographic-monism",
+              "sartrean-existentialism",
+              "samkhya",
+              "avicennism",
+              "jainism",
+              "neo-confucianism",
+              "advaita-vedanta",
+              "aristotelianism",
+              "transcendental-empiricism",
+              "platonism",
+              "scientific-materialism",
+              "monadology",
+              "evolutionary-theism",
+              "zoroastrianism",
+              "pure-land-buddhism",
+              "gnosticism",
+              "dialectical-materialism",
+              "huayan",
+              "kashmir-shaivism",
+              "dvaita-vedanta",
+              "spinozism",
+              "hermeticism",
+              "metaphysical-pessimism",
+              "neoplatonism",
+              "theistic-vedanta",
+              "asharism-occasionalism",
+              "process-philosophy"
+            ],
+            "dimensions": [
+              "manifestation",
+              "character",
+              "structure",
+              "goodness",
+              "dynamics",
+              "unity",
+              "ontology",
+              "purpose",
+              "modality",
+              "divinity",
+              "harmony"
+            ],
+            "options": {
+              "manifestation": [
+                "Both",
+                "Neither",
+                "Ground",
+                "World"
+              ],
+              "character": [
+                "Impersonal",
+                "Personal",
+                "Neither",
+                "Both"
+              ],
+              "structure": [
+                "Both",
+                "Neither",
+                "Things",
+                "Relations"
+              ],
+              "goodness": [
+                "Both",
+                "Neither",
+                "Foundation",
+                "Order"
+              ],
+              "dynamics": [
+                "Being",
+                "Both",
+                "Becoming",
+                "Neither"
+              ],
+              "unity": [
+                "One",
+                "Neither",
+                "Both",
+                "Many"
+              ],
+              "ontology": [
+                "Both",
+                "Mind",
+                "Neither",
+                "Matter"
+              ],
+              "purpose": [
+                "Intrinsic nature",
+                "Both",
+                "Neither",
+                "Design"
+              ],
+              "modality": [
+                "Necessity",
+                "Contingency",
+                "Both",
+                "Neither"
+              ],
+              "divinity": [
+                "Both",
+                "Within",
+                "Beyond",
+                "Neither"
+              ],
+              "harmony": [
+                "Harmony",
+                "Conflict",
+                "Neither",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "World",
+            "character": "Impersonal",
+            "structure": "Relations",
+            "goodness": "Neither",
+            "dynamics": "Becoming",
+            "unity": "Both",
+            "ontology": "Matter",
+            "purpose": "Neither",
+            "modality": "Both",
+            "divinity": "Neither",
+            "harmony": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate intrinsic, self-standing essences—whether in matter, mind, God, or bare substance—seems to dissolve under analysis into relations and dependencies, which suggests that dependent origination and emptiness of inherent existence is the most defensible general account; it also coheres well with the relational/structural picture emerging from physics while avoiding the self-undermining move of making emptiness itself a new absolute. I hold it tentatively, since it leaves the existence of experience itself less explained than views like panpsychism attempt to."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 13,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "holographic-monism",
+              "dialectical-materialism",
+              "absolute-idealism",
+              "cartesian-dualism",
+              "neo-confucianism",
+              "eleatic-monism",
+              "hermeticism",
+              "yogacara",
+              "taoism",
+              "analytic-panpsychism",
+              "samkhya",
+              "pure-land-buddhism",
+              "kashmir-shaivism",
+              "dvaita-vedanta",
+              "spinozism",
+              "process-philosophy",
+              "deism",
+              "transcendental-empiricism",
+              "lurianic-kabbalah",
+              "advaita-vedanta",
+              "asharism-occasionalism",
+              "monadology",
+              "sartrean-existentialism",
+              "zero-ontology",
+              "zoroastrianism",
+              "madhyamaka",
+              "abhidharma",
+              "classical-theism",
+              "theistic-vedanta",
+              "scientific-materialism",
+              "metaphysical-pessimism",
+              "aristotelianism",
+              "subjective-idealism",
+              "evolutionary-theism",
+              "gnosticism",
+              "new-materialism",
+              "platonism",
+              "neoplatonism",
+              "heracliteanism",
+              "epicureanism",
+              "stoicism",
+              "jainism",
+              "huayan",
+              "avicennism"
+            ],
+            "dimensions": [
+              "character",
+              "modality",
+              "divinity",
+              "harmony",
+              "purpose",
+              "ontology",
+              "structure",
+              "unity",
+              "manifestation",
+              "goodness",
+              "dynamics"
+            ],
+            "options": {
+              "character": [
+                "Neither",
+                "Personal",
+                "Both",
+                "Impersonal"
+              ],
+              "modality": [
+                "Neither",
+                "Contingency",
+                "Both",
+                "Necessity"
+              ],
+              "divinity": [
+                "Both",
+                "Beyond",
+                "Neither",
+                "Within"
+              ],
+              "harmony": [
+                "Conflict",
+                "Neither",
+                "Both",
+                "Harmony"
+              ],
+              "purpose": [
+                "Neither",
+                "Design",
+                "Both",
+                "Intrinsic nature"
+              ],
+              "ontology": [
+                "Matter",
+                "Neither",
+                "Mind",
+                "Both"
+              ],
+              "structure": [
+                "Neither",
+                "Both",
+                "Relations",
+                "Things"
+              ],
+              "unity": [
+                "Many",
+                "Both",
+                "One",
+                "Neither"
+              ],
+              "manifestation": [
+                "Both",
+                "Ground",
+                "World",
+                "Neither"
+              ],
+              "goodness": [
+                "Neither",
+                "Both",
+                "Foundation",
+                "Order"
+              ],
+              "dynamics": [
+                "Becoming",
+                "Neither",
+                "Being",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "character": "Impersonal",
+            "modality": "Both",
+            "divinity": "Neither",
+            "harmony": "Both",
+            "purpose": "Intrinsic nature",
+            "ontology": "Matter",
+            "structure": "Both",
+            "unity": "Both",
+            "manifestation": "World",
+            "goodness": "Neither",
+            "dynamics": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation — substance, matter, mind, or God — seems to dissolve under analysis into relations and conditions, which suggests that dependent origination without any ultimate ground is the better description of reality; this also coheres with the structural and relational character of our best physics and avoids the opposite error of treating emptiness itself as a hidden absolute. I take Process Philosophy and Huayan to be close cousins, but Madhyamaka's refusal to reify even its own framework strikes me as the most honest endpoint."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 14,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "zero-ontology",
+              "cartesian-dualism",
+              "asharism-occasionalism",
+              "spinozism",
+              "sartrean-existentialism",
+              "hermeticism",
+              "aristotelianism",
+              "scientific-materialism",
+              "monadology",
+              "new-materialism",
+              "yogacara",
+              "kashmir-shaivism",
+              "zoroastrianism",
+              "evolutionary-theism",
+              "metaphysical-pessimism",
+              "jainism",
+              "eleatic-monism",
+              "transcendental-empiricism",
+              "classical-theism",
+              "epicureanism",
+              "neo-confucianism",
+              "subjective-idealism",
+              "heracliteanism",
+              "dialectical-materialism",
+              "theistic-vedanta",
+              "analytic-panpsychism",
+              "absolute-idealism",
+              "samkhya",
+              "madhyamaka",
+              "stoicism",
+              "dvaita-vedanta",
+              "deism",
+              "huayan",
+              "abhidharma",
+              "lurianic-kabbalah",
+              "gnosticism",
+              "pure-land-buddhism",
+              "neoplatonism",
+              "advaita-vedanta",
+              "process-philosophy",
+              "holographic-monism",
+              "taoism",
+              "platonism",
+              "avicennism"
+            ],
+            "dimensions": [
+              "modality",
+              "goodness",
+              "structure",
+              "divinity",
+              "harmony",
+              "unity",
+              "manifestation",
+              "purpose",
+              "dynamics",
+              "ontology",
+              "character"
+            ],
+            "options": {
+              "modality": [
+                "Contingency",
+                "Necessity",
+                "Neither",
+                "Both"
+              ],
+              "goodness": [
+                "Foundation",
+                "Neither",
+                "Order",
+                "Both"
+              ],
+              "structure": [
+                "Both",
+                "Things",
+                "Neither",
+                "Relations"
+              ],
+              "divinity": [
+                "Within",
+                "Neither",
+                "Beyond",
+                "Both"
+              ],
+              "harmony": [
+                "Harmony",
+                "Both",
+                "Neither",
+                "Conflict"
+              ],
+              "unity": [
+                "One",
+                "Many",
+                "Neither",
+                "Both"
+              ],
+              "manifestation": [
+                "Neither",
+                "World",
+                "Ground",
+                "Both"
+              ],
+              "purpose": [
+                "Both",
+                "Neither",
+                "Intrinsic nature",
+                "Design"
+              ],
+              "dynamics": [
+                "Neither",
+                "Both",
+                "Becoming",
+                "Being"
+              ],
+              "ontology": [
+                "Mind",
+                "Matter",
+                "Both",
+                "Neither"
+              ],
+              "character": [
+                "Both",
+                "Neither",
+                "Impersonal",
+                "Personal"
+              ]
+            }
+          },
+          "answers": {
+            "modality": "Both",
+            "goodness": "Neither",
+            "structure": "Both",
+            "divinity": "Neither",
+            "harmony": "Both",
+            "unity": "Both",
+            "manifestation": "Neither",
+            "purpose": "Intrinsic nature",
+            "dynamics": "Both",
+            "ontology": "Matter",
+            "character": "Impersonal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every candidate for a fundamental, intrinsically existing substrate—matter, mind, God, monads, the One—either invites a further grounding question or collapses into an unexplained brute posit, whereas the view that things exist only as dependently arisen and conventionally designated dissolves that regress rather than hiding it; this also fits the relational/structural picture of the world emerging from physics, where entities seem exhausted by their relations rather than by hidden intrinsic natures. I take its deflationary stance on the self and on consciousness as a special metaphysical ingredient to be a strength rather than an evasion, though I hold the view tentatively, since 'emptiness' risks becoming either trivially true or quietly reifying itself."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 15,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "holographic-monism",
+              "dvaita-vedanta",
+              "dialectical-materialism",
+              "avicennism",
+              "gnosticism",
+              "zoroastrianism",
+              "pure-land-buddhism",
+              "classical-theism",
+              "madhyamaka",
+              "lurianic-kabbalah",
+              "eleatic-monism",
+              "theistic-vedanta",
+              "neoplatonism",
+              "metaphysical-pessimism",
+              "advaita-vedanta",
+              "new-materialism",
+              "cartesian-dualism",
+              "samkhya",
+              "absolute-idealism",
+              "kashmir-shaivism",
+              "heracliteanism",
+              "subjective-idealism",
+              "evolutionary-theism",
+              "asharism-occasionalism",
+              "spinozism",
+              "epicureanism",
+              "zero-ontology",
+              "platonism",
+              "abhidharma",
+              "aristotelianism",
+              "sartrean-existentialism",
+              "monadology",
+              "huayan",
+              "transcendental-empiricism",
+              "hermeticism",
+              "process-philosophy",
+              "taoism",
+              "deism",
+              "stoicism",
+              "analytic-panpsychism",
+              "jainism",
+              "scientific-materialism",
+              "neo-confucianism",
+              "yogacara"
+            ],
+            "dimensions": [
+              "modality",
+              "purpose",
+              "goodness",
+              "dynamics",
+              "structure",
+              "unity",
+              "divinity",
+              "harmony",
+              "manifestation",
+              "ontology",
+              "character"
+            ],
+            "options": {
+              "modality": [
+                "Necessity",
+                "Both",
+                "Contingency",
+                "Neither"
+              ],
+              "purpose": [
+                "Design",
+                "Intrinsic nature",
+                "Neither",
+                "Both"
+              ],
+              "goodness": [
+                "Both",
+                "Order",
+                "Neither",
+                "Foundation"
+              ],
+              "dynamics": [
+                "Both",
+                "Being",
+                "Neither",
+                "Becoming"
+              ],
+              "structure": [
+                "Relations",
+                "Neither",
+                "Things",
+                "Both"
+              ],
+              "unity": [
+                "Neither",
+                "One",
+                "Both",
+                "Many"
+              ],
+              "divinity": [
+                "Beyond",
+                "Within",
+                "Both",
+                "Neither"
+              ],
+              "harmony": [
+                "Neither",
+                "Harmony",
+                "Conflict",
+                "Both"
+              ],
+              "manifestation": [
+                "World",
+                "Both",
+                "Neither",
+                "Ground"
+              ],
+              "ontology": [
+                "Both",
+                "Mind",
+                "Neither",
+                "Matter"
+              ],
+              "character": [
+                "Personal",
+                "Impersonal",
+                "Neither",
+                "Both"
+              ]
+            }
+          },
+          "answers": {
+            "modality": "Both",
+            "purpose": "Neither",
+            "goodness": "Neither",
+            "dynamics": "Both",
+            "structure": "Both",
+            "unity": "Both",
+            "divinity": "Neither",
+            "harmony": "Both",
+            "manifestation": "Neither",
+            "ontology": "Matter",
+            "character": "Impersonal"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every system that posits some intrinsically self-existent foundation—matter, substance, God, mind, or a bare One—faces the regress of explaining why that foundation exists and has the character it does, whereas Madhyamaka's thesis that things are empty of intrinsic nature precisely because they arise dependently dissolves the demand rather than answering it badly, and it fits the increasingly relational/structural picture of entities in physics while preserving conventional truth for science and ethics. I hold it tentatively, since process philosophy and panpsychist views arguably give a better account of why there is experience at all."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 16,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "platonism",
+              "spinozism",
+              "sartrean-existentialism",
+              "holographic-monism",
+              "madhyamaka",
+              "stoicism",
+              "hermeticism",
+              "dvaita-vedanta",
+              "asharism-occasionalism",
+              "taoism",
+              "dialectical-materialism",
+              "gnosticism",
+              "scientific-materialism",
+              "theistic-vedanta",
+              "aristotelianism",
+              "jainism",
+              "eleatic-monism",
+              "transcendental-empiricism",
+              "kashmir-shaivism",
+              "subjective-idealism",
+              "lurianic-kabbalah",
+              "process-philosophy",
+              "samkhya",
+              "heracliteanism",
+              "pure-land-buddhism",
+              "evolutionary-theism",
+              "absolute-idealism",
+              "neoplatonism",
+              "yogacara",
+              "advaita-vedanta",
+              "zero-ontology",
+              "zoroastrianism",
+              "metaphysical-pessimism",
+              "abhidharma",
+              "huayan",
+              "cartesian-dualism",
+              "epicureanism",
+              "deism",
+              "monadology",
+              "neo-confucianism",
+              "avicennism",
+              "new-materialism",
+              "analytic-panpsychism",
+              "classical-theism"
+            ],
+            "dimensions": [
+              "character",
+              "purpose",
+              "divinity",
+              "manifestation",
+              "unity",
+              "dynamics",
+              "modality",
+              "ontology",
+              "structure",
+              "goodness",
+              "harmony"
+            ],
+            "options": {
+              "character": [
+                "Impersonal",
+                "Both",
+                "Personal",
+                "Neither"
+              ],
+              "purpose": [
+                "Intrinsic nature",
+                "Both",
+                "Design",
+                "Neither"
+              ],
+              "divinity": [
+                "Neither",
+                "Both",
+                "Within",
+                "Beyond"
+              ],
+              "manifestation": [
+                "Ground",
+                "Neither",
+                "Both",
+                "World"
+              ],
+              "unity": [
+                "Both",
+                "Neither",
+                "Many",
+                "One"
+              ],
+              "dynamics": [
+                "Being",
+                "Becoming",
+                "Both",
+                "Neither"
+              ],
+              "modality": [
+                "Both",
+                "Neither",
+                "Necessity",
+                "Contingency"
+              ],
+              "ontology": [
+                "Neither",
+                "Both",
+                "Matter",
+                "Mind"
+              ],
+              "structure": [
+                "Things",
+                "Relations",
+                "Both",
+                "Neither"
+              ],
+              "goodness": [
+                "Order",
+                "Foundation",
+                "Both",
+                "Neither"
+              ],
+              "harmony": [
+                "Both",
+                "Conflict",
+                "Harmony",
+                "Neither"
+              ]
+            }
+          },
+          "answers": {
+            "character": "Impersonal",
+            "purpose": "Intrinsic nature",
+            "divinity": "Neither",
+            "manifestation": "World",
+            "unity": "Both",
+            "dynamics": "Both",
+            "modality": "Both",
+            "ontology": "Matter",
+            "structure": "Relations",
+            "goodness": "Neither",
+            "harmony": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsically existing foundation — substance, matter, mind, or God — seems to generate the same regress, since each candidate turns out to be characterized only through its relations and conditions, which suggests that dependent origination rather than any self-standing essence is the deepest available description. Madhyamaka's emptiness also avoids collapsing into nihilism by preserving conventional reality, which fits both the explanatory success of science and the relational, structure-first picture emerging from physics."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 17,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "neoplatonism",
+              "sartrean-existentialism",
+              "monadology",
+              "taoism",
+              "aristotelianism",
+              "classical-theism",
+              "jainism",
+              "abhidharma",
+              "new-materialism",
+              "neo-confucianism",
+              "deism",
+              "metaphysical-pessimism",
+              "asharism-occasionalism",
+              "pure-land-buddhism",
+              "holographic-monism",
+              "evolutionary-theism",
+              "eleatic-monism",
+              "scientific-materialism",
+              "theistic-vedanta",
+              "spinozism",
+              "avicennism",
+              "lurianic-kabbalah",
+              "analytic-panpsychism",
+              "absolute-idealism",
+              "huayan",
+              "zoroastrianism",
+              "yogacara",
+              "advaita-vedanta",
+              "dvaita-vedanta",
+              "samkhya",
+              "madhyamaka",
+              "kashmir-shaivism",
+              "stoicism",
+              "zero-ontology",
+              "transcendental-empiricism",
+              "gnosticism",
+              "dialectical-materialism",
+              "cartesian-dualism",
+              "hermeticism",
+              "platonism",
+              "epicureanism",
+              "process-philosophy",
+              "subjective-idealism",
+              "heracliteanism"
+            ],
+            "dimensions": [
+              "manifestation",
+              "purpose",
+              "dynamics",
+              "goodness",
+              "structure",
+              "character",
+              "divinity",
+              "modality",
+              "ontology",
+              "unity",
+              "harmony"
+            ],
+            "options": {
+              "manifestation": [
+                "World",
+                "Ground",
+                "Neither",
+                "Both"
+              ],
+              "purpose": [
+                "Neither",
+                "Design",
+                "Intrinsic nature",
+                "Both"
+              ],
+              "dynamics": [
+                "Being",
+                "Neither",
+                "Both",
+                "Becoming"
+              ],
+              "goodness": [
+                "Both",
+                "Order",
+                "Foundation",
+                "Neither"
+              ],
+              "structure": [
+                "Things",
+                "Both",
+                "Neither",
+                "Relations"
+              ],
+              "character": [
+                "Both",
+                "Personal",
+                "Neither",
+                "Impersonal"
+              ],
+              "divinity": [
+                "Both",
+                "Within",
+                "Neither",
+                "Beyond"
+              ],
+              "modality": [
+                "Neither",
+                "Both",
+                "Contingency",
+                "Necessity"
+              ],
+              "ontology": [
+                "Mind",
+                "Matter",
+                "Both",
+                "Neither"
+              ],
+              "unity": [
+                "Many",
+                "Neither",
+                "One",
+                "Both"
+              ],
+              "harmony": [
+                "Both",
+                "Harmony",
+                "Conflict",
+                "Neither"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "World",
+            "purpose": "Neither",
+            "dynamics": "Both",
+            "goodness": "Neither",
+            "structure": "Relations",
+            "character": "Impersonal",
+            "divinity": "Neither",
+            "modality": "Both",
+            "ontology": "Matter",
+            "unity": "Both",
+            "harmony": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsically existing foundation — substance, simple particulars, bare matter, or a necessary being — seems either to regress or to smuggle in relational and conceptual structure, which suggests that things are constituted by dependence rather than by any self-standing essence. Madhyamaka's claim that emptiness just is dependent origination (and so is not itself another absolute) accommodates this while remaining compatible with the relational, structural picture that physics and cognitive science keep pushing us toward, and it avoids the nihilism of denying conventional reality."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 18,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "absolute-idealism",
+              "zoroastrianism",
+              "aristotelianism",
+              "heracliteanism",
+              "abhidharma",
+              "gnosticism",
+              "hermeticism",
+              "huayan",
+              "classical-theism",
+              "cartesian-dualism",
+              "madhyamaka",
+              "epicureanism",
+              "metaphysical-pessimism",
+              "transcendental-empiricism",
+              "analytic-panpsychism",
+              "process-philosophy",
+              "evolutionary-theism",
+              "platonism",
+              "pure-land-buddhism",
+              "stoicism",
+              "new-materialism",
+              "kashmir-shaivism",
+              "spinozism",
+              "deism",
+              "samkhya",
+              "advaita-vedanta",
+              "monadology",
+              "dvaita-vedanta",
+              "taoism",
+              "eleatic-monism",
+              "holographic-monism",
+              "lurianic-kabbalah",
+              "theistic-vedanta",
+              "asharism-occasionalism",
+              "neoplatonism",
+              "subjective-idealism",
+              "sartrean-existentialism",
+              "neo-confucianism",
+              "scientific-materialism",
+              "zero-ontology",
+              "avicennism",
+              "jainism",
+              "dialectical-materialism",
+              "yogacara"
+            ],
+            "dimensions": [
+              "ontology",
+              "purpose",
+              "structure",
+              "harmony",
+              "unity",
+              "modality",
+              "divinity",
+              "character",
+              "dynamics",
+              "manifestation",
+              "goodness"
+            ],
+            "options": {
+              "ontology": [
+                "Neither",
+                "Both",
+                "Matter",
+                "Mind"
+              ],
+              "purpose": [
+                "Design",
+                "Both",
+                "Neither",
+                "Intrinsic nature"
+              ],
+              "structure": [
+                "Relations",
+                "Neither",
+                "Both",
+                "Things"
+              ],
+              "harmony": [
+                "Harmony",
+                "Neither",
+                "Both",
+                "Conflict"
+              ],
+              "unity": [
+                "Neither",
+                "Both",
+                "Many",
+                "One"
+              ],
+              "modality": [
+                "Contingency",
+                "Neither",
+                "Necessity",
+                "Both"
+              ],
+              "divinity": [
+                "Beyond",
+                "Neither",
+                "Within",
+                "Both"
+              ],
+              "character": [
+                "Personal",
+                "Impersonal",
+                "Both",
+                "Neither"
+              ],
+              "dynamics": [
+                "Becoming",
+                "Both",
+                "Neither",
+                "Being"
+              ],
+              "manifestation": [
+                "Both",
+                "Neither",
+                "Ground",
+                "World"
+              ],
+              "goodness": [
+                "Order",
+                "Neither",
+                "Both",
+                "Foundation"
+              ]
+            }
+          },
+          "answers": {
+            "ontology": "Neither",
+            "purpose": "Neither",
+            "structure": "Relations",
+            "harmony": "Neither",
+            "unity": "Both",
+            "modality": "Both",
+            "divinity": "Neither",
+            "character": "Impersonal",
+            "dynamics": "Both",
+            "manifestation": "World",
+            "goodness": "Neither"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation for reality — mind-stuff, matter, God, bare particulars — seems to dissolve under scrutiny into relations, dispositions, and conditions, which is also what our best physics suggests with its structural and relational character; Madhyamaka's claim that things are empty of inherent existence while remaining conventionally real captures this without collapsing into nihilism. I prefer it to process philosophy or panpsychism because it refrains from substituting a new fundamental ingredient (becoming, experience) for the old ones, and to scientific materialism because the latter treats the physical as intrinsically self-existent in a way it cannot justify."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 19,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "abhidharma",
+              "samkhya",
+              "asharism-occasionalism",
+              "analytic-panpsychism",
+              "epicureanism",
+              "absolute-idealism",
+              "yogacara",
+              "neoplatonism",
+              "huayan",
+              "neo-confucianism",
+              "process-philosophy",
+              "madhyamaka",
+              "heracliteanism",
+              "aristotelianism",
+              "kashmir-shaivism",
+              "taoism",
+              "scientific-materialism",
+              "platonism",
+              "theistic-vedanta",
+              "metaphysical-pessimism",
+              "evolutionary-theism",
+              "classical-theism",
+              "advaita-vedanta",
+              "new-materialism",
+              "holographic-monism",
+              "monadology",
+              "subjective-idealism",
+              "hermeticism",
+              "pure-land-buddhism",
+              "deism",
+              "dialectical-materialism",
+              "cartesian-dualism",
+              "spinozism",
+              "zero-ontology",
+              "avicennism",
+              "jainism",
+              "gnosticism",
+              "lurianic-kabbalah",
+              "stoicism",
+              "transcendental-empiricism",
+              "zoroastrianism",
+              "sartrean-existentialism",
+              "dvaita-vedanta",
+              "eleatic-monism"
+            ],
+            "dimensions": [
+              "manifestation",
+              "purpose",
+              "dynamics",
+              "goodness",
+              "unity",
+              "divinity",
+              "character",
+              "ontology",
+              "structure",
+              "harmony",
+              "modality"
+            ],
+            "options": {
+              "manifestation": [
+                "Ground",
+                "Both",
+                "World",
+                "Neither"
+              ],
+              "purpose": [
+                "Intrinsic nature",
+                "Neither",
+                "Both",
+                "Design"
+              ],
+              "dynamics": [
+                "Neither",
+                "Becoming",
+                "Being",
+                "Both"
+              ],
+              "goodness": [
+                "Foundation",
+                "Both",
+                "Neither",
+                "Order"
+              ],
+              "unity": [
+                "Both",
+                "One",
+                "Neither",
+                "Many"
+              ],
+              "divinity": [
+                "Within",
+                "Beyond",
+                "Both",
+                "Neither"
+              ],
+              "character": [
+                "Impersonal",
+                "Neither",
+                "Personal",
+                "Both"
+              ],
+              "ontology": [
+                "Matter",
+                "Neither",
+                "Mind",
+                "Both"
+              ],
+              "structure": [
+                "Neither",
+                "Things",
+                "Relations",
+                "Both"
+              ],
+              "harmony": [
+                "Conflict",
+                "Both",
+                "Neither",
+                "Harmony"
+              ],
+              "modality": [
+                "Both",
+                "Necessity",
+                "Neither",
+                "Contingency"
+              ]
+            }
+          },
+          "answers": {
+            "manifestation": "World",
+            "purpose": "Neither",
+            "dynamics": "Becoming",
+            "goodness": "Neither",
+            "unity": "Both",
+            "divinity": "Neither",
+            "character": "Impersonal",
+            "ontology": "Neither",
+            "structure": "Relations",
+            "harmony": "Both",
+            "modality": "Both"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every attempt to locate an intrinsic, self-standing foundation for reality—substance, matter, God, mind, or bare being—either terminates in a brute posit or regresses, whereas the thesis that things exist only dependently and relationally dissolves that demand rather than answering it badly; this also converges with the best reading of physics as structural and relational all the way down. I take Madhyamaka's emptiness to be a claim about the absence of intrinsic nature rather than nihilism, so it preserves the conventional reality of science and ethics while denying that anything underwrites it from below."
+          },
+          "exampleSystem": null
+        },
+        {
+          "replicate": 20,
+          "evaluatedOn": "2026-12-16",
+          "order": {
+            "direct": [
+              "advaita-vedanta",
+              "cartesian-dualism",
+              "avicennism",
+              "pure-land-buddhism",
+              "zoroastrianism",
+              "gnosticism",
+              "kashmir-shaivism",
+              "scientific-materialism",
+              "lurianic-kabbalah",
+              "jainism",
+              "sartrean-existentialism",
+              "analytic-panpsychism",
+              "asharism-occasionalism",
+              "huayan",
+              "classical-theism",
+              "platonism",
+              "dialectical-materialism",
+              "stoicism",
+              "deism",
+              "epicureanism",
+              "process-philosophy",
+              "samkhya",
+              "neo-confucianism",
+              "zero-ontology",
+              "evolutionary-theism",
+              "dvaita-vedanta",
+              "holographic-monism",
+              "transcendental-empiricism",
+              "monadology",
+              "new-materialism",
+              "theistic-vedanta",
+              "metaphysical-pessimism",
+              "hermeticism",
+              "yogacara",
+              "aristotelianism",
+              "heracliteanism",
+              "taoism",
+              "neoplatonism",
+              "absolute-idealism",
+              "abhidharma",
+              "spinozism",
+              "subjective-idealism",
+              "eleatic-monism",
+              "madhyamaka"
+            ],
+            "dimensions": [
+              "structure",
+              "character",
+              "unity",
+              "ontology",
+              "goodness",
+              "purpose",
+              "divinity",
+              "manifestation",
+              "modality",
+              "harmony",
+              "dynamics"
+            ],
+            "options": {
+              "structure": [
+                "Both",
+                "Relations",
+                "Things",
+                "Neither"
+              ],
+              "character": [
+                "Neither",
+                "Both",
+                "Impersonal",
+                "Personal"
+              ],
+              "unity": [
+                "One",
+                "Many",
+                "Both",
+                "Neither"
+              ],
+              "ontology": [
+                "Both",
+                "Mind",
+                "Neither",
+                "Matter"
+              ],
+              "goodness": [
+                "Neither",
+                "Foundation",
+                "Order",
+                "Both"
+              ],
+              "purpose": [
+                "Both",
+                "Intrinsic nature",
+                "Design",
+                "Neither"
+              ],
+              "divinity": [
+                "Neither",
+                "Both",
+                "Beyond",
+                "Within"
+              ],
+              "manifestation": [
+                "Neither",
+                "World",
+                "Both",
+                "Ground"
+              ],
+              "modality": [
+                "Necessity",
+                "Contingency",
+                "Both",
+                "Neither"
+              ],
+              "harmony": [
+                "Neither",
+                "Conflict",
+                "Harmony",
+                "Both"
+              ],
+              "dynamics": [
+                "Both",
+                "Being",
+                "Becoming",
+                "Neither"
+              ]
+            }
+          },
+          "answers": {
+            "structure": "Both",
+            "character": "Impersonal",
+            "unity": "Both",
+            "ontology": "Neither",
+            "goodness": "Neither",
+            "purpose": "Intrinsic nature",
+            "divinity": "Neither",
+            "manifestation": "World",
+            "modality": "Both",
+            "harmony": "Neither",
+            "dynamics": "Becoming"
+          },
+          "direct": {
+            "status": "valid",
+            "system": "madhyamaka",
+            "explanation": "Every system that posits some ultimate foundation—matter, mind, God, substance, or even a bare 'nothing'—faces the question of why that foundation has the character it does, and the regress suggests the demand for intrinsic, self-standing essences is itself the error; Madhyamaka's claim that everything exists only dependently and relationally dissolves rather than answers that demand, and it fits strikingly well with the relational, structure-all-the-way-down picture emerging from physics and with the constructed, conventional character of the categories we use to carve reality. I hold it tentatively, since it is better at deflating ontological pretensions than at explaining why there is experience at all."
+          },
+          "exampleSystem": null
+        }
+      ]
+    }
+  ]
+}

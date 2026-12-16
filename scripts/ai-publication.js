@@ -33,16 +33,17 @@ function readBundles(folder = directory) {
     });
 }
 
-function validateSeries(s, bundle) {
+function validateSeries(s, bundle, v2) {
     fields(s, 'study condition version revision protocol questionnaire catalogue origin runs collection');
     assert.equal(s.study, bundle.study);
     assert.equal(s.condition, bundle.condition);
-    assert.equal(s.protocol, s.condition + '-1');
-    assert.equal(s.questionnaire, 'v1');
-    assert.equal(s.catalogue, 'v1-40');
+    assert.equal(s.protocol, v2 ? 'revised-2' : s.condition + '-1');
+    assert.equal(s.questionnaire, v2 ? 'v2' : 'v1');
+    assert.equal(s.catalogue, v2 ? 'v2-44' : 'v1-40');
     assert.equal(s.origin, 'recorded');
     const method = s.collection;
-    fields(method, 'provider maxTokens maxAttempts sampling');
+    const promptOnly = v2 && method.responseFormat === 'prompt-only';
+    fields(method, 'provider maxTokens maxAttempts sampling' + (promptOnly ? ' responseFormat' : ''));
     assert.equal(method.sampling, 'provider-default');
     assert.ok(typeof method.provider === 'string' && /^[a-zA-Z0-9./_-]+$/.test(method.provider));
     assert.ok(Number.isInteger(method.maxTokens) && method.maxTokens > 0 && method.maxTokens <= 65536);
@@ -65,14 +66,17 @@ function validateSeries(s, bundle) {
     });
 }
 
-function publicReport(bundles = readBundles()) {
-    if (!bundles.length) return archiveReport();
+function validateBundles(bundles, v2 = false) {
     const models = new Map();
     const series = [];
     const studies = new Set();
     for (const bundle of bundles) {
         fields(bundle, 'schema study mode condition models series replicates');
-        assert.equal(bundle.schema, 1);
+        assert.equal(bundle.schema, v2 ? 2 : 1);
+        if (v2) {
+            assert.equal(bundle.condition, 'revised');
+            assert.equal(bundle.replicates, 20);
+        }
         assert.equal(bundle.mode, 'live', 'Cannot publish a simulation');
         assert.ok(['reference', 'randomized', 'revised'].includes(bundle.condition), 'Experimental condition');
         assert.ok(validId(bundle.study) && bundle.study !== 'manifest' && !studies.has(bundle.study), 'Duplicate or invalid study ID');
@@ -88,12 +92,18 @@ function publicReport(bundles = readBundles()) {
             models.set(model.version, model);
         }
         for (const s of bundle.series) {
-            validateSeries(s, bundle);
+            validateSeries(s, bundle, v2);
             assert.ok(versions.delete(s.version), 'Unexpected model version');
             if (s.revision !== null) assert.equal(s.revision, models.get(s.version).model);
             series.push(s);
         }
     }
+    return {models, series};
+}
+
+function publicReport(bundles = readBundles()) {
+    if (!bundles.length) return archiveReport();
+    const {models, series} = validateBundles(bundles);
     // An archived version may be evaluated again, but its identity cannot change.
     for (const model of historical) {
         if (models.has(model.version)) assert.deepEqual(models.get(model.version), model);
@@ -152,4 +162,4 @@ if (require.main === module) {
     console.log('Wrote report.json and runs.csv under', out);
 }
 
-module.exports = {readBundles, publicReport, currentReport, publicFiles, hash};
+module.exports = {validateBundles, readBundles, publicReport, currentReport, publicFiles, hash};

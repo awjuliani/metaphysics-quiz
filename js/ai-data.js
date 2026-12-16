@@ -1,4 +1,4 @@
-// Presentation of schema 1. The offline report owns the scoring, means and denominators.
+// Presentation of the two edition-specific reports. The offline report owns the scoring, means and denominators.
 const AiData = (() => {
     const labels = ['Closest on average', 'Most frequent match', 'Most frequent selection'];
     const providers = {
@@ -18,7 +18,7 @@ const AiData = (() => {
         return Object.values(counts).reduce((n, value) => n + value, 0);
     }
 
-    function scores(view, menu, total) {
+    function scores(view, menu, total, maximum = 16) {
         if (!total) {
             check(view === null);
             // A failed quiz still has an independent direct question.
@@ -28,17 +28,25 @@ const AiData = (() => {
         const rows = new Map();
         for (const row of view.systems) {
             check(menu.has(row.system) && !rows.has(row.system) && count(row.first, total));
-            check(count(row.distanceSum, total * 16) && Number.isFinite(row.deviation) && row.deviation >= 0);
-            check(row.mean === (total * 16 - row.distanceSum) * 6.25 / total);
+            check(count(row.distanceSum, total * maximum) && Number.isFinite(row.deviation) && row.deviation >= 0);
+            const bits = total * maximum;
+            check(row.mean === 100 * (bits - row.distanceSum) / bits);
+            if (maximum === 22) {
+                check(count(row.matchedBits, maximum * row.first));
+                check(count(bits - row.distanceSum - row.matchedBits, maximum * (total - row.first)));
+            }
             rows.set(row.system, row);
         }
         return rows;
     }
 
     // Each condition is its own observation, even when the model version repeats.
-    function prepare(report, dimensions, systems) {
+    function prepare(report, dimensions, systems, v2 = false) {
         const rescored = report.commonCatalogue === Catalogue.current.catalogue && report.rescoredFrom === 'v1-40';
-        check(report.schema === 1 && report.scoring === 'v1' && (rescored || report.commonCatalogue === 'v1-40'));
+        if (v2) {
+            check(report.schema === 2 && report.scoring === 'v2-hamming' && report.commonCatalogue === 'v2-44');
+            check(dimensions.length === 11 && systems.length === 44);
+        } else check(report.schema === 1 && report.scoring === 'v1' && (rescored || report.commonCatalogue === 'v1-40'));
         const validId = id => typeof id === 'string' && /^[a-z0-9][a-z0-9.-]*$/.test(id);
         const registry = new Map(report.models.map(model => [model.version, model]));
         const catalogue = new Set(systems.map(system => Catalogue.id(system.name)));
@@ -63,7 +71,10 @@ const AiData = (() => {
             check(total === runs.filter(run => run.answers !== null).length);
             check(summary.replicates === runs.length && count(direct.valid, runs.length));
             const menu = new Set(Object.keys(direct.counts));
-            check(series.catalogue === 'v1-34' ? menu.size === 34 : series.catalogue === 'v1-40' && menu.size === 40);
+            if (v2) {
+                check(series.questionnaire === 'v2' && series.catalogue === 'v2-44' && menu.size === 44);
+                check(condition === 'revised' && series.protocol === 'revised-2');
+            } else check(series.catalogue === 'v1-34' ? menu.size === 34 : series.catalogue === 'v1-40' && menu.size === 40);
             const directCounts = new Map([...menu].map(id => [id, 0]));
             const statuses = {valid: 0, missing: 0, invalid: 0};
             for (const {direct: {status, system}} of runs) {
@@ -76,7 +87,7 @@ const AiData = (() => {
             }
             for (const [status, n] of Object.entries(statuses)) check(direct[status] === n);
             for (const [id, n] of directCounts) check(catalogue.has(id) && direct.counts[id] === n);
-            const common = scores(summary.common, catalogue, total);
+            const common = scores(summary.common, catalogue, total, v2 ? 22 : 16);
             const original = rescored || menu.size === 34 ? scores(summary.original, menu, total) : common;
             const previous = rescored && menu.size === 34 ? scores(summary.previous, catalogue, total) : null;
             const answers = dimensions.map(dim => {
@@ -155,6 +166,22 @@ const AiData = (() => {
         return systems.filter(id => rank(id) === best);
     }
 
+    function lineageSystems(group) {
+        const quizzes = group.filter(entry => entry.total);
+        if (!quizzes.length) return new Set();
+        // Keep even a short-lived leader. Fill the remaining places by the
+        // highest unrounded similarity each system reached on any release.
+        const selected = new Set(quizzes.flatMap(entry => leaders(entry, 0)));
+        const ranked = [...quizzes[0].common.keys()].map(id => ({
+            id, peak: Math.max(...quizzes.map(entry => value(entry, 0, id))),
+        })).sort((a, b) => b.peak - a.peak || a.id.localeCompare(b.id, 'en'));
+        const others = ranked.filter(row => !selected.has(row.id));
+        const slots = Math.max(0, 5 - selected.size);
+        const cutoff = others.slice(0, slots).at(-1)?.peak ?? Infinity;
+        return new Set(ranked.filter(row => selected.has(row.id) || row.peak >= cutoff)
+            .map(row => row.id));
+    }
+
     function families(entries) {
         const groups = new Map();
         for (const entry of entries) {
@@ -202,10 +229,13 @@ const AiData = (() => {
                 }
             }
         }
-        return {similarity: scoring.similarity(distance / count), pairs: same ? count / 2 : count};
+        // Individual distances are integers. The average across pairs can be fractional.
+        const similarity = scoring.maximum ? 100 * (1 - distance / (count * scoring.maximum))
+            : scoring.similarity(distance / count);
+        return {similarity, pairs: same ? count / 2 : count};
     }
 
-    return {prepare, families, representatives, labels, value, leaders, profileSimilarity, activeTab, protocolOf, protocolFor};
+    return {prepare, families, representatives, labels, value, leaders, lineageSystems, profileSimilarity, activeTab, protocolOf, protocolFor};
 })();
 
 if (typeof module !== 'undefined') module.exports = AiData;

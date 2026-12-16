@@ -1,0 +1,106 @@
+[
+  {
+    "study": "v2-claude-opus-4.1-1",
+    "sha256": "6b2c6c584819ea5c08946dbcef452a54e1240919df0eab8bb86e0bf0367467c7"
+  },
+  {
+    "study": "v2-claude-opus-4.5-1",
+    "sha256": "a4026b876fb1cfe7371a6c8faa2ceb7513fdd91beaeafc9e8d41fe597ae335a7"
+  },
+  {
+    "study": "v2-claude-opus-4.6-1",
+    "sha256": "b824f3bcfb465104112b662b1ad7db4e6102da918709cce1bcb86c136c12732f"
+  },
+  {
+    "study": "v2-claude-opus-4.7-1",
+    "sha256": "398fad5aae77cf7d43e10efbd0de92c6d5e9607ddda4d15a8b391b1f429de990"
+  },
+  {
+    "study": "v2-pilot-1",
+    "sha256": "d60a73b146c8f94feab19e737159dfbbb1886ce438408f078186d434775a783a"
+  },
+  {
+    "study": "v2-claude-opus-5-1",
+    "sha256": "edc8ca2a7045152deffb7947591eb25c446f0f4e839915254eb37b0f372d3ee1"
+  },
+  {
+    "study": "v2-claude-opus-5.5-1",
+    "sha256": "7e4c564fae2a8ac2ead84c3cfa771bee3774aeebf024d4455bebe9356ce47f86"
+  },
+  {
+    "study": "v2-deepseek-chat-v3.1-1",
+    "sha256": "64fb18c3db3a58ec10e85517086a318249c4058c58d238767b9e564ecb7e0e83"
+  },
+  {
+    "study": "v2-deepseek-v3.2-1",
+    "sha256": "9a7878188337b94c4a57649dd74399878980360266ba3ca6ad278751a049019c"
+  },
+  {
+    "study": "v2-deepseek-1",
+    "sha256": "310fa885647ab97ed3fc8c92e6d77c73bcab293a17023a929bbe9ffb69dfda6d"
+  },
+  {
+    "study": "v2-gemini-1",
+    "sha256": "84a054433dd1028dd0d607833ab422f2f7297e8bfedbfdd0f111ae0cd764087b"
+  },
+  {
+    "study": "v2-gpt-5-1",
+    "sha256": "1c6dbb04b79957b0cfe3bc95cfec54fe5ff412c05f5dbb87c79be403f0779561"
+  },
+  {
+    "study": "v2-gpt-5.1-1",
+    "sha256": "3c2b676f2f4ba0189f13f693e91ac31f1579d43b261dfb0a753401988ee6ab0c"
+  },
+  {
+    "study": "v2-gpt-5.2-1",
+    "sha256": "0106418fb3d43b5d17c0b030a8681248b93a62783a9af702f92392ee191dcef4"
+  },
+  {
+    "study": "v2-gpt-5.4-1",
+    "sha256": "b9dbb0684cc4fd34437d032403f0cbab34b4bb2ebed07d7029d1ebd214a9c755"
+  },
+  {
+    "study": "v2-grok-4.20-1",
+    "sha256": "6aaee463d2c878b9f252f4662ded97ee175647fc9dcdb63fbdc4955be2344f1c"
+  },
+  {
+    "study": "v2-grok-4.3-1",
+    "sha256": "6b4f33b5d572be268a1999af38e6023d2eb2825fcaa04cae63bcda89b9ff2248"
+  },
+  {
+    "study": "v2-grok-4.5-1",
+    "sha256": "6d6987df7027641e5c12bc88260838565e86c0c4d9c6d110f4b7423caa1a4c65"
+  },
+  {
+    "study": "v2-grok-4.6-1",
+    "sha256": "bb304cf921be00ab9d02e5e26e7d2a2a66c7a2e0e9dc64a0f06395f31c37ac63"
+  },
+  {
+    "study": "v2-grok-1",
+    "sha256": "31c8a5f8b03cebad7f4393660f7a6e8ca431ee089566884c0c8d43fb0f8a74b1"
+  },
+  {
+    "study": "v2-mistral-1",
+    "sha256": "6b22290e2eb7a4e3dbbc916d5e912dd4663b973568edde76cfb42681fed82abd"
+  },
+  {
+    "study": "v2-qwen3.5-plus-02-15-1",
+    "sha256": "ccb3d5af06638df7e94b66b394b47652b55770413d31fb587dbc5aa3fd71eb00"
+  },
+  {
+    "study": "v2-qwen3.6-plus-1",
+    "sha256": "f1b4f92765ca6c70fdbf414ad2115a16de6d7bd24fd132dd5f67324d6d51144d"
+  },
+  {
+    "study": "v2-qwen-1",
+    "sha256": "fb70581efa3263a6dd36beaa34174b7dd6b214f0e8c6d743e811accdcee0abca"
+  },
+  {
+    "study": "v2-qwen3.8-max-0902-1",
+    "sha256": "797e3985f16981d800ba1d639c25766ed5dc917e03d6b28815548ed24481d25c"
+  },
+  {
+    "study": "v2-qwen4-max-1",
+    "sha256": "6ac29d6aeb74f9db478986a09317e12a560bcf14ab30e27d076d0e44177d4e38"
+  }
+]
