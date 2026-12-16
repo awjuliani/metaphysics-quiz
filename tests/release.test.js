@@ -157,3 +157,36 @@ test('live checks verify each edition’s actual asset URLs and the frozen board
         'v1/data/ai-v1.9.json?v=' + archive.version, 'v1/data/final-board.json'
     ].sort());
 });
+
+test('cutover checks the pinned v1 rows and a fresh weighted board using public reads only', async () => {
+    const {checkCutover, rehearsalBoard} = require('../scripts/release/board');
+    const {snapshot} = require('../scripts/archive-v1');
+    const second = require('../leaderboard/second');
+    const {communityApi} = require('../release.json');
+    const old = rehearsalBoard();
+    const frozen = Buffer.from(snapshot(JSON.stringify(old)));
+    const fresh = second.project(second.empty());
+    const urls = [];
+    const read = (legacy, next) => async (url, options) => {
+        assert.equal(options.method, 'GET');
+        assert.equal(options.redirect, 'error');
+        assert.equal(options.cache, 'no-store');
+        urls.push(url);
+        return Response.json(url === previous.communityApi + '/leaderboard' ? legacy : next);
+    };
+    const verify = (legacy, next) => checkCutover(frozen, hash(frozen), read(legacy, next));
+    await assert.rejects(checkCutover(frozen, null, read(old, fresh)), /checksum/);
+    assert.deepEqual(urls, []);
+    assert.deepEqual(await verify(old, fresh), {archived:981, current:0});
+    assert.deepEqual(urls, [previous.communityApi + '/leaderboard', communityApi + '/leaderboard']);
+    const changed = structuredClone(old);
+    const {units} = require('../scripts/community');
+    changed.ranked.find(row => row.id === 'deism').creditUnits -= units;
+    changed.ranked.find(row => row.id === 'stoicism').creditUnits += units;
+    await assert.rejects(verify(changed, fresh), /changed after capture/);
+    await assert.rejects(verify(old, {...fresh,series:'community-v2'}), /Invalid/);
+    const started = second.empty();
+    second.add(started, require('../data/v2/systems.json')[0].profile, '2026-12-16');
+    await assert.rejects(verify(old, second.project(started)), /already has results/);
+    await assert.rejects(checkCutover(frozen, hash(frozen), async () => new Response('',{status:503})), /Cannot verify/);
+});

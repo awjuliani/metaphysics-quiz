@@ -1,7 +1,7 @@
 // Same user journeys for the offline build and read-only live acceptance checks.
 const assert = require('node:assert/strict');
 const {forVersion} = require('../tests/roster');
-const {checkBoard, checkSecondBoard, rehearsalBoard} = require('./release/board');
+const {checkBoard, checkSecondBoard, rehearsalBoard, checkCutover} = require('./release/board');
 const fs = require('node:fs');
 const path = require('node:path');
 const release = require('../release.json');
@@ -245,7 +245,10 @@ async function checkEdition(browser, width, live, hosted, root, version, archive
 }
 
 async function main() {
-    if (rehearsal && process.argv.includes('--hosted-leaderboard')) throw Error('Rehearsal must remain offline');
+    const hosted = process.argv.includes('--hosted-leaderboard');
+    const cutover = process.argv.includes('--cutover');
+    if (rehearsal && (hosted || cutover)) throw Error('Rehearsal must remain offline');
+    if (cutover && !hosted) throw Error('Cutover requires explicit --hosted-leaderboard');
     const {chromium} = require('@playwright/test');
     // Check the deployed bytes, including every reviewed study and no private data.
     for (const [file, expected] of Object.entries(publicFiles())) {
@@ -254,8 +257,11 @@ async function main() {
     }
     const browser = await chromium.launch({ channel: process.platform === 'darwin' ? 'chrome' : undefined });
     try {
-        const hosted = process.argv.includes('--hosted-leaderboard');
         for (const width of [1280, 390]) await check(browser, width, false, release.version, hosted);
+        if (cutover) {
+            const frozen = fs.readFileSync(path.join(dist, 'v1/data/final-board.json'));
+            console.log('Verified cutover totals', await checkCutover(frozen, release.archive.snapshotSha256));
+        }
         if (process.argv.includes('--rehearse')) {
             require('node:child_process').execFileSync(process.execPath,
                 ['scripts/run-python.js', 'scripts/restore-release.py'], {stdio: 'inherit'});

@@ -14,7 +14,7 @@ The preview and builder expand `__SITE_VERSION__` in the HTML and contribution s
 
 ## Publish an approved candidate
 
-For v2.0.0, follow the [service-first rollout](release-2.0.0.md) and check [the hosted service](../../leaderboard/README.md#hosted-service) first. Run `npm run build && node scripts/check-pages.js --hosted-leaderboard` to test the local build against the actual public board. Verify the endpoint and series in the release manifest. The manual Pages workflow cannot enable or pause submissions.
+For v2.0.0, follow the [service-first rollout](release-2.0.0.md) and check [the hosted service](../../leaderboard/README.md#hosted-service) first. While both editions are paused for the initial launch, run `npm run build && node scripts/check-pages.js --hosted-leaderboard --cutover`. This reads the public boards and checks that v1 matches the pinned snapshot and v2 starts empty. Omit `--cutover` after v2 opens. Verify the endpoint and series in the release manifest. The manual Pages workflow cannot enable or pause submissions.
 
 First merge and push the reviewed revision to master. Keep the Pages source on GitHub Actions and the github-pages environment restricted to master. Full tests run on PRs and master pushes. The manual test trigger is for diagnosis. A successful **push** run for this exact revision is required by both the operator command and the release workflow.
 

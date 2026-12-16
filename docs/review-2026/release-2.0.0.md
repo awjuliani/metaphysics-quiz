@@ -23,14 +23,28 @@ The checks intercept requests under the Pages project path. They cover both desk
 
 [Release configuration](../../release.json) pins recovery to the annotated v1.9.1 tag at `f8dfe5f839191377dc0b07733baadf0ccbf458c6`. Recovery reproduces the actual deployed ZIP from that tag. The read-only archive has separate HTML and a frozen snapshot, so it cannot stand in for the rollback package.
 
-### H3 · Before launch
+### H3 · Migration rehearsal
 
-Rehearse in a clean, disposable checkout using a test snapshot and isolated Firestore emulator. Check the committed package against a fresh reproduction, both API versions, isolation of weighted counters, old receipts, opt-out, duplicate and ambiguous submissions, backup restoration and rollback. Discard the test pin with the disposable checkout. No fixture belongs on the release branch.
+Completed locally on December 16, 2026. A clean clone of `27afad9` with no Git remote passed `npm run test:full`. A separate pass with `node scripts/check-pages.js --rehearse --webkit` exercised cached upgrade, recovery and upgrade again in Chromium and WebKit at 390 and 1280 pixels, including preservation of the opt-out.
+
+The additional checks below used temporary checkouts and loopback services. The 982 results are a test case, never a production count.
+
+| Step | Evidence |
+|---|---|
+| Freeze | Started the compatible service using the files listed by the Dockerfile and its allowlist. Added one v1.8 and one v1.9 result to the original 980, paused both versions, confirmed both old receipts and verified 40 unchanged rows. Exported the Firestore emulator and restored into a fresh emulator. |
+| Package | Ran the archive command on the public response. Committed the normalized test file and checksum only on a detached HEAD in the disposable clone. Ran the production preparation command offline. A second clean clone reproduced the same 106-file ZIP byte for byte. Only the frozen board differed from the standard rehearsal. Verified both editions under the project path, 117 file and URL checks locally, and the v1.9.1 recovery digest. |
+| Switch | Connected the packaged pages to the isolated HTTP service on a second loopback port. The archive made no API requests. A paused quiz still returned a result. Opening v2 kept both older submission paths closed. The new series began at zero. |
+| Recover a missing acknowledgement | A socket disconnect caused Chromium to repeat the same submission. A truncated response caused the quiz to resolve the original receipt. Each trial used a fresh restore. Each produced one completion, nine full matches, one shared commitment and nine private shares of 280 units each. All 44 agreement totals matched direct scoring. A duplicate, cancelled receipt and retake left totals unchanged. |
+| Roll back and resume | With writes paused, switched to the verified v1.9.1 site and back. Exported again and restored into a fresh emulator. Both boards, the private weighted totals and the accepted receipt survived. After reopening v2, a new completion increased its total from one to two. The historical total remained 982. |
+
+The rehearsal exposed a gap in the ordinary hosted check. It could validate the archive and the current board separately while missing a change to the hosted v1 data. The new `--cutover` check reads both public endpoints and verifies the entire pinned snapshot and an empty weighted series. It accepted the restored test state, rejected a changed allocation with the same total and stopped after the first v2 submission. The check cannot prove that writes are disabled. Confirm that independently.
+
+Docker was unavailable locally. The rehearsal executed the staged Node service directly. Image build, hosted permissions, managed backups, traffic routing and the final snapshot remain live release checks. No test counts or receipts were sent to the hosted service.
 
 ### H4 · Authorized cutover only
 
 1. Follow the [community handover](community-2.0.md#release-handover). Deploy the compatible service, pause both editions, drain old revisions, back up the database and confirm the final v1 counts are stable.
 2. Save the public v1 leaderboard response outside the checkout. Run `node scripts/archive-v1.js /path/to/public-board.json`. This writes only normalized public fields to `data/final-board-v1.json` and refuses to overwrite an existing file. Verify the cutoff, all 40 rows and the original 980 plus both catalog totals. Put the printed SHA-256 in `archive.snapshotSha256` in `release.json`. Commit the reviewed public file and pin together.
-3. Use a clean build directory. Run `npm run release -- 2.0.0 --prepare` and `node scripts/check-pages.js --hosted-leaderboard`. Confirm the empty weighted board and the frozen total. The [packager](../../scripts/package-release.py) checks the output against a separate checkout of HEAD and pinned data hashes. The release workflow cannot use a rehearsal ZIP.
+3. Use a clean build directory. Run `npm run release -- 2.0.0 --prepare` and `node scripts/check-pages.js --hosted-leaderboard --cutover`. Confirm the empty weighted board and the frozen v1 snapshot. Use this flag only at the initial transition, before accepting any v2 results. The [packager](../../scripts/package-release.py) checks the output against a separate checkout of HEAD and pinned data hashes. The release workflow cannot use a rehearsal ZIP.
 4. Follow the [Pages guide](release-automation.md) for CI, manual deployment and live verification. Keep writes paused until the root, archive, downloads and both boards are verified. Enable only the v2 series and verify the service state. Record the final snapshot, backup, deployed revisions and verification evidence.
 5. If recovery is needed, pause writes, preserve both series and restore the pinned previous Pages package. Leave the compatible service available for receipt resolution. Reopening v1 requires a separate decision and a new snapshot if counts change.

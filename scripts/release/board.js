@@ -54,4 +54,24 @@ async function checkSecondBoard(page, board) {
     assert.deepEqual(displayed, expected);
 }
 
-module.exports = {checkBoard, checkSecondBoard, rehearsalBoard};
+// Only during the first cutover, after pausing writes and before opening v2.
+// Later verification and rollback must accept real second-edition results.
+async function checkCutover(frozen, pin, get = fetch) {
+    const {snapshot, pinnedSnapshot} = require('../archive-v1');
+    const {communityApi, previous} = require('../../release.json');
+    const expected = pinnedSnapshot(frozen, pin);
+    async function read(api) {
+        const response = await get(api + '/leaderboard', {
+            method:'GET', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(10000),
+        });
+        assert.ok(response.ok, 'Cannot verify ' + api + ' leaderboard');
+        return response.json();
+    }
+    const [legacy, next] = await Promise.all([read(previous.communityApi), read(communityApi)]);
+    assert.equal(snapshot(JSON.stringify(legacy)), expected, 'The v1 board changed after capture');
+    require('../../js/community-v2').validate(next, require('../../data/v2/systems.json'));
+    assert.equal(next.total, 0, 'The weighted v2 series already has results');
+    return {archived:legacy.total, current:next.total};
+}
+
+module.exports = {checkBoard, checkSecondBoard, rehearsalBoard, checkCutover};

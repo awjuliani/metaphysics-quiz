@@ -30,7 +30,7 @@ Use separate controls for choosing an answer and opening its example. Expanding 
 | 2.0G · Presentation · local preview | Explain [cornerstones](#showing-cornerstones) and the scoring rule throughout the site. | Verify the examples, tied results and all 132 markers on mobile and desktop. |
 | 2.0H1 · [Language and site audit](audit-2.0.md) · complete locally | Review visitor-facing copy, links, mobile layouts and accessibility. | Check wording against actual scoring, sharing and reporting behavior. |
 | 2.0H2 · [Release infrastructure](release-2.0.0.md) · complete locally | Prepare the two-edition build, change log, versioned assets, CI and rollback tools. | Check production paths, downloads, cache behavior and the absence of preview controls. |
-| 2.0H3 · Migration rehearsal | Rehearse both editions and the compatible service from a clean checkout. | Verify the archive with a test snapshot, fresh weighted counters, retries and recovery. |
+| 2.0H3 · [Migration rehearsal](release-2.0.0.md#h3--migration-rehearsal) · complete locally | Rehearse both editions and the compatible service from a clean checkout. | Verify the archive with a test snapshot, fresh weighted counters, retries and recovery. |
 | 2.0H4 · Release | Freeze v1 submissions, capture final totals and deploy v2. | Check both editions and preserve their separate results through recovery. |
 
 ## Editorial review
