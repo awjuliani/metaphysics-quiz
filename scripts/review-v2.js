@@ -33,7 +33,7 @@ function manuscript() {
     for (const [i, d] of dimensions.entries()) {
         lines.push(`### ${i + 1}. ${d.question}`, '', d.help, '',
             '| Answer | Statement | Optional example |', '|---|---|---|');
-        for (const o of d.options) lines.push(`| ${o.value} | ${o.label} | ${o.example} |`);
+        for (const o of d.options) lines.push(`| ${o.short_label ?? o.value} | ${o.label} | ${o.example} |`);
         lines.push('');
     }
     const anchor = name => name.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replaceAll(' ', '-');
@@ -41,9 +41,10 @@ function manuscript() {
     for (const s of systems) {
         lines.push(`### ${s.name}`, '', s.description, '', `**Suggested reading** · ${s.primary_source}`, '',
             '| Dimension | Answer | Why this answer? |', '|---|---|---|');
-        for (const {id, label} of dimensions) {
+        for (const {id, label, options} of dimensions) {
             const {value, why} = explanations[s.id][id];
-            lines.push(`| ${label} | ${value} | ${why} |`);
+            const position = options.find(o => o.value === value);
+            lines.push(`| ${label} | ${position.profile_label} | ${why} |`);
         }
         lines.push('', '[Back to systems](#systems)', '');
     }

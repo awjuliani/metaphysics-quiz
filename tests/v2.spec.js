@@ -74,6 +74,31 @@ test('v2 handles all 17 leaders on a narrow screen', async ({page}) => {
     await checkDistanceShading(page, ['Exact', 'Partial', 'No overlap']);
 });
 
+test('Purpose keeps its scoring keys and shows the revised names across the site', async ({page}) => {
+    await page.setViewportSize({width:320, height:844});
+    const deism = systems.find(s => s.id === 'deism');
+    expect(deism.profile.purpose).toBe('Design');
+    await page.goto('/v2/quiz.html');
+    await page.locator('#skip-commitment-btn').click();
+    await answerQuiz(page, deism.profile);
+    await expect(page.locator('#result-name')).toHaveText('Deism');
+    const result = page.locator('#result-breakdown summary').filter({hasText:'Purpose'});
+    await expect(result.locator('strong')).toHaveText('Guiding intention');
+
+    const names = ['Guiding intention', 'Inner purpose'];
+    await page.goto('/v2/compare.html?a=deism&b=aristotelianism');
+    const row = page.locator('.comparison-row').filter({hasText:'What gives natural processes a purpose'});
+    await expect(row.locator('.pair-preview strong')).toHaveText(names);
+    await row.locator('summary').click();
+    await expect(row.locator('h3')).toHaveText(names);
+    await page.goto('/v2/improve.html#guide-purpose');
+    await expect(page.locator('#guide-purpose dt')).toHaveText([...names, 'Both', 'Neither']);
+    await page.goto('/v2/dimensions.html#purpose');
+    await expect(page.locator('#purpose .position-name')).toHaveText([...names, 'Both', 'Neither']);
+    await page.goto('/v2/contribute.html?system=deism&dimension=purpose#classification');
+    await expect(page.locator('#current-position')).toContainText('Deism · Purpose · Guiding intention');
+});
+
 test('Catalog stays under Systems and uses the existing profile URLs', async ({page}) => {
     await page.goto('/v2/');
     await page.locator('main').getByRole('link', {name: 'Browse catalog', exact: true}).click();

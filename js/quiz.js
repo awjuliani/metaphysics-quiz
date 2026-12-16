@@ -289,7 +289,8 @@ function showBreakdown(match, view, matches) {
     for (const { id, distance } of differences) {
         const dim = dimensions.find((d) => d.id === id);
         const position = system.profile[id];
-        const statement = dim.options.find((o) => o.value === position).label;
+        const option = dim.options.find((o) => o.value === position);
+        const statement = option.label;
         const li = document.createElement('li');
         li.dataset.distance = distance;
         let explanation = `<p>${statement}</p><p>You chose <strong>${userAnswers[id]}</strong>.</p>`;
@@ -300,7 +301,7 @@ function showBreakdown(match, view, matches) {
                 : `<p><strong>You</strong> · ${answer}</p><p><strong>${system.name}</strong> · ${statement}</p>`;
             explanation += `<p class="reason">${system.reasons[id]}</p>`;
         }
-        li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${position}</strong>
+        li.innerHTML = `<details><summary><span>${dim.label}</span><strong>${positionName(option)}</strong>
           ${positionRelation(id, userAnswers[id], position)}</summary>
           ${explanation}
           <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"

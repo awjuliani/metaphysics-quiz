@@ -51,7 +51,7 @@
                             return `
                             <div class="position-card">
                                 <div class="position-header">
-                                    <h3 class="position-name">${opt.value}</h3>
+                                    <h3 class="position-name">${positionName(opt)}</h3>
                                 </div>
                                 <p class="position-description">${opt.expanded_label ?? opt.label}</p>
                                 ${opt.example ? `<details class="position-example"><summary>Example</summary><p>${opt.example}</p></details>` : ''}

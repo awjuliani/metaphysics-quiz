@@ -11,16 +11,19 @@ const {audit} = require('../scripts/audit-v2');
 const {validateNotes, manuscript} = require('../scripts/review-v2');
 const research = '../docs/review-2026/taxonomy-2.0/';
 
-test('one quiz retains the final T5 text, with optional help on every question and answer', () => {
-    const draft = readFileSync(require.resolve(research + 't5.md'), 'utf8').split('## Interpretation notes')[0];
-    const sections = draft.split(/^## \d+\. /m).slice(1);
+test('the quiz matches approved reader wording and keeps the original T5 answer keys', () => {
+    const approved = readFileSync(require.resolve(research + 'quiz-wording-review.md'), 'utf8');
+    const original = readFileSync(require.resolve(research + 't5.md'), 'utf8').split('## Interpretation notes')[0];
+    const sections = approved.split(/^### \d+\. /m).slice(1);
+    const keys = original.split(/^## \d+\. /m).slice(1);
     assert.equal(sections.length, 11);
     for (const [i, d] of dimensions.entries()) {
         assert(sections[i].startsWith(d.label + ' · ' + d.theme));
         assert(sections[i].includes('**' + d.question + '**'));
         assert(d.help.trim());
         for (const o of d.options) {
-            assert(sections[i].includes('| ' + o.value + ' | ' + o.label + ' |'));
+            assert(keys[i].includes('| ' + o.value + ' |'));
+            assert(sections[i].includes('| ' + (o.short_label ?? o.value) + ' | ' + o.label + ' |'));
             assert(o.example.trim());
         }
     }

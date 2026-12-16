@@ -33,7 +33,7 @@ initDataLoader(({ systems, dimensions }) => {
                 <span class="pair pair-preview">
                     ${pair.map((system, i) => `<span>
                         <span class="system-label">${system.name}</span>
-                        <strong>${positions[i].value}</strong>
+                        <strong>${positionName(positions[i])}</strong>
                     </span>`).join('')}
                 </span>
             </summary>
@@ -44,7 +44,7 @@ initDataLoader(({ systems, dimensions }) => {
             <div class="pair statements">
                 ${pair.map((system, i) => `<section>
                     <a class="system-label permalink" href="${Catalogue.profile(system.name)}">${system.name}</a>
-                    <h3>${positions[i].value}</h3>
+                    <h3>${positionName(positions[i])}</h3>
                     <p>${positions[i].label}</p>
                     ${secondEdition ? `<p class="reason">${system.reasons[id]}</p>` : ''}
                 </section>`).join('')}

@@ -1,6 +1,6 @@
 # What’s Your Metaphysics? · Second edition
 
-[Research](taxonomy-2.0/README.md) · [Final T5 wording](taxonomy-2.0/t5.md) · [Catalogue decisions](taxonomy-2.0/classification-t5/decisions.md) · [Divinity and revised map](taxonomy-2.0/divinity-review.md)
+[Research](taxonomy-2.0/README.md) · [Approved quiz wording](taxonomy-2.0/quiz-wording-review.md) · [Catalogue decisions](taxonomy-2.0/classification-t5/decisions.md) · [Divinity and revised map](taxonomy-2.0/divinity-review.md)
 
 ## One quiz, optional explanations
 
@@ -8,7 +8,7 @@ Give everyone the same eleven questions. Each question shows four short answers.
 
 | Reader’s question | Where it belongs | Example |
 |---|---|---|
-| What is this asking? | An optional explanation under the question | Could the world have been different? Consider each fact separately. Could any particular one have been different? |
+| What is this asking? | An optional explanation under the question | Could reality have been different? Take one fact at a time. Could it have been different? |
 | What might this answer mean? | An optional example next to that answer | Some features might be necessary even if the starting conditions could have differed. |
 | Why did you put this system here? | A note next to the placement in the system profile, results and comparison | Aristotle’s acorn grows toward becoming an oak because of the kind of living thing it is. This illustrates purpose arising from within. |
 
@@ -29,7 +29,7 @@ Use separate controls for choosing an answer and opening its example. Expanding 
 
 From the repository root, run `node scripts/review-v2.js` to write `release-artifacts/v2/reader-draft.md`. This is a reading copy. Edit the three JSON files below and regenerate it. No private reviewer reports are required.
 
-- [Questionnaire](../../data/v2/dimensions.json) contains the T5 question, optional help and four answers with examples. The final Harmony wording supersedes the earlier review packet.
+- [Questionnaire](../../data/v2/dimensions.json) contains the questions, optional help and four answers with examples. Use `short_label` where the display name differs from the stored `value`, and `profile_label` to spell out a position in the catalog.
 - [Catalogue](../../data/v2/systems.json) holds the ID, public name, aliases, description, suggested reading and eleven placements. Retain the ID when a title changes. For example, Thomism keeps `classical-theism`.
 - [Classification explanations](../../data/v2/explanations.json) are keyed by permanent system ID and dimension ID. Each entry repeats the chosen value as a check against stale prose. Only the profile supplies the answer for scoring.
 
@@ -41,8 +41,9 @@ The draft draws on the three existing classification reviews and the final edito
 
 1. **Divinity · complete.** The [six approved changes](taxonomy-2.0/divinity-review.md) count dependent gods and divine presence within nature. For 2.0D, the new catalogue requires exact credit for up to 17 co-leaders. Keep the existing v1 units unchanged.
 2. **Close neighbors.** The [five-pair review](taxonomy-2.0/close-pairs.md) informed ten clearer notes. We kept all the classifications, including the two accounts of permanence and Rāmānuja’s account of natural purpose.
-3. **Plain language.** Clarified optional help and examples, shortened dense descriptions and used concrete illustrations where a label alone was hard to follow. The questions, answer statements, codes and recommended readings remain unchanged. The existing source leads still have varying levels of verification.
+3. **Plain language.** The 2.0B pass clarified optional help and examples, shortened dense descriptions and used concrete illustrations where a label alone was hard to follow. The existing source leads still have varying levels of verification.
 4. **Stopping point.** The 2.0B pass closes the classification discussion. If a final proofread is useful, give each reader a separate set of text, ask only for specific confusing phrases and short replacements, and keep the meaning fixed. No reclassification or new research round is planned.
+5. **Quiz read-through.** Reader feedback in 2.0C led to changes to five questions and 20 statements. The [original classification wording](taxonomy-2.0/t5.md) and stored answer values remain available for the research record.
 
 ## Scoring and verification
 

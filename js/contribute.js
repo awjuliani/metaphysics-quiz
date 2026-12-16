@@ -24,10 +24,10 @@ loadQuizData().then(({ systems, dimensions }) => {
         if (preview.hidden) return;
 
         // Construct drafts entirely from the public catalogue. Nothing is posted from this page.
-        const position = system.profile[dimension.id];
-        const statement = dimension.options.find(o => o.value === position).label;
+        const option = dimension.options.find(o => o.value === system.profile[dimension.id]);
+        const statement = option.label;
         const release = 'v__SITE_VERSION__';
-        const classification = `${system.name} · ${dimension.label} · ${position}`;
+        const classification = `${system.name} · ${dimension.label} · ${positionName(option)}`;
         document.getElementById('current-position').textContent = classification + ' · ' + release;
         document.getElementById('current-statement').textContent = statement;
         if (secondEdition) {

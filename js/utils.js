@@ -28,6 +28,11 @@ function positionDiagram(first, second) {
     </svg>`;
 }
 
+// A reader-facing name can change while the stored answer stays stable.
+function positionName(option) {
+    return option.short_label ?? option.value;
+}
+
 function positionRelation(id, first, second) {
     const distance = Scoring.dimensionDistance(id, first, second);
     const glyph = positionDiagram(Scoring.code(id, first), Scoring.code(id, second));
