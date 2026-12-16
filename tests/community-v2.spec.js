@@ -92,6 +92,7 @@ test('opting out on the final question persists without sending answers or reque
     await page.locator('#participation-final input').uncheck();
     await page.locator('#next-btn').click();
     await expect(page.locator('#contribution-status')).toContainText('stays on this device');
+    await expect(page.locator('#community-link')).toHaveAttribute('href','leaderboard.html');
     await page.reload();
     await expect(page.locator('#participation input')).not.toBeChecked();
     expect(await page.evaluate(k=>localStorage.getItem(k),marker)).toBeNull();

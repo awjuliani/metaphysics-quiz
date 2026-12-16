@@ -195,7 +195,10 @@ function setupResultCommunity() {
     function select(name) {
         selected = name;
         panel.hidden = false;
-        document.getElementById('community-link').href = 'leaderboard.html#' + Catalogue.id(name);
+        // An empty second-edition board has no system rows. Private attempts
+        // also skip the board request, so link to the overview in either case.
+        const target = secondBoard && !board?.total ? '' : '#' + Catalogue.id(name);
+        document.getElementById('community-link').href = 'leaderboard.html' + target;
         if (!rows) return;
         if (secondBoard) {
             const row = rows.find(r => r.id === Catalogue.id(name));
