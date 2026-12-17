@@ -10,6 +10,41 @@ function revealChange(element) {
     );
 }
 
+// Each mark accompanies a visible dimension label. The shared templates also serve v1.
+const dimensionMarks = {
+    ontology: `<path d="M3 24Q24-5 45 24Q24 53 3 24Z"/>
+        <path class="accent" d="M24 14L32.6 19V29L24 34L15.4 29V19Z M15.4 19L24 24L32.6 19 M24 24V34"/>`,
+    unity: `<circle cx="24" cy="24" r="19"/>
+        <g class="accent"><circle cx="24" cy="16.8" r="6.15"/><circle cx="17.6" cy="27.9" r="6.15"/>
+        <circle cx="30.4" cy="27.9" r="6.15"/></g>`,
+    structure: `<path d="M21.7 11.8L9.3 33.2M26.3 11.8L38.7 33.2M11.5 37H36.5M24 12.3V21.4M20.4 28.4L10.7 34.6M27.6 28.4L37.3 34.6"/>
+        <g class="accent"><circle cx="24" cy="8" r="4.3"/><circle cx="7.3" cy="37" r="4.2"/>
+        <circle cx="40.7" cy="37" r="4.2"/><circle cx="24" cy="25.6" r="4.2"/></g>`,
+    manifestation: `<circle cx="24" cy="14" r="10"/>
+        <path class="accent" d="M12.5 24.7L3.5 29 24 39 44.5 29 35.5 24.7M8.5 36.2L24 44 39.5 36.2"/>`,
+    dynamics: `<path d="M24 44C14 44 7 37 8 27Q8.6 20 15 14Q14 22 18 24C25 19 26 10 22 3C30 6 34 15 33 23Q37 21 38 17C45 30 40 44 24 44Z"/>
+        <path class="accent" d="M22 43C15 38 21 34 25 27Q33 38 26 43"/>`,
+    modality: `<path d="M6 40L38 8M26 8H38V20"/>
+        <path class="accent" stroke-dasharray="3.5 5" d="M20 26Q27 26 33 32L42 41"/>
+        <path class="accent" d="M41 30V41H30"/>`,
+    purpose: `<path d="M12 27C11 37 18 41 24 44 30 41 37 37 36 27M10 27C10 17 38 17 38 27Z"/>
+        <path class="accent" d="M24 20C24 14 23 9 17 7M24 17C24 7 31 5 39 4 38 12 34 17 24 17Z"/>`,
+    divinity: `<path d="M13 11.7A18 18 0 1 0 35 11.7"/>
+        <path class="accent" d="M24 2Q25 13 36 15Q25 16 24 30Q23 16 12 15Q23 13 24 2Z"/>`,
+    character: `<circle cx="24" cy="24" r="19"/>
+        <path class="accent" d="M19 5.7Q26 10 26 17L31 25Q32 27 30 27H26.5L26 31Q26 35 22 35H17L15 40.7M18 19H21"/>`,
+    goodness: `<circle cx="24" cy="24" r="10.5"/>
+        <path class="accent" d="M24 3V8M24 40V45M3 24H8M40 24H45M9 9L13 13M35 35L39 39M9 39L13 35M35 13L39 9"/>`,
+    harmony: `<path class="accent" d="M17.5 14V34M24 14V36M30.5 14V34"/>
+        <path d="M12 5C3 8 16 16 10 23 5 31 15 37 24 37S43 31 38 23C32 16 45 8 36 5M10 13H38M17 42H31"/>`,
+};
+
+function dimensionIcon(id) {
+    if (!secondEdition || !Object.hasOwn(dimensionMarks, id)) return '';
+    return `<svg class="dimension-icon" data-dimension="${id}" viewBox="0 0 48 48" width="24" height="24"
+        aria-hidden="true" focusable="false">${dimensionMarks[id]}</svg>`;
+}
+
 // Mark a central position only in the context of the system that holds it.
 // The same four-point star appears in the guide and on the map.
 function cornerstoneStar(label = '') {

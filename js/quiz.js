@@ -103,8 +103,9 @@ function withExample(label, option, slot) {
 
 function showQuestion() {
     const dim = dimensions[index];
-    document.getElementById('dimension-label').textContent =
-        `${index + 1} of ${dimensions.length} · ${dim.label}`;
+    const dimensionLabel = document.getElementById('dimension-label');
+    dimensionLabel.textContent = `${index + 1} of ${dimensions.length} · ${dim.label}`;
+    dimensionLabel.insertAdjacentHTML('afterbegin', dimensionIcon(dim.id));
     Array.from(progress.children).forEach((el, i) => el.classList.toggle('done', i <= index));
     options.replaceChildren();
     if (helpToggle) {
@@ -315,7 +316,7 @@ function showBreakdown(match, view, matches) {
             explanation += `<p class="reason">${system.reasons[id]}</p>
                 <p class="small">${cornerstone ? 'Cornerstone · ' : ''}Distance ${formatSteps(weightedDistance, QuizScoring.unitsPerStep)}</p>`;
         }
-        li.innerHTML = `<details><summary><span class="axis-name">${dim.label}${cornerstoneMark(system, id)}</span><strong>${positionName(option)}</strong>
+        li.innerHTML = `<details><summary><span class="axis-name">${dimensionIcon(id)}${dim.label}${cornerstoneMark(system, id)}</span><strong>${positionName(option)}</strong>
           ${positionRelation(id, userAnswers[id], position)}</summary>
           ${explanation}
           <p><a class="small" href="contribute.html?system=${Catalogue.id(system.name)}&amp;dimension=${id}#classification"

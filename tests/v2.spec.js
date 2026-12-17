@@ -13,9 +13,21 @@ test.beforeEach(async ({page}) => {
 async function answerQuiz(page, answers) {
     for (const q of questions) {
         await expect(page.locator('#question-text')).toHaveText(q.question);
+        await expect(page.locator('#dimension-label .dimension-icon')).toHaveAttribute('data-dimension', q.id);
         await page.locator('[data-value="' + answers[q.id] + '"]').click();
         await page.locator('#next-btn').click();
     }
+}
+
+async function checkDimensionIcons(container) {
+    const icons = container.locator('.dimension-icon[aria-hidden="true"]:visible');
+    await expect(icons).toHaveCount(questions.length);
+    const marks = await icons.evaluateAll(nodes => nodes.map(node => ({
+        id: node.dataset.dimension,
+        drawing: node.innerHTML,
+    })));
+    expect(marks.map(mark => mark.id)).toEqual(questions.map(q => q.id));
+    expect(new Set(marks.map(mark => mark.drawing)).size).toBe(questions.length);
 }
 
 test('one v2 quiz keeps selections, order and progress independent of optional help', async ({page}) => {
@@ -43,12 +55,14 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await page.locator('#next-btn').click();
     await expect(page.locator('#question-help')).toBeHidden();
     await page.locator('#back-btn').click();
+    await expect(page.locator('#dimension-label .dimension-icon')).toHaveAttribute('data-dimension', 'ontology');
     expect(await labels.allTextContents()).toEqual(order);
     await expect(page.locator('[data-value="Mind"] input')).toBeChecked();
     await page.setViewportSize({width:1250, height:850});
     await answerQuiz(page, thomism.profile);
     await expect(page.locator('#result-name')).toHaveText('Thomism');
     await expect(page.locator('#result-score')).toHaveText('100% similarity');
+    await checkDimensionIcons(page.locator('#result-breakdown'));
     await expect(page.locator('#share-text')).toContainText('Second edition');
     await page.locator('#result-breakdown summary').first().click();
     await expect(page.locator('#result-breakdown details[open]')).toContainText('Shared answer');
@@ -117,6 +131,8 @@ test('Purpose keeps its scoring keys and shows the revised names across the site
 
 test('dimensions show examples and name both sides of each Both and Neither position', async ({page}) => {
     await page.goto('/v2/dimensions.html');
+    await checkDimensionIcons(page.locator('#dimension-nav'));
+    await checkDimensionIcons(page.locator('.dimension-header'));
     const options = questions.flatMap(d => d.options);
     await expect(page.locator('.position-name')).toHaveText(options.map(o =>
         ['Both','Neither'].includes(o.value) ? o.profile_label : o.short_label ?? o.value));
@@ -124,6 +140,9 @@ test('dimensions show examples and name both sides of each Both and Neither posi
     const cards = page.locator('.position-card');
     for (const width of [1280, 768, 390, 320]) {
         await page.setViewportSize({width,height:850});
+        const links = page.locator('#dimension-nav a');
+        expect(await links.evaluateAll(nodes => nodes.every(link =>
+            link.clientHeight >= 44 && link.scrollWidth <= link.clientWidth))).toBe(true);
         const layout = await cards.evaluateAll(nodes => nodes.map(card => ({
             end:card.querySelector('.position-example').getBoundingClientRect().bottom,
             start:card.querySelector('.position-systems-label').getBoundingClientRect().top,

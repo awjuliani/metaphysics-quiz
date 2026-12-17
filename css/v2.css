@@ -1,4 +1,55 @@
-/* Second edition. Keep example controls outside the radio labels. */
+/* Dimension marks accompany the same label in the quiz, guide to dimensions and results. */
+.dimension-icon {
+    display: block;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 2.45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dimension-icon .accent { stroke: var(--gold); }
+#dimension-label, .dimension-header h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+.dimension-header h2 { justify-content: center; }
+.dimension-header .dimension-icon {
+    width: 1.1em;
+    height: 1.1em;
+    stroke-width: 2.1;
+}
+#dimension-nav a {
+    gap: .35rem;
+    padding: .65rem .5rem;
+    border-radius: .7rem;
+    font-size: .9rem;
+}
+@media (max-width: 72rem) {
+    #dimension-nav a { flex-basis: calc(100% / 6 - 4px); }
+}
+@media (max-width: 48rem) {
+    #dimension-nav a { flex-basis: calc(25% - 4px); }
+}
+@media (max-width: 33rem) {
+    #dimension-nav a {
+        flex-basis: calc(100% / 3 - 4px);
+        padding-inline: 0;
+        font-size: .85rem;
+    }
+}
+@media (max-width: 27rem) {
+    .question-tools { flex-direction: row; }
+    #help-toggle .help-context { display: none; }
+}
+@media (max-width: 22rem) {
+    #dimension-nav a { font-size: .8125rem; }
+}
+
+/* Keep example controls outside the radio labels. */
 #commitment-view .deck {
     margin: 1rem 0 1.8rem;
 }
@@ -286,9 +337,22 @@
 .page-heading .cornerstone-key .cornerstone-star { margin-inline-end: .38rem; }
 #guide-profile { margin-top: .75rem; }
 .selection-note p { margin-top: .6rem; }
-#result-breakdown summary { grid-template-columns: minmax(7.8rem, 1fr) 1fr 7.5rem; }
+#result-breakdown summary { grid-template-columns: minmax(9rem, 1fr) 1fr 7.5rem; }
+#result-breakdown .axis-name {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    padding-inline-start: 0;
+}
+#result-breakdown .dimension-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 2.75;
+}
+#result-breakdown .cornerstone-star { position: static; }
 @container (max-width: 26rem) {
     #result-breakdown summary { grid-template-columns: 1fr auto; }
+    #result-breakdown strong { padding-inline-start: 1.5rem; }
 }
 :is(.map-cornerstones,.ai-cornerstones) summary {
     display: flex;

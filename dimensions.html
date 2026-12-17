@@ -36,7 +36,7 @@
                         `<p class="small">${cornerstoneKey('A star marks a system for which this position is a cornerstone.')}</p>`);
                 }
                 document.getElementById('dimension-nav').innerHTML = dimensions
-                    .map((d) => `<a href="#${d.id}">${d.label}</a>`)
+                    .map((d) => `<a href="#${d.id}">${dimensionIcon(d.id)}${d.label}</a>`)
                     .join('');
                 dimensions.forEach((dim) => {
                     const card = document.createElement('article');
@@ -77,7 +77,7 @@
 
                     card.innerHTML = `
                         <div class="dimension-header">
-                            <h2>${dim.label}</h2>
+                            <h2>${dimensionIcon(dim.id)}${dim.label}</h2>
                             <p class="dimension-question">${dim.question}</p>
                             <p class="dimension-expanded">${dim.expanded_question ?? dim.help}</p>
                         </div>
