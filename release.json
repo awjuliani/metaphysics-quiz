@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.1.0",
   "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v2",
   "archive": {
     "version": "1.9.1",
@@ -7,9 +7,9 @@
     "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v1"
   },
   "previous": {
-    "version": "2.0.0",
-    "revision": "c0ecbcf69f5c711b9cb68834190db3972b488f3d",
-    "sha256": "f0cc311db69b8421e82aa96ae8819e8a81cd8251bb333dc98cd61d14d9ad0254",
+    "version": "2.0.1",
+    "revision": "8f05370136c11aa6b4f51e7ad816d12f2c0a1117",
+    "sha256": "279a6270dac759bed330028a9f31456b32a5856dad014f671c8f54b477b9fbdb",
     "communityApi": "https://leaderboard-736259782868.us-central1.run.app/v2"
   }
 }

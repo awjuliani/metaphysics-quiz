@@ -1,6 +1,6 @@
 # What's Your Metaphysics?
 
-[Take the quiz](https://metaphysicsquiz.com/quiz.html) · [What’s new in 2.0](docs/review-2026/release-2.0.0.md) · [How scoring works](https://metaphysicsquiz.com/improve.html#scoring)
+[Take the quiz](https://metaphysicsquiz.com/quiz.html) · [What’s new in 2.1](docs/review-2026/release-2.1.0.md) · [How scoring works](https://metaphysicsquiz.com/improve.html#scoring)
 
 Eleven questions map your views across 44 metaphysical systems. Each system has three cornerstone answers that carry one third more weight. Explore the [catalog](https://metaphysicsquiz.com/explore.html), [map](https://metaphysicsquiz.com/map.html), [Human perspectives](https://metaphysicsquiz.com/leaderboard.html) and [AI perspectives](https://metaphysicsquiz.com/llm_results.html). Run `npm run dev:v2` for a local preview.
 
