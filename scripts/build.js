@@ -78,7 +78,7 @@ if (serve) {
             return res.end(frozen);
         }
         if (!(second ? v2.files : files).includes(file)) return res.writeHead(404).end();
-        res.setHeader('Content-Type', types[path.extname(file)] + '; charset=utf-8');
+        res.setHeader('Content-Type', file.endsWith('.jpg') ? 'image/jpeg' : types[path.extname(file)] + '; charset=utf-8');
         try {
             if (archived && file.endsWith('.html')) {
                 return res.end(archive.page(contents(file), '../v2/', !!frozen));

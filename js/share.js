@@ -2,6 +2,8 @@ const shareCanvas = document.getElementById('share-banner');
 const shareSelection = document.getElementById('share-selected');
 const shareStatus = document.getElementById('share-status');
 const downloadButton = document.getElementById('share-download');
+const imageButton = document.getElementById('share-image');
+const copyButton = document.getElementById('share-copy');
 let shareState;
 let cardSky;
 
@@ -94,10 +96,13 @@ function updateSharing(groups, view, selected) {
             shareCanvas.hidden = false;
             downloadButton.disabled = false;
         } catch {
+            if (imageButton) showImageShare(false);
             shareCanvas.hidden = true;
             downloadButton.disabled = true;
             shareStatus.textContent = 'Image unavailable. You can still copy your result.';
+            return;
         }
+        if (imageButton) showImageShare(canSharePNG());
     }
     shareSelection.onchange = refresh;
     for (const button of document.querySelectorAll('.share-settings button')) {
@@ -143,7 +148,49 @@ function drawShareCard({ heading, title, note, pct, url }) {
     ctx.fillText(`What’s Your Metaphysics?  ·  ${url.replace(/^https?:\/\//, '').replace(/\/$/, '')}`, 600, 762, 1100);
 }
 
-document.getElementById('share-copy').onclick = async () => {
+function showImageShare(available) {
+    imageButton.hidden = !available;
+    imageButton.disabled = !available;
+    copyButton.className = available ? 'outline' : 'primary-btn';
+}
+
+function canSharePNG() {
+    if (!navigator.share || !navigator.canShare) return false;
+    try {
+        return navigator.canShare({files: [new File([], 'result.png', {type: 'image/png'})]});
+    } catch {
+        return false;
+    }
+}
+
+function previewPNG() {
+    const url = shareCanvas.toDataURL('image/png');
+    if (!url.startsWith('data:image/png;base64,')) throw new Error('No image');
+    return url;
+}
+
+// Take a snapshot only on demand. Keep the call to share() in the same
+// user gesture, even on browsers that defer canvas.toBlob() until idle.
+if (imageButton) imageButton.onclick = async () => {
+    const state = shareState;
+    imageButton.disabled = true;
+    shareStatus.textContent = '';
+    try {
+        const data = atob(previewPNG().split(',')[1]);
+        const bytes = new Uint8Array(data.length);
+        for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+        const file = new File([bytes], state.filename, {type: 'image/png'});
+        await navigator.share({files: [file]});
+    } catch (error) {
+        if (shareState === state && error.name !== 'AbortError') {
+            shareStatus.textContent = 'Couldn’t open sharing. Download the image to attach it yourself.';
+        }
+    } finally {
+        if (shareState === state) imageButton.disabled = false;
+    }
+};
+
+copyButton.onclick = async () => {
     const state = shareState;
     try {
         await navigator.clipboard.writeText(`${state.text} ${state.url}`);
@@ -160,8 +207,7 @@ downloadButton.onclick = () => {
     try {
         const link = document.createElement('a');
         link.download = shareState.filename;
-        link.href = shareCanvas.toDataURL('image/png');
-        if (!link.href.startsWith('data:image/png')) throw new Error('No image');
+        link.href = previewPNG();
         link.click();
     } catch {
         shareStatus.textContent = 'Could not download the image. You can still copy your result.';

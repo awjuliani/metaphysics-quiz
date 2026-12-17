@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 let projection, aiFiles;
 const files = [
     'index.html', 'quiz.html', 'improve.html', 'dimensions.html', 'explore.html',
-    'map.html', 'compare.html', 'contribute.html', 'orbit.svg', 'css/style.css', 'css/v2.css',
+    'map.html', 'compare.html', 'contribute.html', 'orbit.svg', 'social-preview.jpg', 'css/style.css', 'css/v2.css',
     'js/theme.js', 'js/emanation.js', 'js/data-loader.js', 'js/catalogue.js', 'js/scoring-v2.js',
     'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/share-portrait.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
@@ -16,7 +16,7 @@ const files = [
     'js/community-client.js', 'js/community-v2.js'
 ];
 const previewFiles = [...files, 'js/preview-board.js', 'data/example-board.json'];
-const templates = new Set(['js/preview-board.js', 'llm_results.html', 'js/perspectives.js', 'improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
+const templates = new Set(['social-preview.jpg', 'js/preview-board.js', 'llm_results.html', 'js/perspectives.js', 'improve.html', 'quiz.html', 'js/guide.js', 'leaderboard.html', 'js/leaderboard.js']);
 
 function contents(file, preview = false) {
     if (!(preview ? previewFiles : files).includes(file)) throw new Error('Unknown second-edition file');
@@ -59,6 +59,10 @@ function contents(file, preview = false) {
     if (preview && file === 'leaderboard.html') {
         template = template.replace('</head>', '<meta name="example-board" content="data/example-board.json"></head>')
             .replace('<script src="js/leaderboard.js', '<script src="js/preview-board.js"></script><script src="js/leaderboard.js');
+    }
+    if (file === 'index.html') {
+        template = template.replace('<meta name="twitter:card" content="summary" />',
+            fs.readFileSync(path.join(root, 'v2/social-meta.html'), 'utf8').trim());
     }
     if (file === 'map.html') {
         template = template.replace(/<details class="map-notes reading">[\s\S]*?<\/details>/,

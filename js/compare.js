@@ -27,7 +27,7 @@ initDataLoader(({ systems, dimensions }) => {
         row.innerHTML = `
             <summary>
                 <span class="dimension-heading">
-                    <span class="dimension-name">${dim.label}</span>
+                    <span class="dimension-name">${dimensionIcon(id)}${dim.label}</span>
                     ${positionRelation(id, positions[0].value, positions[1].value)}
                 </span>
                 <span class="pair pair-preview">

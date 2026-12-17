@@ -1,4 +1,4 @@
-/* Dimension marks accompany the same label in the quiz, guide to dimensions and results. */
+/* Keep the icon before the dimension and any cornerstone star after it. */
 .dimension-icon {
     display: block;
     flex: none;
@@ -11,10 +11,30 @@
     stroke-linejoin: round;
 }
 .dimension-icon .accent { stroke: var(--gold); }
-#dimension-label, .dimension-header h2 {
+#dimension-label, .dimension-header h2, .dimension-name {
     display: flex;
     align-items: center;
     gap: .55rem;
+}
+.axis-name, .ai-axis, .ai-comparison-axis .ai-term {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+}
+:is(.axis-name, .ai-axis, .ai-term) .dimension-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 2.75;
+}
+.ai-axis { justify-content: center; padding-inline: .85rem; }
+.ai-axis::after { right: 0; }
+.ai-comparison-axis .ai-term::before { flex: none; margin-right: .25rem; }
+@media (max-width: 48rem) {
+    .ai-axis { padding-inline: 0 .75rem; gap: .2rem; }
+}
+@media (max-width: 23rem) {
+    .dimension-name { font-size: 1.22rem; gap: .3rem; }
+    .dimension-name .dimension-icon { width: 1.2rem; height: 1.2rem; }
 }
 .dimension-header h2 { justify-content: center; }
 .dimension-header .dimension-icon {
@@ -126,7 +146,7 @@
 .placement summary {
     display: grid;
     align-items: center;
-    grid-template-columns: clamp(7.7rem, 32%, 9rem) minmax(0, 1fr) auto;
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
     gap: .55rem;
     min-height: 44px;
     padding: .45rem .2rem;
@@ -309,15 +329,6 @@
     flex: none;
     vertical-align: -.09em;
 }
-.axis-name {
-    position: relative;
-    padding-inline-start: 1.25em;
-}
-.axis-name .cornerstone-star {
-    position: absolute;
-    inset-inline-start: 0;
-    top: calc(50% - .5em);
-}
 .cornerstone-key {
     display: inline-flex;
     gap: .38rem;
@@ -336,20 +347,9 @@
 .page-heading .cornerstone-key { display: block; text-wrap: balance; }
 .page-heading .cornerstone-key .cornerstone-star { margin-inline-end: .38rem; }
 #guide-profile { margin-top: .75rem; }
+#guide-profile > div { grid-template-columns: minmax(9.5rem, 1fr) 1.1fr; }
 .selection-note p { margin-top: .6rem; }
 #result-breakdown summary { grid-template-columns: minmax(9rem, 1fr) 1fr 7.5rem; }
-#result-breakdown .axis-name {
-    display: flex;
-    align-items: center;
-    gap: .375rem;
-    padding-inline-start: 0;
-}
-#result-breakdown .dimension-icon {
-    width: 1.125rem;
-    height: 1.125rem;
-    stroke-width: 2.75;
-}
-#result-breakdown .cornerstone-star { position: static; }
 @container (max-width: 26rem) {
     #result-breakdown summary { grid-template-columns: 1fr auto; }
     #result-breakdown strong { padding-inline-start: 1.5rem; }
@@ -400,11 +400,11 @@
     border-top: 1px solid var(--line);
 }
 #comparison-view .score-explanation :is(p,dl) { max-width: 42rem; }
-.cornerstone-list > div { grid-template-columns: minmax(6.5rem, 38%) 1fr; padding-block: .45rem; }
+.cornerstone-list > div { grid-template-columns: minmax(7.75rem, 38%) 1fr; padding-block: .45rem; }
 .map-cornerstones { margin: -.65rem 0 .85rem; }
 .map-cornerstones .cornerstone-list > div { font-size: .86rem; }
 .ai-cornerstones { margin-block: .5rem; max-width: 44rem; }
-.ai-cornerstones .cornerstone-list > div { grid-template-columns: minmax(6.75rem, 28%) 1fr auto; }
+.ai-cornerstones .cornerstone-list > div { grid-template-columns: minmax(8rem, 28%) 1fr auto; }
 .ai-exact-count { color: var(--tone); font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trial-pair {
     margin-block: .8rem;
@@ -430,7 +430,7 @@
 #trial-relation { flex-wrap: wrap; }
 #scoring .action-links { justify-content: center; }
 @media (max-width: 26rem) {
-    .placement summary { font-size: .88rem; grid-template-columns: 7.2rem 1fr auto; gap: .35rem; }
+    .placement summary { font-size: .88rem; grid-template-columns: 8.7rem 1fr auto; gap: .35rem; }
     .ai-cornerstones .cornerstone-list > div { grid-template-columns: 1fr auto; gap: .1rem .5rem; }
     .ai-cornerstones .cornerstone-list dt { grid-column: 1/-1; font-size: .82rem; }
     .trial-pair { font-size: .82rem; }
@@ -444,8 +444,17 @@
 .share-settings .switch button {
     min-height: 44px;
 }
-.share-layout:has(canvas[hidden]) .share-settings {
+.share-layout:has(canvas[hidden]) :is(.share-settings, .mandala-guide, #share-download) {
     display: none;
+}
+.share-tools { container-type: inline-size; }
+.share-tools details { margin-top: 0; }
+.share-tools summary { min-height: 44px; }
+.mandala-guide p { font-size: .95rem; color: var(--muted); margin-bottom: .5rem; }
+.share-actions { gap: .55rem; }
+.share-actions button { flex: 1 0 auto; }
+@container (max-width: 27rem) {
+    .share-actions #share-image { flex-basis: 100%; }
 }
 .share-preview {
     width: min(100%, 24rem);

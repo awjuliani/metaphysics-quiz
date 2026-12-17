@@ -74,6 +74,7 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
 });
 
 test('v2 share colors and formats change the PNG independently of the page and text', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', {value: undefined}));
     await page.setViewportSize({width: 320, height: 820});
     await page.goto('/v2/quiz.html');
     await page.locator('#participation input').uncheck();
@@ -88,6 +89,10 @@ test('v2 share colors and formats change the PNG independently of the page and t
         pageWidth: document.documentElement.scrollWidth,
     }));
     await expect(canvas).toBeVisible();
+    await expect(page.locator('#share-image')).toBeHidden();
+    await page.getByText('How to read your mandala').click();
+    await expect(page.locator('.mandala-guide p').first()).toContainText('clockwise');
+    await expect(page.locator('.mandala-guide a')).toHaveAttribute('href', 'dimensions.html');
     expect(await snapshot()).toEqual({size: [1200, 1500], light: false, pageWidth: 320});
     for (const [palette, format] of [['light', 'portrait'], ['light', 'story'], ['dark', 'story']]) {
         await page.locator('[data-palette="' + palette + '"]').click();
@@ -105,6 +110,77 @@ test('v2 share colors and formats change the PNG independently of the page and t
     expect(download.suggestedFilename()).toMatch(/story-light\.png$/);
     const bytes = await require('node:fs/promises').readFile(await download.path());
     expect(bytes.toString('base64')).toBe(await canvas.evaluate(c => c.toDataURL().split(',')[1]));
+});
+
+test('native image sharing uses only the current PNG and leaves download available', async ({page, baseURL}) => {
+    await page.addInitScript(() => {
+        Object.defineProperties(navigator, {
+            canShare: {value: ({files}) => !window.blocked && files.length === 1 && files[0].type === 'image/png'},
+            share: {value: async data => {
+                if (window.failure) throw new DOMException('Share failed', window.failure);
+                window.activeAtShare = navigator.userActivation.isActive;
+                window.shared = data;
+            }},
+            clipboard: {value: {writeText: async text => { window.copied = text; }}},
+        });
+    });
+    await page.setViewportSize({width: 320, height: 844});
+    await page.goto('/v2/quiz.html?private=1#private');
+    await page.locator('#participation input').uncheck();
+    await page.locator('#commitment-select').selectOption('evolutionary-theism');
+    await page.locator('#confirm-commitment-btn').click();
+    await answerQuiz(page, thomism.profile);
+    const share = page.getByRole('button', {name: 'Share image'});
+    await expect(share).toBeEnabled();
+    await page.locator('#show-commitment-btn').click();
+    await page.locator('#share-selected').check();
+    await page.locator('[data-format="story"]').click();
+    await share.click();
+    expect(await page.evaluate(() => window.shared.files[0].name)).toContain('commitment-evolutionary-theism');
+    await page.locator('#share-selected').uncheck();
+    await page.locator('[data-palette="light"]').click();
+    await share.click();
+    expect(await page.evaluate(() => window.activeAtShare)).toBe(true);
+    const result = await page.evaluate(async () => {
+        const [file] = window.shared.files;
+        const reader = new FileReader();
+        await new Promise(resolve => {
+            reader.onloadend = resolve;
+            reader.readAsDataURL(file);
+        });
+        const current = reader.result === document.querySelector('#share-banner').toDataURL();
+        return {keys: Object.keys(window.shared), name: file.name, current};
+    });
+    expect(result).toEqual({keys: ['files'], name: 'metaphysics-closest-classical-theism-100-story-light.png', current: true});
+    await page.locator('#share-copy').click();
+    expect(await page.evaluate(() => window.copied)).toBe(await page.locator('#share-text').innerText() + ' ' + baseURL + '/v2/');
+    await page.evaluate(() => { window.failure = 'AbortError'; });
+    await share.click();
+    await expect(page.locator('#share-status')).toBeEmpty();
+    await page.evaluate(() => { window.failure = 'NotAllowedError'; });
+    await share.click();
+    await expect(page.locator('#share-status')).toContainText('Download');
+    await page.evaluate(() => { window.blocked = true; });
+    await page.locator('[data-format="portrait"]').click();
+    await expect(share).toBeHidden();
+    await expect(page.locator('#share-download')).toBeEnabled();
+});
+
+test('homepage link previews use a public image independent of quiz results', async ({page}) => {
+    await page.goto('/v2/');
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://metaphysicsquiz.com/');
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+    for (const attr of ['property="og:image"', 'name="twitter:image"']) {
+        await expect(page.locator('meta[' + attr + ']')).toHaveAttribute('content', 'https://metaphysicsquiz.com/social-preview.jpg');
+    }
+    expect(await page.evaluate(async () => {
+        const image = new Image();
+        image.src = 'social-preview.jpg';
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+    })).toEqual([1200, 630]);
+    await page.goto('/v1/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
 });
 
 test('share stars stay on the guide’s upright corners around all eleven petals', async ({page}) => {
@@ -265,6 +341,7 @@ test('v2 catalogue, comparison and correction links preserve placement notes', a
     await expect(page.locator('.comparison-row .reason').first()).toHaveText(notes[thomism.id].ontology.why);
     await page.locator('#differences-only').uncheck();
     await checkRelationColumn(page, '.comparison-row', 11);
+    await checkDimensionIcons(page.locator('#comparison-results'));
     await page.goto('/v2/contribute.html?system=classical-theism&dimension=ontology#classification');
     await expect(page.locator('#current-statement .reason')).toHaveText(notes[thomism.id].ontology.why);
     await expect(page.locator('#current-position')).toContainText('v2.0-preview');
@@ -470,6 +547,7 @@ test('catalog, guide and dimensions mark the same 132 cornerstone placements', a
     await expect(page.locator('.page-heading .cornerstone-key')).toHaveCount(1);
     await expect(page.locator('.cornerstone-key a')).toHaveAttribute('href', 'improve.html#cornerstones');
     await expect(page.locator('#systems-grid .cornerstone-star')).toHaveCount(132);
+    await checkDimensionIcons(page.locator('#classical-theism'));
     const positions = await marks.evaluateAll(nodes => nodes.map(n => [
         n.closest('article').id, n.parentElement.textContent.trim(), n.closest('summary').querySelector('strong').textContent
     ]));
@@ -477,6 +555,8 @@ test('catalog, guide and dimensions mark the same 132 cornerstone placements', a
         .map(d => [s.id, d.label, d.options.find(o => o.value === trios[s.id][d.id]).profile_label])));
     await page.goto('/v2/improve.html#cornerstones');
     await page.locator('#guide-system').selectOption('Spinozism');
+    await checkDimensionIcons(page.locator('#guide-dimensions'));
+    await checkDimensionIcons(page.locator('#guide-profile'));
     await expect(page.locator('#guide-profile dt:has(.cornerstone-star)')).toHaveText(['Unity','Modality','Divinity']);
     await page.goto('/v2/dimensions.html#modality');
     await expect(page.locator('.dim-system-link [aria-label=Cornerstone]')).toHaveCount(132);
@@ -496,6 +576,7 @@ test('the selected map star and model breakdown use the target system’s trios'
     await expect(terms).toHaveText(['Unity','Modality','Divinity']);
     await page.locator('#map-detail li button').filter({hasText:'Classical Daoism'}).click();
     await expect(terms).toHaveText(['Manifestation','Character','Harmony']);
+    await expect(terms.locator('.dimension-icon')).toHaveCount(3);
     const response = await page.request.get('/v2/data/ai-v2.json');
     const {series} = await response.json();
     const sample = series.find(s=>s.version==='gpt-5.1');
@@ -509,9 +590,13 @@ test('the selected map star and model breakdown use the target system’s trios'
     await detail.locator('summary').click();
     const axes = questions.filter(d=>Object.hasOwn(trio,d.id));
     await expect(detail.locator('dt')).toHaveText(axes.map(d=>d.label));
+    await expect(detail.locator('dt .dimension-icon')).toHaveCount(3);
     await expect(detail.locator('.ai-exact-count')).toHaveText(axes.map(d =>
         runs.filter(r=>r.answers[d.id]===trio[d.id]).length + ' / ' + runs.length));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await checkDimensionIcons(page.locator('.ai-grid'));
+    await page.goto('/v2/llm_results.html?view=compare');
+    await checkDimensionIcons(page.locator('.ai-comparison'));
 });
 
 test('the second edition keeps its public language and internal links consistent', async ({page}) => {

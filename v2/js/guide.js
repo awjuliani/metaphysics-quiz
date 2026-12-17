@@ -14,7 +14,7 @@ initDataLoader(({ dimensions, systems }) => {
     for (const { id, label, options, question } of dimensions) {
         const item = document.createElement('details');
         item.id = 'guide-' + id;
-        item.innerHTML = `<summary><strong>${label}</strong><span>${question}</span></summary>
+        item.innerHTML = `<summary><strong class="axis-name">${dimensionIcon(id)}${label}</strong><span>${question}</span></summary>
             <dl>${options.map((o) => `<div><dt>${positionName(o)}</dt><dd>${o.label}</dd></div>`).join('')}</dl>
             <a class="action-link" href="dimensions.html#${id}">Explore ${label.toLowerCase()}</a>`;
         list.append(item);
@@ -34,7 +34,7 @@ initDataLoader(({ dimensions, systems }) => {
         profile.innerHTML = dimensions
             .map(({ id, label, options }) => {
                 const position = options.find(o => o.value === selected.profile[id]);
-                return `<div><dt class="axis-name">${label}${cornerstoneMark(selected, id)}</dt><dd>${position.profile_label}</dd></div>`;
+                return `<div><dt class="axis-name">${dimensionIcon(id)}${label}${cornerstoneMark(selected, id)}</dt><dd>${position.profile_label}</dd></div>`;
             })
             .join('');
         link.href = Catalogue.profile(selected.name);

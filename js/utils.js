@@ -72,7 +72,7 @@ function cornerstoneList(system) {
         const option = dim.options.find(o => o.value === system.profile[dim.id]);
         const row = document.createElement('div');
         row.dataset.axis = dim.id;
-        row.innerHTML = `<dt>${dim.label}</dt><dd>${option.profile_label}</dd>`;
+        row.innerHTML = `<dt class="axis-name">${dimensionIcon(dim.id)}${dim.label}</dt><dd>${option.profile_label}</dd>`;
         list.append(row);
     }
     return list;

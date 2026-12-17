@@ -57,6 +57,10 @@ Open the [local model index](http://127.0.0.1:8765/llm_results.html), [Opus comp
 
 Use `npm run build:rehearsal` for a local package and `npm run release:rehearse` for offline browser checks. Once the final v1 snapshot is pinned, `npm run build` writes v2 at the root of `dist/` with the archive at `dist/v1/`. Only the verified production output is suitable for Pages. Serving the checkout directly could expose private files. Building does not deploy anything.
 
+In the v2 quiz, **Share image** and **Download image** use the same locally rendered PNG. The mandala reveals all eleven answers. Browsers that support sharing PNG files offer both actions. **Copy result** includes only the displayed result and the quiz homepage URL.
+
+The [homepage link preview](v2/social-preview.jpg) is a separate, public image. To refresh it after a design change, run `node scripts/social-preview.js` with Playwright Chromium installed. Review and commit the rendered JPEG alongside any updates to [the social metadata](v2/social-meta.html).
+
 The [local AI perspectives preview](http://127.0.0.1:8768/v2/llm_results.html) rebuilds results for 27 model versions from the checked-in studies without an API key. See the [v2 protocol and results](docs/review-2026/ai-2.0.md) for coverage, exclusions and offline review. The original study instructions below still apply to the first edition.
 
 ## Plan an AI study offline

@@ -278,6 +278,12 @@
         return list;
     }
 
+    function dimensionLabel(dim, className) {
+        const label = el('span', className, dim.label);
+        label.insertAdjacentHTML('afterbegin', dimensionIcon(dim.id));
+        return label;
+    }
+
     function dimensionGrid(entry) {
         const grid = el('div', 'ai-grid');
         const all = button('Full breakdown', 'ai-toggle', () => {
@@ -299,7 +305,7 @@
             tile.setAttribute('aria-pressed', 'false');
             const detail = answer.values.map(v => answerName(answer, v) + ' ' + frequency(answer.counts[v], answer.total));
             tile.setAttribute('aria-label', answer.dim.label + '. ' + detail.join(', ') + '. Toggle breakdown');
-            tile.append(el('span', 'ai-axis', answer.dim.label),
+            tile.append(dimensionLabel(answer.dim, 'ai-axis'),
                 el('span', 'ai-face', ...topAnswer(answer)), splits(answer));
             tile.onpointerenter = e => { if (e.pointerType === 'mouse') tile.classList.add('preview'); };
             tile.onpointerleave = () => tile.classList.remove('preview');
@@ -500,7 +506,7 @@
                     : 'Select a dimension for the full split. A shared answer can include a tie.'));
             dimensions.forEach((dim, i) => {
                 const preview = pair.map(entry => el('span', 'ai-answer', ...topAnswer(entry.answers[i])));
-                const summary = el('summary', 'ai-pair', el('span', 'ai-term', dim.label), ...preview);
+                const summary = el('summary', 'ai-pair', dimensionLabel(dim, 'ai-term'), ...preview);
                 const details = el('details', 'ai-comparison-axis', summary,
                     splits(a.answers[i], b.answers[i]), link('Explore ' + dim.label, 'dimensions.html#' + dim.id));
                 details.id = dim.id;

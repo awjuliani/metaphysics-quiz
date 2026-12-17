@@ -163,14 +163,24 @@
                                     <button type="button" data-format="portrait" aria-pressed="true">Portrait · 4:5</button>
                                     <button type="button" data-format="story" aria-pressed="false">Story · 9:16</button>
                                 </div>
-                                <p class="small">The stars show your eleven answers. To share just the text and link, choose “Copy result”.</p>
+                                <p class="small">The image shows all eleven answers. Choose “Copy result” to share just the result and quiz link.</p>
                             </div>
-                            <div class="links">
-                                <button id="share-copy" class="primary-btn">Copy result</button
-                                ><button class="outline" id="share-download">Download image</button>
+                            <div class="links share-actions">
+                                <button id="share-image" class="primary-btn" hidden>Share image</button>
+                                <button id="share-download" class="outline">Download image</button>
+                                <button id="share-copy" class="primary-btn">Copy result</button>
                             </div>
+                            <p id="share-status" role="status"></p>
+                            <details class="mandala-guide">
+                                <summary>How to read your mandala</summary>
+                                <p>Start with Ontology at the top and move clockwise in quiz order. Each icon represents a dimension.
+                                    Follow the curved stem from each petal to the star marking your answer.</p>
+                                <p>The left and right corners show the two alternatives. For Ontology, that’s matter alone on the left
+                                    and mind alone on the right. The top always means <em>both</em> and the bottom means <em>neither</em>.</p>
+                                <a href="dimensions.html" target="_blank" rel="noopener" class="action-link">Explore the eleven dimensions</a>
+                            </details>
                             <details>
-                                <summary>Share on social media</summary>
+                                <summary>Share a link on social media</summary>
                                 <div class="links social">
                                     <a id="share-twitter" rel="noopener noreferrer" target="_blank">X</a
                                     ><a id="share-bluesky" rel="noopener noreferrer" target="_blank">Bluesky</a
@@ -183,10 +193,9 @@
                                     >
                                 </div>
                                 <p class="small">
-                                    Facebook shares the link only. Copy your result to add it to the post.
+                                    These links don’t attach the image. Facebook shares only the quiz link.
                                 </p>
                             </details>
-                            <p id="share-status" role="status"></p>
                         </div>
                     </div>
                 </section>

@@ -32,7 +32,7 @@ initDataLoader(({ systems, dimensions }) => {
                 return `<div><dt>${label}</dt><dd><a href="dimensions.html#${id}">${value}</a></dd></div>`;
             }
             const position = options.find(option => option.value === value);
-            return `<details class="placement"><summary><span class="axis-name">${label}${cornerstoneMark(system, id)}</span><strong>${position.profile_label}</strong></summary>
+            return `<details class="placement"><summary><span class="axis-name">${dimensionIcon(id)}${label}${cornerstoneMark(system, id)}</span><strong>${position.profile_label}</strong></summary>
                 <p>${system.reasons[id]}</p><a href="dimensions.html#${id}">Explore ${label.toLowerCase()}</a></details>`;
         }).join('');
         article.innerHTML = `
