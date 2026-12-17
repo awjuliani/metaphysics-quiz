@@ -146,7 +146,7 @@
                             <canvas
                                 id="share-banner"
                                 width="1200"
-                                height="800"
+                                height="1500"
                                 aria-hidden="true"
                                 hidden
                             ></canvas>
@@ -154,6 +154,17 @@
                         </div>
                         <div class="share-tools">
                             <p id="share-text" aria-live="polite"></p>
+                            <div class="share-settings">
+                                <div class="switch" role="group" aria-label="Image color">
+                                    <button type="button" data-palette="dark" aria-pressed="true">Dark</button>
+                                    <button type="button" data-palette="light" aria-pressed="false">Light</button>
+                                </div>
+                                <div class="switch" role="group" aria-label="Image format">
+                                    <button type="button" data-format="portrait" aria-pressed="true">Portrait · 4:5</button>
+                                    <button type="button" data-format="story" aria-pressed="false">Story · 9:16</button>
+                                </div>
+                                <p class="small">The stars show your eleven answers. To share just the text and link, choose “Copy result”.</p>
+                            </div>
                             <div class="links">
                                 <button id="share-copy" class="primary-btn">Copy result</button
                                 ><button class="outline" id="share-download">Download image</button>
@@ -190,7 +201,7 @@
         <script src="js/data-loader.js?v=__SITE_VERSION__"></script>
         <script src="js/catalogue.js?v=__SITE_VERSION__"></script>
         <script src="js/utils.js?v=__SITE_VERSION__"></script>
-        <script src="js/emanation.js?v=__SITE_VERSION__"></script>
+        <script src="js/share-portrait.js?v=__SITE_VERSION__"></script>
         <script src="js/share.js?v=__SITE_VERSION__"></script>
         <script src="js/community-v2.js?v=__SITE_VERSION__"></script>
         <script src="js/community-client.js?v=__SITE_VERSION__"></script>

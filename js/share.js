@@ -48,7 +48,10 @@ function makeShareState(groups, view, selected, includeSelection) {
     const text = `${heading} · ${title} · ${pct}% similarity${note ? ' · ' + note : ''} — What’s Your Metaphysics?${edition}`;
     const url = new URL('./', location.href).href;
     const filename = `metaphysics-${role}-${slug + (includeSelection && tie ? '-' + count + '-way-tie' : '')}-${pct}.png`;
-    return { heading, title, note, pct, text, url, filename };
+    const summary = tie && !includeSelection
+        ? 'My answers are equally close to ' + (count === 2 ? 'both systems.' : 'all ' + count + ' systems.')
+        : focus.system.summary;
+    return { heading, title, note, pct, text, url, filename, role, summary };
 }
 
 function updateSharing(groups, view, selected) {
@@ -79,7 +82,15 @@ function updateSharing(groups, view, selected) {
         };
         for (const [id, href] of Object.entries(endpoints)) document.getElementById('share-' + id).href = href;
         try {
-            drawShareCard(state);
+            if (secondEdition) {
+                const format = document.querySelector('.share-settings [data-format][aria-pressed="true"]').dataset.format;
+                const palette = document.querySelector('.share-settings [data-palette][aria-pressed="true"]').dataset.palette;
+                const answers = dimensions.map(({id}) => ({id, code: Scoring.code(id, userAnswers[id])}));
+                drawSharePortrait(shareCanvas, state, answers, format, palette);
+                state.filename = state.filename.replace('.png', '-' + format + '-' + palette + '.png');
+            } else {
+                drawShareCard(state);
+            }
             shareCanvas.hidden = false;
             downloadButton.disabled = false;
         } catch {
@@ -89,6 +100,15 @@ function updateSharing(groups, view, selected) {
         }
     }
     shareSelection.onchange = refresh;
+    for (const button of document.querySelectorAll('.share-settings button')) {
+        button.onclick = () => {
+            if (button.getAttribute('aria-pressed') === 'true') return;
+            for (const choice of button.parentElement.children) {
+                choice.setAttribute('aria-pressed', String(choice === button));
+            }
+            refresh();
+        };
+    }
     refresh();
 }
 

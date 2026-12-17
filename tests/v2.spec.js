@@ -73,6 +73,66 @@ test('one v2 quiz keeps selections, order and progress independent of optional h
     await checkRelationColumn(page, '#result-breakdown', 11);
 });
 
+test('v2 share colors and formats change the PNG independently of the page and text', async ({page}) => {
+    await page.setViewportSize({width: 320, height: 820});
+    await page.goto('/v2/quiz.html');
+    await page.locator('#participation input').uncheck();
+    await page.locator('#skip-commitment-btn').click();
+    await answerQuiz(page, systems.find(s => s.id === 'nahua-process-metaphysics').profile);
+    const canvas = page.locator('#share-banner');
+    const text = await page.locator('#share-text').innerText();
+    const theme = await page.locator('html').getAttribute('class');
+    const snapshot = () => canvas.evaluate(c => ({
+        size: [c.width, c.height],
+        light: c.getContext('2d').getImageData(0, 0, 1, 1).data[0] > 200,
+        pageWidth: document.documentElement.scrollWidth,
+    }));
+    await expect(canvas).toBeVisible();
+    expect(await snapshot()).toEqual({size: [1200, 1500], light: false, pageWidth: 320});
+    for (const [palette, format] of [['light', 'portrait'], ['light', 'story'], ['dark', 'story']]) {
+        await page.locator('[data-palette="' + palette + '"]').click();
+        await page.locator('[data-format="' + format + '"]').click();
+        expect(await snapshot()).toEqual({
+            size: format === 'story' ? [1080, 1920] : [1200, 1500], light: palette === 'light', pageWidth: 320,
+        });
+        await expect(page.locator('#share-text')).toHaveText(text);
+        expect(await page.locator('html').getAttribute('class')).toBe(theme);
+    }
+    await page.locator('[data-palette="light"]').click();
+    const pending = page.waitForEvent('download');
+    await page.locator('#share-download').click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toMatch(/story-light\.png$/);
+    const bytes = await require('node:fs/promises').readFile(await download.path());
+    expect(bytes.toString('base64')).toBe(await canvas.evaluate(c => c.toDataURL().split(',')[1]));
+});
+
+test('share stars stay on the guide’s upright corners around all eleven petals', async ({page}) => {
+    await page.goto('/v2/quiz.html');
+    await expect(page.locator('#skip-commitment-btn')).toBeVisible();
+    const mismatches = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const result = {title: 'Huayan', summary: 'A sample result.', pct: 88, role: 'closest'};
+        const errors = [];
+        for (const code of Object.keys(positionCorners)) {
+            const answers = dimensions.map(({id}) => ({id, code}));
+            drawSharePortrait(canvas, result, answers, 'portrait', 'dark');
+            // Read the bright center of the star at the expected corner of each square.
+            const [dx, dy] = positionCorners[code].map(p => (p - 20) * 39 / 15);
+            answers.forEach(({id}, i) => {
+                const angle = i * 2 * Math.PI / answers.length;
+                const x = 600 + 1.59 * (184 * Math.sin(angle) + dx);
+                const y = 719 + 1.59 * (-184 * Math.cos(angle) + dy);
+                const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+                if (r < 248 || g < 245 || b > 226) errors.push({id, code});
+            });
+        }
+        return errors;
+    });
+    expect(mismatches).toEqual([]);
+});
+
 test('v2 handles all nine leaders on a narrow screen', async ({page}) => {
     await page.setViewportSize({width:320, height:820});
     await page.goto('/v2/quiz.html');
@@ -94,6 +154,13 @@ test('v2 handles all nine leaders on a narrow screen', async ({page}) => {
     await expect(marked).toHaveText(['Ontology', 'Unity', 'Manifestation']);
     await expect(page.locator('#result-name')).toHaveText(await choices.last().textContent());
     await expect(page.locator('#share-text')).toContainText('9 systems tied');
+    await page.locator('[data-palette="light"]').click();
+    await expect(page.locator('#share-banner')).toBeVisible();
+    await expect(page.locator('#share-text')).toContainText('9 systems tied');
+    await page.locator('#share-selected').check();
+    await page.locator('[data-format="story"]').click();
+    await expect(page.locator('#share-text')).toContainText('One of 9 tied');
+    await expect(page.locator('[data-palette="light"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#result-breakdown .reason')).toHaveCount(11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     // The last leader (Yogacara) has no opposite answer in this tie.

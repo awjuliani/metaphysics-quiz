@@ -8,7 +8,7 @@ const files = [
     'index.html', 'quiz.html', 'improve.html', 'dimensions.html', 'explore.html',
     'map.html', 'compare.html', 'contribute.html', 'orbit.svg', 'css/style.css', 'css/v2.css',
     'js/theme.js', 'js/emanation.js', 'js/data-loader.js', 'js/catalogue.js', 'js/scoring-v2.js',
-    'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
+    'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/share-portrait.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
     'data/v2/explanations.json', 'data/v2/cornerstones.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
     'llm_results.html', 'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
