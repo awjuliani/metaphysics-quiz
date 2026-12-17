@@ -37,6 +37,7 @@ class StudyTests(unittest.TestCase):
         plan = planner.plan(spec)
         self.assertEqual(plan["conditions"]["revised"]["protocol"], "revised-2")
         self.assertEqual(plan["totalRequests"], 40)
+        self.assertEqual(plan["planHash"], "68dad27a91a4c3b5255bd0ca37da87c00c382c766e0b14ca2c50dfb5630c251b")
         old = planner.plan(config("v2/pilot"))
         self.assertEqual(old["planHash"], "4bbf8662dfe97f58a89a08e0955729115dc5ff534d0527fb6d6abb2f101e1900")
         self.assertEqual(plan["catalogue"], "v2-44-nahua")
@@ -48,6 +49,8 @@ class StudyTests(unittest.TestCase):
                 "nahua-process-metaphysics" if key == "zero-ontology" else key
                 for key in original["order"]["direct"]])
         dims, systems, ids, _ = planner.catalogue("v2")
+        public_dims = load_json(ROOT / "data/v2/dimensions.json")
+        public_systems = load_json(ROOT / "data/v2/systems.json")
         self.assertEqual((len(dims), len(systems), ids["Thomism"]), (11, 44, "classical-theism"))
         for run in plan["schedule"]:
             direct, quiz = run["requests"]
@@ -57,11 +60,13 @@ class StudyTests(unittest.TestCase):
             self.assertEqual([ids[n] for n in names], run["order"]["direct"])
             prompt = quiz["messages"][1]["content"]
             self.assertEqual(len(quiz["answerKey"]), 11)
-            for dim in dims:
+            self.assertTrue(all(s["summary"] not in direct["messages"][0]["content"] for s in public_systems))
+            for dim in public_dims:
                 self.assertIn(dim["question"], prompt)
                 self.assertNotIn(dim["help"], prompt)
                 for option in dim["options"]:
                     self.assertIn(option["label"], prompt)
+                    self.assertNotIn(option["example"], prompt)
             answers = systems[0]["profile"]
             self.assertEqual(protocol.decode_answers(response(quiz, answers), quiz["answerKey"]), answers)
         for dim in dims:

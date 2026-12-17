@@ -62,14 +62,14 @@ def digest(value):
 def catalogue(edition="v1", *, original=False):
     if edition == "v2":
         # Reproduce the original plan hash, including the paths used at collection.
-        frozen = ROOT / "studies/v2/original"
-        source = frozen if original else ROOT / "data/v2"
-        questions = ROOT / "data/v2/dimensions.json"
+        study = ROOT / "studies/v2"
+        source = study / ("original" if original else "frozen")
+        questions = study / "frozen/dimensions.json"
         inputs = {"data/v2/dimensions.json": hashlib.sha256(questions.read_bytes()).hexdigest(),
                   "data/v2/systems.json": hashlib.sha256((source / "systems.json").read_bytes()).hexdigest()}
         if not original:
-            inputs["data/v2/cornerstones.json"] = hashlib.sha256((source / "cornerstones.json").read_bytes()).hexdigest()
-        if inputs != scoring.load_json((frozen if original else ROOT / "studies/v2") / "inputs.json"):
+            inputs["data/v2/cornerstones.json"] = hashlib.sha256((ROOT / "data/v2/cornerstones.json").read_bytes()).hexdigest()
+        if inputs != scoring.load_json((source if original else study) / "inputs.json"):
             raise ValueError("Second-edition inputs changed since the protocol was frozen")
         dimensions = scoring.load_json(questions)
         systems = scoring.load_json(source / "systems.json")

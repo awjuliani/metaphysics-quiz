@@ -6,6 +6,8 @@ The [second-edition preview](http://127.0.0.1:8768/v2/llm_results.html) reads 26
 
 Use the [revised reflective prompts](../../scripts/ai_protocol.py) with the [approved eleven questions](../../data/v2/dimensions.json) and [44 systems](../../data/v2/systems.json). The [planner](../../scripts/plan_study.py) checks the [input digests](../../studies/v2/inputs.json). Use edition `v2`, protocol `revised-2`, catalog `v2-44-nahua`, scoring `v2-cornerstones` and seed `v2-matched-orders`. Omitting the edition still produces the original v1 plan.
 
+The [v2.1 editorial update](audit-2.1.md) changed examples and short summaries for readers. Study plans use the [frozen questionnaire](../../studies/v2/frozen/dimensions.json) and the [frozen Nahua catalog](../../studies/v2/frozen/systems.json) or [original catalog](../../studies/v2/original/systems.json). Input keys retain their historical paths so the same study produces the same plan hash. The public report checks that only answer examples and short summaries differ between the site and the frozen Nahua edition. Cornerstones remain pinned separately.
+
 Each model gets the same 20 rounds. Each round contains two independent requests with no shared history.
 
 1. The direct request presents all 44 names from the study’s own catalog in shuffled order. Ask for one exact name and a short explanation. No example, book, classification or quiz score is shown.

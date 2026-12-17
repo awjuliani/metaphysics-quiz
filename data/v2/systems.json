@@ -2,7 +2,7 @@
   {
     "id": "abhidharma",
     "name": "Abhidharma",
-    "summary": "This Buddhist approach analyzes experience into basic elements that arise and pass away as conditions change.",
+    "summary": "In Theravāda Buddhism, the elements of ordinary experience arise and pass away. Nibbāna lies outside that cycle.",
     "description": "Abhidharma is a family of Buddhist traditions that analyze experience into basic factors. In the Theravāda account, consciousness, mental factors such as attention, and material phenomena all arise and pass away as conditions change. A fourth category stands apart. It contains only nibbāna, the unconditioned freedom from suffering.",
     "primary_source": "Abhidhammattha Sangaha",
     "aliases": [],
@@ -107,7 +107,7 @@
   {
     "id": "asharism-occasionalism",
     "name": "Ash’arite Occasionalism",
-    "summary": "On this reading, God directly brings about each event, even the burning of cotton when it touches fire.",
+    "summary": "When fire touches cotton, God directly causes the burning. On this reading, God brings about every event this way.",
     "description": "When fire touches dry cotton, what makes the cotton burn? On a strong occasionalist reading of the Islamic school founded by al-Ashʿarī, God creates the burning each time fire meets cotton. The regularity we observe reflects divine custom. Al-Ghazālī famously used this example to question whether the connection is necessary. Scholars debate how fully he endorsed occasionalism.",
     "primary_source": "The Incoherence of the Philosophers by Al-Ghazali",
     "aliases": [],
@@ -128,7 +128,7 @@
   {
     "id": "avicennism",
     "name": "Avicennism",
-    "summary": "Avicenna traces the existence of things that need a cause back to a being whose very nature requires it to exist.",
+    "summary": "For Avicenna, everything that needs a cause ultimately depends on a being that must exist by its own nature.",
     "description": "Avicenna asks us to distinguish what a thing is from the fact that it exists. You can understand what a horse is without knowing whether any horses exist. Most things need a cause to account for their existence. Avicenna traces this dependence to a being whose very nature requires it to exist.",
     "primary_source": "Avicenna, The Metaphysics of The Healing, especially books I, VIII and IX",
     "aliases": [],
@@ -191,7 +191,7 @@
   {
     "id": "taoism",
     "name": "Classical Daoism",
-    "summary": "The Dao, or Way, is the source of all things. Living well means working with the natural tendencies of a situation.",
+    "summary": "In the Dao De Jing, the Way gives life to all things and lets them develop without forcing their course.",
     "description": "In the Dao De Jing, the Dao (the Way) is the elusive source of the many things in the world. The text draws lessons from water, which yields to obstacles yet wears away stone. It invites us to practice wu wei, a way of acting that works with the tendencies of a situation without forcing an outcome.",
     "primary_source": "Tao Te Ching by Laozi",
     "aliases": [],
@@ -233,7 +233,7 @@
   {
     "id": "dialectical-materialism",
     "name": "Dialectical Materialism",
-    "summary": "Thought arises from material life. Tensions within nature and society drive change.",
+    "summary": "For Engels, thought arises from material life. Tensions within nature and society drive change.",
     "description": "In Friedrich Engels’s account, nature exists independently of our thoughts, and thinking itself arises from material life. Nature and society change through tensions within them. Gradual changes can also produce a sudden change in kind, as when heating water brings it to a boil. Engels applies this way of understanding change to both natural processes and human history.",
     "primary_source": "Anti-Dühring by Friedrich Engels, Part I (Philosophy)",
     "aliases": [],
@@ -338,7 +338,7 @@
   {
     "id": "gnosticism",
     "name": "Gnosticism",
-    "summary": "In the Secret Book of John, freedom begins when we recognize a divine origin beyond the creator of this world.",
+    "summary": "In the Secret Book of John, freedom begins when we recognize a divine light in us that comes from beyond this world’s maker.",
     "description": "Gnosticism is a modern label for several ancient religious movements. In the Secret Book of John, a lesser creator called the Demiurge mistakes himself for the highest God. Human beings carry a divine light whose origin lies beyond the world he made. Liberation begins with gnosis, a recognition of who we are and where we come from.",
     "primary_source": "The Nag Hammadi Scriptures",
     "aliases": [],
@@ -380,7 +380,7 @@
   {
     "id": "hermeticism",
     "name": "Hermeticism",
-    "summary": "A divine Mind gives rise to the cosmos. Through self-knowledge, people can rediscover their divine origin.",
+    "summary": "In the Poimandres, divine Mind gives rise to the cosmos. Through self-knowledge we can return to our divine source.",
     "description": "In the Poimandres, the opening treatise of the Corpus Hermeticum, a divine Mind of light and life reveals how the cosmos came to be. Through its Word and a second, creative Mind, the heavens and the natural world take form. Human beings share in divine life while inhabiting mortal bodies. Through self-knowledge they can return to their divine origin.",
     "primary_source": "Poimandres, Corpus Hermeticum I, translated by Brian P. Copenhaver in Hermetica",
     "aliases": [],
@@ -401,7 +401,7 @@
   {
     "id": "huayan",
     "name": "Huayan",
-    "summary": "Each thing depends on every other thing, like a jewel in a net that reflects all the others.",
+    "summary": "Each thing remains distinct yet depends on all the others, like a jewel reflecting every other jewel in a net.",
     "description": "Imagine a net with a jewel at each crossing. Every jewel reflects all the others, including the reflections in them. In Huayan Buddhism this image, called Indra’s net, illustrates how each thing depends on every other thing while remaining distinct.",
     "primary_source": "Avatamsaka Sutra",
     "aliases": [],
@@ -464,7 +464,7 @@
   {
     "id": "lurianic-kabbalah",
     "name": "Lurianic Kabbalah",
-    "summary": "Divine sparks lie scattered throughout creation. People help repair the world by releasing those sparks.",
+    "summary": "Divine sparks lie scattered in creation. Observing the commandments with spiritual intent helps release them.",
     "description": "In a school of Jewish mysticism taught by Isaac Luria and recorded by Ḥayyim Vital, the Infinite contracts to make room for creation. Some vessels meant to hold divine light shatter, scattering sparks of holiness throughout the world. People participate in cosmic repair (tikkun) by observing the commandments with spiritual intention, helping to release those sparks.",
     "primary_source": "Etz Chaim (Tree of Life) by Chaim Vital",
     "aliases": [],
@@ -485,7 +485,7 @@
   {
     "id": "madhyamaka",
     "name": "Madhyamaka",
-    "summary": "Everything depends on conditions. Nāgārjuna calls this lack of an independent nature “emptiness.”",
+    "summary": "A cart depends on its parts, and each part depends on other things. For Nāgārjuna, this lack of independence is emptiness.",
     "description": "What makes a cart a cart? Its wheels, frame and other parts have to fit together, and we have to recognize a use for it. Nāgārjuna’s Middle Way extends this dependence to everything, including the parts themselves. This lack of an independent nature is what the tradition calls emptiness.",
     "primary_source": "Mulamadhyamakakarika by Nagarjuna",
     "aliases": [],
@@ -527,7 +527,7 @@
   {
     "id": "monadology",
     "name": "Monadology",
-    "summary": "Leibniz called the basic units of reality monads. Each reflects the whole universe from its own point of view.",
+    "summary": "For Leibniz, the basic units of reality are monads. Each mirrors the universe without acting on the others.",
     "description": "Gottfried Wilhelm Leibniz calls the basic units of reality monads. Each reflects the whole universe from its own point of view. How can they agree if they never act directly on one another? Leibniz compares them to clocks that God has set to keep time together.",
     "primary_source": "The Monadology by G.W. Leibniz",
     "aliases": [],
@@ -548,7 +548,7 @@
   {
     "id": "nahua-process-metaphysics",
     "name": "Nahua Process Metaphysics",
-    "summary": "In James Maffie’s reading of Mexica thought, reality is one sacred activity. Opposing forces compete and sustain each other.",
+    "summary": "In James Maffie’s reading of Mexica thought, opposites like birth and death sustain each other in one sacred process.",
     "description": "James Maffie interprets historical Mexica thought through teotl, the sacred activity that continually shapes and reshapes the world. Think of weaving. Threads pull in different directions, yet their tension helps form a single cloth. In much the same way, opposing movements like birth and death depend on each other.",
     "primary_source": "Aztec Philosophy: Understanding a World in Motion by James Maffie",
     "aliases": [
@@ -617,7 +617,7 @@
   {
     "id": "new-materialism",
     "name": "New Materialism",
-    "summary": "For Jane Bennett, matter plays an active role in shaping events, often in concert with human choices.",
+    "summary": "For Jane Bennett, agency can be shared. In a blackout, people, power lines and tree branches all play a part.",
     "description": "Jane Bennett’s vital materialism asks us to look at what things can do. In a power outage, electricity, tree branches, transmission lines and human decisions all help determine what happens. Bennett calls such a shifting combination an assemblage. Agency can be distributed across its members even when only some of them act with conscious intent.",
     "primary_source": "Vibrant Matter by Jane Bennett",
     "aliases": [],
@@ -701,7 +701,7 @@
   {
     "id": "samkhya",
     "name": "Samkhya",
-    "summary": "Thoughts and physical objects belong to a changing nature. Each of us is a distinct awareness that witnesses it.",
+    "summary": "Thoughts change just as bodies do. Each of us is a distinct, unchanging awareness that witnesses those changes.",
     "description": "Classical Samkhya distinguishes many conscious witnesses (purushas) from a shared, changing nature (prakriti). The things we see and the mental processes by which we see them both belong to nature. Even the thought “I am doing this” is one of its activities. Liberation comes from recognizing the difference between these changing processes and the awareness that witnesses them.",
     "primary_source": "The Samkhyakarika by Ishvarakrishna",
     "aliases": [],
@@ -722,7 +722,7 @@
   {
     "id": "sartrean-existentialism",
     "name": "Sartrean Existentialism",
-    "summary": "For Sartre, we can imagine possibilities beyond our present circumstances. Our choices help shape who we become.",
+    "summary": "For Sartre, no divine plan fixes who we must become. We shape ourselves through the choices we make.",
     "description": "A person can imagine a different future and act to bring it about. Jean-Paul Sartre sees this ability to go beyond what already exists as central to consciousness. With no divine plan fixing who we must become, our choices help make us who we are.",
     "primary_source": "Being and Nothingness by Jean-Paul Sartre",
     "aliases": [],
@@ -806,7 +806,7 @@
   {
     "id": "subjective-idealism",
     "name": "Subjective Idealism",
-    "summary": "For Berkeley, things exist by being perceived. A tree remains real when we look away because God perceives it.",
+    "summary": "For Berkeley, a tree consists of what minds perceive. Its continued existence when we look away depends on God.",
     "description": "What happens to a tree when everyone looks away? For George Berkeley, the tree consists of the sights, textures and other sensations a mind perceives. It remains real even when no human sees it because God continues to perceive it.",
     "primary_source": "A Treatise Concerning the Principles of Human Knowledge by George Berkeley",
     "aliases": [],
@@ -850,7 +850,7 @@
   {
     "id": "transcendental-empiricism",
     "name": "Transcendental Empiricism",
-    "summary": "Differences shape what can come into being, much as a temperature difference can set water circulating.",
+    "summary": "For Deleuze, differences help give things their form, as uneven heating gives rise to patterns of swirling water.",
     "description": "Gilles Deleuze asks how distinct things and experiences come into being. Consider a layer of liquid heated from below. A difference in temperature can give rise to an orderly pattern of circulating currents. For Deleuze, the relations that shape what can emerge are real even before a particular pattern forms. He calls this dimension of reality the virtual.",
     "primary_source": "Difference and Repetition by Gilles Deleuze",
     "aliases": [],
@@ -892,7 +892,7 @@
   {
     "id": "yogacara",
     "name": "Yogacara",
-    "summary": "This Buddhist tradition explores how past actions shape perception and how different minds share a world.",
+    "summary": "On this reading, past actions shape perception. Distinct minds can experience a shared world without independent matter.",
     "description": "How can several people experience the same world? On this reading of Yogacara Buddhism, different streams of consciousness can give rise to similar experiences. Past actions leave tendencies, often called seeds, that help shape what each of us perceives.",
     "primary_source": "The Lankavatara Sutra",
     "aliases": [],
@@ -913,7 +913,7 @@
   {
     "id": "zoroastrianism",
     "name": "Zoroastrianism",
-    "summary": "Good and evil are in cosmic conflict. People help truth and order prevail through good thoughts, words and deeds.",
+    "summary": "In later accounts, good will triumph over evil. People help truth prevail through good thoughts, words and deeds.",
     "description": "Zoroastrianism gives human choices a place in a cosmic struggle. In later accounts, Ahura Mazda, the Wise Lord, creates a good world that the destructive spirit Angra Mainyu attacks. People can uphold truth and order through good thoughts, words and deeds. The struggle has an end, when creation is renewed and evil loses its power.",
     "primary_source": "The Avesta",
     "aliases": [],

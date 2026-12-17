@@ -92,14 +92,28 @@ function build(models, series, target = current, rule = ruleFor(target)) {
     return {schema:2, ...scale, commonCatalogue:target, models:[...registry.values()], series:results};
 }
 
+// The study digests cover the complete v2.0 files. Only these two reader-facing
+// fields may differ on the site. Neither appears in the model requests.
+function checkStudyCopy(questions, systems) {
+    const quiz = rows => rows.map(d => ({
+        ...d, options: d.options.map(({example, ...option}) => option),
+    }));
+    const catalog = rows => rows.map(({summary, ...system}) => system);
+    assert.deepEqual(quiz(questions), quiz(require('../studies/v2/frozen/dimensions.json')),
+        'Public questionnaire differs from the frozen study beyond examples');
+    assert.deepEqual(catalog(systems), catalog(require('../studies/v2/frozen/systems.json')),
+        'Public catalog differs from the frozen study beyond summaries');
+}
+
 function published(bundles = readBundles(folder), target = current, rule = ruleFor(target)) {
     for (const [pin, systemFile] of [
         [require('../studies/v2/original/inputs.json'), '../studies/v2/original/systems.json'],
-        [require('../studies/v2/inputs.json'), '../data/v2/systems.json']
+        [require('../studies/v2/inputs.json'), '../studies/v2/frozen/systems.json']
     ]) {
-        assert.equal(hash(fs.readFileSync(require.resolve('../data/v2/dimensions.json'))), pin['data/v2/dimensions.json']);
+        assert.equal(hash(fs.readFileSync(require.resolve('../studies/v2/frozen/dimensions.json'))), pin['data/v2/dimensions.json']);
         assert.equal(hash(fs.readFileSync(require.resolve(systemFile))), pin['data/v2/systems.json']);
     }
+    checkStudyCopy(dimensions, catalogues[current]);
     if (rule === 'cornerstones') {
         assert.equal(hash(fs.readFileSync(require.resolve('../data/v2/cornerstones.json'))),
             require('../studies/v2/inputs.json')['data/v2/cornerstones.json']);
@@ -120,4 +134,4 @@ function originalReport() {
     return published(readBundles(folder).filter(b=>studies.includes(b.study)), original);
 }
 
-module.exports = {analyze, build, published, originalReport, folder};
+module.exports = {analyze, build, published, originalReport, folder, checkStudyCopy};

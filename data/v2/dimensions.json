@@ -11,28 +11,28 @@
         "code": "10",
         "profile_label": "Matter alone",
         "label": "Physical reality alone is fundamental.",
-        "example": "Everything about experience is fully explained by the physical activity of the brain."
+        "example": "A bell sets the air vibrating. Your ears and brain respond. Even the sound as you experience it is part of that physical process."
       },
       {
         "value": "Mind",
         "code": "01",
         "profile_label": "Mind alone",
         "label": "Consciousness alone is fundamental.",
-        "example": "The physical world consists of experiences shared by many minds."
+        "example": "The bell you see, the metal you touch and the tone you hear are all experiences. There’s no material bell apart from consciousness."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both mind and matter",
         "label": "Mind and matter are both fundamental.",
-        "example": "Mind and matter are two distinct kinds of fundamental reality."
+        "example": "A bell sets the air vibrating and you hear a tone. The physical vibration and the conscious experience belong to two equally fundamental sides of reality."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither mind nor matter",
         "label": "Reality goes deeper than the mind–matter divide.",
-        "example": "The same underlying reality can appear as a thought or as a physical event."
+        "example": "Think of a bell’s vibration and your experience of hearing it as two branches of a tree. The trunk they grow from is itself neither mental nor physical."
       }
     ]
   },
@@ -48,14 +48,14 @@
         "code": "10",
         "profile_label": "One undivided reality",
         "label": "Reality is one. Divisions are only apparent.",
-        "example": "There is one seamless reality. We draw the dividing lines in our minds."
+        "example": "Imagine all of reality as an ocean. Only the ocean itself is real. The dividing line between one wave and the next exists only in our minds."
       },
       {
         "value": "Many",
         "code": "01",
         "profile_label": "Many distinct things",
         "label": "Distinct things are real. Their unity is only apparent.",
-        "example": "The universe is a name for all the individual objects there are."
+        "example": "Imagine all of reality as waves. Each wave is real in its own right. “The ocean” is just our name for all of them together."
       },
       {
         "value": "Both",
@@ -69,7 +69,7 @@
         "code": "00",
         "profile_label": "Neither one nor many",
         "label": "Reality goes beyond the distinction between one and many.",
-        "example": "To count things, we have to decide where they begin and end. Even calling everything one whole depends on how we draw those boundaries."
+        "example": "Where does a wave end? Where does the ocean end and the mist begin? Both “many waves” and “one ocean” depend on boundaries we draw."
       }
     ]
   },
@@ -85,7 +85,7 @@
         "code": "10",
         "profile_label": "Things are fundamental",
         "label": "Things are fundamental. Relationships depend on them.",
-        "example": "Particles have their own natures. Every relationship follows from those natures."
+        "example": "You and a friend each have a height. Once you know both heights, you already know who’s taller."
       },
       {
         "value": "Relations",
@@ -93,21 +93,21 @@
         "short_label": "Relationships",
         "profile_label": "Relationships are fundamental",
         "label": "Relationships are fundamental. Things depend on them.",
-        "example": "A thing is like a point in a network, defined entirely by its connections."
+        "example": "You can become a grandparent while you sleep. All it takes is for your child to have a baby."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both things and relationships",
         "label": "Things and relationships are both fundamental.",
-        "example": "Objects have qualities of their own, and some connections are just as fundamental as those qualities."
+        "example": "Two friends each have a personality of their own. Their friendship is just as real, and it belongs to the two of them together."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither things nor relationships",
         "label": "Things and relationships are patterns. Neither is fundamental.",
-        "example": "An underlying activity gives rise to both the things we pick out and their connections."
+        "example": "In a shadow play, two figures on a wall shake hands. Both the figures and their handshake come from the play of light and shadow."
       }
     ]
   },
@@ -123,28 +123,28 @@
         "code": "10",
         "profile_label": "The world stands on its own",
         "label": "The world as a whole, seen and unseen, stands on its own.",
-        "example": "Trees consist of cells, cells of molecules, and so on. The world as a whole stands on its own."
+        "example": "A tree depends on water, soil and sunlight. All these dependencies are within the world. The world as a whole needs nothing to keep it in existence."
       },
       {
         "value": "Ground",
         "code": "01",
         "profile_label": "Only the ground is real",
         "label": "Only the foundation is real. The world is an appearance.",
-        "example": "The world is like a dream. Only the dreamer is ultimately real."
+        "example": "In a dream, you climb a tree and feel the rough bark under your hands. The whole world is like that tree. Only the dreamer is ultimately real."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both world and ground are real",
         "label": "The world is real and depends on a deeper foundation.",
-        "example": "A tree is real, yet it depends on a creator to keep it in existence."
+        "example": "Think of a note held by a singer. The sound is real and depends on the singer sustaining it. Imagine the whole world depending on a deeper source that way."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither world nor ground stands alone",
         "label": "Everything depends on further conditions. There is no final foundation.",
-        "example": "Whatever seems to explain the world depends in turn on further conditions. Nothing stands on its own."
+        "example": "Imagine finding what sustains the whole world, then discovering that it too needs support. However far you go, you never reach anything that stands on its own."
       }
     ]
   },
@@ -160,28 +160,28 @@
         "code": "10",
         "profile_label": "Permanence alone",
         "label": "Reality is unchanging. Change is only apparent.",
-        "example": "Behind all visible motion, what exists is unchanging."
+        "example": "The moon seems to ripple on the river, yet the moon itself stays round. All change is like that."
       },
       {
         "value": "Becoming",
         "code": "01",
         "profile_label": "Change alone",
         "label": "Everything changes. Stability is a passing pattern.",
-        "example": "A river keeps its shape for a while even as the water flows through it."
+        "example": "The riverbanks look fixed beside the flowing water. They’re changing too, just more slowly."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both permanence and change",
         "label": "Permanence and change are both fundamental.",
-        "example": "The laws of nature stay the same while the world they describe changes."
+        "example": "The river rises and falls. The laws governing its flow stay the same. Both are fundamental."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither permanence nor change",
         "label": "Neither permanence nor change describes reality at its deepest.",
-        "example": "If time itself only appears to pass, speaking of change or of staying the same may make no sense at the deepest level."
+        "example": "To say whether the river changed or stayed the same, we compare yesterday with today. At the deepest level, there’s no before or after."
       }
     ]
   },
@@ -197,28 +197,28 @@
         "code": "10",
         "profile_label": "Everything is necessary",
         "label": "Every fact about reality had to be as it is.",
-        "example": "Even the exact path of a falling leaf was inevitable."
+        "example": "A leaf lands on this exact spot. Nothing could have been different, from the laws of motion to the gust of wind that carried it here."
       },
       {
         "value": "Contingency",
         "code": "01",
         "profile_label": "Everything is contingent",
         "label": "Pick any fact about reality. It could have been different.",
-        "example": "Even the laws of nature could have been different, just as today’s weather could have been different."
+        "example": "A leaf could have landed elsewhere. Pick any fact behind its fall, even the strength of gravity or the laws of motion. That fact too could have been different."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both necessity and contingency",
         "label": "Some facts had to be as they are. Others could have been different.",
-        "example": "The laws of nature had to be as they are, but the universe could have started out differently."
+        "example": "The laws of motion had to be as they are. But a gust of wind could have carried a falling leaf to a different spot."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither necessity nor contingency",
         "label": "Reality simply is. We add the “must” and “could.”",
-        "example": "We can imagine a different past. Calling the actual past inevitable or just one possibility adds our own way of thinking to what happened."
+        "example": "A leaf lands here. We can imagine it landing elsewhere or tell a story in which it had to land here. The “could” and “must” are ours."
       }
     ]
   },
@@ -243,21 +243,21 @@
         "short_label": "Inner purpose",
         "profile_label": "Inner purpose alone",
         "label": "Purpose comes entirely from within things themselves.",
-        "example": "A living thing grows toward its mature form by its own nature."
+        "example": "An acorn has a goal of its own simply by being an acorn. It grows toward becoming an oak without any mind setting that goal."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both guiding intention and inner purpose",
         "label": "Purpose comes both from a guiding intention and from within things themselves.",
-        "example": "A creator gives an acorn the inner drive to grow into an oak."
+        "example": "A guiding mind intends the acorn to become an oak and gives it a nature that directs it toward that very goal from within."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither guiding intention nor inner purpose",
         "label": "Natural processes unfold without any purpose.",
-        "example": "Events follow causes without aiming at a result."
+        "example": "Water and warmth set off changes in an acorn’s cells. An oak can grow this way without any guiding mind or goal built into the acorn."
       }
     ]
   },
@@ -273,28 +273,28 @@
         "code": "10",
         "profile_label": "Only within the world",
         "label": "The divine exists entirely within the world.",
-        "example": "The gods live within the world and nothing divine lies beyond it."
+        "example": "Imagine the sun itself is a god. All the other gods, too, are part of the world, and nothing divine lies beyond it."
       },
       {
         "value": "Beyond",
         "code": "01",
         "profile_label": "Only beyond the world",
         "label": "The divine exists entirely beyond the world.",
-        "example": "A creator exists entirely apart from the world."
+        "example": "Imagine that only the maker of the world is divine. The sun is a sign of the maker’s work, while the maker remains entirely beyond the world."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both within and beyond the world",
         "label": "The divine exists both within and beyond the world.",
-        "example": "The world itself is divine, and so is its source beyond it."
+        "example": "Imagine a divine presence that shines through the sun and fills the whole world. Even the whole world cannot contain it."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither within nor beyond the world",
         "label": "There are no gods or divine principles.",
-        "example": "The world can contain conscious beings without anything in it or beyond it being divine."
+        "example": "The sun can fill us with awe. That feeling is ours. There’s nothing divine in the sun, anywhere else in the world or beyond it."
       }
     ]
   },
@@ -310,28 +310,28 @@
         "code": "10",
         "profile_label": "A personal basis",
         "label": "One or more beings capable of intention underlie reality.",
-        "example": "Reality is rooted in a creator who acts deliberately."
+        "example": "Imagine tracing everything back to a single mind. It could choose to act for a reason, even if we never knew what that reason was."
       },
       {
         "value": "Impersonal",
         "code": "01",
         "profile_label": "An impersonal basis",
         "label": "Its basis is impersonal, like a force or process.",
-        "example": "The deepest reality is an impersonal order that governs the world."
+        "example": "Imagine that everything grows out of a force like gravity. It can shape a whole universe without ever deciding to do anything."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both personal and impersonal",
         "label": "Personal and impersonal aspects are both fundamental.",
-        "example": "A divine mind and an impersonal force are equally fundamental to the universe."
+        "example": "Imagine that minds capable of choice and a force like gravity are equally fundamental. The minds can make decisions. The force acts without choosing."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither personal nor impersonal",
         "label": "The distinction between “someone” and “something” breaks down.",
-        "example": "What is deepest exceeds any description as either a person or an impersonal principle."
+        "example": "Is the number seven awake or asleep? Neither description fits. Imagine that calling the source of reality personal or impersonal makes the same kind of mistake."
       }
     ]
   },
@@ -347,28 +347,28 @@
         "code": "10",
         "profile_label": "The foundation alone",
         "label": "Only reality’s foundation is inherently good.",
-        "example": "A perfectly good source could give rise to a world with a flawed arrangement."
+        "example": "Imagine a perfectly good source sustaining a world where each creature lives at another’s expense. The source is good in itself, but the way the world fits together isn’t."
       },
       {
         "value": "Order",
         "code": "01",
         "profile_label": "The overall order alone",
         "label": "Only reality’s overall order is inherently good.",
-        "example": "The parts of the world have no goodness of their own, yet together they form a world in which living things can flourish."
+        "example": "Imagine a world built from elements as neutral as water and stone. The way they fit together in cycles of growth and renewal is itself good."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both foundation and order",
         "label": "Reality’s foundation and its overall order are both inherently good.",
-        "example": "A good source expresses its goodness in the way the whole world fits together."
+        "example": "Imagine a good source that gives life to the world. The way each generation sustains the next is part of a larger order that’s also good in itself."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither foundation nor order",
         "label": "Neither reality’s foundation nor its overall order is inherently good.",
-        "example": "The world can follow regular patterns while goodness arises only in the lives of particular beings."
+        "example": "Relieving someone’s pain is good. There can be many such moments in a world whose underlying nature and overall arrangement have no goodness of their own."
       }
     ]
   },
@@ -384,28 +384,28 @@
         "code": "10",
         "profile_label": "Harmony is fundamental",
         "label": "Things are fundamentally in accord with one another.",
-        "example": "Living things sometimes compete, yet their interdependence runs deeper than their rivalry."
+        "example": "A bow’s parts work together so well that even their opposing pulls serve the whole. Imagine that every conflict in reality expresses a deeper harmony."
       },
       {
         "value": "Conflict",
         "code": "01",
         "profile_label": "Conflict is fundamental",
         "label": "Things are fundamentally in opposition to one another.",
-        "example": "Every balance of forces is a temporary outcome of a more fundamental struggle."
+        "example": "A bow holds its shape because wood and string pull against each other. In reality too, every balance is a temporary outcome of opposing forces."
       },
       {
         "value": "Both",
         "code": "11",
         "profile_label": "Both harmony and conflict",
         "label": "Harmony and conflict are both fundamental to reality.",
-        "example": "The opposing pulls on a bowstring are part of what lets the bow work as a whole."
+        "example": "The wood and string of a bow pull against each other and hold each other in place. Imagine that throughout reality, tension and mutual support are equally fundamental."
       },
       {
         "value": "Neither",
         "code": "00",
         "profile_label": "Neither harmony nor conflict",
         "label": "Neither harmony nor conflict is fundamental.",
-        "example": "A completely undivided reality has no separate parts that could agree or clash."
+        "example": "String a bow and you get both tension and balance. Unstring it and both disappear. Imagine that harmony and conflict arise only in particular arrangements like this."
       }
     ]
   }

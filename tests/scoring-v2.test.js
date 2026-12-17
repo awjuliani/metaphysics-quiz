@@ -57,7 +57,7 @@ test('all 484 notes match the approved placements and detect stale or missing co
     validateNotes(notes);
     const draft = manuscript();
     for (const s of systems) {
-        assert(s.description.trim() && s.primary_source.trim());
+        assert(s.summary.trim() && s.description.trim() && s.primary_source.trim());
         for (const {why} of Object.values(notes[s.id])) assert(draft.includes(why));
     }
     const copy = structuredClone(notes);

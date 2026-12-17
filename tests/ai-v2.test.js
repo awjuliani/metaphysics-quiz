@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {analyze, published} = require('../scripts/ai-v2');
+const {analyze, published, checkStudyCopy} = require('../scripts/ai-v2');
 const {review, prepare} = require('../scripts/ai-review');
 const {publicReport} = require('../scripts/ai-publication');
 const {example} = require('../scripts/preview-ai-v2');
@@ -10,6 +10,19 @@ const dimensions = require('../data/v2/dimensions.json');
 const systems = require('../data/v2/systems.json');
 const scoring = require('../js/scoring-v2')(dimensions);
 const demo = example();
+
+test('only reader examples and short summaries may differ from the frozen v2 study', () => {
+    const questions = structuredClone(dimensions);
+    const catalog = structuredClone(systems);
+    questions[0].options[0].example = 'Another illustration.';
+    catalog[0].summary = 'A different introduction.';
+    checkStudyCopy(questions, catalog);
+
+    questions[0].options[0].label += ' Changed answer.';
+    assert.throws(() => checkStudyCopy(questions, systems), /questionnaire/);
+    catalog[0].profile.ontology = 'Matter';
+    assert.throws(() => checkStudyCopy(dimensions, catalog), /catalog/);
+});
 
 test('the second-edition study files reproduce the reviewed sample offline', () => {
     const report = published();
