@@ -129,9 +129,9 @@ function published(bundles = readBundles(folder), target = current, rule = ruleF
     return report;
 }
 
-function originalReport() {
+function originalReport(target = original) {
     const studies = require('../studies/v2/original/studies.json');
-    return published(readBundles(folder).filter(b=>studies.includes(b.study)), original);
+    return published(readBundles(folder).filter(b=>studies.includes(b.study)), target, 'equal');
 }
 
 module.exports = {analyze, build, published, originalReport, folder, checkStudyCopy};

@@ -1,0 +1,15 @@
+{
+  "edition": "v2",
+  "study": "v2-gpt-6.3-astra-1",
+  "base": "revised",
+  "seed": "v2-matched-orders",
+  "replicates": 20,
+  "models": [
+    {
+      "version": "gpt-6.3-astra",
+      "model": "openai/gpt-6.3-astra",
+      "revision": null
+    }
+  ],
+  "experiments": []
+}

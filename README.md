@@ -61,7 +61,7 @@ In the v2 quiz, **Share image** and **Download image** use the same locally rend
 
 The [homepage link preview](v2/social-preview.jpg) is a separate, public image. To refresh it after a design change, run `node scripts/social-preview.js` with Playwright Chromium installed. Review and commit the rendered JPEG alongside any updates to [the social metadata](v2/social-meta.html).
 
-The [local AI perspectives preview](http://127.0.0.1:8768/v2/llm_results.html) rebuilds results for 27 model versions from the checked-in studies without an API key. See the [v2 protocol and results](docs/review-2026/ai-2.0.md) for coverage, exclusions and offline review. The original study instructions below still apply to the first edition.
+The [local AI perspectives preview](http://127.0.0.1:8768/v2/llm_results.html) rebuilds results for 30 model versions from the checked-in studies without an API key. See the [v2 protocol and results](docs/review-2026/ai-2.0.md) for coverage, exclusions and offline review. The original study instructions below still apply to the first edition.
 
 ## Plan an AI study offline
 

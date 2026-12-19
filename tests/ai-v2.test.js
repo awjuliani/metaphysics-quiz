@@ -27,12 +27,12 @@ test('only reader examples and short summaries may differ from the frozen v2 stu
 test('the second-edition study files reproduce the reviewed sample offline', () => {
     const report = published();
     const runs = report.series.flatMap(s => s.runs);
-    assert.equal(report.models.length, 27);
+    assert.equal(report.models.length, 30);
     assert.equal(new Set(report.models.map(m => m.family)).size, 7);
-    assert.equal(runs.length, 540);
-    assert.equal(runs.filter(r => r.answers).length, 535);
-    assert.equal(runs.filter(r => r.direct.status === 'valid').length, 531);
-    assert.equal(runs.filter(r => r.direct.explanation).length, 531);
+    assert.equal(runs.length, 600);
+    assert.equal(runs.filter(r => r.answers).length, 595);
+    assert.equal(runs.filter(r => r.direct.status === 'valid').length, 591);
+    assert.equal(runs.filter(r => r.direct.explanation).length, 591);
     for (const s of report.series) {
         assert.equal(s.origin, 'recorded');
         assert.equal(s.summary.validQuizzes, s.runs.filter(r => r.common).length);
@@ -179,7 +179,7 @@ test('Nahua receives quiz scores without inventing direct choices on the origina
     const matcher = scoring.forQuiz(systems, require('../data/v2/cornerstones.json'));
     assert.equal(report.scoring,'v2-cornerstones');
     assert.equal(archived.scoring,'v2-hamming');
-    assert.equal(report.series.reduce((n,s)=>n+s.summary.common.tiedRuns,0),71);
+    assert.equal(report.series.reduce((n,s)=>n+s.summary.common.tiedRuns,0),72);
     const nahua = systems.find(s=>s.id==='nahua-process-metaphysics');
     global.Catalogue = require('../js/catalogue');
     Catalogue.useSecondEdition(systems);

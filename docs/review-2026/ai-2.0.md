@@ -1,6 +1,6 @@
 # AI perspectives · Second edition
 
-The [second-edition preview](http://127.0.0.1:8768/v2/llm_results.html) reads 26 local study bundles covering 27 model versions in seven families. The [v2 manifest](../../studies/v2/published/manifest.json) records the SHA-256 digest of each bundle. The [first-edition archive](http://127.0.0.1:8768/v1/llm_results.html) keeps its original studies, quotations and downloads. A version in both editions has two separate evaluations.
+The [second-edition preview](http://127.0.0.1:8768/v2/llm_results.html) reads 29 local study bundles covering 30 model versions in seven families. The [v2 manifest](../../studies/v2/published/manifest.json) records the SHA-256 digest of each bundle. The [first-edition archive](http://127.0.0.1:8768/v1/llm_results.html) keeps its original studies, quotations and downloads. A version in both editions has two separate evaluations.
 
 ## Protocol
 
@@ -69,14 +69,16 @@ The [pilot](../../studies/v2/pilot.json) paired GPT-5.5 with Claude Opus 4.8. We
 | Claude Opus | 4.1, 4.5, 4.6, 4.7, 4.8, 5, 5.5 |
 | DeepSeek | Chat V3.1, V3.2, V4.1 Flash (1214) |
 | Gemini | 3.1 Pro Preview |
-| GPT | 5, 5.1, 5.2, 5.4, 5.5 |
+| GPT | 5, 5.1, 5.2, 5.4, 5.5, 6 Astra, 6.2 Astra, 6.3 Astra |
 | Grok | 4.20, 4.3, 4.5, 4.6, 4.7 |
 | Mistral | Large 2512 |
 | Qwen | 3.5 Plus (02-15), 3.6 Plus, 3.7 Max, 3.8 Max (0902), 4 Max |
 
+The three Astra studies use the same 20 rounds and quiz order as GPT-5.5. Their separate choice by name used the Nahua catalog. OpenRouter did not list GPT-6.1 Astra at collection time. Only the standard Astra releases with available endpoints are included. All 60 Astra quizzes and 60 direct choices were valid.
+
 Qwen changes from Plus to Max between 3.6 and 3.7. Both the version and product tier changed, so the comparison cannot isolate their effects. Version order follows release chronology. Collection dates describe when the requests ran.
 
-Of 540 scheduled rounds, 535 quizzes and 531 direct choices were valid. The data retains all 540 rounds and the original explanations for all 531 valid choices. We counted the two tasks independently and did not replace incomplete answers.
+Of 600 scheduled rounds, 595 quizzes and 591 direct choices were valid. The data retains all 600 rounds and the original explanations for all 591 valid choices. We counted the two tasks independently and did not replace incomplete answers.
 
 - Opus 4.1 omitted Unity in round 8. Opus 5 used an unexpected key for Character in round 9.
 - Opus 4.7, DeepSeek V3.2 and DeepSeek V4.1 Flash each returned one direct choice outside the exact menu.

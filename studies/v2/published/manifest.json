@@ -102,5 +102,17 @@
   {
     "study": "v2-qwen4-max-1",
     "sha256": "6ac29d6aeb74f9db478986a09317e12a560bcf14ab30e27d076d0e44177d4e38"
+  },
+  {
+    "study": "v2-gpt-6-astra-1",
+    "sha256": "7f1e9f5283bb2aaaf50759ecc9013a46c7e535886ccb0c604e20ffaa035e3539"
+  },
+  {
+    "study": "v2-gpt-6.2-astra-1",
+    "sha256": "6ed98861feb72164510d564f314b4cb01330e877097211adec679514282b16fe"
+  },
+  {
+    "study": "v2-gpt-6.3-astra-1",
+    "sha256": "47d7b2ff87e436e31b542bfa3f276d656eab47681c1c1918c373fa607e66736d"
   }
 ]

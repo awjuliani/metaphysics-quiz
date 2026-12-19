@@ -26,7 +26,7 @@ function contents(file, preview = false) {
     if (file === 'data/ai-v2.json' || file === 'data/ai-v2.csv') {
         if (!aiFiles) {
             const report = require('./ai-v2').published();
-            if (report.simulation || report.models.length !== 27 || report.series.length !== 27 ||
+            if (report.simulation || report.models.length !== 30 || report.series.length !== 30 ||
                 report.scoring !== 'v2-cornerstones') throw Error('Incomplete second-edition studies');
             aiFiles = require('./ai-archive').archiveFiles(report, 'ai-v2');
         }

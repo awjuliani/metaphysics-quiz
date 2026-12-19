@@ -99,11 +99,10 @@ function transition(a, b) {
     return 'partial';
 }
 
-// Pair the same runs on the current catalogue. Direct questions retain the
-// actual menu presented to each model, including the retired Zero Ontology.
+// Reproduce the F3 comparison on its original sample, even as new studies arrive.
 function compareRuns() {
-    const {published, analyze} = require('./ai-v2');
-    const {models, series, commonCatalogue} = published(undefined, undefined, 'equal');
+    const {originalReport, analyze} = require('./ai-v2');
+    const {models, series, commonCatalogue} = originalReport(require('../js/community-v2').catalogue);
     const mask = ids => systems.reduce((n, s, i) => ids.includes(s.id) ? n + flags[i] : n, 0);
     const changes = counts(), replacements = [];
     const rows = new Map(systems.map(({id}) => [id, {id, equal:0, weighted:0, equalSole:0, weightedSole:0}]));

@@ -648,6 +648,47 @@ test('the selected map star and model breakdown use the target system’s trios'
     await checkDimensionIcons(page.locator('.ai-comparison'));
 });
 
+test('GPT lineage fits eight releases and opens the reviewed Astra results', async ({page}) => {
+    const versions = ['5','5.1','5.2','5.4','5.5','6','6.2','6.3'];
+    await page.goto('/v2/llm_results.html?view=history&family=gpt&track=structure');
+    const columns = page.locator('.ai-chart-column');
+    await expect(columns.locator('span')).toHaveText(versions);
+    await expect(page.locator('.ai-chart-version')).toHaveText('GPT-6.3 Astra');
+    await expect(page.locator('.ai-heatmap td a')).toHaveCount(64);
+    await expect(page.locator('.ai-heatmap thead th[scope=col]')).toHaveText(versions);
+    for (const width of [1280,1025,961,769,705,390,320,1024]) {
+        await page.setViewportSize({width,height:850});
+        const phone = width <= 704;
+        await expect(page.locator('.ai-history')).toHaveCount(phone ? 8 : 4);
+        await expect(page.locator('.ai-follow select')).toHaveValue('structure');
+        for (const section of await page.locator('.ai-trend, .ai-follow').all()) {
+            await expect(section.locator('thead a')).toHaveText(
+                versions.map((v,i)=>phone && i>=5 ? v+' Astra' : v));
+            await expect(section.locator('table').first().locator('thead a')).toHaveCount(phone ? 5 : 8);
+        }
+        expect(await page.evaluate(()=>{
+            const cells = document.querySelectorAll('.ai-history td, .ai-matrix-grid, .ai-heatmap a');
+            return [...cells].every(c=>c.scrollWidth<=c.clientWidth+1) &&
+                document.documentElement.scrollWidth===innerWidth;
+        })).toBe(true);
+        if (width > 768) {
+            expect(await columns.evaluateAll(nodes=>{
+                const heads = document.querySelectorAll('.ai-history thead a');
+                const center = e=>e.getBoundingClientRect().x+e.getBoundingClientRect().width/2;
+                return nodes.every((c,i)=>Math.abs(center(c)-center(heads[i]))<1);
+            })).toBe(true);
+        }
+    }
+    await columns.nth(6).click();
+    await expect(page.locator('.ai-chart-version')).toHaveText('GPT-6.2 Astra');
+    await expect(page.locator('.ai-chart-score').first()).toHaveText('95.42%');
+    await page.locator('.ai-heatmap tbody tr').last().locator('a').last().click();
+    await expect(page.locator('#llm-container h2')).toHaveText('GPT-6.3 Astra');
+    await expect(page.locator('.ai-quote .ai-count')).toHaveText('Quote 1 of 20');
+    await page.goto('/v2/llm_results.html?view=families');
+    await expect(page.locator('.ai-across .ai-within[href*="gpt-6.3-astra"]')).toHaveCount(1);
+});
+
 test('the second edition keeps its public language and internal links consistent', async ({page}) => {
     const routes = ['index','quiz','improve','dimensions','explore','compare','map','contribute','leaderboard','llm_results'];
     const ids = new Map(), destinations = new Set();
@@ -659,7 +700,7 @@ test('the second edition keeps its public language and internal links consistent
         if (route === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(44);
         if (route === 'improve') await expect(page.locator('#guide-profile dd')).toHaveCount(11);
         if (route === 'llm_results') {
-            await expect(page.locator('#archive-size')).toHaveText('27 model versions · 535 valid quizzes · 44 systems');
+            await expect(page.locator('#archive-size')).toHaveText('30 model versions · 595 valid quizzes · 44 systems');
             await expect(page.locator('.ai-index-head')).toContainText('Top direct selection');
         }
         const snapshot = await page.evaluate(() => ({

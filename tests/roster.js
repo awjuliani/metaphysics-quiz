@@ -33,7 +33,10 @@ const revised = {
     ],
 };
 function forVersion(version) {
-    if (version.startsWith('2.')) return {models:27, families:7};
+    if (version.startsWith('2.')) {
+        const beforeAstra = ['2.0.0','2.0.1','2.1.0','2.1.1'].includes(version);
+        return {models:beforeAstra ? 27 : 30, families:7};
+    }
     return version === '1.7.0' ? previous : revised;
 }
 

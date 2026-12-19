@@ -596,7 +596,7 @@
             const control = button('', 'ai-chart-column', () => selectVersion(i));
             const scores = series.map(s => byName(s.id) + ' ' + historyValue(entry, 0, s.id));
             control.setAttribute('aria-label', [entry.label, ...scores].join(', '));
-            control.append(el('span', '', versionLabel(entry, group)));
+            control.append(el('span', '', axisLabel(entry, group)));
             control.onpointerenter = e => { if (e.pointerType === 'mouse') selectVersion(i); };
             control.onfocus = () => selectVersion(i);
             controls.append(control);
@@ -604,7 +604,7 @@
         selectVersion(group.length - 1);
         plot.append(controls);
         const chart = el('figure', 'ai-chart', legend, plot);
-        chart.classList.toggle('ai-chart-split', group.length > 7);
+        chart.classList.toggle('ai-chart-split', group.length > desktopColumns);
         chart.setAttribute('aria-label', 'Average similarity by release');
         return chart;
     }
@@ -617,11 +617,18 @@
         return repeats.length === 1 ? name : name + '·' + (repeats.indexOf(entry) + 1);
     }
 
+    // Short numeric axes leave room for eight releases. Readouts, links and
+    // accessible names retain the model tier.
+    function axisLabel(entry, group) {
+        return versionLabel(entry, group).replace(/ Astra$/, '');
+    }
+
     // Match the stacked row layout in ai-results.css on narrow screens.
+    const desktopColumns = 8;
     const narrowHistory = window.matchMedia('(max-width: 44rem)');
     function historyTables(group, title, rowTitle, rows) {
         const tables = document.createDocumentFragment();
-        const limit = narrowHistory.matches ? 5 : 7;
+        const limit = narrowHistory.matches ? 5 : desktopColumns;
         for (let start = 0; start < group.length; start += limit) {
             const columns = group.slice(start, start + limit);
             const table = el('table', 'ai-history');
@@ -631,7 +638,9 @@
             const heads = table.createTHead().insertRow();
             heads.append(el('th', '', rowTitle));
             for (const entry of columns) {
-                const anchor = link(versionLabel(entry, group), url({model: entry.id}), '');
+                const anchor = link(narrowHistory.matches ? versionLabel(entry, group) : axisLabel(entry, group),
+                    url({model: entry.id}), '');
+                anchor.title = entry.label;
                 anchor.setAttribute('aria-label', entry.label);
                 heads.append(el('th', '', anchor));
             }
@@ -727,6 +736,8 @@
 
     function similarityMatrix(group, across = false) {
         const section = el('section', across ? 'ai-matrix ai-across' : 'ai-matrix');
+        const wide = !across && group.length >= 8;
+        section.classList.toggle('ai-matrix-wide', wide);
         const description = el('div', 'ai-matrix-intro');
         if (!across) description.append(el('h3', '', 'Profile similarity'),
             el('p', '', 'Each percentage averages the similarity of two versions’ quiz answers across all pairs of runs.'));
@@ -742,14 +753,14 @@
         header.append(el('th', '', across ? 'Similarity' : el('span', 'sr-only', 'Version')));
         const body = table.createTBody();
         const headings = group.map(entry => {
-            const th = el('th', '', across ? el('span', 'ai-column', short(entry)) : versionLabel(entry, group));
+            const th = el('th', '', across ? el('span', 'ai-column', short(entry)) : axisLabel(entry, group));
             th.scope = 'col';
             header.append(th);
             return th;
         });
         group.forEach((left, i) => {
             const tr = body.insertRow();
-            const row = el('th', '', across ? left.model.label : versionLabel(left, group));
+            const row = el('th', '', across ? left.model.label : axisLabel(left, group));
             if (across) {
                 const suffix = left.model.label.split(short(left)).at(-1).replace(/^-/, '').trim();
                 row.replaceChildren(el('span', 'ai-long', left.model.label),
@@ -769,7 +780,7 @@
                 const text = percent(similarity);
                 const target = same ? url({model: left.id}) : comparisonUrl(left, right);
                 const anchor = link(text, target, same ? 'ai-within' : '');
-                if (across) anchor.replaceChildren(el('span', 'ai-long', text),
+                if (across || wide) anchor.replaceChildren(el('span', 'ai-long', text),
                     el('span', 'ai-compact', Math.round(similarity) + '%'));
                 const subject = same ? 'Within ' + left.label : left.label + ' and ' + right.label;
                 const detail = subject + ' · ' + text + ' across ' + pairs.toLocaleString('en') + ' run pairs';

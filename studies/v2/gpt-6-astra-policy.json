@@ -1,0 +1,13 @@
+{
+  "budgetUsd": 3,
+  "maxAttempts": 2,
+  "maxTokens": 8192,
+  "routes": {
+    "gpt-6-astra": {
+      "provider": "openai",
+      "prompt": 10,
+      "completion": 50,
+      "request": 0
+    }
+  }
+}

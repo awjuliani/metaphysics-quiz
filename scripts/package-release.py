@@ -12,8 +12,8 @@ FIRST_MATCHES = "v1/data/first-matches-v1.json"
 FIRST_MATCHES_SHA256 = "ade61f633133ec4b4ec5ded3bd8001f50f235771b64239ba6bb004b4064b6ae7"
 # Combined and protocol-specific exports from the archive and reviewed studies.
 GENERATED_FILES = {
-    "data/ai-v2.json": "3f2e61fa945a060e4b0eac4437f29807591b0b8fd26e580a982af94c36fcfbb4",
-    "data/ai-v2.csv": "c5fdbb070ae20683bf6c6c92e892f6a26c1825d562334220397bf781ed9d8743",
+    "data/ai-v2.json": "3e8c43becb4aab53a53c5c1d57d073c00551e597e94d256d696403468cb0b43f",
+    "data/ai-v2.csv": "b8daeefbfb91c0b9d7cdf1f12164a34d4c40457e679b7f64e018483bcc316605",
     "data/v2/map.json": "b00d3868537c78e9a6308ef83c34cfc9103b4df65b8c295502d7969b7df780b2",
     "v1/data/ai-v1.9-original.csv": "aae0cdc0e531a8495deb852b4c71b5f89404327d5a11aab3bdc9619ccc2d29ad",
     "v1/data/ai-v1.9-original.json": "20a60795012649d47d90f119225699b5d9c42ea54eff9a5a59c7d946b178c6ed",
