@@ -65,7 +65,8 @@ if (serve) {
     const port = secondEdition ? 8768 : preview ? 8767 : process.argv.includes('--test') ? 8766 : 8765;
     const localBoard = v2 && require('../leaderboard/preview').preview(port);
     const frozen = v2 && readSnapshot();
-    const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv' };
+    const types = { '.svg':'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv',
+        '.txt': 'text/plain', '.xml': 'application/xml' };
     const site = http.createServer((req, res) => {
         const route = req.url.split('?')[0].slice(1);
         if (v2 && /^v2\/(leaderboard|contributions|resolve)$/.test(route)) return localBoard(req, res);

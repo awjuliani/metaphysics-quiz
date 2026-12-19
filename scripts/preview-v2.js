@@ -1,17 +1,17 @@
 // The local preview and public build share the same second-edition templates.
 const release = require('../release.json');
+const search = require('./search');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 let projection, aiFiles;
 const files = [
-    'index.html', 'quiz.html', 'improve.html', 'dimensions.html', 'explore.html',
-    'map.html', 'compare.html', 'contribute.html', 'orbit.svg', 'social-preview.jpg', 'css/style.css', 'css/v2.css',
+    ...search.pages, 'robots.txt', 'sitemap.xml', 'orbit.svg', 'social-preview.jpg', 'css/style.css', 'css/v2.css',
     'js/theme.js', 'js/emanation.js', 'js/data-loader.js', 'js/catalogue.js', 'js/scoring-v2.js',
     'js/utils.js', 'js/quiz.js', 'js/share.js', 'js/share-portrait.js', 'js/guide.js', 'js/explore.js', 'js/compare.js',
     'js/contribute.js', 'js/map.js', 'data/v2/dimensions.json', 'data/v2/systems.json',
-    'data/v2/explanations.json', 'data/v2/cornerstones.json', 'data/v2/map.json', 'leaderboard.html', 'js/leaderboard.js',
-    'llm_results.html', 'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
+    'data/v2/explanations.json', 'data/v2/cornerstones.json', 'data/v2/map.json', 'js/leaderboard.js',
+    'css/ai-results.css', 'js/ai-data.js', 'js/llm_results.js', 'js/perspectives.js',
     'data/ai-v2.json', 'data/ai-v2.csv',
     'js/community-client.js', 'js/community-v2.js'
 ];
@@ -21,6 +21,8 @@ const templates = new Set(['social-preview.jpg', 'js/preview-board.js', 'llm_res
 function contents(file, preview = false) {
     if (!(preview ? previewFiles : files).includes(file)) throw new Error('Unknown second-edition file');
     const version = preview ? '2.0-preview' : release.version;
+    if (file === 'robots.txt') return search.robots;
+    if (file === 'sitemap.xml') return search.sitemap;
     if (file === 'data/ai-v2.json' || file === 'data/ai-v2.csv') {
         if (!aiFiles) {
             const report = require('./ai-v2').published();
@@ -61,8 +63,12 @@ function contents(file, preview = false) {
             .replace('<script src="js/leaderboard.js', '<script src="js/preview-board.js"></script><script src="js/leaderboard.js');
     }
     if (file === 'index.html') {
-        template = template.replace('<meta name="twitter:card" content="summary" />',
+        // Replace the archived homepage's description and social tags with the v2 image tags.
+        template = template.replace(/<meta\s+name="description"[^>]*>\s*(?:<meta property="og:[^>]+>\s*)*<meta name="twitter:card"[^>]*>/,
             fs.readFileSync(path.join(root, 'v2/social-meta.html'), 'utf8').trim());
+    }
+    if (file.endsWith('.html')) {
+        template = template.replace(/<title>.*?<\/title>/, () => search.metadata(file));
     }
     if (file === 'map.html') {
         template = template.replace(/<details class="map-notes reading">[\s\S]*?<\/details>/,
@@ -73,7 +79,7 @@ function contents(file, preview = false) {
         .replace('<html lang="en">', '<html lang="en" data-edition="v2">')
         .replace('</head>', '<link rel="stylesheet" href="css/v2.css?v=' + version + '" /></head>')
         .replace('js/distance-calc.js', 'js/scoring-v2.js')
-        .replace('<title>Systems ·', '<title>Catalog ·')
+        .replaceAll('href="index.html"', 'href="./"')
         .replace('<h1>Metaphysical systems</h1>', '<h1>Metaphysical systems catalog</h1>')
         .replace('>Browse systems</a>', '>Browse catalog</a>')
         .replaceAll('the catalogue', 'the catalog')

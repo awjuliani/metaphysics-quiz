@@ -160,5 +160,5 @@ test('AI profile, comparison and lineage use the public answer labels with the r
     await expect(page.locator('.ai-follow tbody th')).toHaveText(['Things','Relationships','Both','Neither']);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
     await page.goto(url+'?view=method');
-    await expect(page).toHaveTitle(/^Methodology · AI perspectives/);
+    await expect(page).toHaveTitle('Methodology · AI Perspectives | Metaphysics Quiz Results by Model');
 });

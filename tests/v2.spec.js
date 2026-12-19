@@ -166,8 +166,57 @@ test('native image sharing uses only the current PNG and leaves download availab
     await expect(page.locator('#share-download')).toBeEnabled();
 });
 
+test('search metadata and the sitemap describe only the ten current pages before JavaScript runs', async ({page, request}) => {
+    const home = 'https://metaphysicsquiz.com/';
+    const paths = ['', 'quiz.html', 'explore.html', 'dimensions.html', 'map.html', 'compare.html',
+        'llm_results.html', 'leaderboard.html', 'improve.html', 'contribute.html'];
+    const robots = await request.get('/v2/robots.txt');
+    expect(robots.headers()['content-type']).toContain('text/plain');
+    expect((await robots.text()).trim()).toBe('User-agent: *\nAllow: /\n\nSitemap: ' + home + 'sitemap.xml');
+    const sitemap = await request.get('/v2/sitemap.xml');
+    expect(sitemap.headers()['content-type']).toContain('application/xml');
+    const urls = await page.evaluate(xml => {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (doc.documentElement.namespaceURI !== 'http://www.sitemaps.org/schemas/sitemap/0.9') return [];
+        return Array.from(doc.querySelectorAll('urlset > url > loc'), el => el.textContent);
+    }, await sitemap.text());
+    expect(urls.sort()).toEqual(paths.map(path => home + path).sort());
+    const descriptions = new Set();
+    for (const path of paths) {
+        const response = await request.get('/v2/' + (path || 'index.html') + '?utm_source=test');
+        expect(response.ok()).toBeTruthy();
+        const head = await page.evaluate(html => {
+            const {head} = new DOMParser().parseFromString(html, 'text/html');
+            const content = selector => Array.from(head.querySelectorAll(selector), node => node.content);
+            return {
+                titles: Array.from(head.querySelectorAll('title'), node => node.textContent),
+                descriptions: content('meta[name="description"]'),
+                robots: content('meta[name="robots"]'),
+                canonical: Array.from(head.querySelectorAll('link[rel="canonical"]'), node => node.getAttribute('href')),
+                social: content('meta[property="og:url"]'),
+                schema: Array.from(head.querySelectorAll('script[type="application/ld+json"]'), node => JSON.parse(node.textContent)),
+            };
+        }, await response.text());
+        expect(head.titles).toEqual([expect.stringMatching(/^.+ \| .+$/)]);
+        expect(head.descriptions).toEqual([expect.stringMatching(/\S/)]);
+        descriptions.add(head.descriptions[0]);
+        expect(head.robots).toEqual([]);
+        expect(head.canonical).toEqual([home + path]);
+        expect(head.social).toEqual(head.canonical);
+        if (!path || path === 'quiz.html') {
+            expect(head.schema).toEqual([expect.objectContaining({
+                '@context': 'https://schema.org', '@type': path ? 'Quiz' : 'WebSite', url: home + path,
+                author: {'@type': 'Person', name: 'Arthur Juliani'}, description: head.descriptions[0],
+            })]);
+        }
+    }
+    expect(descriptions.size).toBe(paths.length);
+});
+
 test('homepage link previews use a public image independent of quiz results', async ({page}) => {
     await page.goto('/v2/');
+    await expect(page).toHaveTitle('What’s Your Metaphysics? | Quiz, Catalog & Map');
+    await expect(page.locator('header .brand')).toHaveAttribute('href', './');
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://metaphysicsquiz.com/');
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     for (const attr of ['property="og:image"', 'name="twitter:image"']) {
@@ -299,7 +348,7 @@ test('Catalog stays under Systems and uses the existing profile URLs', async ({p
     await page.goto('/v2/');
     await page.locator('main').getByRole('link', {name: 'Browse catalog', exact: true}).click();
     await expect(page).toHaveURL(/\/v2\/explore\.html$/);
-    await expect(page).toHaveTitle('Catalog · What’s Your Metaphysics?');
+    await expect(page).toHaveTitle('Catalog | 44 Metaphysical Systems');
     await expect(page.locator('h1')).toHaveText('Metaphysical systems catalog');
     await expect(page.locator('header .wide[aria-current]')).toHaveText('Systems');
     await page.setViewportSize({width: 390, height: 844});
@@ -603,7 +652,8 @@ test('the second edition keeps its public language and internal links consistent
     const routes = ['index','quiz','improve','dimensions','explore','compare','map','contribute','leaderboard','llm_results'];
     const ids = new Map(), destinations = new Set();
     for (const route of routes) {
-        await page.goto('/v2/'+route+'.html');
+        const path = route === 'index' ? '/v2/' : '/v2/' + route + '.html';
+        await page.goto(path);
         await expect(page.locator('footer nav')).toBeVisible();
         if (route === 'explore') await expect(page.locator('.placement')).toHaveCount(484);
         if (route === 'dimensions') await expect(page.locator('.position-card')).toHaveCount(44);
@@ -618,7 +668,7 @@ test('the second edition keeps its public language and internal links consistent
             text:document.querySelector('main').innerText,
         }));
         expect(snapshot.text).not.toMatch(/\b(eight questions|eight dimensions|40 systems|catalogue|undefined|NaN)\b/i);
-        ids.set('/v2/'+route+'.html', new Set(snapshot.ids));
+        ids.set(path, new Set(snapshot.ids));
         for (const href of snapshot.links) destinations.add(href);
     }
     for (const href of destinations) {
